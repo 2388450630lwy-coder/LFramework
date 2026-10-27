@@ -10,12 +10,15 @@ namespace Game.Editor.Server
     {
         public const string MenuRoot = "游戏框架/服务器";
 
-        public static string TrunkRoot =>
-            Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
+        public const string WindowMenuPath = MenuRoot + "/服务器工具";
+
+        public static string TrunkRoot => Path.GetFullPath(Path.Combine(Application.dataPath, "..", ".."));
 
         public static string ToolsRoot => Path.Combine(TrunkRoot, "Tools");
 
         public static string ServerRoot => Path.Combine(TrunkRoot, "Server");
+
+        public static string NetworkProtocolRoot => Path.Combine(ToolsRoot, "NetworkProtocol");
 
         public static string ExportProtocolBatchFile => Path.Combine(ToolsRoot, "export-protocol.bat");
 
@@ -23,7 +26,6 @@ namespace Game.Editor.Server
 
         public static string StopBatchFile => Path.Combine(ServerRoot, "StopServer.bat");
 
-        public static string MainExecutable =>
-            Path.Combine(ServerRoot, "Main", "bin", "Debug", "net10.0", "Main.exe");
+        public static string MainExecutable => Path.Combine(ServerRoot, "Main", "bin", "Debug", "net10.0", "Main.exe");
     }
 }
