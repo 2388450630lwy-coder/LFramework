@@ -1,0 +1,179 @@
+using System;
+using Game.Logger;
+using Game.Core.UI.Atlas;
+using Game.Core.UI.Module;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Game.Core
+{
+    public sealed class UIManager : GameSingleObject<UIManager>
+    {
+        private const string UiRootInstanceName = "UIRoot";
+
+        private GameObject _uiRootInstance;
+        private bool _isReady;
+
+        public bool IsReady
+        {
+            get { return _isReady; }
+        }
+
+        protected override void OnInit()
+        {
+        }
+
+        public void Load(Action onComplete)
+        {
+            if (_isReady)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            if (!EnsureUiRoot())
+            {
+                GameLogger.LogError("UIManager.Load failed, UI root could not be created.", Channel.UI);
+                onComplete?.Invoke();
+                return;
+            }
+
+            UILayers.Instance.BindUiRoot(_uiRootInstance);
+            UIModuleManager.Setup();
+            UIModuleRegistry.RegisterAll();
+            _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
+            _isReady = true;
+            onComplete?.Invoke();
+        }
+
+        protected override void OnUpdate()
+        {
+        }
+
+        protected override void OnRelease()
+        {
+            UIModuleManager.ClearPools();
+            UIModuleManager.Dispose();
+            UILayers.Instance.Unbind();
+            UILayers.ResetInstance();
+
+            if (_uiRootInstance != null)
+            {
+                if (ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+                    resourceManager.ReleaseInstance(_uiRootInstance);
+                else
+                    Object.Destroy(_uiRootInstance);
+
+                _uiRootInstance = null;
+            }
+
+            _isReady = false;
+        }
+
+        public void RegisterModule(string moduleKey, Type moduleType, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)
+        {
+            UIModuleManager.RegisterModule(moduleKey, moduleType, hideMainHud, layer);
+        }
+
+        public bool IsModuleRegistered(string moduleKey)
+        {
+            return UIModuleManager.IsRegistered(moduleKey);
+        }
+
+        public void Open(string moduleKey, object data = null)
+        {
+            if (!EnsureOperational(nameof(Open)))
+                return;
+
+            UIModuleManager.Open(moduleKey, data);
+        }
+
+        public void OpenAbove(string moduleKey, object data = null, UILayerType? layer = null)
+        {
+            if (!EnsureOperational(nameof(OpenAbove)))
+                return;
+
+            UIModuleManager.OpenAbove(moduleKey, data, layer);
+        }
+
+        public void OpenScene(string moduleKey, object data = null, bool closeToPool = true)
+        {
+            if (!EnsureOperational(nameof(OpenScene)))
+                return;
+
+            UIModuleManager.OpenSceneUIModule(moduleKey, data, closeToPool);
+        }
+
+        public void OpenFree(string moduleKey, object data = null, UILayerType layer = UILayerType.Popup)
+        {
+            if (!EnsureOperational(nameof(OpenFree)))
+                return;
+
+            UIModuleManager.OpenFreeUIModule(moduleKey, data, layer);
+        }
+
+        public void Close(string moduleKey)
+        {
+            if (!EnsureOperational(nameof(Close)))
+                return;
+
+            UIModuleManager.Close(moduleKey);
+        }
+
+        public void CloseAll()
+        {
+            if (!EnsureOperational(nameof(CloseAll)))
+                return;
+
+            UIModuleManager.CloseAll();
+        }
+
+        public bool IsShowing(string moduleKey)
+        {
+            return UIModuleManager.IsOpen(moduleKey);
+        }
+
+        public Transform GetLayer(UILayerType layer)
+        {
+            return UILayers.Instance.GetLayer(layer);
+        }
+
+        public void SetMainHudModuleKeys(params string[] moduleKeys)
+        {
+            UIModuleManager.SetMainHudModuleKeys(moduleKeys);
+        }
+
+        private bool EnsureOperational(string operation)
+        {
+            if (_isReady)
+                return true;
+
+            GameLogger.LogError($"UIManager.{operation} skipped, UI root is not ready.", Channel.UI);
+            return false;
+        }
+
+        private bool EnsureUiRoot()
+        {
+            if (_uiRootInstance != null)
+                return true;
+
+            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            {
+                GameLogger.LogError("UIManager failed to create UI root, ResourceManager is not ready.", Channel.UI);
+                return false;
+            }
+
+            string uiRootLocation = BasicResPath.GetUIRootPath();
+            _uiRootInstance = resourceManager.InstantiateSync(uiRootLocation);
+            if (_uiRootInstance == null)
+            {
+                GameLogger.LogError($"UIManager failed to instantiate UI root. Location={uiRootLocation}", Channel.UI);
+                return false;
+            }
+
+            _uiRootInstance.name = UiRootInstanceName;
+            Object.DontDestroyOnLoad(_uiRootInstance);
+            return true;
+        }
+    }
+}

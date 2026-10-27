@@ -1,0 +1,24 @@
+using System;
+using Game.GamePlay.UI;
+namespace Game.Core.UI.Module
+{
+    public static class UIModuleRegistry
+    {
+        public static void RegisterAll()
+        {
+            Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, hideMainHud: false, UILayerType.Middle);
+            Register<AnnouncementUIModule>(UIModuleName.ANNOUNCEMENT_MODULE, hideMainHud: false, UILayerType.Popup);
+        }
+
+        public static void Register<TModule>(string moduleKey, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)
+            where TModule : IUIModule
+        {
+            UIModuleManager.RegisterModule(moduleKey, typeof(TModule), hideMainHud, layer);
+        }
+
+        public static void Register(string moduleKey, Type moduleType, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)
+        {
+            UIModuleManager.RegisterModule(moduleKey, moduleType, hideMainHud, layer);
+        }
+    }
+}

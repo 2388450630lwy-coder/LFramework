@@ -1,0 +1,21 @@
+{
+  "Export": {
+    "NetworkProtocolDirectory": {
+      "Value": "../NetworkProtocol",
+      "Comment": "ProtoBuf 源目录（相对本配置文件所在 ProtocolExportTool 目录）"
+    },
+    "NetworkProtocolServerDirectory": {
+      "Value": "../../Server/Entity/Generate/NetworkProtocol",
+      "Comment": "服务端生成目录"
+    },
+    "NetworkProtocolClientDirectory": {
+      "Value": "../../client/Assets/Scripts/HotPatch/Network/Generate/NetworkProtocol",
+      "Comment": "Unity 客户端生成目录"
+    },
+    "SharedOpCodeCacheFile": {
+      "Value": "../NetworkProtocol/OpCode.Cache",
+      "Comment": "OpCode 缓存"
+    },
+    "PackageExports": []
+  }
+}

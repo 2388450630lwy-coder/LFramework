@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using System.IO;
+using Game.Core;
+using Game.Editor.Common;
+using Game.Editor.Luban;
+using Luban.SimpleJSON;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Editor.Localization
+{
+    public sealed class LocalizationDebugWindow : GameEditorWindow
+    {
+        const string MenuPath = "游戏框架/Localization/本地化调试";
+        const string WindowTitle = "本地化调试";
+        const float RefreshButtonWidth = 50f;
+
+        readonly List<int> _ids = new();
+        readonly Dictionary<int, LocalizationRowSnapshot> _rowsById = new();
+
+        Vector2 _listScroll;
+        int _selectedIndex = -1;
+        GameLanguage _previewLanguage = GameLanguage.ZhCN;
+        string _scanResult = string.Empty;
+
+        protected override bool HasLeftPane => true;
+
+        [MenuItem(MenuPath, false, 40)]
+        public static void Open()
+        {
+            var window = GetWindow<LocalizationDebugWindow>();
+            window.titleContent = new GUIContent(WindowTitle);
+            window.minSize = window.MinWindowSize;
+            window.ReloadTableData();
+        }
+
+        protected override void DrawToolbar()
+        {
+            EditorToolbar.Draw(() =>
+                {
+                    if (EditorToolbar.Button("刷新", RefreshButtonWidth))
+                        ReloadTableData();
+                },
+                () =>
+                {
+                    if (Application.isPlaying && LocalizationManager.TryGetInstance(out LocalizationManager manager))
+                    {
+                        GameLanguage newLanguage = (GameLanguage)EditorGUILayout.EnumPopup(manager.CurrentLanguage, GUILayout.Width(100f));
+                        if (newLanguage != manager.CurrentLanguage)
+                            manager.SetLanguage(newLanguage);
+                    }
+                    else
+                    {
+                        _previewLanguage = (GameLanguage)EditorGUILayout.EnumPopup(_previewLanguage, GUILayout.Width(100f));
+                    }
+                });
+        }
+
+        protected override void DrawLeftPane()
+        {
+            _listScroll = EditorGUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
+            for (int i = 0; i < _ids.Count; i++)
+            {
+                int id = _ids[i];
+                string label = _rowsById.TryGetValue(id, out LocalizationRowSnapshot row) && row.ExportCode
+                    ? $"* #{id}"
+                    : $"#{id}";
+                if (GUILayout.Toggle(_selectedIndex == i, label, EditorStyles.toolbarButton))
+                    _selectedIndex = i;
+            }
+
+            EditorGUILayout.EndScrollView();
+        }
+
+        protected override void DrawContent()
+        {
+            if (_selectedIndex < 0 || _selectedIndex >= _ids.Count)
+            {
+                EditorGUILayout.HelpBox("选择左侧 id 查看详情。", MessageType.Info);
+                DrawScanSection();
+                return;
+            }
+
+            int id = _ids[_selectedIndex];
+            if (!_rowsById.TryGetValue(id, out LocalizationRowSnapshot row))
+            {
+                DrawScanSection();
+                return;
+            }
+
+            EditorGUILayout.LabelField("Id", id.ToString());
+            EditorGUILayout.LabelField("Key", string.IsNullOrEmpty(row.Key) ? "(空)" : row.Key);
+            EditorGUILayout.LabelField("Desc", row.Desc);
+            EditorGUILayout.LabelField("Export Code", row.ExportCode.ToString());
+            EditorGUILayout.LabelField("zh_cn", row.ZhCn);
+            EditorGUILayout.LabelField("zh_tw", row.ZhTw);
+            EditorGUILayout.LabelField("en", row.En);
+
+            if (Application.isPlaying && LocalizationManager.TryGetInstance(out LocalizationManager manager))
+            {
+                EditorGUILayout.Space(8f);
+                EditorGUILayout.LabelField("Runtime", manager.Get(id));
+            }
+
+            DrawScanSection();
+        }
+
+        void DrawScanSection()
+        {
+            EditorGUILayout.Space(12f);
+            if (GUILayout.Button("扫描 LocalizeText 缺失 id"))
+                ScanMissingIds();
+
+            if (!string.IsNullOrEmpty(_scanResult))
+                EditorGUILayout.HelpBox(_scanResult, MessageType.None);
+        }
+
+        void ReloadTableData()
+        {
+            _ids.Clear();
+            _rowsById.Clear();
+            _selectedIndex = -1;
+
+            LocalizationKeyCatalog.InvalidateCache();
+
+            string jsonPath = Path.Combine(LubanPathSettings.OutputDataDir, "tblocalization.json");
+            if (!File.Exists(jsonPath))
+            {
+                Repaint();
+                return;
+            }
+
+            JSONNode root = JSON.Parse(File.ReadAllText(jsonPath));
+            if (root == null || !root.IsArray)
+            {
+                Repaint();
+                return;
+            }
+
+            foreach (JSONNode rowNode in root.Children)
+            {
+                int id = rowNode["id"];
+                if (id <= 0)
+                    continue;
+
+                var row = new LocalizationRowSnapshot
+                {
+                    Key = rowNode["key"],
+                    Desc = rowNode["desc"],
+                    ZhCn = rowNode["zh_cn"],
+                    ZhTw = rowNode["zh_tw"],
+                    En = rowNode["en"],
+                    ExportCode = rowNode["export_code"].AsBool,
+                };
+                _rowsById[id] = row;
+                _ids.Add(id);
+            }
+
+            _ids.Sort();
+            Repaint();
+        }
+
+        void ScanMissingIds()
+        {
+            ReloadTableData();
+            var missing = new List<int>();
+            string[] guids = AssetDatabase.FindAssets("t:Prefab");
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                    continue;
+
+                LocalizeText[] components = prefab.GetComponentsInChildren<LocalizeText>(true);
+                for (int j = 0; j < components.Length; j++)
+                {
+                    int id = components[j].Id;
+                    if (id > 0 && !_rowsById.ContainsKey(id) && !missing.Contains(id))
+                        missing.Add(id);
+                }
+            }
+
+            _scanResult = missing.Count == 0
+                ? "未发现缺失 id。"
+                : $"缺失 id ({missing.Count}):\n" + string.Join("\n", missing);
+        }
+
+        sealed class LocalizationRowSnapshot
+        {
+            public string Key;
+            public string Desc;
+            public string ZhCn;
+            public string ZhTw;
+            public string En;
+            public bool ExportCode;
+        }
+    }
+}

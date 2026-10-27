@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using Game.Editor.Luban;
+using Luban.SimpleJSON;
+using UnityEngine;
+
+namespace Game.Editor.Localization
+{
+    public static class LubanLocalizationCodegen
+    {
+        const string JsonFileName = "tblocalization.json";
+        const string OutputRelativePath = "Assets/Scripts/HotPatch/Core/Localization/LocalizationKey.g.cs";
+        const string ClassName = "LocalizationKey";
+        static readonly Regex ValidIdentifierRegex = new(@"^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.Compiled);
+
+        public static bool Generate()
+        {
+            string jsonPath = Path.Combine(LubanPathSettings.OutputDataDir, JsonFileName);
+            if (!File.Exists(jsonPath))
+            {
+                Debug.LogWarning($"[LubanLocalizationCodegen] 未找到 {jsonPath}，跳过生成。");
+                WriteEmptyShell();
+                return false;
+            }
+
+            JSONNode root = JSON.Parse(File.ReadAllText(jsonPath));
+            if (!LocalizationExportCodeValidator.Validate(root, out string validationError))
+            {
+                Debug.LogError($"[LubanLocalizationCodegen] 校验失败: {validationError}");
+                return false;
+            }
+
+            var exportEntries = new List<(int Id, string Key)>();
+            foreach (JSONNode row in root.AsArray.Children)
+            {
+                if (!row["export_code"].AsBool)
+                    continue;
+
+                string key = row["key"];
+                if (string.IsNullOrEmpty(key))
+                {
+                    Debug.LogError($"[LubanLocalizationCodegen] export_code=true 但 key 为空，id={row["id"]}");
+                    return false;
+                }
+
+                exportEntries.Add((row["id"], key));
+            }
+
+            exportEntries.Sort((left, right) => left.Id.CompareTo(right.Id));
+
+            var constNames = new SortedDictionary<string, (int Id, string Key)>();
+            foreach ((int id, string key) in exportEntries)
+            {
+                if (!TryKeyToConstName(key, out string constName))
+                {
+                    Debug.LogError($"[LubanLocalizationCodegen] 无效 key: {key}");
+                    return false;
+                }
+
+                if (constNames.TryGetValue(constName, out (int Id, string Key) existing))
+                {
+                    Debug.LogError($"[LubanLocalizationCodegen] 常量名冲突: {constName} ← '{existing.Key}' 与 '{key}'");
+                    return false;
+                }
+
+                constNames[constName] = (id, key);
+            }
+
+            WriteKeysFile(constNames);
+            LocalizationKeyCatalog.InvalidateCache();
+            Debug.Log($"[LubanLocalizationCodegen] 已生成 {OutputRelativePath}，export_code 条目: {exportEntries.Count}");
+            return true;
+        }
+
+        static bool TryKeyToConstName(string key, out string constName)
+        {
+            constName = null;
+            if (string.IsNullOrEmpty(key))
+                return false;
+
+            string[] segments = key.Split('.');
+            if (segments.Length == 0)
+                return false;
+
+            var sb = new StringBuilder();
+            foreach (string segment in segments)
+            {
+                string part = ToPascalCase(segment);
+                if (string.IsNullOrEmpty(part))
+                    return false;
+
+                sb.Append(part);
+            }
+
+            constName = sb.ToString();
+            if (!ValidIdentifierRegex.IsMatch(constName))
+                constName = "_" + constName;
+
+            return true;
+        }
+
+        static void WriteEmptyShell()
+        {
+            var builder = new StringBuilder();
+            AppendHeader(builder);
+            builder.AppendLine($"    public static class {ClassName} {{ }}");
+            builder.AppendLine("}");
+            WriteFile(builder.ToString());
+        }
+
+        static void WriteKeysFile(SortedDictionary<string, (int Id, string Key)> constNames)
+        {
+            var builder = new StringBuilder();
+            AppendHeader(builder);
+            builder.AppendLine($"    public static class {ClassName}");
+            builder.AppendLine("    {");
+
+            foreach (KeyValuePair<string, (int Id, string Key)> entry in constNames)
+            {
+                builder.AppendLine($"        /// <summary>{entry.Value.Key}</summary>");
+                builder.AppendLine($"        public const int {entry.Key} = {entry.Value.Id};");
+            }
+
+            builder.AppendLine("    }");
+            builder.AppendLine("}");
+            WriteFile(builder.ToString());
+        }
+
+        static void AppendHeader(StringBuilder builder)
+        {
+            builder.AppendLine("//------------------------------------------------------------------------------");
+            builder.AppendLine("// <auto-generated>");
+            builder.AppendLine("//     由 LubanLocalizationCodegen 根据 tblocalization.json 自动生成，请勿手动编辑。");
+            builder.AppendLine("//     全局 LocalizationKey 类，仅包含 export_code=true 的条目（值为表 id）。");
+            builder.AppendLine("// </auto-generated>");
+            builder.AppendLine("//------------------------------------------------------------------------------");
+            builder.AppendLine();
+            builder.AppendLine("namespace Game.Core");
+            builder.AppendLine("{");
+        }
+
+        static string ToPascalCase(string segment)
+        {
+            if (string.IsNullOrEmpty(segment))
+                return "_";
+
+            var parts = segment.Split('_');
+            var sb = new StringBuilder();
+            foreach (string part in parts)
+            {
+                if (part.Length == 0)
+                    continue;
+
+                sb.Append(char.ToUpperInvariant(part[0]));
+                if (part.Length > 1)
+                    sb.Append(part.Substring(1));
+            }
+
+            return sb.Length > 0 ? sb.ToString() : "_";
+        }
+
+        static void WriteFile(string content)
+        {
+            string outputPath = Path.Combine(LubanPathSettings.ProjectRoot, OutputRelativePath);
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outputDir))
+                Directory.CreateDirectory(outputDir);
+
+            File.WriteAllText(outputPath, content, Encoding.UTF8);
+
+            string legacyPath = Path.Combine(LubanPathSettings.ProjectRoot,
+                "Assets/Scripts/HotPatch/Core/Localization/L10nKeys.g.cs");
+            if (File.Exists(legacyPath))
+                File.Delete(legacyPath);
+        }
+    }
+}

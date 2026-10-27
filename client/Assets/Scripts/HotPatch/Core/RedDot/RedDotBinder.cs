@@ -1,0 +1,213 @@
+using TMPro;
+using UnityEngine;
+
+namespace Game.Core
+{
+    [AddComponentMenu("Game/RedDot Binder")]
+    public sealed class RedDotBinder : MonoBehaviour
+    {
+        private const int DefaultMaxDisplayNumber = 99;
+
+        [SerializeField]
+        [RedDotPathSelector]
+        [Tooltip("RedDotPaths 中的路径 hash")]
+        private long _redDotPathHash;
+
+        [SerializeField]
+        [Tooltip("超过此数量显示 \"99+\"")]
+        private int _maxDisplayNumber = DefaultMaxDisplayNumber;
+
+        private GameObject _newRedDotObject;
+        private GameObject _normalRedDotObject;
+        private GameObject _canUpgradeRedDotObject;
+        private GameObject _tipsRedDotObject;
+        private GameObject _numRedDotObject;
+        private TextMeshProUGUI _dotNumberText;
+
+        private bool _lastVisible;
+        private int _lastCount = -1;
+        private RedDotType _lastType;
+        private bool _isBound;
+
+        private bool _isDynamic;
+        private long _dynamicParentHash;
+        private long _dynamicChildId;
+
+        private void Awake()
+        {
+            _newRedDotObject = transform.Find("New")?.gameObject;
+            _normalRedDotObject = transform.Find("Normal")?.gameObject;
+            _canUpgradeRedDotObject = transform.Find("CanUpgrade")?.gameObject;
+            _tipsRedDotObject = transform.Find("Tips")?.gameObject;
+            _numRedDotObject = transform.Find("Num")?.gameObject;
+            _dotNumberText = transform.Find("Num/NumCount")?.GetComponent<TextMeshProUGUI>();
+        }
+
+        private void OnEnable()
+        {
+            ResetDisplayCache();
+            BindListener();
+        }
+
+        private void OnDisable()
+        {
+            UnbindListener();
+        }
+
+        [ContextMenu("Force Refresh")]
+        public void ForceRefresh()
+        {
+            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))
+                return;
+
+            _lastVisible = !_lastVisible;
+            _lastCount = -1;
+
+            RedDotState state = _isDynamic
+                ? mgr.GetState(_dynamicParentHash, _dynamicChildId)
+                : mgr.GetState(_redDotPathHash);
+            ApplyState(state);
+        }
+
+        public void SetPathHash(long pathHash)
+        {
+            if (!_isDynamic && pathHash == _redDotPathHash)
+                return;
+
+            RebindStatic(pathHash);
+        }
+
+        public void SetDynamicNode(long parentHash, int childId)
+        {
+            SetDynamicNode(parentHash, (long)childId);
+        }
+
+        public void SetDynamicNode(long parentHash, long childId)
+        {
+            if (_isDynamic && _dynamicParentHash == parentHash && _dynamicChildId == childId)
+                return;
+
+            UnbindListener();
+            _isDynamic = true;
+            _redDotPathHash = 0;
+            _dynamicParentHash = parentHash;
+            _dynamicChildId = childId;
+            ResetDisplayCache();
+
+            if (isActiveAndEnabled)
+                BindListener();
+        }
+
+        private void RebindStatic(long pathHash)
+        {
+            UnbindListener();
+            _isDynamic = false;
+            _redDotPathHash = pathHash;
+            _dynamicParentHash = 0;
+            _dynamicChildId = 0;
+            ResetDisplayCache();
+
+            if (isActiveAndEnabled)
+                BindListener();
+        }
+
+        private void OnRedDotChanged(RedDotState state)
+        {
+            ApplyState(state);
+        }
+
+        private void ApplyState(RedDotState state)
+        {
+            bool visible = state.Visible;
+            int count = state.TotalCount;
+            RedDotType effectiveType = state.EffectiveType;
+
+            if (visible == _lastVisible && count == _lastCount && effectiveType == _lastType)
+                return;
+
+            if (effectiveType != _lastType)
+            {
+                GameObject previousDot = ResolveDotObject(_lastType);
+                if (previousDot != null && previousDot.activeSelf)
+                    previousDot.SetActive(false);
+            }
+
+            _lastVisible = visible;
+            _lastCount = count;
+            _lastType = effectiveType;
+
+            GameObject dotObject = ResolveDotObject(effectiveType);
+            if (dotObject != null && dotObject.activeSelf != visible)
+                dotObject.SetActive(visible);
+
+            if (_dotNumberText == null)
+                return;
+
+            if (visible && effectiveType == RedDotType.Number)
+            {
+                if (!_dotNumberText.gameObject.activeSelf)
+                    _dotNumberText.gameObject.SetActive(true);
+
+                string display = count > _maxDisplayNumber ? $"{_maxDisplayNumber}+" : count.ToString();
+                if (_dotNumberText.text != display)
+                    _dotNumberText.text = display;
+            }
+            else if (_dotNumberText.gameObject.activeSelf)
+            {
+                _dotNumberText.gameObject.SetActive(false);
+            }
+        }
+
+        private GameObject ResolveDotObject(RedDotType type)
+        {
+            return type switch
+            {
+                RedDotType.IsNew => _newRedDotObject,
+                RedDotType.Normal => _normalRedDotObject,
+                RedDotType.CanUpdate => _canUpgradeRedDotObject,
+                RedDotType.Tips => _tipsRedDotObject,
+                RedDotType.Number => _numRedDotObject,
+                _ => null,
+            };
+        }
+
+        private void ResetDisplayCache()
+        {
+            _lastVisible = false;
+            _lastCount = -1;
+            _lastType = 0;
+        }
+
+        private void BindListener()
+        {
+            if (_isBound)
+                return;
+
+            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))
+                return;
+
+            if (_isDynamic)
+                mgr.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+            else
+                mgr.AddListener(_redDotPathHash, OnRedDotChanged);
+
+            _isBound = true;
+        }
+
+        private void UnbindListener()
+        {
+            if (!_isBound)
+                return;
+
+            if (RedDotManager.TryGetInstance(out RedDotManager mgr))
+            {
+                if (_isDynamic)
+                    mgr.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+                else
+                    mgr.RemoveListener(_redDotPathHash, OnRedDotChanged);
+            }
+
+            _isBound = false;
+        }
+    }
+}
