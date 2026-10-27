@@ -1,13 +1,30 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
+#if UNITY_EDITOR
+using Patch;
+#endif
 
 namespace Game.Core
 {
+#if UNITY_EDITOR
+    [DefaultExecutionOrder(1000)]
+#endif
     public class GameInit : MonoBehaviour
     {
         private GameCenter _gameCenter;
 
         private void Start()
         {
+            StartAsync().Forget();
+        }
+
+        private async UniTaskVoid StartAsync()
+        {
+#if UNITY_EDITOR
+            await UniTask.WaitUntil(() => PatchEditorDirectPlayHelper.IsReady);
+            if (!PatchEditorDirectPlayHelper.Succeeded)
+                return;
+#endif
             _gameCenter = new GameCenter();
         }
 
