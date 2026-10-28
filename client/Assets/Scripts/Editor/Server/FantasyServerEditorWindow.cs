@@ -9,7 +9,7 @@ namespace Game.Editor.Server
     /// </summary>
     public sealed class FantasyServerEditorWindow : GameEditorWindow
     {
-        private const string WindowTitle = "服务器工具";
+        private const string WindowTitle = "服务器窗口";
         private const float ToolbarGateButtonWidth = 50f;
         private const float ToolbarExportButtonWidth = 72f;
         private const float PathLabelWidth = 72f;
