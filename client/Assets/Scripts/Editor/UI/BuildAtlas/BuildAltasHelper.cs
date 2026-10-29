@@ -515,31 +515,8 @@ namespace Game.Editor.BuildAtlas
 
             int maxSize = IsNeedLowerSize(name) ? LowerAtlasMaxTextureSize : DefaultAtlasMaxTextureSize;
             SpriteAtlas spriteAtlas = new SpriteAtlas();
-            SpriteAtlasPackingSettings spriteAtlasPackingSettings = spriteAtlas.GetPackingSettings();
-            spriteAtlasPackingSettings.enableRotation = false;
-            spriteAtlasPackingSettings.enableTightPacking = false;
-            spriteAtlasPackingSettings.padding = 2;
-            spriteAtlas.SetPackingSettings(spriteAtlasPackingSettings);
-
-            TextureImporterPlatformSettings iosPlatformSettings = spriteAtlas.GetPlatformSettings("iPhone");
-            iosPlatformSettings.format = TextureImporterFormat.ASTC_4x4;
-            iosPlatformSettings.overridden = true;
-            iosPlatformSettings.maxTextureSize = maxSize;
-            iosPlatformSettings.textureCompression = TextureImporterCompression.Compressed;
-            iosPlatformSettings.allowsAlphaSplitting = true;
-            spriteAtlas.SetPlatformSettings(iosPlatformSettings);
-
-            TextureImporterPlatformSettings androidPlatformSettings = spriteAtlas.GetPlatformSettings("Android");
-            androidPlatformSettings.format = TextureImporterFormat.ETC2_RGBA8;
-            androidPlatformSettings.overridden = true;
-            androidPlatformSettings.maxTextureSize = maxSize;
-            spriteAtlas.SetPlatformSettings(androidPlatformSettings);
-
-            TextureImporterPlatformSettings wind64PlatformSettings = spriteAtlas.GetPlatformSettings("Standalone");
-            wind64PlatformSettings.format = TextureImporterFormat.RGBA32;
-            wind64PlatformSettings.maxTextureSize = maxSize;
-            wind64PlatformSettings.overridden = true;
-            spriteAtlas.SetPlatformSettings(wind64PlatformSettings);
+            spriteAtlas.name = name;
+            UITextureCompressionPolicy.ConfigureAtlas(spriteAtlas, maxSize);
 
             spriteAtlas.Add(picObjs);
             spriteAtlas.SetIncludeInBuild(false);

@@ -112,7 +112,7 @@ MonoBehaviour:
         CollectorGUID: d14dfc6208525e046a6bd61fe8e2189f
         CollectorType: 0
         AddressRuleName: AddressByFolderAndFileName
-        PackRuleName: PackDirectory
+        PackRuleName: PackSeparately
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
@@ -124,6 +124,14 @@ MonoBehaviour:
         FilterRuleName: CollectAll
         AssetTags: 
         UserData: 
+      - CollectPath: Assets/GameRes/Art/UIRaw/Standalone
+        CollectorGUID: b0d38385e78a40698f61b7be310cc4d6
+        CollectorType: 0
+        AddressRuleName: AddressByFolderAndFileName
+        PackRuleName: PackSeparately
+        FilterRuleName: CollectAll
+        AssetTags:
+        UserData:
     - GroupName: Input
       GroupDesc: "\u8F93\u5165\u914D\u7F6E"
       AssetTags: 

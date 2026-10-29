@@ -182,7 +182,7 @@ namespace Game.Editor.Rendering
 
         private static void EnsureCameraUrpData()
         {
-            Camera[] cameras = Object.FindObjectsOfType<Camera>(true);
+            Camera[] cameras = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include);
             for (int i = 0; i < cameras.Length; i++)
             {
                 Camera camera = cameras[i];

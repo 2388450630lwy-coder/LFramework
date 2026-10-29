@@ -25,9 +25,9 @@ SpriteAtlas:
       m_BuildTarget: DefaultTexturePlatform
       m_MaxTextureSize: 2048
       m_ResizeAlgorithm: 0
-      m_TextureFormat: 4
-      m_TextureCompression: 0
-      m_CompressionQuality: 50
+      m_TextureFormat: -1
+      m_TextureCompression: 1
+      m_CompressionQuality: 100
       m_CrunchedCompression: 0
       m_AllowsAlphaSplitting: 0
       m_Overridden: 0
@@ -38,9 +38,35 @@ SpriteAtlas:
       m_BuildTarget: Standalone
       m_MaxTextureSize: 2048
       m_ResizeAlgorithm: 0
-      m_TextureFormat: 4
-      m_TextureCompression: 0
-      m_CompressionQuality: 50
+      m_TextureFormat: 12
+      m_TextureCompression: 1
+      m_CompressionQuality: 100
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 1
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    - serializedVersion: 4
+      m_BuildTarget: Android
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: 47
+      m_TextureCompression: 1
+      m_CompressionQuality: 100
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 1
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    - serializedVersion: 4
+      m_BuildTarget: iOS
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: 48
+      m_TextureCompression: 1
+      m_CompressionQuality: 100
       m_CrunchedCompression: 0
       m_AllowsAlphaSplitting: 0
       m_Overridden: 1
@@ -58,15 +84,7 @@ SpriteAtlas:
     secondaryTextureSettings: {}
     variantMultiplier: 1
     packables:
-    - {fileID: 102900000, guid: 6af6bc6e468b45d5b5223b77b5e39295, type: 3}
-    - {fileID: 102900000, guid: cd297323e0db4e57ae84abf37c1e5515, type: 3}
-    - {fileID: 102900000, guid: 9e3e0a0c5b88488a83eceb69ebf50cd8, type: 3}
-    - {fileID: 102900000, guid: 99934aa5d6f4443e890ab001267deb77, type: 3}
-    - {fileID: 102900000, guid: 22cc92d1f30b4f8b8bad0f002dbb235b, type: 3}
-    - {fileID: 102900000, guid: a09b4d67a34348d78dc7ca33cd8f3e95, type: 3}
-    - {fileID: 102900000, guid: 4da6425305b149bb968515d177bae000, type: 3}
-    - {fileID: 102900000, guid: 9283565f070b4f24b4f4be4b403cfdae, type: 3}
-    - {fileID: 102900000, guid: e3b0f65b0dc54996a109226d4d08dc0d, type: 3}
+    - {fileID: 102900000, guid: abd050c087c0414582efc3cf5394e48f, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
