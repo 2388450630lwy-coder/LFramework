@@ -83,9 +83,11 @@ namespace Game.GamePlay.UI
             if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
                 return;
 
+            IReadOnlyList<AnnouncementTabData> tabs = manager.GetVisibleTabs();
+            rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs.Count > 1);
             rootGUI.SimpleListViewTabClass.SetListRenderer<AnnouncementRowRenderer>();
             rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabClass.SetListDataSource(new List<AnnouncementTabData>(manager.GetVisibleTabs()));
+            rootGUI.SimpleListViewTabClass.SetListDataSource(new List<AnnouncementTabData>(tabs));
 
             RefreshItemList();
         }

@@ -5,14 +5,14 @@ namespace Game.Core.Internal
 {
     internal sealed class ResourceInstanceTracker
     {
-        private readonly Dictionary<int, InstanceInfo> _instances = new();
+        private readonly Dictionary<EntityId, InstanceInfo> _instances = new();
 
         public void Track(GameObject instance, string packageName, string location)
         {
             if (instance == null)
                 return;
 
-            _instances[instance.GetInstanceID()] = new InstanceInfo(instance, packageName, location);
+            _instances[instance.GetEntityId()] = new InstanceInfo(instance, packageName, location);
         }
 
         public void Untrack(GameObject instance)
@@ -20,7 +20,7 @@ namespace Game.Core.Internal
             if (instance == null)
                 return;
 
-            _instances.Remove(instance.GetInstanceID());
+            _instances.Remove(instance.GetEntityId());
         }
 
         public int GetInstanceCount(string packageName, string location)

@@ -14,7 +14,7 @@ namespace Debugger
         private GameObject _selectedGo       = null;
         private Component[] _cachedComponents = null;
 
-        private readonly HashSet<int> _expandedIds = new HashSet<int>(); // instance ID
+        private readonly HashSet<EntityId> _expandedIds = new HashSet<EntityId>();
         private string _searchText   = string.Empty;
         private bool   _showInactive = true;
 
@@ -138,7 +138,8 @@ namespace Debugger
             if (!_showInactive && !go.activeInHierarchy) return;
 
             bool hasChildren = go.transform.childCount > 0;
-            bool isExpanded  = _expandedIds.Contains(go.GetInstanceID());
+            EntityId entityId = go.GetEntityId();
+            bool isExpanded = _expandedIds.Contains(entityId);
 
             // 搜索过滤：自身不匹配且后代不匹配则跳过
             bool selfMatch = MatchSearch(go.name);
@@ -154,8 +155,10 @@ namespace Debugger
                 if (GUILayout.Button(isExpanded ? "▼" : "►",
                     GUILayout.Width(22f), GUILayout.Height(20f)))
                 {
-                    if (isExpanded) _expandedIds.Remove(go.GetInstanceID());
-                    else            _expandedIds.Add(go.GetInstanceID());
+                    if (isExpanded)
+                        _expandedIds.Remove(entityId);
+                    else
+                        _expandedIds.Add(entityId);
                 }
             }
             else
@@ -370,7 +373,7 @@ namespace Debugger
 
             if (childHit || MatchSearch(go.name))
             {
-                _expandedIds.Add(go.GetInstanceID());
+                _expandedIds.Add(go.GetEntityId());
                 return true;
             }
             return false;
