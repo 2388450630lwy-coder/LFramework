@@ -40,10 +40,10 @@ namespace Game.Core
 
         private void BuildLoadTasks(WorkQueue queue)
         {
+            queue.AddTask(UIManager.Instance.Load, "LoadUi");
             queue.AddTask(ConfigDataManager.Instance.Load, "LoadConfig");
             queue.AddTask(QualityManager.Instance.Load, "LoadQuality");
             queue.AddTask(LocalizationManager.Instance.Load, "LoadLocalization");
-            queue.AddTask(UIManager.Instance.Load, "LoadUi");
             queue.AddTask(AnnouncementManager.Instance.Load, "LoadAnnouncement");
             queue.AddTask(InputManager.Instance.Load, "LoadInput");
         }

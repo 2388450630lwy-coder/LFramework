@@ -4,5 +4,6 @@ namespace Game.Core.UI.Module
     {
         public static readonly string LOGIN_MODULE = "LoginGUI";
         public static readonly string ANNOUNCEMENT_MODULE = "AnnouncementGUI";
+        public static readonly string LOADING_MODULE = "LoadingGUI";
     }
 }

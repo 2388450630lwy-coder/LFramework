@@ -21,6 +21,7 @@ namespace Game.Core
 
         protected override void OnInit()
         {
+            Load(null);
         }
 
         public void Load(Action onComplete)
