@@ -10,9 +10,9 @@ namespace Game.Core.Internal
 
         public static InputActionAsset Load()
         {
-            if (ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance != null)
             {
-                ResHandle handle = resourceManager.LoadAssetSync<InputActionAsset>(PackageLocation);
+                ResHandle handle = ResourceManager.Instance.LoadAssetSync<InputActionAsset>(PackageLocation);
                 if (handle.IsValid && handle.Asset is InputActionAsset assetFromPackage)
                     return Object.Instantiate(assetFromPackage);
             }

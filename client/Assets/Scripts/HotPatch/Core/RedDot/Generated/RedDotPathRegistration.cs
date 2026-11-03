@@ -7,10 +7,10 @@ namespace Game.Core
     {
         public static void RegisterAll()
         {
-            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))
+            if (RedDotManager.Instance == null)
                 return;
 
-            RegisterAll(mgr);
+            RegisterAll(RedDotManager.Instance);
         }
 
         public static void RegisterAll(RedDotManager mgr)

@@ -16,7 +16,7 @@ namespace Game.Core.Internal
             if (_fontsByLanguage.Count > 0)
                 return;
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 GameLogger.LogWarning("[L10n] LocalizationFontCache skipped, ResourceManager is not ready.");
                 return;
@@ -33,7 +33,7 @@ namespace Game.Core.Internal
                 string location = language.ToFontAssetLocation();
                 if (!loadedByLocation.TryGetValue(location, out TMP_FontAsset fontAsset))
                 {
-                    ResHandle handle = resourceManager.LoadAssetSync<TMP_FontAsset>(location);
+                    ResHandle handle = ResourceManager.Instance.LoadAssetSync<TMP_FontAsset>(location);
                     if (!handle.IsValid || handle.Asset is not TMP_FontAsset loadedFont)
                     {
                         GameLogger.LogError($"[L10n] Failed to load font. Language={language}, Location={location}");
@@ -58,10 +58,10 @@ namespace Game.Core.Internal
 
         public void Release()
         {
-            if (ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance != null)
             {
                 for (int i = 0; i < _handles.Count; i++)
-                    resourceManager.Release(_handles[i]);
+                    ResourceManager.Instance.Release(_handles[i]);
             }
 
             _handles.Clear();

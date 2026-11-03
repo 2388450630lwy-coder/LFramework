@@ -9,22 +9,7 @@ namespace Game.Core
 
         protected GameCenter Center => Context?.Center;
 
-        public static TSelf Instance
-        {
-            get
-            {
-                if (_instance == null)
-                    GameLogger.LogError($"{typeof(TSelf).Name}.Instance is null. Access before Init or after Release.");
-
-                return _instance;
-            }
-        }
-
-        public static bool TryGetInstance(out TSelf instance)
-        {
-            instance = _instance;
-            return instance != null;
-        }
+        public static TSelf Instance => _instance;
 
         internal void RegisterInstance()
         {

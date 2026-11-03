@@ -84,12 +84,11 @@ namespace Game.Core.Internal
 
         private static IReadOnlyList<QualityGpuProfileRule> GetActiveRules()
         {
-            if (ConfigDataManager.TryGetInstance(out ConfigDataManager configManager)
-                && configManager.IsLoaded
-                && configManager.TbGpuProfile != null
-                && configManager.TbGpuProfile.DataList.Count > 0)
+            if (ConfigDataManager.Instance != null && ConfigDataManager.Instance.IsLoaded
+                && ConfigDataManager.Instance.TbGpuProfile != null
+                && ConfigDataManager.Instance.TbGpuProfile.DataList.Count > 0)
             {
-                return BuildRulesFromConfig(configManager.TbGpuProfile.DataList);
+                return BuildRulesFromConfig(ConfigDataManager.Instance.TbGpuProfile.DataList);
             }
 
             return FallbackRules;

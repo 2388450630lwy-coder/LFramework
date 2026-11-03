@@ -29,7 +29,7 @@ namespace Game.Editor
 
         protected override void DrawToolbar()
         {
-            if (!TryGetEventManager(out EventManager eventManager))
+            if (!Application.isPlaying || EventManager.Instance == null)
             {
                 EditorToolbar.Draw(() =>
                     {
@@ -46,8 +46,8 @@ namespace Game.Editor
                 },
                 () =>
                 {
-                    GUILayout.Label($"订阅数: {eventManager.GetSubscriptionSnapshot().Count}", EditorStyles.miniLabel);
-                    GUILayout.Label($"广播数: {eventManager.GetBroadcastHistory().Count}", EditorStyles.miniLabel);
+                    GUILayout.Label($"订阅数: {EventManager.Instance.GetSubscriptionSnapshot().Count}", EditorStyles.miniLabel);
+                    GUILayout.Label($"广播数: {EventManager.Instance.GetBroadcastHistory().Count}", EditorStyles.miniLabel);
                 });
         }
 
@@ -60,7 +60,7 @@ namespace Game.Editor
                 return;
             }
 
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
+            if (EventManager.Instance == null)
             {
                 _status = "EventManager 未初始化";
                 EditorGUILayout.HelpBox("EventManager 尚未初始化。", MessageType.Warning);
@@ -68,9 +68,9 @@ namespace Game.Editor
             }
 
             _status = "就绪";
-            DrawSubscriptions(eventManager);
+            DrawSubscriptions();
             EditorGUILayout.Space(SectionSpacing);
-            DrawBroadcastHistory(eventManager);
+            DrawBroadcastHistory();
         }
 
         protected override void DrawStatusBar()
@@ -78,7 +78,7 @@ namespace Game.Editor
             EditorStatusBar.Draw(_status);
         }
 
-        private void DrawSubscriptions(EventManager eventManager)
+        private void DrawSubscriptions()
         {
             _showSubscriptions = EditorGUILayout.Foldout(_showSubscriptions, "订阅列表", true);
             if (!_showSubscriptions)
@@ -88,7 +88,7 @@ namespace Game.Editor
             {
                 _subscriptionScroll = EditorGUILayout.BeginScrollView(_subscriptionScroll,
                     GUILayout.Height(ListHeight));
-                var subscriptions = eventManager.GetSubscriptionSnapshot();
+                var subscriptions = EventManager.Instance.GetSubscriptionSnapshot();
                 if (subscriptions.Count == 0)
                 {
                     EditorGUILayout.HelpBox("当前无订阅。", MessageType.Info);
@@ -108,7 +108,7 @@ namespace Game.Editor
             }
         }
 
-        private void DrawBroadcastHistory(EventManager eventManager)
+        private void DrawBroadcastHistory()
         {
             _showBroadcastHistory = EditorGUILayout.Foldout(_showBroadcastHistory, "广播历史", true);
             if (!_showBroadcastHistory)
@@ -117,7 +117,7 @@ namespace Game.Editor
             using (EditorPane.BeginBox(expandHeight: false))
             {
                 _broadcastScroll = EditorGUILayout.BeginScrollView(_broadcastScroll, GUILayout.Height(ListHeight));
-                var history = eventManager.GetBroadcastHistory();
+                var history = EventManager.Instance.GetBroadcastHistory();
                 if (history.Count == 0)
                 {
                     EditorGUILayout.HelpBox("暂无广播记录。", MessageType.Info);
@@ -133,15 +133,6 @@ namespace Game.Editor
 
                 EditorGUILayout.EndScrollView();
             }
-        }
-
-        private static bool TryGetEventManager(out EventManager eventManager)
-        {
-            eventManager = null;
-            if (!Application.isPlaying)
-                return false;
-
-            return EventManager.TryGetInstance(out eventManager);
         }
 
         private void Update()

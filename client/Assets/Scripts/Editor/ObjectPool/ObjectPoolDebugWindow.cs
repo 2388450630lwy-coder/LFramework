@@ -29,7 +29,7 @@ namespace Game.Editor
 
         protected override void DrawToolbar()
         {
-            if (!TryGetObjectPoolManager(out ObjectPoolManager objectPoolManager))
+            if (!Application.isPlaying || ObjectPoolManager.Instance == null)
             {
                 EditorToolbar.Draw(() =>
                     {
@@ -46,8 +46,8 @@ namespace Game.Editor
                 },
                 () =>
                 {
-                    GUILayout.Label($"池数量: {objectPoolManager.PoolCount}", EditorStyles.miniLabel);
-                    GUILayout.Label($"操作记录: {objectPoolManager.GetOperationHistory().Count}", EditorStyles.miniLabel);
+                    GUILayout.Label($"池数量: {ObjectPoolManager.Instance.PoolCount}", EditorStyles.miniLabel);
+                    GUILayout.Label($"操作记录: {ObjectPoolManager.Instance.GetOperationHistory().Count}", EditorStyles.miniLabel);
                 });
         }
 
@@ -60,7 +60,7 @@ namespace Game.Editor
                 return;
             }
 
-            if (!ObjectPoolManager.TryGetInstance(out ObjectPoolManager objectPoolManager))
+            if (ObjectPoolManager.Instance == null)
             {
                 _status = "ObjectPoolManager 未初始化";
                 EditorGUILayout.HelpBox("ObjectPoolManager 尚未初始化。", MessageType.Warning);
@@ -68,9 +68,9 @@ namespace Game.Editor
             }
 
             _status = "就绪";
-            DrawPools(objectPoolManager);
+            DrawPools();
             EditorGUILayout.Space(SectionSpacing);
-            DrawOperationHistory(objectPoolManager);
+            DrawOperationHistory();
         }
 
         protected override void DrawStatusBar()
@@ -78,7 +78,7 @@ namespace Game.Editor
             EditorStatusBar.Draw(_status);
         }
 
-        private void DrawPools(ObjectPoolManager objectPoolManager)
+        private void DrawPools()
         {
             _showPools = EditorGUILayout.Foldout(_showPools, "对象池列表", true);
             if (!_showPools)
@@ -87,11 +87,9 @@ namespace Game.Editor
             using (EditorPane.BeginBox(expandHeight: false))
             {
                 _poolScroll = EditorGUILayout.BeginScrollView(_poolScroll, GUILayout.Height(ListHeight));
-                var pools = objectPoolManager.GetPoolSnapshot();
-                if (pools.Count == 0)
-                {
+                var pools = ObjectPoolManager.Instance.GetPoolSnapshot();
+                if (pools == null || pools.Count == 0)
                     EditorGUILayout.HelpBox("当前无对象池。", MessageType.Info);
-                }
                 else
                 {
                     for (int i = 0; i < pools.Count; i++)
@@ -105,7 +103,7 @@ namespace Game.Editor
             }
         }
 
-        private void DrawOperationHistory(ObjectPoolManager objectPoolManager)
+        private void DrawOperationHistory()
         {
             _showOperationHistory = EditorGUILayout.Foldout(_showOperationHistory, "操作历史", true);
             if (!_showOperationHistory)
@@ -114,11 +112,9 @@ namespace Game.Editor
             using (EditorPane.BeginBox(expandHeight: false))
             {
                 _operationScroll = EditorGUILayout.BeginScrollView(_operationScroll, GUILayout.Height(ListHeight));
-                var history = objectPoolManager.GetOperationHistory();
-                if (history.Count == 0)
-                {
+                var history = ObjectPoolManager.Instance.GetOperationHistory();
+                if (history == null || history.Count == 0)
                     EditorGUILayout.HelpBox("暂无 Get / Release 记录。", MessageType.Info);
-                }
                 else
                 {
                     for (int i = history.Count - 1; i >= 0; i--)
@@ -130,15 +126,6 @@ namespace Game.Editor
 
                 EditorGUILayout.EndScrollView();
             }
-        }
-
-        private static bool TryGetObjectPoolManager(out ObjectPoolManager objectPoolManager)
-        {
-            objectPoolManager = null;
-            if (!Application.isPlaying)
-                return false;
-
-            return ObjectPoolManager.TryGetInstance(out objectPoolManager);
         }
 
         private void Update()

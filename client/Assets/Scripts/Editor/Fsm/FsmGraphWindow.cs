@@ -1000,7 +1000,7 @@ namespace Game.Editor
         private void RefreshPlaySnapshots()
         {
             RefreshPlayBarVisibility();
-            if (!Application.isPlaying || !FsmManager.TryGetInstance(out FsmManager manager))
+            if (!Application.isPlaying || FsmManager.Instance == null)
             {
                 _playSnapshots = new List<FsmRuntimeSnapshot>();
                 _playFsmChoices.Clear();
@@ -1009,7 +1009,7 @@ namespace Game.Editor
                 return;
             }
 
-            _playSnapshots = manager.GetFsmSnapshots().ToList();
+            _playSnapshots = FsmManager.Instance.GetFsmSnapshots().ToList();
             _playFsmChoices.Clear();
             _playFsmChoices.Add(NoneChoice);
             for (int i = 0; i < _playSnapshots.Count; i++)

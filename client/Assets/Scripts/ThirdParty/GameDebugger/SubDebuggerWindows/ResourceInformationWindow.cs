@@ -9,7 +9,7 @@ namespace Debugger
         {
             GUILayout.Label("<b>Resource Information</b>");
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 GUILayout.BeginVertical("box");
                 DrawItem("Status", "ResourceManager is not initialized.");
@@ -17,7 +17,7 @@ namespace Debugger
                 return;
             }
 
-            var snapshot = resourceManager.GetLoadedSnapshot();
+            var snapshot = ResourceManager.Instance.GetLoadedSnapshot();
             GUILayout.BeginVertical("box");
             DrawItem("Loaded Count", snapshot.Count.ToString());
             GUILayout.EndVertical();

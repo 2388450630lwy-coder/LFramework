@@ -4,6 +4,8 @@ This is a Unity 6 (6000.4.2f1) C# project migrated from Unity 2022.3. Preserve u
 
 ## Required project skills
 
+- Before writing, modifying, refactoring, or reviewing any code, read and apply `.agents/skills/minimal-code-changes/SKILL.md` alongside all other applicable project instructions.
+
 - Before creating, modifying, refactoring, or reviewing any `.cs` file, read and apply `.agents/skills/csharp-code-style/SKILL.md`.
 - Before changing Unity editor UI under `Assets/Scripts/Editor`, also read and apply `.agents/skills/unity-editor-layout/SKILL.md`.
 - For development logs or module documentation under `DevRecord`, use `.agents/skills/dev-record/SKILL.md`.

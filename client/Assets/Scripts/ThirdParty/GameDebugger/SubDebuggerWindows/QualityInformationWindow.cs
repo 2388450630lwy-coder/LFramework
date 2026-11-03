@@ -11,28 +11,34 @@ namespace Debugger
 
         protected override void OnDrawScrollableWindow()
         {
-            if (!QualityManager.TryGetInstance(out QualityManager qualityManager))
+            if (QualityManager.Instance == null)
             {
                 DrawFallbackQualitySettings();
                 return;
             }
 
-            DrawQualityManagerPanel(qualityManager);
+            DrawQualityManagerPanel();
             DrawEngineQualitySummary();
         }
 
-        private void DrawQualityManagerPanel(QualityManager qualityManager)
+        private void DrawQualityManagerPanel()
         {
-            QualityTierInfo info = qualityManager.GetCurrentTierInfo();
-            QualityTier recommendedTier = qualityManager.DetectRecommendedTier();
+            if (QualityManager.Instance == null)
+            {
+                DrawFallbackQualitySettings();
+                return;
+            }
+
+            QualityTierInfo info = QualityManager.Instance.GetCurrentTierInfo();
+            QualityTier recommendedTier = QualityManager.Instance.DetectRecommendedTier();
 
             GUILayout.Label("<b>QualityManager</b>");
             GUILayout.BeginVertical("box");
             {
                 DrawItem("Current Tier", $"{info.TierName} ({(int)info.Tier})");
                 DrawItem("Auto Quality", info.IsAutoQuality ? "On" : "Off");
-                DrawItem("Config Ready", qualityManager.IsConfigReady ? "Yes" : "No");
-                DrawItem("Recommended Tier", qualityManager.GetTierDisplayName(recommendedTier));
+                DrawItem("Config Ready", QualityManager.Instance.IsConfigReady ? "Yes" : "No");
+                DrawItem("Recommended Tier", QualityManager.Instance.GetTierDisplayName(recommendedTier));
                 DrawItem("Target FPS", info.TargetFrameRate.ToString());
                 DrawItem("GPU Device", info.GpuDeviceName);
                 DrawItem("Matched GPU Profile", info.MatchedGpuProfileId >= 0 ? info.MatchedGpuProfileId.ToString() : "None");
@@ -49,20 +55,20 @@ namespace Debugger
             {
                 bool isAutoQuality = GUILayout.Toggle(info.IsAutoQuality, "Auto Quality");
                 if (isAutoQuality != info.IsAutoQuality)
-                    qualityManager.SetAutoQuality(isAutoQuality, _applyExpensiveChanges);
+                    QualityManager.Instance.SetAutoQuality(isAutoQuality, _applyExpensiveChanges);
 
                 _applyExpensiveChanges = GUILayout.Toggle(_applyExpensiveChanges, "Apply expensive changes on quality level change.");
 
                 if (GUILayout.Button("Apply Recommended Tier"))
-                    qualityManager.ApplyAutoQuality(_applyExpensiveChanges);
+                    QualityManager.Instance.ApplyAutoQuality(_applyExpensiveChanges);
 
-                DrawTierSelectionGrid(qualityManager, info.Tier, _applyExpensiveChanges);
-                DrawTargetFpsButtons(qualityManager, info.TargetFrameRate);
+                DrawTierSelectionGrid(info.Tier, _applyExpensiveChanges);
+                DrawTargetFpsButtons(info.TargetFrameRate);
             }
             GUILayout.EndVertical();
         }
 
-        private static void DrawTierSelectionGrid(QualityManager qualityManager, QualityTier currentTier, bool applyExpensiveChanges)
+        private static void DrawTierSelectionGrid(QualityTier currentTier, bool applyExpensiveChanges)
         {
             if (QualitySettings.names == null || QualitySettings.names.Length == 0)
                 return;
@@ -73,10 +79,10 @@ namespace Debugger
             if (newIndex == currentIndex)
                 return;
 
-            qualityManager.SetQuality((QualityTier)newIndex, applyExpensiveChanges);
+            QualityManager.Instance.SetQuality((QualityTier)newIndex, applyExpensiveChanges);
         }
 
-        private static void DrawTargetFpsButtons(QualityManager qualityManager, int currentTargetFps)
+        private static void DrawTargetFpsButtons(int currentTargetFps)
         {
             GUILayout.Label("Target FPS");
             GUILayout.BeginHorizontal();
@@ -85,7 +91,7 @@ namespace Debugger
                 int fps = TargetFpsOptions[i];
                 bool isSelected = currentTargetFps == fps;
                 if (GUILayout.Toggle(isSelected, fps.ToString(), "Button") && !isSelected)
-                    qualityManager.SetTargetFrameRate(fps);
+                    QualityManager.Instance.SetTargetFrameRate(fps);
             }
             GUILayout.EndHorizontal();
         }

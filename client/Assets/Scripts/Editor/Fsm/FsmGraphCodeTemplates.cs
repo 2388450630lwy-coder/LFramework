@@ -236,7 +236,7 @@ namespace Game.Editor
             sb.AppendLine("    {");
             sb.AppendLine($"        public static IFsm<{ownerType}> Create(string name, {ownerType} owner)");
             sb.AppendLine("        {");
-            sb.AppendLine("            if (!FsmManager.TryGetInstance(out FsmManager manager))");
+            sb.AppendLine("            if (FsmManager.Instance == null)");
             sb.AppendLine("            {");
             sb.AppendLine(
                 $"                GameLogger.LogError(\"{factoryClassName}.Create failed, FsmManager not ready.\");");
@@ -306,7 +306,7 @@ namespace Game.Editor
                     rootVars.Add(ToParamName(siblingClass));
             }
 
-            sb.AppendLine($"            IFsm<{ownerType}> fsm = manager.CreateFsm(name, owner, {string.Join(", ", rootVars)});");
+            sb.AppendLine($"            IFsm<{ownerType}> fsm = FsmManager.Instance.CreateFsm(name, owner, {string.Join(", ", rootVars)});");
             sb.AppendLine("            if (fsm == null)");
             sb.AppendLine("                return null;");
             sb.AppendLine();

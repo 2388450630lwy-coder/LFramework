@@ -1,0 +1,15 @@
+{
+    "Passed": true,
+    "Assertions": 70,
+    "Failure": "",
+    "Checks": [
+        "Registration, dependency lookup, duplicate rejection and partial cleanup",
+        "Ctrl reuse, scoped resources, update transitions and fault cleanup",
+        "Login success, rejection, event ordering and duplicate request guard",
+        "Network exception translation",
+        "Cancellation with discarded late success",
+        "Cancellation with observed late failure",
+        "Application teardown during pending login",
+        "Manager initialization failure cleans partial objects"
+    ]
+}

@@ -156,7 +156,7 @@ namespace Game.Core.Internal
             if (locations == null || locations.Count == 0)
                 return true;
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 _host.BroadcastLoadFailed(sceneLocation, "ResourceManager is not available for scene preload.");
                 return false;
@@ -174,7 +174,7 @@ namespace Game.Core.Internal
 
             try
             {
-                await resourceManager.PreloadAsync(locations, ResourceManager.DefaultPackageName, cancellationToken);
+                await ResourceManager.Instance.PreloadAsync(locations, ResourceManager.DefaultPackageName, cancellationToken);
             }
             catch (OperationCanceledException)
             {

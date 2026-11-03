@@ -137,8 +137,7 @@ namespace Game.Core.Internal
                 return;
             }
 
-            if (ResourceManager.TryGetInstance(out ResourceManager resourceManager))
-                resourceManager.Release(_prefabHandle);
+            ResourceManager.Instance?.Release(_prefabHandle);
 
             _prefabHandle = null;
             _prefab = null;

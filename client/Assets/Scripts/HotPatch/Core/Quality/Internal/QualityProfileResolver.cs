@@ -6,10 +6,10 @@ namespace Game.Core.Internal
     {
         public static QualityTierProfile Resolve(QualityTier tier)
         {
-            if (ConfigDataManager.TryGetInstance(out ConfigDataManager configManager)
-                && configManager.IsLoaded && configManager.TbQualityTier != null)
+            if (ConfigDataManager.Instance != null
+                && ConfigDataManager.Instance.IsLoaded && ConfigDataManager.Instance.TbQualityTier != null)
             {
-                QualityTierConfig config = configManager.TbQualityTier.GetOrDefault((int)tier);
+                QualityTierConfig config = ConfigDataManager.Instance.TbQualityTier.GetOrDefault((int)tier);
                 if (config != null)
                     return ToProfile(tier, config);
             }

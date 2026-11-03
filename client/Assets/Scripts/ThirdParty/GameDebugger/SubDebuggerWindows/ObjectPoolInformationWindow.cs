@@ -9,7 +9,7 @@ namespace Debugger
         {
             GUILayout.Label("<b>Object Pool Information</b>");
 
-            if (!ObjectPoolManager.TryGetInstance(out ObjectPoolManager objectPoolManager))
+            if (ObjectPoolManager.Instance == null)
             {
                 GUILayout.BeginVertical("box");
                 DrawItem("Status", "ObjectPoolManager is not initialized.");
@@ -17,27 +17,27 @@ namespace Debugger
                 return;
             }
 
-            var pools = objectPoolManager.GetPoolSnapshot();
+            var pools = ObjectPoolManager.Instance?.GetPoolSnapshot();
             GUILayout.BeginVertical("box");
-            DrawItem("Object Pool Count", pools.Count.ToString());
+            DrawItem("Object Pool Count", pools?.Count.ToString() ?? "0");
             GUILayout.EndVertical();
 
-            for (int i = 0; i < pools.Count; i++)
+            for (int i = 0; i < pools?.Count; i++)
                 DrawObjectPool(pools[i]);
         }
 
         private static void DrawObjectPool(ObjectPoolStats stats)
         {
-            GUILayout.Label(string.Format("<b>Object Pool: {0}</b>", stats.Name));
+            GUILayout.Label(string.Format("<b>Object Pool: {0}</b>", stats?.Name));
             GUILayout.BeginVertical("box");
             {
-                DrawItem("Name", stats.Name);
-                DrawItem("Type", stats.ObjectTypeName);
-                DrawItem("Capacity", stats.Capacity.ToString());
-                DrawItem("Unused Count", stats.UnusedCount.ToString());
-                DrawItem("In Use Count", stats.InUseCount.ToString());
-                DrawItem("Total Get Count", stats.TotalGetCount.ToString());
-                DrawItem("Total Release Count", stats.TotalReleaseCount.ToString());
+                DrawItem("Name", stats?.Name);
+                DrawItem("Type", stats?.ObjectTypeName);
+                DrawItem("Capacity", stats?.Capacity.ToString());
+                DrawItem("Unused Count", stats?.UnusedCount.ToString());
+                DrawItem("In Use Count", stats?.InUseCount.ToString());
+                DrawItem("Total Get Count", stats?.TotalGetCount.ToString());
+                DrawItem("Total Release Count", stats?.TotalReleaseCount.ToString());
             }
             GUILayout.EndVertical();
         }

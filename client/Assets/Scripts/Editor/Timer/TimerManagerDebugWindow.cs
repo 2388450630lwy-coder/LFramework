@@ -26,7 +26,7 @@ namespace Game.Editor
 
         protected override void DrawToolbar()
         {
-            if (!TryGetTimerManager(out TimerManager timerManager))
+            if (!Application.isPlaying || TimerManager.Instance == null)
             {
                 EditorToolbar.Draw(() =>
                     {
@@ -43,7 +43,7 @@ namespace Game.Editor
                 },
                 () =>
                 {
-                    GUILayout.Label($"活跃定时器: {timerManager.ActiveTimerCount}", EditorStyles.miniLabel);
+                    GUILayout.Label($"活跃定时器: {TimerManager.Instance.ActiveTimerCount}", EditorStyles.miniLabel);
                 });
         }
 
@@ -56,7 +56,7 @@ namespace Game.Editor
                 return;
             }
 
-            if (!TimerManager.TryGetInstance(out TimerManager timerManager))
+            if (TimerManager.Instance == null)
             {
                 _status = "TimerManager 未初始化";
                 EditorGUILayout.HelpBox("TimerManager 尚未初始化。", MessageType.Warning);
@@ -64,7 +64,7 @@ namespace Game.Editor
             }
 
             _status = "就绪";
-            DrawActiveTimers(timerManager);
+            DrawActiveTimers();
         }
 
         protected override void DrawStatusBar()
@@ -72,7 +72,7 @@ namespace Game.Editor
             EditorStatusBar.Draw(_status);
         }
 
-        private void DrawActiveTimers(TimerManager timerManager)
+        private void DrawActiveTimers()
         {
             _showActiveTimers = EditorGUILayout.Foldout(_showActiveTimers, "活跃定时器", true);
             if (!_showActiveTimers)
@@ -81,7 +81,7 @@ namespace Game.Editor
             using (EditorPane.BeginBox(expandHeight: false))
             {
                 _timerScroll = EditorGUILayout.BeginScrollView(_timerScroll, GUILayout.Height(ListHeight));
-                var timers = timerManager.GetTimerSnapshot();
+                var timers = TimerManager.Instance.GetTimerSnapshot();
                 if (timers.Count == 0)
                 {
                     EditorGUILayout.HelpBox("当前无活跃定时器。", MessageType.Info);
@@ -113,15 +113,6 @@ namespace Game.Editor
         private static string FormatLoopCount(int remainingLoops)
         {
             return remainingLoops < 0 ? "∞" : remainingLoops.ToString();
-        }
-
-        private static bool TryGetTimerManager(out TimerManager timerManager)
-        {
-            timerManager = null;
-            if (!Application.isPlaying)
-                return false;
-
-            return TimerManager.TryGetInstance(out timerManager);
         }
 
         private void Update()

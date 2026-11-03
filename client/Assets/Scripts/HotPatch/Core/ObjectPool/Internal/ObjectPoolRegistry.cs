@@ -99,18 +99,18 @@ namespace Game.Core.Internal
                 return false;
             }
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 GameLogger.LogError("ObjectPoolManager.GetGameObject failed, ResourceManager is not initialized.");
                 return false;
             }
 
-            ResHandle prefabHandle = resourceManager.LoadAssetSync<GameObject>(location, packageName);
+            ResHandle prefabHandle = ResourceManager.Instance.LoadAssetSync<GameObject>(location, packageName);
             if (!prefabHandle.IsValid || prefabHandle.Asset is not GameObject prefab)
             {
                 GameLogger.LogError($"ObjectPoolManager.GetGameObject failed, prefab load failed. Pool={name}, Location={location}, Package={packageName}");
                 if (prefabHandle.IsValid)
-                    resourceManager.Release(prefabHandle);
+                    ResourceManager.Instance.Release(prefabHandle);
 
                 return false;
             }

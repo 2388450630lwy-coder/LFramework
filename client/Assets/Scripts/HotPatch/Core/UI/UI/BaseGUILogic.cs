@@ -22,8 +22,7 @@ namespace Game.Core.UI.View
 
         public bool HasEventListener<TEvent>()
         {
-            return EventManager.TryGetInstance(out EventManager eventManager)
-                && eventManager.HasEventListener<TEvent>(this);
+            return EventManager.Instance?.HasEventListener<TEvent>(this) ?? false;
         }
 
         public void RegisterEvent<TEvent>(Action<TEvent> handler)
@@ -31,8 +30,7 @@ namespace Game.Core.UI.View
             if (handler == null)
                 return;
 
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.RegisterEvent(this, handler);
+            EventManager.Instance?.RegisterEvent(this, handler);
         }
 
         public void UnregisterEvent<TEvent>(Action<TEvent> handler)
@@ -40,20 +38,17 @@ namespace Game.Core.UI.View
             if (handler == null)
                 return;
 
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(handler);
+            EventManager.Instance?.UnregisterEvent(handler);
         }
 
         public void UnregisterAllEvents()
         {
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(this);
+            EventManager.Instance?.UnregisterEvent(this);
         }
 
         public void BroadcastEvent<TEvent>(TEvent eventData)
         {
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.BroadcastEvent(eventData);
+            EventManager.Instance?.BroadcastEvent(eventData);
         }
 
         public void SetGUI(Transform guiTransform)

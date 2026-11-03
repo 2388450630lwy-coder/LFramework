@@ -39,8 +39,7 @@ namespace Game.Core.UI.Atlas
 
         public void DoLoad(string atlasName, string spriteName, Action<bool> callBack)
         {
-            string location = SpriteAtlasUtils.AtlasRootPath + atlasName;
-            UIAssetLoader.LoadAtlas(location, (atlas, handle) =>
+            UIAssetLoader.LoadAtlas(atlasName, (atlas, handle) =>
             {
                 if (atlas == null || handle == null)
                 {

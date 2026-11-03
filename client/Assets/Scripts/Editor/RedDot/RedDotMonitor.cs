@@ -32,7 +32,6 @@ namespace Game.Editor
         private TreeNode _treeRoot;
         private int _totalNodeCount;
         private int _activeNodeCount;
-        private RedDotManager _manager;
 
         private RedDotPathDefinition _pathDefinition;
         private Dictionary<long, string> _hashToDisplayName = new Dictionary<long, string>();
@@ -73,7 +72,7 @@ namespace Game.Editor
         private void OnGUI()
         {
             if (!Application.isPlaying) { DrawIdleMessage(); return; }
-            if (!RedDotManager.TryGetInstance(out _manager))
+            if (RedDotManager.Instance == null)
             {
                 EditorGUILayout.HelpBox("RedDotManager 未初始化。", MessageType.Warning);
                 return;
@@ -306,7 +305,7 @@ namespace Game.Editor
 
         private void BuildTree()
         {
-            RedDotTrie trie = _manager.Trie;
+            RedDotTrie trie = RedDotManager.Instance.Trie;
             RedDotDataStore dataStore = GetDataStore();
             if (dataStore == null) return;
 
@@ -363,7 +362,7 @@ namespace Game.Editor
         {
             System.Reflection.FieldInfo field = typeof(RedDotManager).GetField("_data",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            return field?.GetValue(_manager) as RedDotDataStore;
+            return field?.GetValue(RedDotManager.Instance) as RedDotDataStore;
         }
 
         private static int CalculateDepth(RedDotTrie trie, int nodeIndex)

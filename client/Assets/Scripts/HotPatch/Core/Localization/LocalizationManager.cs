@@ -27,10 +27,7 @@ namespace Game.Core
         {
             _languageStore.Load();
 
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
-
-            eventManager.RegisterEvent<LanguageChangedEvent>(this, OnLanguageChanged);
+            EventManager.Instance?.RegisterEvent<LanguageChangedEvent>(this, OnLanguageChanged);
         }
 
         protected override void OnUpdate()
@@ -39,8 +36,7 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(this);
+            EventManager.Instance?.UnregisterEvent(this);
 
             _localizeTexts.Clear();
             _fontCache.Release();
@@ -48,7 +44,7 @@ namespace Game.Core
 
         public void Load(Action onComplete)
         {
-            if (!ConfigDataManager.TryGetInstance(out ConfigDataManager configManager) || !configManager.IsLoaded)
+            if (ConfigDataManager.Instance == null || !ConfigDataManager.Instance.IsLoaded)
             {
                 GameLogger.LogError("LocalizationManager.Load failed, ConfigDataManager is not loaded.");
                 onComplete?.Invoke();
@@ -152,11 +148,8 @@ namespace Game.Core
             GameLanguage previous = _languageStore.CurrentLanguage;
             _languageStore.Save(language);
 
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
-
-            eventManager.BroadcastEvent(new LanguageChangedEvent(previous, language));
-            eventManager.BroadcastEvent(GameEventId.LanguageChanged);
+            EventManager.Instance.BroadcastEvent(new LanguageChangedEvent(previous, language));
+            EventManager.Instance.BroadcastEvent(GameEventId.LanguageChanged);
         }
 
         public void SetLanguage(string languageCode)
@@ -216,10 +209,10 @@ namespace Game.Core
         private bool TryGetTable(out TbLocalization table)
         {
             table = null;
-            if (!ConfigDataManager.TryGetInstance(out ConfigDataManager configDataManager) || !configDataManager.IsLoaded)
+            if (ConfigDataManager.Instance == null || !ConfigDataManager.Instance.IsLoaded)
                 return false;
 
-            table = configDataManager.TbLocalization;
+            table = ConfigDataManager.Instance.TbLocalization;
             return table != null;
         }
 

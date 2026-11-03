@@ -11,9 +11,9 @@ namespace Game.Core.UI.Module
         public static UIModulePoolItem Get(string moduleName, Action<UIModulePoolItem> onReached, float delaySeconds)
         {
             var item = new UIModulePoolItem { ModuleName = moduleName };
-            if (TimerManager.TryGetInstance(out TimerManager timerManager))
+            if (ResourceManager.Instance != null)
             {
-                timerManager.AddDelay(delaySeconds, () => onReached?.Invoke(item), item);
+                TimerManager.Instance.AddDelay(delaySeconds, () => onReached?.Invoke(item), item);
             }
             else
             {
@@ -29,8 +29,7 @@ namespace Game.Core.UI.Module
             if (item == null)
                 return;
 
-            if (TimerManager.TryGetInstance(out TimerManager timerManager))
-                timerManager.RemoveByOwner(item);
+            TimerManager.Instance?.RemoveByOwner(item);
         }
     }
 }

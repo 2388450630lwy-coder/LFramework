@@ -15,7 +15,7 @@ namespace Game.Core
                 return null;
             }
 
-            if (!FsmManager.TryGetInstance(out FsmManager manager))
+            if (FsmManager.Instance == null)
             {
                 GameLogger.LogError("FsmGraphBuilder.CreateFsm failed, FsmManager not ready.");
                 return null;
@@ -45,7 +45,7 @@ namespace Game.Core
             var rootStates = new List<FsmState<TOwner>> { rootState };
             CollectSiblingRootStates(asset, rootState, createdStates, rootStates);
 
-            IFsm<TOwner> fsm = manager.CreateFsm(name, owner, rootStates.ToArray());
+            IFsm<TOwner> fsm = FsmManager.Instance.CreateFsm(name, owner, rootStates.ToArray());
             if (fsm == null)
                 return null;
 

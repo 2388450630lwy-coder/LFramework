@@ -15,11 +15,11 @@ namespace Game.Core.UI.Module
             if (_frameworkHandlersRegistered)
                 return;
 
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
+            if (EventManager.Instance == null)
                 return;
 
-            eventManager.RegisterEvent<UIModuleHideEvent>(FrameworkEventOwner, OnUIModuleHideRouted);
-            eventManager.RegisterEvent<UIModuleDestroyEvent>(FrameworkEventOwner, OnUIModuleDestroyRouted);
+            EventManager.Instance.RegisterEvent<UIModuleHideEvent>(FrameworkEventOwner, OnUIModuleHideRouted);
+            EventManager.Instance.RegisterEvent<UIModuleDestroyEvent>(FrameworkEventOwner, OnUIModuleDestroyRouted);
             _frameworkHandlersRegistered = true;
         }
 
@@ -28,8 +28,7 @@ namespace Game.Core.UI.Module
             if (!_frameworkHandlersRegistered)
                 return;
 
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(FrameworkEventOwner);
+            EventManager.Instance?.UnregisterEvent(FrameworkEventOwner);
 
             _frameworkHandlersRegistered = false;
         }

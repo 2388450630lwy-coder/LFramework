@@ -79,13 +79,9 @@ namespace Game.Core
 
         private void BroadcastConfigLoadedEvent()
         {
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
 
-            eventManager.BroadcastEvent(new ConfigLoadedEvent(_tables.TbItem.DataList.Count,
-                _tables.TbReward.DataList.Count));
-
-            eventManager.BroadcastEvent(GameEventId.ConfigLoadComplete);
+            EventManager.Instance.BroadcastEvent(new ConfigLoadedEvent(_tables.TbItem.DataList.Count, _tables.TbReward.DataList.Count));
+            EventManager.Instance.BroadcastEvent(GameEventId.ConfigLoadComplete);
         }
     }
 }

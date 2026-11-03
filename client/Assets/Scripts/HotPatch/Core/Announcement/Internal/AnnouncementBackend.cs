@@ -42,7 +42,7 @@ namespace Game.Core.Internal
 
         public async UniTask<byte[]> DownloadBytesAsync(string url, CancellationToken cancellationToken)
         {
-            if (!HttpManager.TryGetInstance(out HttpManager httpManager))
+            if (HttpManager.Instance == null)
             {
                 GameLogger.LogError("AnnouncementBackend.DownloadBytesAsync failed, HttpManager unavailable.", Game.Logger.Channel.NetWork);
                 return null;
@@ -61,7 +61,7 @@ namespace Game.Core.Internal
                     await UniTask.Delay(delayMs, cancellationToken: cancellationToken);
                 }
 
-                HttpResponse response = await httpManager.GetAsync(url, config, cancellationToken);
+                HttpResponse response = await HttpManager.Instance.GetAsync(url, config, cancellationToken);
                 if (response.IsSuccess && response.RawData != null && response.RawData.Length > 0)
                     return response.RawData;
 

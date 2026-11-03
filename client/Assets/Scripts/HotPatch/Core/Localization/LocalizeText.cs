@@ -29,16 +29,14 @@ namespace Game.Core
 
         private void OnEnable()
         {
-            if (LocalizationManager.TryGetInstance(out LocalizationManager manager))
-                manager.RegisterLocalizeText(this);
+            LocalizationManager.Instance?.RegisterLocalizeText(this);
 
             Refresh();
         }
 
         private void OnDisable()
         {
-            if (LocalizationManager.TryGetInstance(out LocalizationManager manager))
-                manager.UnregisterLocalizeText(this);
+            LocalizationManager.Instance?.UnregisterLocalizeText(this);
         }
 
         public void SetId(int id, bool refresh = true)
@@ -56,16 +54,13 @@ namespace Game.Core
                 return;
             }
 
-            if (!LocalizationManager.TryGetInstance(out LocalizationManager manager))
-                return;
-
             if (_applyLanguageFont)
-                manager.ApplyLanguageFont(_tmpText);
+                LocalizationManager.Instance.ApplyLanguageFont(_tmpText);
 
             if (_id <= 0)
                 return;
 
-            _tmpText.text = manager.Get(_id);
+            _tmpText.text = LocalizationManager.Instance.Get(_id);
         }
 
     }

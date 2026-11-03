@@ -669,15 +669,16 @@ namespace Game.Editor
         {
             var sb = new StringBuilder();
             sb.AppendLine("// AUTO-GENERATED"); sb.AppendLine($"// {DateTime.Now:yyyy-MM-dd HH:mm}"); sb.AppendLine();
+            sb.AppendLine("using Game.Core;"); sb.AppendLine();
             string cn = _def.ClassName;
             if (!string.IsNullOrEmpty(_def.Namespace)) { sb.AppendLine($"namespace {_def.Namespace}"); sb.AppendLine("{"); }
             sb.AppendLine($"    public static class {cn}Registration"); sb.AppendLine("    {");
             sb.AppendLine("        public static void RegisterAll()");
             sb.AppendLine("        {");
-            sb.AppendLine("            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))");
+            sb.AppendLine("            if (RedDotManager.Instance == null)");
             sb.AppendLine("                return;");
             sb.AppendLine("");
-            sb.AppendLine("            RegisterAll(mgr);");
+            sb.AppendLine("            RegisterAll(RedDotManager.Instance);");
             sb.AppendLine("        }");
             sb.AppendLine("        public static void RegisterAll(RedDotManager mgr) { if (mgr == null) return;");
             foreach (var e in _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path))

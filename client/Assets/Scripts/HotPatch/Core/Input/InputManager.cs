@@ -466,18 +466,14 @@ namespace Game.Core
             _previousScheme = _deviceDetector.ActiveScheme;
             _previousGamepadBrand = _deviceDetector.ActiveGamepadBrand;
 
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.BroadcastEvent(eventData);
+            EventManager.Instance?.BroadcastEvent(eventData);
         }
 
         private void BroadcastContextChanged(InputContextId previous, InputContextId current)
         {
             _stateTracker?.ResetAll();
 
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
-
-            eventManager.BroadcastEvent(new InputContextChangedEvent(previous, current));
+            EventManager.Instance?.BroadcastEvent(new InputContextChangedEvent(previous, current));
         }
 
         private void UpdateTextInputBlocker()

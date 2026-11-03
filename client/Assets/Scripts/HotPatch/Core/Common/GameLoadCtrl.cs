@@ -66,26 +66,24 @@ namespace Game.Core
 
         private static void ShowLoadingProgress(float progress, string name)
         {
-            if (!UIManager.TryGetInstance(out UIManager uiManager) || !uiManager.IsReady)
+            if (UIManager.Instance == null || !UIManager.Instance.IsReady)
                 return;
 
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.BroadcastEvent(new GameLoadProgressEvent(progress, name));
+            EventManager.Instance?.BroadcastEvent(new GameLoadProgressEvent(progress, name));
         }
 
         private static void CloseLoading()
         {
-            if (!UIManager.TryGetInstance(out UIManager uiManager) || !uiManager.IsReady)
+            if (UIManager.Instance == null || !UIManager.Instance.IsReady)
                 return;
 
-            if (uiManager.IsShowing(UIModuleName.LOADING_MODULE))
-                uiManager.Close(UIModuleName.LOADING_MODULE);
+            if (UIManager.Instance.IsShowing(UIModuleName.LOADING_MODULE))
+                UIManager.Instance.Close(UIModuleName.LOADING_MODULE);
         }
 
         public void Release()
         {
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(this);
+            EventManager.Instance?.UnregisterEvent(this);
 
             _workQueue?.Release();
             _workQueue = null;

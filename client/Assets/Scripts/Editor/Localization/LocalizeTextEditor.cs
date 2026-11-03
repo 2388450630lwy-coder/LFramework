@@ -69,9 +69,9 @@ namespace Game.Editor.Localization
             if (id <= 0)
                 return;
 
-            if (Application.isPlaying && LocalizationManager.TryGetInstance(out LocalizationManager manager))
+            if (Application.isPlaying && LocalizationManager.Instance != null)
             {
-                EditorGUILayout.LabelField("Preview", manager.Get(id));
+                EditorGUILayout.LabelField("Preview", LocalizationManager.Instance.Get(id));
                 return;
             }
 

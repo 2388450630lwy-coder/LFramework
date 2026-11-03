@@ -51,7 +51,7 @@ namespace Game.Core
 
         public void Load(Action onComplete)
         {
-            if (!ConfigDataManager.TryGetInstance(out ConfigDataManager configManager) || !configManager.IsLoaded)
+            if (!(ConfigDataManager.Instance != null && ConfigDataManager.Instance.IsLoaded))
             {
                 GameLogger.LogError("QualityManager.Load failed, ConfigDataManager is not loaded.");
                 onComplete?.Invoke();
@@ -152,10 +152,10 @@ namespace Game.Core
 
         internal void RefreshFromConfig()
         {
-            if (!ConfigDataManager.TryGetInstance(out ConfigDataManager configManager) || !configManager.IsLoaded)
+            if (ConfigDataManager.Instance == null || !ConfigDataManager.Instance.IsLoaded)
                 return;
 
-            ApplyGlobalConfig(configManager.TbQualityGlobal);
+            ApplyGlobalConfig(ConfigDataManager.Instance.TbQualityGlobal);
             _isConfigReady = true;
 
             if (_isAutoQuality)
@@ -239,16 +239,8 @@ namespace Game.Core
 
         private void BroadcastQualityChanged(QualityTier previousTier)
         {
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
-
-            eventManager.BroadcastEvent(new QualityChangedEvent(
-                previousTier,
-                _currentTier,
-                _targetFrameRate,
-                RenderScale,
-                ShadowDistance,
-                _isAutoQuality));
+            EventManager.Instance?.BroadcastEvent(new QualityChangedEvent(previousTier, _currentTier, _targetFrameRate,
+                RenderScale, ShadowDistance, _isAutoQuality));
         }
 
         private static QualityTier ClampTier(QualityTier tier)

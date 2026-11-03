@@ -57,15 +57,15 @@ namespace Game.Core
         [ContextMenu("Force Refresh")]
         public void ForceRefresh()
         {
-            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))
+            if (RedDotManager.Instance == null)
                 return;
 
             _lastVisible = !_lastVisible;
             _lastCount = -1;
 
-            RedDotState state = _isDynamic
-                ? mgr.GetState(_dynamicParentHash, _dynamicChildId)
-                : mgr.GetState(_redDotPathHash);
+            RedDotState state = _isDynamic ? RedDotManager.Instance.GetState(_dynamicParentHash, _dynamicChildId)
+                : RedDotManager.Instance.GetState(_redDotPathHash);
+
             ApplyState(state);
         }
 
@@ -183,13 +183,13 @@ namespace Game.Core
             if (_isBound)
                 return;
 
-            if (!RedDotManager.TryGetInstance(out RedDotManager mgr))
+            if (RedDotManager.Instance == null)
                 return;
 
             if (_isDynamic)
-                mgr.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+                RedDotManager.Instance.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
             else
-                mgr.AddListener(_redDotPathHash, OnRedDotChanged);
+                RedDotManager.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
 
             _isBound = true;
         }
@@ -199,13 +199,13 @@ namespace Game.Core
             if (!_isBound)
                 return;
 
-            if (RedDotManager.TryGetInstance(out RedDotManager mgr))
-            {
-                if (_isDynamic)
-                    mgr.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
-                else
-                    mgr.RemoveListener(_redDotPathHash, OnRedDotChanged);
-            }
+            if (RedDotManager.Instance == null)
+                return;
+
+            if (_isDynamic)
+                RedDotManager.Instance.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+            else
+                RedDotManager.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
 
             _isBound = false;
         }

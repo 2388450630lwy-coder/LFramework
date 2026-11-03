@@ -60,8 +60,8 @@ namespace Game.Core
 
             if (_uiRootInstance != null)
             {
-                if (ResourceManager.TryGetInstance(out ResourceManager resourceManager))
-                    resourceManager.ReleaseInstance(_uiRootInstance);
+                if (ResourceManager.Instance != null)
+                    ResourceManager.Instance.ReleaseInstance(_uiRootInstance);
                 else
                     Object.Destroy(_uiRootInstance);
 
@@ -158,14 +158,14 @@ namespace Game.Core
             if (_uiRootInstance != null)
                 return true;
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 GameLogger.LogError("UIManager failed to create UI root, ResourceManager is not ready.", Channel.UI);
                 return false;
             }
 
             string uiRootLocation = BasicResPath.GetUIRootPath();
-            _uiRootInstance = resourceManager.InstantiateSync(uiRootLocation);
+            _uiRootInstance = ResourceManager.Instance.InstantiateSync(uiRootLocation);
             if (_uiRootInstance == null)
             {
                 GameLogger.LogError($"UIManager failed to instantiate UI root. Location={uiRootLocation}", Channel.UI);

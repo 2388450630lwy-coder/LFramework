@@ -19,8 +19,7 @@ namespace Game.Core.UI.Atlas
 
         private void OnAtlasRequested(string tag, Action<SpriteAtlas> action)
         {
-            string fullPath = SpriteAtlasUtils.AtlasRootPath + tag;
-            UIAssetLoader.LoadAtlas(fullPath, (atlas, handle) => action?.Invoke(atlas));
+            UIAssetLoader.LoadAtlas(tag, (atlas, handle) => action?.Invoke(atlas));
         }
     }
 }

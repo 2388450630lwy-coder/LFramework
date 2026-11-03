@@ -173,10 +173,7 @@ namespace Game.Core
 
         private static void TryBroadcastEvent<TEvent>(TEvent eventData)
         {
-            if (!EventManager.TryGetInstance(out EventManager eventManager))
-                return;
-
-            eventManager.BroadcastEvent(eventData);
+            EventManager.Instance?.BroadcastEvent(eventData);
         }
     }
 }

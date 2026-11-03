@@ -40,8 +40,7 @@ namespace Game.Core
         protected override void OnInit()
         {
             _backend = new AnnouncementBackend();
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.RegisterEvent<LanguageChangedEvent>(this, OnLanguageChanged);
+            EventManager.Instance?.RegisterEvent<LanguageChangedEvent>(this, OnLanguageChanged);
         }
 
         protected override void OnUpdate()
@@ -50,8 +49,7 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
-            if (EventManager.TryGetInstance(out EventManager eventManager))
-                eventManager.UnregisterEvent(this);
+            EventManager.Instance?.UnregisterEvent(this);
 
             CancelPrepare();
             CancelUiRequests();
@@ -171,10 +169,7 @@ namespace Game.Core
             if (!TryPrepareUiFromCache() || !HasDisplayableData)
                 return;
 
-            if (!UIManager.TryGetInstance(out UIManager uiManager))
-                return;
-
-            uiManager.OpenAbove(UIModuleName.ANNOUNCEMENT_MODULE);
+            UIManager.Instance?.OpenAbove(UIModuleName.ANNOUNCEMENT_MODULE);
         }
 
         private async UniTaskVoid LoadForLaunchAsync(Action onComplete)
@@ -300,9 +295,7 @@ namespace Game.Core
                 return;
 
             long nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            GameLanguage language = LocalizationManager.TryGetInstance(out LocalizationManager localization)
-                ? localization.CurrentLanguage
-                : GameLanguage.ZhCN;
+            GameLanguage language = LocalizationManager.Instance?.CurrentLanguage ?? GameLanguage.ZhCN;
 
             Dictionary<int, AnnouncementTab> tabMap = BuildValidTabMap(_snapshot.Data.tabs);
             List<AnnouncementItem> validItems = FilterValidItems(_snapshot.Data.items, tabMap, nowUnix);

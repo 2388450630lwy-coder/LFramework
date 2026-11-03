@@ -25,13 +25,7 @@ namespace Game.GamePlay.UI
 
         public override void Show()
         {
-            if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-            {
-                GameLogger.LogError("AnnouncementUIModule show failed, AnnouncementManager unavailable.", Game.Logger.Channel.UI);
-                return;
-            }
-
-            if (!manager.TryPrepareUiFromCache())
+            if (AnnouncementManager.Instance == null || !AnnouncementManager.Instance.TryPrepareUiFromCache())
             {
                 GameLogger.Log("AnnouncementUIModule skip show, no cached announcement data.", Game.Logger.Channel.UI);
                 return;
@@ -44,8 +38,8 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnClose.SetClick(OnClickClose);
 
-            if (AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                manager.DataChanged += OnAnnouncementDataChanged;
+            if (AnnouncementManager.Instance != null)
+                AnnouncementManager.Instance.DataChanged += OnAnnouncementDataChanged;
         }
 
         protected override void OnShow()
@@ -60,18 +54,16 @@ namespace Game.GamePlay.UI
 
         protected override void OnHide()
         {
-            if (AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                manager.CancelUiRequests();
-
+            AnnouncementManager.Instance?.CancelUiRequests();
             _uiCts?.Cancel();
         }
 
         protected override void OnDispose()
         {
             rootGUI.BtnClose.SetClick(null);
-
-            if (AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                manager.DataChanged -= OnAnnouncementDataChanged;
+    
+            if (AnnouncementManager.Instance != null)
+                AnnouncementManager.Instance.DataChanged -= OnAnnouncementDataChanged;
 
             _uiCts?.Cancel();
             _uiCts?.Dispose();
@@ -80,11 +72,8 @@ namespace Game.GamePlay.UI
 
         private void BindLists()
         {
-            if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                return;
-
-            IReadOnlyList<AnnouncementTabData> tabs = manager.GetVisibleTabs();
-            rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs.Count > 1);
+            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementManager.Instance?.GetVisibleTabs();
+            rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs != null && tabs.Count > 1);
             rootGUI.SimpleListViewTabClass.SetListRenderer<AnnouncementRowRenderer>();
             rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
             rootGUI.SimpleListViewTabClass.SetListDataSource(new List<AnnouncementTabData>(tabs));
@@ -94,14 +83,10 @@ namespace Game.GamePlay.UI
 
         private void RefreshItemList()
         {
-            if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                return;
-
             rootGUI.SimpleListViewTabList.SetListRenderer<AnnouncementRowRenderer>();
             rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
 
-            IReadOnlyList<AnnouncementItemViewData> items = _selectedTabId != 0
-                ? manager.GetItems(_selectedTabId)
+            IReadOnlyList<AnnouncementItemViewData> items = _selectedTabId != 0 ? AnnouncementManager.Instance?.GetItems(_selectedTabId)
                 : Array.Empty<AnnouncementItemViewData>();
 
             rootGUI.SimpleListViewTabList.SetListDataSource(new List<AnnouncementItemViewData>(items));
@@ -109,18 +94,15 @@ namespace Game.GamePlay.UI
 
         private void SelectDefaultTabAndItem()
         {
-            if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                return;
-
-            IReadOnlyList<AnnouncementTabData> tabs = manager.GetVisibleTabs();
-            if (tabs.Count == 0)
+            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementManager.Instance?.GetVisibleTabs();
+            if (tabs == null || tabs.Count == 0)
                 return;
 
             _selectedTabId = tabs[0].Id;
             rootGUI.SimpleListViewTabClass.SetListSelectIndex(0);
 
-            IReadOnlyList<AnnouncementItemViewData> items = manager.GetItems(_selectedTabId);
-            if (items.Count == 0)
+            IReadOnlyList<AnnouncementItemViewData> items = AnnouncementManager.Instance?.GetItems(_selectedTabId);
+            if (items == null || items.Count == 0)
                 return;
 
             _selectedItemId = items[0].Id;
@@ -137,11 +119,8 @@ namespace Game.GamePlay.UI
             _selectedTabId = tab.Id;
             RefreshItemList();
 
-            if (!AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
-                return;
-
-            IReadOnlyList<AnnouncementItemViewData> items = manager.GetItems(_selectedTabId);
-            if (items.Count == 0)
+            IReadOnlyList<AnnouncementItemViewData> items = AnnouncementManager.Instance?.GetItems(_selectedTabId);
+            if (items == null || items.Count == 0)
                 return;
 
             _selectedItemId = items[0].Id;
@@ -161,10 +140,10 @@ namespace Game.GamePlay.UI
 
         private async UniTaskVoid RefreshDetailAsync(string itemId)
         {
-            if (string.IsNullOrEmpty(itemId) || !AnnouncementManager.TryGetInstance(out AnnouncementManager manager))
+            if (string.IsNullOrEmpty(itemId))
                 return;
 
-            if (!manager.TryGetItem(itemId, out AnnouncementItemViewData item))
+            if (!AnnouncementManager.Instance.TryGetItem(itemId, out AnnouncementItemViewData item))
                 return;
 
             int generation = _bindGeneration;
@@ -173,12 +152,12 @@ namespace Game.GamePlay.UI
             rootGUI.TxtContent.SetRichText(true);
             rootGUI.TxtContent.SetText(item.Content);
 
-            Sprite detailSprite = await manager.GetDetailSpriteAsync(itemId, token);
+            Sprite detailSprite = await AnnouncementManager.Instance.GetDetailSpriteAsync(itemId, token);
             if (generation != _bindGeneration || token.IsCancellationRequested)
                 return;
 
             rootGUI.ImageFitterSpriteBanner.ApplySprite(detailSprite);
-            manager.MarkRead(itemId);
+            AnnouncementManager.Instance?.MarkRead(itemId);
         }
 
         private void OnAnnouncementDataChanged()

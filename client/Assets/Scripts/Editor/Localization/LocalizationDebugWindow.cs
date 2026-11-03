@@ -43,11 +43,12 @@ namespace Game.Editor.Localization
                 },
                 () =>
                 {
-                    if (Application.isPlaying && LocalizationManager.TryGetInstance(out LocalizationManager manager))
+                    if (Application.isPlaying && LocalizationManager.Instance != null)
                     {
-                        GameLanguage newLanguage = (GameLanguage)EditorGUILayout.EnumPopup(manager.CurrentLanguage, GUILayout.Width(100f));
-                        if (newLanguage != manager.CurrentLanguage)
-                            manager.SetLanguage(newLanguage);
+                        GameLanguage newLanguage = (GameLanguage)EditorGUILayout.EnumPopup(
+                            LocalizationManager.Instance.CurrentLanguage, GUILayout.Width(100f));
+                        if (newLanguage != LocalizationManager.Instance.CurrentLanguage)
+                            LocalizationManager.Instance.SetLanguage(newLanguage);
                     }
                     else
                     {
@@ -96,10 +97,10 @@ namespace Game.Editor.Localization
             EditorGUILayout.LabelField("zh_tw", row.ZhTw);
             EditorGUILayout.LabelField("en", row.En);
 
-            if (Application.isPlaying && LocalizationManager.TryGetInstance(out LocalizationManager manager))
+            if (Application.isPlaying && LocalizationManager.Instance != null)
             {
                 EditorGUILayout.Space(8f);
-                EditorGUILayout.LabelField("Runtime", manager.Get(id));
+                EditorGUILayout.LabelField("Runtime", LocalizationManager.Instance.Get(id));
             }
 
             DrawScanSection();

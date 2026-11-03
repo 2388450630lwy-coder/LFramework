@@ -34,20 +34,20 @@ namespace Game.Editor
                 },
                 () =>
                 {
-                    if (Application.isPlaying && ResourceManager.TryGetInstance(out ResourceManager resourceManager))
-                        GUILayout.Label($"已加载: {resourceManager.GetLoadedSnapshot().Count}", EditorStyles.miniLabel);
+                    if (Application.isPlaying && ResourceManager.Instance != null)
+                        GUILayout.Label($"已加载: {ResourceManager.Instance.GetLoadedSnapshot().Count}", EditorStyles.miniLabel);
                 });
         }
 
         protected override void DrawLeftPane()
         {
-            if (!Application.isPlaying || !ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (!Application.isPlaying || ResourceManager.Instance == null)
             {
                 EditorGUILayout.HelpBox("请进入 Play 模式且 ResourceManager 已初始化。", MessageType.Info);
                 return;
             }
 
-            var snapshot = resourceManager.GetLoadedSnapshot();
+            var snapshot = ResourceManager.Instance.GetLoadedSnapshot();
             _listScroll = EditorGUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
             for (int i = 0; i < snapshot.Count; i++)
             {
@@ -69,7 +69,7 @@ namespace Game.Editor
                 return;
             }
 
-            if (!ResourceManager.TryGetInstance(out ResourceManager resourceManager))
+            if (ResourceManager.Instance == null)
             {
                 _status = "ResourceManager 未初始化";
                 EditorGUILayout.HelpBox("ResourceManager 尚未初始化。", MessageType.Warning);
@@ -77,7 +77,7 @@ namespace Game.Editor
             }
 
             _status = "就绪";
-            var snapshot = resourceManager.GetLoadedSnapshot();
+            var snapshot = ResourceManager.Instance.GetLoadedSnapshot();
             if (_selectedIndex < 0 || _selectedIndex >= snapshot.Count)
             {
                 EditorGUILayout.HelpBox("从左栏选择一条资源记录。", MessageType.Info);
