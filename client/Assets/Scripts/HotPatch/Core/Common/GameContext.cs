@@ -48,7 +48,7 @@ namespace Game.Core
             AddGameManager<NetWorkManager>(GameManagerName.NetWorkManager);
 
             // L4 业务层
-            // AddGameManager<ControllerManager>(GameManagerName.ControllerManager);
+            AddGameManager<ControllerManager>(GameManagerName.ControllerManager);
             AddGameManager<AnnouncementManager>(GameManagerName.AnnouncementManager);
             // AddGameManager<NotificationManager>(GameManagerName.NotificationManager);
             AddGameManager<RedDotManager>(GameManagerName.RedDotManager);

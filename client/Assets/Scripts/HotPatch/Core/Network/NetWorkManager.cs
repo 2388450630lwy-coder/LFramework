@@ -1,9 +1,7 @@
 using System;
-using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Fantasy;
-using Fantasy.Helper;
 using Fantasy.Network;
 using Game.Core.Network;
 using Game.Logger;
@@ -15,21 +13,28 @@ namespace Game.Core
         private Fantasy.Scene _fantasyScene;
         private Session _session;
         private UniTask _initializeTask;
+        private UniTask<bool> _connectTask;
         private bool _isFantasyReady;
         private bool _isConnected;
+        private bool _isConnecting;
 
         public bool IsConnected => _isConnected && _session != null;
         public Session Session => _session;
+        public RpcCaller RpcCaller { get; private set; }
 
         protected override void OnInit()
         {
-            _initializeTask = InitializeFantasyAsync();
+            RpcCaller = new RpcCaller();
+            _initializeTask = InitializeFantasyAsync().Preserve();
+            ConnectGateAsync().Forget();
         }
 
         protected override void OnRelease()
         {
             _isConnected = false;
             _session = null;
+            RpcCaller.Dispose();
+            RpcCaller = null;
             _fantasyScene?.Dispose();
             _fantasyScene = null;
             _isFantasyReady = false;
@@ -37,6 +42,7 @@ namespace Game.Core
 
         protected override void OnUpdate()
         {
+            RpcCaller.Update();
         }
 
         public async UniTask<bool> EnsureFantasyReadyAsync(CancellationToken cancellationToken = default)
@@ -47,41 +53,36 @@ namespace Game.Core
 
         public async UniTask<bool> ConnectGateAsync(CancellationToken cancellationToken = default)
         {
-            if (!await EnsureFantasyReadyAsync(cancellationToken))
-                return false;
-
             if (IsConnected)
                 return true;
 
-            var connectCompletion = new UniTaskCompletionSource<bool>();
-            _session = BeginGateConnect(connectCompletion);
-            if (_session == null)
-                return false;
+            if (!_isConnecting)
+            {
+                _isConnecting = true;
+                _connectTask = ConnectGateInternalAsync().Preserve();
+            }
 
-            return await connectCompletion.Task.AttachExternalCancellation(cancellationToken);
+            return await _connectTask.AttachExternalCancellation(cancellationToken);
         }
 
-        public async UniTask<G2C_Login> LoginAsync(string account, string password,
-            CancellationToken cancellationToken = default)
+        private async UniTask<bool> ConnectGateInternalAsync()
         {
-            if (!await ConnectGateAsync(cancellationToken))
-                throw new InvalidOperationException("Failed to connect to gate.");
-
-            if (_session == null)
-                throw new InvalidOperationException("Session is not available.");
-
-            G2C_Login response = await _session.C2G_Login(account, password);
-            if (response.ErrorCode != 0)
+            try
             {
-                GameLogger.LogWarning($"NetWorkManager login failed. Account={account}, ErrorCode={response.ErrorCode}",
-                    Game.Logger.Channel.NetWork);
-            }
-            else
-            {
-                GameLogger.Log($"NetWorkManager login success. Account={account}", Game.Logger.Channel.NetWork);
-            }
+                if (!await EnsureFantasyReadyAsync())
+                    return false;
 
-            return response;
+                var connectCompletion = new UniTaskCompletionSource<bool>();
+                _session = BeginGateConnect(connectCompletion);
+                if (_session == null)
+                    return false;
+
+                return await connectCompletion.Task;
+            }
+            finally
+            {
+                _isConnecting = false;
+            }
         }
 
         private Session BeginGateConnect(UniTaskCompletionSource<bool> connectCompletion)
@@ -125,6 +126,7 @@ namespace Game.Core
         {
             _isConnected = false;
             _session = null;
+            RpcCaller?.Clear();
             GameLogger.LogWarning("NetWorkManager disconnected from gate.", Game.Logger.Channel.NetWork);
         }
 
@@ -132,7 +134,6 @@ namespace Game.Core
         {
             try
             {
-                EnsureHotUpdateAssembliesRegistered();
                 await Fantasy.Platform.Unity.Entry.Initialize();
                 _fantasyScene = await Fantasy.Scene.Create(SceneRuntimeMode.MainThread);
                 _isFantasyReady = true;
@@ -142,19 +143,6 @@ namespace Game.Core
             {
                 _isFantasyReady = false;
                 GameLogger.LogError($"NetWorkManager Fantasy initialize failed. Error={ex}", Game.Logger.Channel.NetWork);
-            }
-        }
-
-        private static void EnsureHotUpdateAssembliesRegistered()
-        {
-            const string logicAssemblyName = "Assembly-CSharp";
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                if (!string.Equals(assembly.GetName().Name, logicAssemblyName, StringComparison.Ordinal))
-                    continue;
-
-                assembly.EnsureLoaded();
-                GameLogger.Log($"NetWorkManager EnsureLoaded: {assembly.GetName().Name}", Game.Logger.Channel.NetWork);
             }
         }
     }

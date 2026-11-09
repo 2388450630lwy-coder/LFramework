@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
-using Game.Core;
 using Game.Core.UI.Module;
+using Game.GamePlay.Model;
+using Game.GamePlay.Service;
 using Game.Logger;
 
 namespace Game.GamePlay.UI
@@ -21,6 +22,9 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
+            RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
+            RefreshUI();
+
             if (_testLoginTriggered)
                 return;
 
@@ -30,6 +34,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnHide()
         {
+            UnregisterAllEvents();
         }
 
         protected override void OnDispose()
@@ -38,38 +43,24 @@ namespace Game.GamePlay.UI
 
         private async UniTaskVoid TestLoginOnShowAsync()
         {
-            if (!NetWorkManager.TryGetInstance(out _))
-            {
-                GameLogger.LogError("LoginUIModule test login skipped, NetWorkManager is not ready.", Game.Logger.Channel.NetWork);
-                return;
-            }
-
             bool success = await LoginAsync(TestAccount, TestPassword);
-            GameLogger.Log(
-                success
-                    ? $"LoginUIModule test login OK. Account={TestAccount}"
-                    : $"LoginUIModule test login failed. Account={TestAccount}",
-                Game.Logger.Channel.NetWork);
+            GameLogger.Log(success ? $"LoginUIModule test login OK. Account={TestAccount}"
+                : $"LoginUIModule test login failed. Account={TestAccount}", Game.Logger.Channel.NetWork);
         }
 
         public async UniTask<bool> LoginAsync(string account, string password)
         {
-            if (!NetWorkManager.TryGetInstance(out var netWorkManager))
-            {
-                GameLogger.LogError("LoginUIModule.LoginAsync failed, NetWorkManager is not ready.", Game.Logger.Channel.NetWork);
-                return false;
-            }
+            return await LoginModel.Instance.LoginAsync(account, password);
+        }
 
-            try
-            {
-                var response = await netWorkManager.LoginAsync(account, password);
-                return response.ErrorCode == 0;
-            }
-            catch (System.Exception ex)
-            {
-                GameLogger.LogError($"LoginUIModule.LoginAsync exception. Error={ex}", Game.Logger.Channel.NetWork);
-                return false;
-            }
+        private void OnLoginStateChanged(LoginStateChangedEvent evt)
+        {
+            if (IsShow && rootGUI != null)
+                RefreshUI();
+        }
+
+        private void RefreshUI()
+        {
         }
     }
 }

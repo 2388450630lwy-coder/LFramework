@@ -39,4 +39,10 @@ namespace Game.Core
 
         MaxCount
     }
+
+    public enum GameCtrlName
+    {
+        None = 0,
+        MaxCount
+    }
 }
