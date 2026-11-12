@@ -7,14 +7,20 @@ cd /d "%SERVER_ROOT%"
 
 set "MAIN_EXE=Main\bin\Debug\net10.0\Main.exe"
 
-if not exist "%MAIN_EXE%" (
-    echo [StartServer] 未找到 Main.exe，正在编译 Server.sln ...
-    dotnet build "%SERVER_ROOT%Server.sln" -c Debug
-    if errorlevel 1 (
-        echo [StartServer] 编译失败。
-        pause
-        exit /b 1
-    )
+netstat -ano | findstr /R /C:":20000 .*LISTENING" >nul 2>&1
+if not errorlevel 1 (
+    echo [StartServer] 端口 20000 已被占用，可能已有 Gate 在运行。
+    echo [StartServer] 请先运行 StopServer.bat 关闭旧进程，或手动关闭 Gate 控制台窗口。
+    pause
+    exit /b 1
+)
+
+echo [StartServer] 正在编译当前源码 Server.sln ...
+dotnet build "%SERVER_ROOT%Server.sln" -c Debug
+if errorlevel 1 (
+    echo [StartServer] 编译失败。
+    pause
+    exit /b 1
 )
 
 if not exist "%MAIN_EXE%" (

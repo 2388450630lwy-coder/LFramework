@@ -10,6 +10,7 @@ namespace Game.Core
         protected abstract void OnRelease();
         protected abstract void OnUpdate();
 
+        public virtual void OnApplicationPause(bool isPaused) { }
         public virtual void OnApplicationFocus(bool focus) { }
         public virtual void OnLaunchOver() { }
 

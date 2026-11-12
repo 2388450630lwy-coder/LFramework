@@ -6,6 +6,7 @@ using Cysharp.Threading.Tasks;
 using Fantasy.Network;
 using Fantasy.Network.Interface;
 using Game.Logger;
+using Channel = Game.Logger.Channel;
 
 namespace Game.Core.Network
 {
@@ -15,16 +16,23 @@ namespace Game.Core.Network
         public const int DefaultTimeoutSeconds = 10;
 
         private readonly Dictionary<long, PendingRpcCall> _pendingCalls = new();
-        private readonly int _defaultTimeoutSeconds;
         private long _nextRequestId;
         private bool _isDisposed;
+
+        public int DefaultTimeout { get; internal set; }
+        public bool ProtocolLogging { get; internal set; }
+        public int PendingCount => _pendingCalls.Count;
+        public long SuccessCount { get; private set; }
+        public long BusinessFailureCount { get; private set; }
+        public long TimeoutCount { get; private set; }
+        public long CancellationCount { get; private set; }
 
         public RpcCaller(int defaultTimeoutSeconds = DefaultTimeoutSeconds)
         {
             if (defaultTimeoutSeconds <= 0)
                 throw new ArgumentOutOfRangeException(nameof(defaultTimeoutSeconds));
 
-            _defaultTimeoutSeconds = defaultTimeoutSeconds;
+            DefaultTimeout = defaultTimeoutSeconds;
         }
 
         public long GenerateRequestId()
@@ -33,7 +41,7 @@ namespace Game.Core.Network
         }
 
         public UniTask<RpcResult<TResponse>> CallAsync<TRequest, TResponse>(Session session, TRequest request,
-            int? timeoutSeconds = null)
+            int? timeoutSeconds = null, CancellationToken cancellationToken = default)
             where TRequest : IRequest
             where TResponse : class, IResponse
         {
@@ -45,47 +53,62 @@ namespace Game.Core.Network
                 throw new ObjectDisposedException(nameof(session));
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
+            cancellationToken.ThrowIfCancellationRequested();
 
-            int timeout = timeoutSeconds ?? _defaultTimeoutSeconds;
+            int timeout = timeoutSeconds ?? DefaultTimeout;
             if (timeout <= 0)
                 throw new ArgumentOutOfRangeException(nameof(timeoutSeconds));
 
-            // 此编号仅用于本地追踪，线上 RPC ID 的分配和响应匹配由 Session.Call 负责。
+            // 此编号仅用于本地追踪，线上 RPC ID 和响应匹配由 Session.Call 负责。
             long requestId = GenerateRequestId();
             uint requestOpCode = request.OpCode();
-            long deadline = Stopwatch.GetTimestamp() + (long)timeout * Stopwatch.Frequency;
+            long startedAt = Stopwatch.GetTimestamp();
+            long deadline = startedAt + (long)timeout * Stopwatch.Frequency;
             var completion = new UniTaskCompletionSource<RpcResult<TResponse>>();
-            var pendingCall = new PendingRpcCall(deadline,
+            var pendingCall = new PendingRpcCall(deadline, cancellationToken,
                 response => CompleteResponse(response, completion, requestId, requestOpCode),
-                error => completion.TrySetException(error), () => completion.TrySetCanceled(),
+                error => completion.TrySetException(error), () => completion.TrySetCanceled(cancellationToken),
                 () => completion.TrySetException(new TimeoutException($"RPC call timed out. RequestId={requestId}, RequestOpCode={requestOpCode}, TimeoutSeconds={timeout}")));
 
             _pendingCalls.Add(requestId, pendingCall);
-            ReceiveResponseAsync(session, request, requestId).Forget(error =>
-                GameLogger.LogError($"RpcCaller.ReceiveResponseAsync failed. RequestId={requestId}, Error={error}", Game.Logger.Channel.NetWork));
+            if (ProtocolLogging)
+                GameLogger.Log($"RPC Send. Session={session.RuntimeId}, RequestId={requestId}, OpCode={requestOpCode}, TimeoutSeconds={timeout}", Channel.NetWork);
+            ReceiveResponseAsync(session, request, requestId, requestOpCode, startedAt).Forget(error =>
+                GameLogger.LogError($"RpcCaller.ReceiveResponseAsync failed. RequestId={requestId}, Error={error}", Channel.NetWork));
             return completion.Task;
         }
 
         public void Update()
         {
             long now = Stopwatch.GetTimestamp();
-            List<long> expiredRequestIds = null;
+            List<long> endedRequestIds = null;
             foreach (KeyValuePair<long, PendingRpcCall> entry in _pendingCalls)
             {
-                if (entry.Value.Deadline > now)
+                if (!entry.Value.CancellationToken.IsCancellationRequested && entry.Value.Deadline > now)
                     continue;
 
-                expiredRequestIds ??= new List<long>();
-                expiredRequestIds.Add(entry.Key);
+                endedRequestIds ??= new List<long>();
+                endedRequestIds.Add(entry.Key);
             }
 
-            if (expiredRequestIds == null)
+            if (endedRequestIds == null)
                 return;
 
-            foreach (long requestId in expiredRequestIds)
+            foreach (long requestId in endedRequestIds)
             {
-                if (_pendingCalls.Remove(requestId, out PendingRpcCall pendingCall))
+                if (!_pendingCalls.Remove(requestId, out PendingRpcCall pendingCall))
+                    continue;
+
+                if (pendingCall.CancellationToken.IsCancellationRequested)
+                {
+                    CancellationCount++;
+                    pendingCall.Cancel();
+                }
+                else
+                {
+                    TimeoutCount++;
                     pendingCall.Timeout();
+                }
             }
         }
 
@@ -93,6 +116,7 @@ namespace Game.Core.Network
         {
             var pendingCalls = new List<PendingRpcCall>(_pendingCalls.Values);
             _pendingCalls.Clear();
+            CancellationCount += pendingCalls.Count;
             foreach (PendingRpcCall pendingCall in pendingCalls)
                 pendingCall.Cancel();
         }
@@ -106,8 +130,8 @@ namespace Game.Core.Network
             Clear();
         }
 
-        private async UniTask ReceiveResponseAsync<TRequest>(Session session, TRequest request, long requestId)
-            where TRequest : IRequest
+        private async UniTask ReceiveResponseAsync<TRequest>(Session session, TRequest request, long requestId,
+            uint requestOpCode, long startedAt) where TRequest : IRequest
         {
             IResponse response;
             try
@@ -120,10 +144,21 @@ namespace Game.Core.Network
                     return;
 
                 if (session.IsDisposed)
+                {
+                    CancellationCount++;
                     failedCall.Cancel();
+                }
                 else
+                {
                     failedCall.Fail(error);
+                }
                 return;
+            }
+
+            if (ProtocolLogging)
+            {
+                double elapsedMs = (Stopwatch.GetTimestamp() - startedAt) * 1000d / Stopwatch.Frequency;
+                GameLogger.Log($"RPC Receive. Session={session.RuntimeId}, RequestId={requestId}, OpCode={requestOpCode}, ElapsedMs={elapsedMs:F1}", Channel.NetWork);
             }
 
             if (_pendingCalls.Remove(requestId, out PendingRpcCall pendingCall))
@@ -132,11 +167,11 @@ namespace Game.Core.Network
                 return;
             }
 
-            // 超时或清理后仍消费 Fantasy 的响应，避免迟到消息泄漏到对象池之外。
+            // Session.Call 无公开单请求取消接口；继续消费超时/取消后的迟到响应。
             response?.Dispose();
         }
 
-        private static void CompleteResponse<TResponse>(IResponse response,
+        private void CompleteResponse<TResponse>(IResponse response,
             UniTaskCompletionSource<RpcResult<TResponse>> completion, long requestId, uint requestOpCode)
             where TResponse : class, IResponse
         {
@@ -151,6 +186,7 @@ namespace Game.Core.Network
             {
                 uint errorCode = response.ErrorCode;
                 response.Dispose();
+                BusinessFailureCount++;
                 completion.TrySetResult(RpcResult<TResponse>.Failure(errorCode, requestOpCode, requestId, responseOpCode));
                 return;
             }
@@ -163,21 +199,24 @@ namespace Game.Core.Network
                 return;
             }
 
+            SuccessCount++;
             completion.TrySetResult(RpcResult<TResponse>.Success(typedResponse, requestOpCode, requestId));
         }
 
         private sealed class PendingRpcCall
         {
             public long Deadline { get; }
+            public CancellationToken CancellationToken { get; }
             public Action<IResponse> Complete { get; }
             public Action<Exception> Fail { get; }
             public Action Cancel { get; }
             public Action Timeout { get; }
 
-            public PendingRpcCall(long deadline, Action<IResponse> complete, Action<Exception> fail, Action cancel,
-                Action timeout)
+            public PendingRpcCall(long deadline, CancellationToken cancellationToken, Action<IResponse> complete,
+                Action<Exception> fail, Action cancel, Action timeout)
             {
                 Deadline = deadline;
+                CancellationToken = cancellationToken;
                 Complete = complete;
                 Fail = fail;
                 Cancel = cancel;

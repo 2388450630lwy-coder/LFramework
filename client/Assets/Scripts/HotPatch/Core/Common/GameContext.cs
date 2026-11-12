@@ -64,6 +64,11 @@ namespace Game.Core
             _mgrTool.Release();
         }
 
+        public void OnApplicationPause(bool isPaused)
+        {
+            _mgrTool.OnApplicationPause(isPaused);
+        }
+
         public void OnApplicationFocus(bool focus)
         {
             _mgrTool.OnApplicationFocus(focus);

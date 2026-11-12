@@ -1,149 +1,320 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Fantasy;
 using Fantasy.Network;
+using Fantasy.Network.Interface;
 using Game.Core.Network;
 using Game.Logger;
+using Channel = Game.Logger.Channel;
 
 namespace Game.Core
 {
     public sealed class NetWorkManager : GameSingleObject<NetWorkManager>
     {
-        private Fantasy.Scene _fantasyScene;
+        private readonly FantasyNetworkRuntime _runtime = new();
+        private NetworkGateSettings _settings = new();
+        private UniTaskCompletionSource<bool> _initialization;
+        private ConnectionAttempt _connection;
         private Session _session;
-        private UniTask _initializeTask;
-        private UniTask<bool> _connectTask;
         private bool _isFantasyReady;
-        private bool _isConnected;
-        private bool _isConnecting;
 
-        public bool IsConnected => _isConnected && _session != null;
+        public NetworkConnectionState State { get; private set; } = NetworkConnectionState.Uninitialized;
+        public bool IsPaused { get; private set; }
+        public bool IsConnected => State == NetworkConnectionState.Connected && _session != null && !_session.IsDisposed;
         public Session Session => _session;
         public RpcCaller RpcCaller { get; private set; }
 
         protected override void OnInit()
         {
-            RpcCaller = new RpcCaller();
-            _initializeTask = InitializeFantasyAsync().Preserve();
-            ConnectGateAsync().Forget();
+            RpcCaller = new RpcCaller(_settings.RpcTimeoutSeconds) { ProtocolLogging = _settings.ProtocolLogging };
+            EnsureFantasyReadyAsync().Forget(LogAsyncFailure);
         }
 
         protected override void OnRelease()
         {
-            _isConnected = false;
-            _session = null;
-            RpcCaller.Dispose();
-            RpcCaller = null;
-            _fantasyScene?.Dispose();
-            _fantasyScene = null;
+            if (State == NetworkConnectionState.Disposed)
+                return;
+
+            EndConnection(NetworkStateChangeReason.Shutdown, true);
+            RpcCaller?.Dispose();
+            _runtime.Dispose();
             _isFantasyReady = false;
+            _initialization?.TrySetCanceled();
         }
 
         protected override void OnUpdate()
         {
-            RpcCaller.Update();
+            if (_session != null && _session.IsDisposed)
+                EndConnection(NetworkStateChangeReason.ConnectionLost, false);
+            RpcCaller?.Update();
+        }
+
+        public override void OnApplicationPause(bool isPaused)
+        {
+            if (State == NetworkConnectionState.Disposed || IsPaused == isPaused)
+                return;
+
+            IsPaused = isPaused;
+            if (isPaused)
+                EndConnection(NetworkStateChangeReason.ApplicationPaused, true);
+
+            EventManager.Instance?.BroadcastEvent(new ApplicationPausedChangedEvent(isPaused));
+        }
+
+        public void Configure(NetworkGateSettings settings)
+        {
+            ThrowIfDisposed();
+            if (_connection != null)
+                throw new InvalidOperationException("Disconnect before replacing network settings.");
+            if (settings == null)
+                throw new ArgumentNullException(nameof(settings));
+
+            settings.Validate();
+            _settings = settings;
+            if (RpcCaller != null)
+            {
+                RpcCaller.DefaultTimeout = settings.RpcTimeoutSeconds;
+                RpcCaller.ProtocolLogging = settings.ProtocolLogging;
+            }
         }
 
         public async UniTask<bool> EnsureFantasyReadyAsync(CancellationToken cancellationToken = default)
         {
-            await _initializeTask.AttachExternalCancellation(cancellationToken);
-            return _isFantasyReady;
+            ThrowIfDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_isFantasyReady)
+                return true;
+
+            UniTaskCompletionSource<bool> initialization = _initialization;
+            if (initialization == null)
+            {
+                initialization = new UniTaskCompletionSource<bool>();
+                _initialization = initialization;
+                ChangeState(NetworkConnectionState.Initializing, NetworkStateChangeReason.InitializationStarted);
+                InitializeFantasyAsync(initialization).Forget(LogAsyncFailure);
+            }
+
+            return await initialization.Task.AttachExternalCancellation(cancellationToken);
         }
 
         public async UniTask<bool> ConnectGateAsync(CancellationToken cancellationToken = default)
         {
+            ThrowIfDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsPaused)
+                return false;
             if (IsConnected)
                 return true;
 
-            if (!_isConnecting)
+            ConnectionAttempt connection = _connection;
+            if (connection == null)
             {
-                _isConnecting = true;
-                _connectTask = ConnectGateInternalAsync().Preserve();
+                connection = new ConnectionAttempt();
+                _connection = connection;
+                ConnectInternalAsync(connection).Forget(LogAsyncFailure);
             }
 
-            return await _connectTask.AttachExternalCancellation(cancellationToken);
+            return await connection.Completion.Task.AttachExternalCancellation(cancellationToken);
         }
 
-        private async UniTask<bool> ConnectGateInternalAsync()
+        public void Disconnect()
+        {
+            if (State != NetworkConnectionState.Disposed)
+                EndConnection(NetworkStateChangeReason.ManualDisconnect, true);
+        }
+
+        public UniTask<bool> ReconnectGateAsync(CancellationToken cancellationToken = default)
+        {
+            ThrowIfDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (IsPaused)
+                return UniTask.FromResult(false);
+
+            Disconnect();
+            return ConnectGateAsync(cancellationToken);
+        }
+
+        public void Send<TMessage>(TMessage message) where TMessage : IMessage
+        {
+            ThrowIfDisposed();
+            if (message == null)
+                throw new ArgumentNullException(nameof(message));
+            if (message is IRequest || message is IResponse)
+                throw new ArgumentException("Send accepts ordinary messages, not RPC requests or responses.", nameof(message));
+            if (!IsConnected)
+                throw new InvalidOperationException("Network client is not connected.");
+
+            if (_settings.ProtocolLogging)
+                GameLogger.Log($"Network Send. Session={_session.RuntimeId}, OpCode={message.OpCode()}", Channel.NetWork);
+            _session.Send(message);
+        }
+
+        public NetworkSnapshot GetSnapshot()
+        {
+            return new NetworkSnapshot(State, IsPaused, _settings.RemoteAddress, IsConnected ? _session.RuntimeId : 0,
+                RpcCaller, IsConnected ? _runtime.GetPingMilliseconds(_session) : null);
+        }
+
+        private async UniTask InitializeFantasyAsync(UniTaskCompletionSource<bool> completion)
+        {
+            bool isReady = false;
+            try
+            {
+                isReady = await _runtime.InitializeAsync();
+            }
+            catch (Exception error)
+            {
+                GameLogger.LogError($"Network Initialize failed. Error={error}", Channel.NetWork);
+            }
+
+            if (State == NetworkConnectionState.Disposed)
+                return;
+
+            _isFantasyReady = isReady;
+            if (!isReady)
+                _initialization = null;
+            if (State == NetworkConnectionState.Initializing || !isReady)
+                ChangeState(NetworkConnectionState.Disconnected, isReady
+                    ? NetworkStateChangeReason.Initialized : NetworkStateChangeReason.InitializationFailed);
+            completion.TrySetResult(isReady);
+        }
+
+        private async UniTask ConnectInternalAsync(ConnectionAttempt attempt)
         {
             try
             {
                 if (!await EnsureFantasyReadyAsync())
-                    return false;
+                {
+                    FinishFailedAttempt(attempt, NetworkStateChangeReason.InitializationFailed);
+                    return;
+                }
+                if (_connection != attempt)
+                    return;
 
-                var connectCompletion = new UniTaskCompletionSource<bool>();
-                _session = BeginGateConnect(connectCompletion);
-                if (_session == null)
-                    return false;
+                ChangeState(NetworkConnectionState.Connecting, NetworkStateChangeReason.ConnectionStarted);
+                if (_connection != attempt)
+                    return;
 
-                return await connectCompletion.Task;
+                Session session = _runtime.Connect(_settings, () => OnConnected(attempt),
+                    () => FinishFailedAttempt(attempt, NetworkStateChangeReason.ConnectionFailed),
+                    () => OnConnectionClosed(attempt));
+                if (_connection != attempt)
+                {
+                    session?.Dispose();
+                    return;
+                }
+
+                attempt.Session = session;
+                if (session == null)
+                    FinishFailedAttempt(attempt, NetworkStateChangeReason.ConnectionFailed);
+                else if (attempt.HasConnected)
+                    OnConnected(attempt);
             }
-            finally
+            catch (OperationCanceledException) when (_connection != attempt)
             {
-                _isConnecting = false;
+                // Disconnect/Release 已完成本次等待，不将生命周期取消记成连接失败。
+            }
+            catch (Exception error)
+            {
+                GameLogger.LogError($"Network Connect failed. Address={_settings.RemoteAddress}, Error={error}", Channel.NetWork);
+                FinishFailedAttempt(attempt, NetworkStateChangeReason.ConnectionFailed);
             }
         }
 
-        private Session BeginGateConnect(UniTaskCompletionSource<bool> connectCompletion)
+        private void OnConnected(ConnectionAttempt attempt)
         {
-            Session session = _fantasyScene.Connect(
-                NetworkGateSettings.DefaultRemoteAddress,
-                NetworkProtocolType.TCP,
-                () => OnGateConnectSuccess(connectCompletion),
-                () => OnGateConnectFailed(connectCompletion),
-                OnGateDisconnected,
-                isHttps: false,
-                connectTimeout: NetworkGateSettings.ConnectTimeoutMs);
+            if (_connection != attempt || attempt.Completion.Task.Status.IsCompleted())
+                return;
 
-            if (session != null)
-                return session;
+            attempt.HasConnected = true;
+            if (attempt.Session == null)
+                return;
+            if (attempt.Session.IsDisposed)
+            {
+                FinishFailedAttempt(attempt, NetworkStateChangeReason.ConnectionFailed);
+                return;
+            }
 
-            GameLogger.LogError("NetWorkManager Connect returned null session.", Game.Logger.Channel.NetWork);
-            connectCompletion.TrySetResult(false);
-            return null;
+            _session = attempt.Session;
+            _runtime.StartHeartbeat(_session, _settings);
+            ChangeState(NetworkConnectionState.Connected, NetworkStateChangeReason.Connected);
+            attempt.Completion.TrySetResult(true);
         }
 
-        private void OnGateConnectSuccess(UniTaskCompletionSource<bool> connectCompletion)
+        private void OnConnectionClosed(ConnectionAttempt attempt)
         {
-            _isConnected = true;
-            GameLogger.Log(
-                $"NetWorkManager connected. Address={NetworkGateSettings.DefaultRemoteAddress}",
-                Game.Logger.Channel.NetWork);
-            connectCompletion.TrySetResult(true);
+            if (_connection != attempt)
+                return;
+
+            if (State == NetworkConnectionState.Connected)
+                EndConnection(NetworkStateChangeReason.ConnectionLost, false);
+            else
+                FinishFailedAttempt(attempt, NetworkStateChangeReason.ConnectionLost);
         }
 
-        private void OnGateConnectFailed(UniTaskCompletionSource<bool> connectCompletion)
+        private void FinishFailedAttempt(ConnectionAttempt attempt, NetworkStateChangeReason reason)
         {
-            _isConnected = false;
-            GameLogger.LogError(
-                $"NetWorkManager connect failed. Address={NetworkGateSettings.DefaultRemoteAddress}",
-                Game.Logger.Channel.NetWork);
-            connectCompletion.TrySetResult(false);
-        }
+            if (_connection != attempt)
+                return;
 
-        private void OnGateDisconnected()
-        {
-            _isConnected = false;
+            _connection = null;
             _session = null;
-            RpcCaller?.Clear();
-            GameLogger.LogWarning("NetWorkManager disconnected from gate.", Game.Logger.Channel.NetWork);
+            attempt.Session?.Dispose();
+            ChangeState(NetworkConnectionState.Disconnected, reason);
+            attempt.Completion.TrySetResult(false);
         }
 
-        private async UniTask InitializeFantasyAsync()
+        private void EndConnection(NetworkStateChangeReason reason, bool cancelAttempt)
         {
-            try
-            {
-                await Fantasy.Platform.Unity.Entry.Initialize();
-                _fantasyScene = await Fantasy.Scene.Create(SceneRuntimeMode.MainThread);
-                _isFantasyReady = true;
-                GameLogger.Log("NetWorkManager Fantasy runtime initialized.", Game.Logger.Channel.NetWork);
-            }
-            catch (Exception ex)
-            {
-                _isFantasyReady = false;
-                GameLogger.LogError($"NetWorkManager Fantasy initialize failed. Error={ex}", Game.Logger.Channel.NetWork);
-            }
+            ConnectionAttempt connection = _connection;
+            _connection = null;
+            Session session = _session ?? connection?.Session;
+            _session = null;
+            NetworkConnectionState previousState = State;
+            State = reason == NetworkStateChangeReason.Shutdown
+                ? NetworkConnectionState.Disposed : NetworkConnectionState.Disconnected;
+            RpcCaller?.Clear();
+            session?.Dispose();
+            if (cancelAttempt)
+                connection?.Completion.TrySetCanceled();
+            else
+                connection?.Completion.TrySetResult(false);
+            PublishState(previousState, reason);
+        }
+
+        private void ChangeState(NetworkConnectionState state, NetworkStateChangeReason reason)
+        {
+            NetworkConnectionState previousState = State;
+            State = state;
+            PublishState(previousState, reason);
+        }
+
+        private void PublishState(NetworkConnectionState previousState, NetworkStateChangeReason reason)
+        {
+            if (previousState == State && reason != NetworkStateChangeReason.InitializationFailed)
+                return;
+
+            GameLogger.Log($"Network State. {previousState}->{State}, Reason={reason}, Address={_settings.RemoteAddress}", Channel.NetWork);
+            EventManager.Instance?.BroadcastEvent(new NetworkStateChangedEvent(previousState, State, reason));
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (State == NetworkConnectionState.Disposed)
+                throw new ObjectDisposedException(nameof(NetWorkManager));
+        }
+
+        private static void LogAsyncFailure(Exception error)
+        {
+            if (error is not OperationCanceledException)
+                GameLogger.LogError($"Network asynchronous operation failed. Error={error}", Channel.NetWork);
+        }
+
+        private sealed class ConnectionAttempt
+        {
+            public readonly UniTaskCompletionSource<bool> Completion = new();
+            public Session Session;
+            public bool HasConnected;
         }
     }
 }

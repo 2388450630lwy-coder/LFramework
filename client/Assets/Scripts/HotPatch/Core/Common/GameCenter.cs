@@ -33,6 +33,11 @@ namespace Game.Core
             _gameContext = null;
         }
 
+        public void OnApplicationPause(bool isPaused)
+        {
+            _gameContext?.OnApplicationPause(isPaused);
+        }
+
         public void OnApplicationFocus(bool focus)
         {
             _gameContext?.OnApplicationFocus(focus);

@@ -50,6 +50,25 @@ namespace Game.Core
             }
         }
 
+        public void OnApplicationPause(bool isPaused)
+        {
+            for (int i = 0; i < _singleCases.Length; i++)
+            {
+                var single = _singleCases[i];
+                if (single == null)
+                    continue;
+
+                try
+                {
+                    single.OnApplicationPause(isPaused);
+                }
+                catch (Exception error)
+                {
+                    GameLogger.LogError($"ApplicationPause Singles[{i}] Error {error}");
+                }
+            }
+        }
+
         public void OnApplicationFocus(bool focus)
         {
             for (int i = 0; i < _singleCases.Length; i++)
