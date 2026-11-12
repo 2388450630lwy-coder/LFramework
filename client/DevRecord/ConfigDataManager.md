@@ -1,6 +1,6 @@
 # ConfigDataManager
 
-Luban 配表运行时加载与访问入口，涵盖 **Tables 配表规范**、**Luban 编辑器工具链** 与 HotPatch 运行时 API。源码位于 `Assets/Scripts/HotPatch/Core/Config`，对外唯一入口：`ConfigDataManager.Instance`（继承 `GameSingleObject<ConfigDataManager>`）。
+Luban 配表运行时加载与访问入口，涵盖 **Tables 配表规范**、**Luban 编辑器工具链** 与 HotPatch 运行时 API。源码位于 `Assets/Scripts/HotPatch/Core/Config`；普通表通过 `ConfigDataManager.Instance` 访问，全局静态参数通过 `Game.Core.GlobalData` 字段读取。
 
 > **前置依赖**：配表 JSON 由 YooAsset **Table** 包提供，Table 包在 Patch 层初始化。详见 [Patch.md](Patch.md)。
 
@@ -85,6 +85,17 @@ Luban 配表运行时加载与访问入口，涵盖 **Tables 配表规范**、**
 |----|----------|------|-----|
 | 物品表 | `Data/item.xlsx` | `tbitem.json` | `TbItem` / `Item` |
 | 奖励表 | `Data/reward.xlsx` | `tbreward.json` | `TbReward` / `Reward` |
+| 全局静态参数 | `Data/GlobalData.xlsx` | `tbglobaldata.json` | `TbGlobalData` / `GlobalDataEntry`，业务使用 `Game.Core.GlobalData` |
+
+### GlobalData 静态配置
+
+- 每项配置一行：`Key / Type / Value / Desc`。Key 为 PascalCase、无下划线，直接生成公开静态字段名。
+- Type 支持 `int`、`long`、`float`、`bool`、`string`；Value 必须按文本填写，bool 使用 `true` / `false`，浮点数使用小数点。long 从文本直接解析为 Int64，不经过 double。
+- 编辑器一键打表执行 `LubanGlobalDataCodegen`，生成 `Core/Config/GlobalData.g.cs`。生成器校验 Key、类型和值后才写文件；失败会使打表结果报告失败。
+- `ConfigDataManager.Load` 完成表构造及静态字段赋值后才设置 IsLoaded、广播成功事件；配置释放时重置字段。
+- 业务仅在 `ConfigDataManager.Instance.IsLoaded` 为 true 后读取，例如 `GlobalData.QualityDefaultTargetFps`。字段不是 const 或属性，不用于保存可变游戏状态。
+- 只改 Value 可更新 Table 资源；新增 Key、改名或改类型需通过编辑器一键打表重新生成并编译代码。`gen.bat` / `gen.sh` 仅执行 Luban，不运行 Editor 后处理。
+- 原画质全局表的 5 项配置已迁入 GlobalData，QualityTier 和 GpuProfile 保持独立。
 
 ### 新增配表 Checklist
 
@@ -119,6 +130,7 @@ Luban 配表运行时加载与访问入口，涵盖 **Tables 配表规范**、**
 | `LubanPathSettings.cs` | 统一路径：`TablesRoot`、`ConfigRoot`、`OutputCodeDir`、`OutputDataDir` |
 | `LubanGenerateRunner.cs` | 异步调用 `dotnet Luban.dll` 打表 |
 | `LubanConfigCodegen.cs` | 打表成功后根据 `Tables.cs` 生成 `ConfigDataManager.g.cs` |
+| `LubanGlobalDataCodegen.cs` | 根据 `tbglobaldata.json` 生成 GlobalData 强类型静态字段、赋值和重置代码 |
 | `LubanEditorWindow.cs` | 配表编辑器主窗口 |
 | `Excel/ExcelWorkbookService.cs` | 轻量 xlsx 读写（无 ClosedXML 依赖） |
 | `Excel/ExcelSheetModel.cs` | Sheet 模型（元数据行 / 数据行） |

@@ -3,11 +3,30 @@
 
 from __future__ import annotations
 
+from copy import copy
 from pathlib import Path
 
 import openpyxl
+from openpyxl.styles import PatternFill
 
-DATA_DIR = Path(r"D:\Fork\trunk\client\Tables\Excel\Data")
+DATA_DIR = Path(__file__).resolve().parents[1] / "Data"
+
+
+def format_sheet(ws) -> None:
+    header_rows = 0
+    while isinstance(ws.cell(header_rows + 1, 1).value, str) and ws.cell(header_rows + 1, 1).value.startswith("##"):
+        header_rows += 1
+    header_fill = PatternFill(fill_type="solid", fgColor="FF5B9BD5")
+    for row in ws.iter_rows():
+        for cell in row:
+            font = copy(cell.font)
+            font.name = "DengXian"
+            font.scheme = None
+            cell.font = font
+            cell.fill = header_fill if cell.row <= header_rows else PatternFill()
+        if row[0].row <= header_rows:
+            ws.row_dimensions[row[0].row].fill = header_fill
+            ws.row_dimensions[row[0].row].font = copy(row[0].font)
 
 
 def write_sheet(path: Path, rows: list[tuple]) -> None:
@@ -15,6 +34,7 @@ def write_sheet(path: Path, rows: list[tuple]) -> None:
     ws = wb.active
     for row in rows:
         ws.append(list(row))
+    format_sheet(ws)
     wb.save(path)
 
 
@@ -24,23 +44,12 @@ def append_table_row(ws, full_name: str, value_type: str, input_file: str, index
 
 
 def main() -> None:
-    write_sheet(
-        DATA_DIR / "quality_global.xlsx",
-        [
-            ("##var", "id", "auto_quality_default", "default_target_fps", "mobile_max_tier", "enable_gpu_whitelist", "apply_expensive_changes"),
-            ("##type", "int", "bool", "int", "int", "bool", "bool"),
-            ("##group", "c", "c", "c", "c", "c", "c"),
-            ("##", "id", "首启自动分档", "默认帧率", "移动端最高档", "启用GPU白名单", "切档applyExpensive"),
-            (None, 1, True, 60, 4, True, True),
-        ],
-    )
-
     tier_rows = [
-        ("##var", "id", "name", "unity_quality_index", "target_fps", "render_scale", "shadow_distance", "msaa", "lod_bias",
-         "maximum_lod_level", "global_texture_mipmap_limit", "particle_raycast_budget", "v_sync_count"),
+        ("##var", "Id", "Name", "UnityQualityIndex", "TargetFps", "RenderScale", "ShadowDistance", "Msaa", "LodBias",
+         "MaximumLodLevel", "GlobalTextureMipmapLimit", "ParticleRaycastBudget", "VSyncCount"),
         ("##type", "int", "string", "int", "int", "float", "float", "int", "float", "int", "int", "int", "int"),
         ("##group", "c", "c", "c", "c", "c", "c", "c", "c", "c", "c", "c", "c"),
-        ("##", "id", "名称", "Unity档", "帧率", "渲染比例", "阴影距离", "MSAA", "LOD Bias", "Max LOD", "纹理Mip", "粒子预算", "VSync"),
+        ("##", "Id", "名称", "引擎画质索引", "目标帧率", "渲染比例", "阴影距离", "抗锯齿采样数", "细节层级偏移", "最大细节层级", "全局纹理多级渐远限制", "粒子射线检测预算", "垂直同步次数"),
     ]
     tier_data = [
         (0, "Very Low", 0, 30, 0.60, 15, 1, 0.3, 0, 1, 4, 0),
@@ -52,13 +61,13 @@ def main() -> None:
     ]
     for row in tier_data:
         tier_rows.append((None, *row))
-    write_sheet(DATA_DIR / "quality_tier.xlsx", tier_rows)
+    write_sheet(DATA_DIR / "QualityTier.xlsx", tier_rows)
 
     gpu_rows = [
-        ("##var", "id", "priority", "match_type", "match_pattern", "vendor", "tier_offset", "tier_cap", "tier_floor", "force_tier", "comment"),
+        ("##var", "Id", "Priority", "MatchType", "MatchPattern", "Vendor", "TierOffset", "TierCap", "TierFloor", "ForceTier", "Comment"),
         ("##type", "int", "int", "QualityGpuMatchType", "string", "QualityGpuVendor", "int", "int", "int", "int", "string"),
         ("##group", "c", "c", "c", "c", "c", "c", "c", "c", "c", "c"),
-        ("##", "id", "优先级", "匹配类型", "匹配Pattern", "厂商", "档位偏移", "上限", "下限", "强制档", "备注"),
+        ("##", "Id", "优先级", "匹配类型", "匹配模式", "显卡厂商", "档位偏移", "档位上限", "档位下限", "强制档位", "备注"),
     ]
     gpu_data = [
         (1, 100, "Contains", "adreno (tm) 6", "Adreno", 0, 4, -1, -1, "骁龙8系"),
@@ -76,7 +85,7 @@ def main() -> None:
     ]
     for row in gpu_data:
         gpu_rows.append((None, *row))
-    write_sheet(DATA_DIR / "gpu_profile.xlsx", gpu_rows)
+    write_sheet(DATA_DIR / "GpuProfile.xlsx", gpu_rows)
 
     enums_path = DATA_DIR / "__enums__.xlsx"
     wb = openpyxl.load_workbook(enums_path)
@@ -95,14 +104,15 @@ def main() -> None:
     ]
     for row in enum_defs:
         ws.append(list(row))
+    format_sheet(ws)
     wb.save(enums_path)
 
     tables_path = DATA_DIR / "__tables__.xlsx"
     wb = openpyxl.load_workbook(tables_path)
     ws = wb.active
-    append_table_row(ws, "TbQualityGlobal", "QualityGlobal", "quality_global.xlsx", "", "one", "画质全局配置")
-    append_table_row(ws, "TbQualityTier", "QualityTierConfig", "quality_tier.xlsx", "id", "map", "画质档位配置")
-    append_table_row(ws, "TbGpuProfile", "GpuProfile", "gpu_profile.xlsx", "id", "map", "GPU白名单")
+    append_table_row(ws, "TbQualityTier", "QualityTierConfig", "QualityTier.xlsx", "Id", "map", "画质档位配置")
+    append_table_row(ws, "TbGpuProfile", "GpuProfile", "GpuProfile.xlsx", "Id", "map", "GPU白名单")
+    format_sheet(ws)
     wb.save(tables_path)
 
     print("Quality Luban Excel files generated.")

@@ -22,7 +22,7 @@
 | `Core/Event/Events/QualityChangedEvent.cs` | 画质变更事件 |
 | `Settings/URP/URP_Asset_Tier0~5` | 六档预置 URP Pipeline Asset |
 | `Settings/URP/URP_Renderer_Mobile / PC` | Tier0~2 / Tier3~5 使用的 Renderer |
-| `Tables/Excel/Data/quality_*.xlsx` | Luban 配表源 |
+| `Tables/Excel/Data/GlobalData.xlsx`、`QualityTier.xlsx`、`GpuProfile.xlsx` | Luban 配表源（Tables 与 client 同级） |
 | `ThirdParty/GameDebugger/.../QualityInformationWindow.cs` | 调试面板 |
 
 ## 架构简图
@@ -56,11 +56,13 @@ QualityChangedEvent
 
 | 表 | 模式 | 用途 |
 |---|---|---|
-| `TbQualityGlobal` | one | 首启 Auto、默认 FPS、移动端最高档、GPU 白名单开关、applyExpensive |
+| `TbGlobalData` → `Game.Core.GlobalData` | Key-map / 静态字段 | 首启 Auto、默认 FPS、移动端最高档、GPU 白名单开关、applyExpensive |
 | `TbQualityTier` | map | 各档 name / FPS / renderScale / shadow / MSAA / LOD 等 |
 | `TbGpuProfile` | map | GPU pattern 匹配（Contains/StartsWith/Regex）+ tier 偏移/上下限 |
 
-打表：`Tables/Excel/gen.bat` → JSON 进 `Assets/GameRes/Table/`，需重打 YooAsset **Table** 包。
+打表：编辑器一键打表同时生成 Luban 表和 `GlobalData.g.cs`，JSON 进入 `Assets/GameRes/Table/`，需重打 YooAsset **Table** 包。仅改值可走 `Tables/Excel/gen.bat`；新增或修改静态字段定义需执行编辑器后处理并重编代码。
+
+画质全局配置通过以下静态字段读取：`IsQualityAutoEnabledByDefault`、`QualityDefaultTargetFps`、`QualityMobileMaxTier`、`IsQualityGpuWhitelistEnabled`、`ShouldApplyExpensiveQualityChanges`。玩家已有的自动分档、目标帧率偏好仍按原规则优先，不改 PlayerPrefs 键或保存值。
 
 ## 对外 API
 
@@ -99,7 +101,7 @@ void SetRenderScale(float scale);  // 当前忽略，renderScale 由 URP Asset �
 
 ## 已知注意点
 
-- 移动端 Auto 分档受 `TbQualityGlobal.mobile_max_tier` 封顶（默认 VeryHigh = 4）。
+- 移动端 Auto 分档受 `GlobalData.QualityMobileMaxTier` 封顶（默认 VeryHigh = 4）。
 - `SetRenderScale` 仅 LogWarning；改渲染比例需换档或改 URP Asset / 配表。
 - HotPatch 引用 URP AOT 程序集；新增 URP API 后可能需 HybridCLR Generate/All。
 

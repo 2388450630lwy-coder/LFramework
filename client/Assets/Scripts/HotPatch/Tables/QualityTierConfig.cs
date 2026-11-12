@@ -17,18 +17,18 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
 {
     public QualityTierConfig(JSONNode _buf) 
     {
-        { if(!_buf["id"].IsNumber) { throw new SerializationException(); }  Id = _buf["id"]; }
-        { if(!_buf["name"].IsString) { throw new SerializationException(); }  Name = _buf["name"]; }
-        { if(!_buf["unity_quality_index"].IsNumber) { throw new SerializationException(); }  UnityQualityIndex = _buf["unity_quality_index"]; }
-        { if(!_buf["target_fps"].IsNumber) { throw new SerializationException(); }  TargetFps = _buf["target_fps"]; }
-        { if(!_buf["render_scale"].IsNumber) { throw new SerializationException(); }  RenderScale = _buf["render_scale"]; }
-        { if(!_buf["shadow_distance"].IsNumber) { throw new SerializationException(); }  ShadowDistance = _buf["shadow_distance"]; }
-        { if(!_buf["msaa"].IsNumber) { throw new SerializationException(); }  Msaa = _buf["msaa"]; }
-        { if(!_buf["lod_bias"].IsNumber) { throw new SerializationException(); }  LodBias = _buf["lod_bias"]; }
-        { if(!_buf["maximum_lod_level"].IsNumber) { throw new SerializationException(); }  MaximumLodLevel = _buf["maximum_lod_level"]; }
-        { if(!_buf["global_texture_mipmap_limit"].IsNumber) { throw new SerializationException(); }  GlobalTextureMipmapLimit = _buf["global_texture_mipmap_limit"]; }
-        { if(!_buf["particle_raycast_budget"].IsNumber) { throw new SerializationException(); }  ParticleRaycastBudget = _buf["particle_raycast_budget"]; }
-        { if(!_buf["v_sync_count"].IsNumber) { throw new SerializationException(); }  VSyncCount = _buf["v_sync_count"]; }
+        { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
+        { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
+        { if(!_buf["UnityQualityIndex"].IsNumber) { throw new SerializationException(); }  UnityQualityIndex = _buf["UnityQualityIndex"]; }
+        { if(!_buf["TargetFps"].IsNumber) { throw new SerializationException(); }  TargetFps = _buf["TargetFps"]; }
+        { if(!_buf["RenderScale"].IsNumber) { throw new SerializationException(); }  RenderScale = _buf["RenderScale"]; }
+        { if(!_buf["ShadowDistance"].IsNumber) { throw new SerializationException(); }  ShadowDistance = _buf["ShadowDistance"]; }
+        { if(!_buf["Msaa"].IsNumber) { throw new SerializationException(); }  Msaa = _buf["Msaa"]; }
+        { if(!_buf["LodBias"].IsNumber) { throw new SerializationException(); }  LodBias = _buf["LodBias"]; }
+        { if(!_buf["MaximumLodLevel"].IsNumber) { throw new SerializationException(); }  MaximumLodLevel = _buf["MaximumLodLevel"]; }
+        { if(!_buf["GlobalTextureMipmapLimit"].IsNumber) { throw new SerializationException(); }  GlobalTextureMipmapLimit = _buf["GlobalTextureMipmapLimit"]; }
+        { if(!_buf["ParticleRaycastBudget"].IsNumber) { throw new SerializationException(); }  ParticleRaycastBudget = _buf["ParticleRaycastBudget"]; }
+        { if(!_buf["VSyncCount"].IsNumber) { throw new SerializationException(); }  VSyncCount = _buf["VSyncCount"]; }
     }
 
     public static QualityTierConfig DeserializeQualityTierConfig(JSONNode _buf)
@@ -37,7 +37,7 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// Id
     /// </summary>
     public readonly int Id;
     /// <summary>
@@ -45,11 +45,11 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     /// </summary>
     public readonly string Name;
     /// <summary>
-    /// Unity档
+    /// 引擎画质索引
     /// </summary>
     public readonly int UnityQualityIndex;
     /// <summary>
-    /// 帧率
+    /// 目标帧率
     /// </summary>
     public readonly int TargetFps;
     /// <summary>
@@ -61,27 +61,27 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     /// </summary>
     public readonly float ShadowDistance;
     /// <summary>
-    /// MSAA
+    /// 抗锯齿采样数
     /// </summary>
     public readonly int Msaa;
     /// <summary>
-    /// LOD Bias
+    /// 细节层级偏移
     /// </summary>
     public readonly float LodBias;
     /// <summary>
-    /// Max LOD
+    /// 最大细节层级
     /// </summary>
     public readonly int MaximumLodLevel;
     /// <summary>
-    /// 纹理Mip
+    /// 全局纹理多级渐远限制
     /// </summary>
     public readonly int GlobalTextureMipmapLimit;
     /// <summary>
-    /// 粒子预算
+    /// 粒子射线检测预算
     /// </summary>
     public readonly int ParticleRaycastBudget;
     /// <summary>
-    /// VSync
+    /// 垂直同步次数
     /// </summary>
     public readonly int VSyncCount;
    
@@ -95,18 +95,18 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     public override string ToString()
     {
         return "{ "
-        + "id:" + Id + ","
-        + "name:" + Name + ","
-        + "unityQualityIndex:" + UnityQualityIndex + ","
-        + "targetFps:" + TargetFps + ","
-        + "renderScale:" + RenderScale + ","
-        + "shadowDistance:" + ShadowDistance + ","
-        + "msaa:" + Msaa + ","
-        + "lodBias:" + LodBias + ","
-        + "maximumLodLevel:" + MaximumLodLevel + ","
-        + "globalTextureMipmapLimit:" + GlobalTextureMipmapLimit + ","
-        + "particleRaycastBudget:" + ParticleRaycastBudget + ","
-        + "vSyncCount:" + VSyncCount + ","
+        + "Id:" + Id + ","
+        + "Name:" + Name + ","
+        + "UnityQualityIndex:" + UnityQualityIndex + ","
+        + "TargetFps:" + TargetFps + ","
+        + "RenderScale:" + RenderScale + ","
+        + "ShadowDistance:" + ShadowDistance + ","
+        + "Msaa:" + Msaa + ","
+        + "LodBias:" + LodBias + ","
+        + "MaximumLodLevel:" + MaximumLodLevel + ","
+        + "GlobalTextureMipmapLimit:" + GlobalTextureMipmapLimit + ","
+        + "ParticleRaycastBudget:" + ParticleRaycastBudget + ","
+        + "VSyncCount:" + VSyncCount + ","
         + "}";
     }
 }

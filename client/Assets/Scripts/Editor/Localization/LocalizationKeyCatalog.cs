@@ -64,11 +64,11 @@ namespace Game.Editor.Localization
 
             foreach (JSONNode row in root.Children)
             {
-                int id = row["id"];
+                int id = row["Id"];
                 if (id <= 0)
                     continue;
 
-                Entries.Add(new LocalizationCatalogEntry(id, row["key"], row["desc"], row["zh_cn"]));
+                Entries.Add(new LocalizationCatalogEntry(id, row["Key"], row["Desc"], row["ZhCn"]));
             }
 
             Entries.Sort((left, right) => left.Id.CompareTo(right.Id));

@@ -155,7 +155,7 @@ namespace Game.Core
             if (ConfigDataManager.Instance == null || !ConfigDataManager.Instance.IsLoaded)
                 return;
 
-            ApplyGlobalConfig(ConfigDataManager.Instance.TbQualityGlobal);
+            ApplyGlobalConfig();
             _isConfigReady = true;
 
             if (_isAutoQuality)
@@ -168,20 +168,17 @@ namespace Game.Core
             ApplyTier(_currentTier, broadcastChange: false);
         }
 
-        private void ApplyGlobalConfig(TbQualityGlobal globalConfig)
+        private void ApplyGlobalConfig()
         {
-            if (globalConfig == null)
-                return;
+            _enableGpuWhitelist = GlobalData.IsQualityGpuWhitelistEnabled;
+            _applyExpensiveChanges = GlobalData.ShouldApplyExpensiveQualityChanges;
+            _mobileMaxTier = GlobalData.QualityMobileMaxTier;
 
-            _enableGpuWhitelist = globalConfig.EnableGpuWhitelist;
-            _applyExpensiveChanges = globalConfig.ApplyExpensiveChanges;
-            _mobileMaxTier = globalConfig.MobileMaxTier;
-
-            if (!PlayerPrefs.HasKey(PrefKeyTargetFps) && globalConfig.DefaultTargetFps > 0)
-                _targetFrameRate = globalConfig.DefaultTargetFps;
+            if (!PlayerPrefs.HasKey(PrefKeyTargetFps) && GlobalData.QualityDefaultTargetFps > 0)
+                _targetFrameRate = GlobalData.QualityDefaultTargetFps;
 
             if (!PlayerPrefs.HasKey(PrefKeyAuto))
-                _isAutoQuality = globalConfig.AutoQualityDefault;
+                _isAutoQuality = GlobalData.IsQualityAutoEnabledByDefault;
         }
 
         private void LoadPreferences()

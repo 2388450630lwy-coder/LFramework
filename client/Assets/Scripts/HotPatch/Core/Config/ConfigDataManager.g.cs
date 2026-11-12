@@ -12,9 +12,10 @@ namespace Game.Core
     {
         public TbReward TbReward => _tables?.TbReward;
         public TbItem TbItem => _tables?.TbItem;
-        public TbQualityGlobal TbQualityGlobal => _tables?.TbQualityGlobal;
+        public TbGlobalData TbGlobalData => _tables?.TbGlobalData;
         public TbQualityTier TbQualityTier => _tables?.TbQualityTier;
         public TbGpuProfile TbGpuProfile => _tables?.TbGpuProfile;
         public TbLocalization TbLocalization => _tables?.TbLocalization;
+        public TbErrorCode TbErrorCode => _tables?.TbErrorCode;
     }
 }

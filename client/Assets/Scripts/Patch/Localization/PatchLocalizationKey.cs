@@ -1,7 +1,7 @@
 namespace Patch
 {
     /// <summary>
-    /// Patch 启动期文案 id（手写首版；后续与 localization.xlsx 对齐）。
+    /// Patch 启动期文案 id（手写首版；后续与 Localization.xlsx 对齐）。
     /// </summary>
     public static class PatchLocalizationKey
     {

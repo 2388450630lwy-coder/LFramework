@@ -82,6 +82,13 @@ namespace Game.Editor.Luban
 
                 if (result.Success)
                 {
+                    if (!LubanGlobalDataCodegen.Generate())
+                    {
+                        result.Success = false;
+                        result.Error = "GlobalData 静态字段生成失败，请检查控制台中的 Key、Type 和 Value。";
+                        return result;
+                    }
+
                     LubanConfigCodegen.Generate();
                     Game.Editor.Localization.LubanLocalizationCodegen.Generate();
                     EditorApplication.delayCall += () =>

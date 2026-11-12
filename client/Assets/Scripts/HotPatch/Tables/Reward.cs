@@ -17,10 +17,10 @@ public sealed partial class Reward : Luban.BeanBase
 {
     public Reward(JSONNode _buf) 
     {
-        { if(!_buf["id"].IsNumber) { throw new SerializationException(); }  Id = _buf["id"]; }
-        { if(!_buf["name"].IsString) { throw new SerializationException(); }  Name = _buf["name"]; }
-        { if(!_buf["desc"].IsString) { throw new SerializationException(); }  Desc = _buf["desc"]; }
-        { if(!_buf["count"].IsNumber) { throw new SerializationException(); }  Count = _buf["count"]; }
+        { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
+        { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
+        { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
+        { if(!_buf["Count"].IsNumber) { throw new SerializationException(); }  Count = _buf["Count"]; }
     }
 
     public static Reward DeserializeReward(JSONNode _buf)
@@ -29,7 +29,7 @@ public sealed partial class Reward : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// Id
     /// </summary>
     public readonly int Id;
     /// <summary>
@@ -55,10 +55,10 @@ public sealed partial class Reward : Luban.BeanBase
     public override string ToString()
     {
         return "{ "
-        + "id:" + Id + ","
-        + "name:" + Name + ","
-        + "desc:" + Desc + ","
-        + "count:" + Count + ","
+        + "Id:" + Id + ","
+        + "Name:" + Name + ","
+        + "Desc:" + Desc + ","
+        + "Count:" + Count + ","
         + "}";
     }
 }

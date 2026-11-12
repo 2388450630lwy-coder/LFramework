@@ -17,16 +17,16 @@ public sealed partial class GpuProfile : Luban.BeanBase
 {
     public GpuProfile(JSONNode _buf) 
     {
-        { if(!_buf["id"].IsNumber) { throw new SerializationException(); }  Id = _buf["id"]; }
-        { if(!_buf["priority"].IsNumber) { throw new SerializationException(); }  Priority = _buf["priority"]; }
-        { if(!_buf["match_type"].IsNumber) { throw new SerializationException(); }  MatchType = (QualityGpuMatchType)_buf["match_type"].AsInt; }
-        { if(!_buf["match_pattern"].IsString) { throw new SerializationException(); }  MatchPattern = _buf["match_pattern"]; }
-        { if(!_buf["vendor"].IsNumber) { throw new SerializationException(); }  Vendor = (QualityGpuVendor)_buf["vendor"].AsInt; }
-        { if(!_buf["tier_offset"].IsNumber) { throw new SerializationException(); }  TierOffset = _buf["tier_offset"]; }
-        { if(!_buf["tier_cap"].IsNumber) { throw new SerializationException(); }  TierCap = _buf["tier_cap"]; }
-        { if(!_buf["tier_floor"].IsNumber) { throw new SerializationException(); }  TierFloor = _buf["tier_floor"]; }
-        { if(!_buf["force_tier"].IsNumber) { throw new SerializationException(); }  ForceTier = _buf["force_tier"]; }
-        { if(!_buf["comment"].IsString) { throw new SerializationException(); }  Comment = _buf["comment"]; }
+        { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
+        { if(!_buf["Priority"].IsNumber) { throw new SerializationException(); }  Priority = _buf["Priority"]; }
+        { if(!_buf["MatchType"].IsNumber) { throw new SerializationException(); }  MatchType = (QualityGpuMatchType)_buf["MatchType"].AsInt; }
+        { if(!_buf["MatchPattern"].IsString) { throw new SerializationException(); }  MatchPattern = _buf["MatchPattern"]; }
+        { if(!_buf["Vendor"].IsNumber) { throw new SerializationException(); }  Vendor = (QualityGpuVendor)_buf["Vendor"].AsInt; }
+        { if(!_buf["TierOffset"].IsNumber) { throw new SerializationException(); }  TierOffset = _buf["TierOffset"]; }
+        { if(!_buf["TierCap"].IsNumber) { throw new SerializationException(); }  TierCap = _buf["TierCap"]; }
+        { if(!_buf["TierFloor"].IsNumber) { throw new SerializationException(); }  TierFloor = _buf["TierFloor"]; }
+        { if(!_buf["ForceTier"].IsNumber) { throw new SerializationException(); }  ForceTier = _buf["ForceTier"]; }
+        { if(!_buf["Comment"].IsString) { throw new SerializationException(); }  Comment = _buf["Comment"]; }
     }
 
     public static GpuProfile DeserializeGpuProfile(JSONNode _buf)
@@ -35,7 +35,7 @@ public sealed partial class GpuProfile : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// Id
     /// </summary>
     public readonly int Id;
     /// <summary>
@@ -47,11 +47,11 @@ public sealed partial class GpuProfile : Luban.BeanBase
     /// </summary>
     public readonly QualityGpuMatchType MatchType;
     /// <summary>
-    /// 匹配Pattern
+    /// 匹配模式
     /// </summary>
     public readonly string MatchPattern;
     /// <summary>
-    /// 厂商
+    /// 显卡厂商
     /// </summary>
     public readonly QualityGpuVendor Vendor;
     /// <summary>
@@ -59,15 +59,15 @@ public sealed partial class GpuProfile : Luban.BeanBase
     /// </summary>
     public readonly int TierOffset;
     /// <summary>
-    /// 上限
+    /// 档位上限
     /// </summary>
     public readonly int TierCap;
     /// <summary>
-    /// 下限
+    /// 档位下限
     /// </summary>
     public readonly int TierFloor;
     /// <summary>
-    /// 强制档
+    /// 强制档位
     /// </summary>
     public readonly int ForceTier;
     /// <summary>
@@ -85,16 +85,16 @@ public sealed partial class GpuProfile : Luban.BeanBase
     public override string ToString()
     {
         return "{ "
-        + "id:" + Id + ","
-        + "priority:" + Priority + ","
-        + "matchType:" + MatchType + ","
-        + "matchPattern:" + MatchPattern + ","
-        + "vendor:" + Vendor + ","
-        + "tierOffset:" + TierOffset + ","
-        + "tierCap:" + TierCap + ","
-        + "tierFloor:" + TierFloor + ","
-        + "forceTier:" + ForceTier + ","
-        + "comment:" + Comment + ","
+        + "Id:" + Id + ","
+        + "Priority:" + Priority + ","
+        + "MatchType:" + MatchType + ","
+        + "MatchPattern:" + MatchPattern + ","
+        + "Vendor:" + Vendor + ","
+        + "TierOffset:" + TierOffset + ","
+        + "TierCap:" + TierCap + ","
+        + "TierFloor:" + TierFloor + ","
+        + "ForceTier:" + ForceTier + ","
+        + "Comment:" + Comment + ","
         + "}";
     }
 }

@@ -23,9 +23,9 @@ public partial class Tables
     /// </summary>
     public TbItem TbItem {get; }
     /// <summary>
-    /// 画质全局配置
+    /// 全局静态配置
     /// </summary>
-    public TbQualityGlobal TbQualityGlobal {get; }
+    public TbGlobalData TbGlobalData {get; }
     /// <summary>
     /// 画质档位配置
     /// </summary>
@@ -38,15 +38,20 @@ public partial class Tables
     /// 本地化表
     /// </summary>
     public TbLocalization TbLocalization {get; }
+    /// <summary>
+    /// 错误码表
+    /// </summary>
+    public TbErrorCode TbErrorCode {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
         TbReward = new TbReward(loader("tbreward"));
         TbItem = new TbItem(loader("tbitem"));
-        TbQualityGlobal = new TbQualityGlobal(loader("tbqualityglobal"));
+        TbGlobalData = new TbGlobalData(loader("tbglobaldata"));
         TbQualityTier = new TbQualityTier(loader("tbqualitytier"));
         TbGpuProfile = new TbGpuProfile(loader("tbgpuprofile"));
         TbLocalization = new TbLocalization(loader("tblocalization"));
+        TbErrorCode = new TbErrorCode(loader("tberrorcode"));
         ResolveRef();
     }
     
@@ -54,10 +59,11 @@ public partial class Tables
     {
         TbReward.ResolveRef(this);
         TbItem.ResolveRef(this);
-        TbQualityGlobal.ResolveRef(this);
+        TbGlobalData.ResolveRef(this);
         TbQualityTier.ResolveRef(this);
         TbGpuProfile.ResolveRef(this);
         TbLocalization.ResolveRef(this);
+        TbErrorCode.ResolveRef(this);
     }
 }
 

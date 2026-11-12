@@ -1,0 +1,192 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using Luban.SimpleJSON;
+using UnityEngine;
+
+namespace Game.Editor.Luban
+{
+    public static class LubanGlobalDataCodegen
+    {
+        private const string JsonFileName = "tbglobaldata.json";
+        private const string OutputRelativePath = "Assets/Scripts/HotPatch/Core/Config/GlobalData.g.cs";
+        private static readonly Regex KeyRegex = new(@"^[A-Z][A-Za-z0-9]*$", RegexOptions.Compiled);
+        private static readonly HashSet<string> ReservedNames = new()
+        {
+            "GlobalData", "Initialize", "Reset", "ReadValue"
+        };
+
+        public static bool Generate()
+        {
+            return Generate(Path.Combine(LubanPathSettings.OutputDataDir, JsonFileName),
+                Path.Combine(LubanPathSettings.ProjectRoot, OutputRelativePath));
+        }
+
+        public static bool Generate(string jsonPath, string outputPath)
+        {
+            try
+            {
+                JSONNode root = JSON.Parse(File.ReadAllText(jsonPath));
+                if (!TryReadEntries(root, out var entries, out string error))
+                {
+                    Debug.LogError($"[LubanGlobalDataCodegen] {error}");
+                    return false;
+                }
+
+                string source = BuildSource(entries);
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath)));
+                File.WriteAllText(outputPath, source, new UTF8Encoding(false));
+                Debug.Log($"[LubanGlobalDataCodegen] 已生成 {outputPath}，共 {entries.Count} 个静态字段。");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[LubanGlobalDataCodegen] Generate failed, Input={jsonPath}, Output={outputPath}: {ex}");
+                return false;
+            }
+        }
+
+        private static bool TryReadEntries(JSONNode root,
+            out List<(string Key, string Type, string Parser)> entries, out string error)
+        {
+            entries = new List<(string Key, string Type, string Parser)>();
+            error = null;
+            if (root == null || !root.IsArray)
+            {
+                error = "GlobalData 根节点必须为数组。";
+                return false;
+            }
+
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JSONNode row in root.AsArray.Children)
+            {
+                if (!row.IsObject || !row["Key"].IsString || !row["Type"].IsString || !row["Value"].IsString)
+                {
+                    error = "GlobalData 每行必须包含字符串 Key、Type、Value。";
+                    return false;
+                }
+
+                string key = row["Key"].Value;
+                string type = row["Type"].Value;
+                string value = row["Value"].Value;
+                if (!KeyRegex.IsMatch(key) || ReservedNames.Contains(key) || !keys.Add(key))
+                {
+                    error = $"GlobalData Key 无效、与生成成员冲突或重复。Key={key}";
+                    return false;
+                }
+
+                if (!TryGetParser(type, value, out string parser))
+                {
+                    error = $"GlobalData Type 不支持或 Value 无法解析。Key={key}, Type={type}, Value={value}";
+                    return false;
+                }
+
+                entries.Add((key, type, parser));
+            }
+
+            entries.Sort((left, right) => StringComparer.Ordinal.Compare(left.Key, right.Key));
+            return true;
+        }
+
+        private static bool TryGetParser(string type, string value, out string parser)
+        {
+            parser = null;
+            switch (type)
+            {
+                case "int":
+                    parser = "value => int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture)";
+                    return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+                case "long":
+                    parser = "value => long.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture)";
+                    return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+                case "float":
+                    parser = "value => float.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture)";
+                    return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+                case "bool":
+                    parser = "bool.Parse";
+                    return bool.TryParse(value, out _);
+                case "string":
+                    parser = "value => value";
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static string BuildSource(List<(string Key, string Type, string Parser)> entries)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine("// <auto-generated>");
+            builder.AppendLine("// 由 LubanGlobalDataCodegen 根据 tbglobaldata.json 生成，请勿手动编辑。");
+            builder.AppendLine("// </auto-generated>");
+            builder.AppendLine("using System.Globalization;");
+            builder.AppendLine("using cfg;");
+            builder.AppendLine();
+            builder.AppendLine("namespace Game.Core");
+            builder.AppendLine("{");
+            builder.AppendLine("    public static partial class GlobalData");
+            builder.AppendLine("    {");
+            foreach (var entry in entries)
+            {
+                string initializer = entry.Type == "string" ? " = string.Empty" : string.Empty;
+                builder.AppendLine($"        public static {entry.Type} {entry.Key}{initializer};");
+            }
+
+            AppendInitialize(builder, entries);
+            AppendReset(builder, entries);
+            builder.AppendLine("    }");
+            builder.AppendLine("}");
+            return builder.ToString();
+        }
+
+        private static void AppendInitialize(StringBuilder builder,
+            List<(string Key, string Type, string Parser)> entries)
+        {
+            builder.AppendLine();
+            builder.AppendLine("        internal static void Initialize(TbGlobalData table)");
+            builder.AppendLine("        {");
+            foreach (var entry in entries)
+            {
+                string localName = GetLocalName(entry.Key, entry.Type);
+                string declaration = $"            {entry.Type} {localName} = ReadValue<{entry.Type}>(table,";
+                string arguments = $"\"{entry.Key}\", \"{entry.Type}\", {entry.Parser});";
+                if (declaration.Length + arguments.Length + 1 <= 120)
+                {
+                    builder.AppendLine(declaration + " " + arguments);
+                }
+                else
+                {
+                    builder.AppendLine(declaration);
+                    builder.AppendLine("                " + arguments);
+                }
+            }
+
+            builder.AppendLine();
+            foreach (var entry in entries)
+                builder.AppendLine($"            {entry.Key} = {GetLocalName(entry.Key, entry.Type)};");
+            builder.AppendLine("        }");
+        }
+
+        private static void AppendReset(StringBuilder builder,
+            List<(string Key, string Type, string Parser)> entries)
+        {
+            builder.AppendLine();
+            builder.AppendLine("        internal static void Reset()");
+            builder.AppendLine("        {");
+            foreach (var entry in entries)
+            {
+                string value = entry.Type == "string" ? "string.Empty" : "default";
+                builder.AppendLine($"            {entry.Key} = {value};");
+            }
+            builder.AppendLine("        }");
+        }
+
+        private static string GetLocalName(string key, string type)
+        {
+            return (type == "bool" ? "isParsed" : "parsed") + key;
+        }
+    }
+}

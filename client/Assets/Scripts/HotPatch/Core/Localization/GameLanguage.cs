@@ -39,11 +39,11 @@ namespace Game.Core
         {
             return language switch
             {
-                GameLanguage.ZhCN => "zh_cn",
-                GameLanguage.ZhTW => "zh_tw",
-                GameLanguage.En => "en",
-                GameLanguage.Ko => "ko",
-                _ => "zh_cn",
+                GameLanguage.ZhCN => "ZhCn",
+                GameLanguage.ZhTW => "ZhTw",
+                GameLanguage.En => "En",
+                GameLanguage.Ko => "Ko",
+                _ => "ZhCn",
             };
         }
 
@@ -86,9 +86,11 @@ namespace Game.Core
 
             switch (langColumn.Trim().ToLowerInvariant())
             {
+                case "zhcn":
                 case "zh_cn":
                     language = GameLanguage.ZhCN;
                     return true;
+                case "zhtw":
                 case "zh_tw":
                     language = GameLanguage.ZhTW;
                     return true;

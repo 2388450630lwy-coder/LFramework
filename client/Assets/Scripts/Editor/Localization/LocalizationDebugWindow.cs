@@ -93,9 +93,9 @@ namespace Game.Editor.Localization
             EditorGUILayout.LabelField("Key", string.IsNullOrEmpty(row.Key) ? "(空)" : row.Key);
             EditorGUILayout.LabelField("Desc", row.Desc);
             EditorGUILayout.LabelField("Export Code", row.ExportCode.ToString());
-            EditorGUILayout.LabelField("zh_cn", row.ZhCn);
-            EditorGUILayout.LabelField("zh_tw", row.ZhTw);
-            EditorGUILayout.LabelField("en", row.En);
+            EditorGUILayout.LabelField("ZhCn", row.ZhCn);
+            EditorGUILayout.LabelField("ZhTw", row.ZhTw);
+            EditorGUILayout.LabelField("En", row.En);
 
             if (Application.isPlaying && LocalizationManager.Instance != null)
             {
@@ -140,18 +140,18 @@ namespace Game.Editor.Localization
 
             foreach (JSONNode rowNode in root.Children)
             {
-                int id = rowNode["id"];
+                int id = rowNode["Id"];
                 if (id <= 0)
                     continue;
 
                 var row = new LocalizationRowSnapshot
                 {
-                    Key = rowNode["key"],
-                    Desc = rowNode["desc"],
-                    ZhCn = rowNode["zh_cn"],
-                    ZhTw = rowNode["zh_tw"],
-                    En = rowNode["en"],
-                    ExportCode = rowNode["export_code"].AsBool,
+                    Key = rowNode["Key"],
+                    Desc = rowNode["Desc"],
+                    ZhCn = rowNode["ZhCn"],
+                    ZhTw = rowNode["ZhTw"],
+                    En = rowNode["En"],
+                    ExportCode = rowNode["ExportCode"].AsBool,
                 };
                 _rowsById[id] = row;
                 _ids.Add(id);

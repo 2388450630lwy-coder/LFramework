@@ -17,14 +17,14 @@ public sealed partial class Localization : Luban.BeanBase
 {
     public Localization(JSONNode _buf) 
     {
-        { if(!_buf["id"].IsNumber) { throw new SerializationException(); }  Id = _buf["id"]; }
-        { if(!_buf["key"].IsString) { throw new SerializationException(); }  Key = _buf["key"]; }
-        { if(!_buf["desc"].IsString) { throw new SerializationException(); }  Desc = _buf["desc"]; }
-        { if(!_buf["zh_cn"].IsString) { throw new SerializationException(); }  ZhCn = _buf["zh_cn"]; }
-        { if(!_buf["zh_tw"].IsString) { throw new SerializationException(); }  ZhTw = _buf["zh_tw"]; }
-        { if(!_buf["en"].IsString) { throw new SerializationException(); }  En = _buf["en"]; }
-        { if(!_buf["ko"].IsString) { throw new SerializationException(); }  Ko = _buf["ko"]; }
-        { if(!_buf["export_code"].IsBoolean) { throw new SerializationException(); }  ExportCode = _buf["export_code"]; }
+        { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
+        { if(!_buf["Key"].IsString) { throw new SerializationException(); }  Key = _buf["Key"]; }
+        { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
+        { if(!_buf["ZhCn"].IsString) { throw new SerializationException(); }  ZhCn = _buf["ZhCn"]; }
+        { if(!_buf["ZhTw"].IsString) { throw new SerializationException(); }  ZhTw = _buf["ZhTw"]; }
+        { if(!_buf["En"].IsString) { throw new SerializationException(); }  En = _buf["En"]; }
+        { if(!_buf["Ko"].IsString) { throw new SerializationException(); }  Ko = _buf["Ko"]; }
+        { if(!_buf["ExportCode"].IsBoolean) { throw new SerializationException(); }  ExportCode = _buf["ExportCode"]; }
     }
 
     public static Localization DeserializeLocalization(JSONNode _buf)
@@ -33,35 +33,35 @@ public sealed partial class Localization : Luban.BeanBase
     }
 
     /// <summary>
-    /// id
+    /// Id
     /// </summary>
     public readonly int Id;
     /// <summary>
-    /// key
+    /// Key
     /// </summary>
     public readonly string Key;
     /// <summary>
-    /// desc
+    /// 描述
     /// </summary>
     public readonly string Desc;
     /// <summary>
-    /// zh_cn
+    /// 简体中文
     /// </summary>
     public readonly string ZhCn;
     /// <summary>
-    /// zh_tw
+    /// 繁体中文
     /// </summary>
     public readonly string ZhTw;
     /// <summary>
-    /// en
+    /// 英语
     /// </summary>
     public readonly string En;
     /// <summary>
-    /// ko
+    /// 韩语
     /// </summary>
     public readonly string Ko;
     /// <summary>
-    /// export_code
+    /// 是否导出代码常量
     /// </summary>
     public readonly bool ExportCode;
    
@@ -75,14 +75,14 @@ public sealed partial class Localization : Luban.BeanBase
     public override string ToString()
     {
         return "{ "
-        + "id:" + Id + ","
-        + "key:" + Key + ","
-        + "desc:" + Desc + ","
-        + "zhCn:" + ZhCn + ","
-        + "zhTw:" + ZhTw + ","
-        + "en:" + En + ","
-        + "ko:" + Ko + ","
-        + "exportCode:" + ExportCode + ","
+        + "Id:" + Id + ","
+        + "Key:" + Key + ","
+        + "Desc:" + Desc + ","
+        + "ZhCn:" + ZhCn + ","
+        + "ZhTw:" + ZhTw + ","
+        + "En:" + En + ","
+        + "Ko:" + Ko + ","
+        + "ExportCode:" + ExportCode + ","
         + "}";
     }
 }

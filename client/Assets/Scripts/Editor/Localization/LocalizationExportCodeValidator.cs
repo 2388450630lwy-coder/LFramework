@@ -18,19 +18,19 @@ namespace Game.Editor.Localization
 
             foreach (JSONNode row in root.Children)
             {
-                if (!row["export_code"].AsBool)
+                if (!row["ExportCode"].AsBool)
                     continue;
 
-                string key = row["key"];
+                string key = row["Key"];
                 if (string.IsNullOrEmpty(key))
                 {
-                    error = $"export_code=true 的行 id={row["id"]} key 为空。";
+                    error = $"ExportCode=true 的行 id={row["Id"]} key 为空。";
                     return false;
                 }
 
                 if (!exportKeySet.Add(key))
                 {
-                    error = $"export_code 重复 key: {key}";
+                    error = $"ExportCode 重复 key: {key}";
                     return false;
                 }
             }

@@ -35,7 +35,9 @@ namespace Game.Core
 
             try
             {
-                _tables = new Tables(LoadTableJson);
+                var tables = new Tables(LoadTableJson);
+                GlobalData.Initialize(tables.TbGlobalData);
+                _tables = tables;
                 GameLogger.Log($"ConfigDataManager loaded. TbItem={_tables.TbItem.DataList.Count}, TbReward={_tables.TbReward.DataList.Count}, "
                     + $"TbQualityTier={_tables.TbQualityTier.DataList.Count}, TbGpuProfile={_tables.TbGpuProfile.DataList.Count}");
                 BroadcastConfigLoadedEvent();
@@ -69,6 +71,7 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
+            GlobalData.Reset();
             _tables = null;
 
             foreach (var handle in _assetHandles)
