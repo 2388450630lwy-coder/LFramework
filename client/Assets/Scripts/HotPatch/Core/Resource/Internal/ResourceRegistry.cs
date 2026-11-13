@@ -74,6 +74,14 @@ namespace Game.Core.Internal
                 return ResHandle.Invalid;
             }
 
+            // 等待期间其他请求可能已经完成注册。
+            if (_entries.TryGetValue(key, out existing))
+            {
+                existing.RefCount++;
+                handle.Release();
+                return new ResHandle(existing);
+            }
+
             var entry = new ResourceEntry(packageName, location, handle);
             _entries.Add(key, entry);
             return new ResHandle(entry);
