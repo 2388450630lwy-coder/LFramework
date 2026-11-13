@@ -29,8 +29,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6059486519352823194}
-  - {fileID: 4832130475439646545}
+  - {fileID: 8527664068695785297}
+  - {fileID: 374657036537462097}
   m_Father: {fileID: 3130900109484045654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -57,7 +57,7 @@ GameObject:
   - component: {fileID: 8546641539251941056}
   - component: {fileID: 4534858108059757724}
   m_Layer: 0
-  m_Name: RewardFrame_01-Group
+  m_Name: RewardFrame01Group
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -148,7 +148,7 @@ GameObject:
   - component: {fileID: 3384115739801700381}
   - component: {fileID: 5879123803868801383}
   m_Layer: 0
-  m_Name: Bg
+  m_Name: Dimmed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166,7 +166,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3130900109484045654}
+  m_Father: {fileID: 1710908022380630062}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -211,6 +211,43 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &4199041214030287919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 374657036537462097}
+  m_Layer: 0
+  m_Name: Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &374657036537462097
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4199041214030287919}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6059486519352823194}
+  - {fileID: 4832130475439646545}
+  m_Father: {fileID: 1710908022380630062}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1080, y: 1920}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7350997052305409708
 GameObject:
   m_ObjectHideFlags: 0
@@ -223,7 +260,7 @@ GameObject:
   - component: {fileID: 2988029051650359795}
   - component: {fileID: 6951024601059898043}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -241,7 +278,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1710908022380630062}
+  m_Father: {fileID: 374657036537462097}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
@@ -376,7 +413,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8527664068695785297}
   - {fileID: 1710908022380630062}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -397,7 +433,7 @@ GameObject:
   - component: {fileID: 279131893231257823}
   - component: {fileID: 7144149476046810149}
   m_Layer: 0
-  m_Name: Text_NextReward
+  m_Name: TextNextReward
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -530,6 +566,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 30
@@ -644,7 +688,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple (5)
+      value: RewardFrame02DecoDiamondNomalPurple5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -666,11 +710,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1299928512217532667, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_01_BgBase_Nomal_DarkPurple
+      value: RewardFrame01BgBaseNomalDarkPurple
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097912, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Disable (1)
+      value: RewardFrame02DecoDiamondDisable1
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097919, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Pivot.x
@@ -783,6 +827,14 @@ PrefabInstance:
     - target: {fileID: 4531549951131975943, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6054592142129563840, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
+    - target: {fileID: 6256864542528993833, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseDim
       objectReference: {fileID: 0}
     - target: {fileID: 8183069089281776538, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -920,7 +972,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (8)
+      value: RewardFrame02DecoDiamondNomalDarkPurple8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1054,7 +1114,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (15)
+      value: RewardFrame02DecoDiamondNomalDarkPurple15
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1188,7 +1256,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (13)
+      value: RewardFrame02DecoDiamondNomalDarkPurple13
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1322,7 +1398,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (17)
+      value: RewardFrame02DecoDiamondNomalDarkPurple17
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1342,6 +1426,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 20
@@ -1456,7 +1548,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple (3)
+      value: RewardFrame02DecoDiamondNomalPurple3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1590,7 +1682,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (18)
+      value: RewardFrame02DecoDiamondNomalDarkPurple18
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1724,7 +1824,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (4)
+      value: RewardFrame02DecoDiamondNomalDarkPurple4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1746,11 +1854,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1299928512217532667, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_01_BgBase_Nomal_DarkPurple
+      value: RewardFrame01BgBaseNomalDarkPurple
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097912, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Disable
+      value: RewardFrame02DecoDiamondDisable
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097919, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Pivot.x
@@ -1852,6 +1960,14 @@ PrefabInstance:
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
       objectReference: {fileID: 0}
+    - target: {fileID: 6054592142129563840, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
+    - target: {fileID: 6256864542528993833, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseDim
+      objectReference: {fileID: 0}
     - target: {fileID: 8183069089281776538, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 1.1973877
@@ -1904,7 +2020,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2939471089518306249, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Focus
+      value: RewardFrame02DecoDiamondFocus
       objectReference: {fileID: 0}
     - target: {fileID: 2939471089518306254, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_Pivot.x
@@ -1997,6 +2113,14 @@ PrefabInstance:
     - target: {fileID: 7160625042914012147, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 3.4473877
+      objectReference: {fileID: 0}
+    - target: {fileID: 7503526639427477843, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseFocus
+      objectReference: {fileID: 0}
+    - target: {fileID: 7645808256641414705, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2130,7 +2254,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (10)
+      value: RewardFrame02DecoDiamondNomalDarkPurple10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2264,7 +2396,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (16)
+      value: RewardFrame02DecoDiamondNomalDarkPurple16
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2398,7 +2538,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (7)
+      value: RewardFrame02DecoDiamondNomalDarkPurple7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2532,7 +2680,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (11)
+      value: RewardFrame02DecoDiamondNomalDarkPurple11
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2666,7 +2822,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (5)
+      value: RewardFrame02DecoDiamondNomalDarkPurple5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2800,7 +2964,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (20)
+      value: RewardFrame02DecoDiamondNomalDarkPurple20
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2934,7 +3106,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (3)
+      value: RewardFrame02DecoDiamondNomalDarkPurple3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3068,7 +3248,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (19)
+      value: RewardFrame02DecoDiamondNomalDarkPurple19
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3202,7 +3390,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (12)
+      value: RewardFrame02DecoDiamondNomalDarkPurple12
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3222,6 +3418,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 15
@@ -3336,7 +3540,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple (2)
+      value: RewardFrame02DecoDiamondNomalPurple2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3470,7 +3674,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (14)
+      value: RewardFrame02DecoDiamondNomalDarkPurple14
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3490,6 +3702,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 5
@@ -3604,7 +3824,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple
+      value: RewardFrame02DecoDiamondNomalPurple
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3738,7 +3958,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (9)
+      value: RewardFrame02DecoDiamondNomalDarkPurple9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3872,7 +4100,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple
+      value: RewardFrame02DecoDiamondNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4006,7 +4242,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (2)
+      value: RewardFrame02DecoDiamondNomalDarkPurple2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4026,6 +4270,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 25
@@ -4140,7 +4392,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple (4)
+      value: RewardFrame02DecoDiamondNomalPurple4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4274,7 +4526,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (6)
+      value: RewardFrame02DecoDiamondNomalDarkPurple6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4408,7 +4668,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple (1)
+      value: RewardFrame02DecoDiamondNomalDarkPurple1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4428,6 +4696,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8546641539251941056}
     m_Modifications:
+    - target: {fileID: 3096098177366025738, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3936570949525697215, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 4847821184758602065, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_text
       value: 10
@@ -4542,7 +4818,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8390704268646098759, guid: 084141c5adda54a4585c2be71aadc81e, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_Purple (1)
+      value: RewardFrame02DecoDiamondNomalPurple1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4560,7 +4836,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 1710908022380630062}
+    m_TransformParent: {fileID: 374657036537462097}
     m_Modifications:
     - target: {fileID: 517013619084362137, guid: 016608a36166647df9bf350d6702e371, type: 3}
       propertyPath: m_fontSize
@@ -4660,7 +4936,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3079343458373727881, guid: 016608a36166647df9bf350d6702e371, type: 3}
       propertyPath: m_Name
-      value: Popup_Box_CornerDeco_Ribbon
+      value: PopupBoxCornerDecoRibbon
+      objectReference: {fileID: 0}
+    - target: {fileID: 4046820639274368104, guid: 016608a36166647df9bf350d6702e371, type: 3}
+      propertyPath: m_Name
+      value: TitleRibbon01Purple
+      objectReference: {fileID: 0}
+    - target: {fileID: 6756359007582734402, guid: 016608a36166647df9bf350d6702e371, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

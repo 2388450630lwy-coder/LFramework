@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5863294722506106757}
   - component: {fileID: 3055590694160722122}
   m_Layer: 0
-  m_Name: Gradient_Bottom
+  m_Name: GradientBottom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30,7 +30,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2455402565164572337}
+  m_Father: {fileID: 5820929005592192941}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 2196563891901206935}
   - component: {fileID: 1561336751004073967}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -190,7 +190,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -224,7 +224,7 @@ GameObject:
   - component: {fileID: 9119972234047356901}
   - component: {fileID: 8730534530276720642}
   m_Layer: 0
-  m_Name: Image (1)
+  m_Name: Image1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -299,7 +299,7 @@ GameObject:
   - component: {fileID: 79767052440461523}
   - component: {fileID: 1987122206803468982}
   m_Layer: 0
-  m_Name: Text (TMP) (1)
+  m_Name: TextTMP1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -402,7 +402,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -437,7 +437,7 @@ GameObject:
   - component: {fileID: 7317903475744813670}
   - component: {fileID: 252480219783398022}
   m_Layer: 0
-  m_Name: Background
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -454,9 +454,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2194130991708552057}
-  - {fileID: 4610413534178603939}
+  m_Children: []
   m_Father: {fileID: 4174833323943601818}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -527,7 +525,7 @@ GameObject:
   - component: {fileID: 4495702383668640039}
   - component: {fileID: 5293654241718551320}
   m_Layer: 0
-  m_Name: Image (3)
+  m_Name: Image3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -602,7 +600,7 @@ GameObject:
   - component: {fileID: 7937036786353622119}
   - component: {fileID: 4907404989943696221}
   m_Layer: 0
-  m_Name: Image (2)
+  m_Name: Image2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -677,7 +675,7 @@ GameObject:
   - component: {fileID: 2132767129578465528}
   - component: {fileID: 8065205003602753549}
   m_Layer: 0
-  m_Name: Glow_Glow
+  m_Name: GlowGlow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -695,7 +693,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2455402565164572337}
+  m_Father: {fileID: 5820929005592192941}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
@@ -752,7 +750,7 @@ GameObject:
   - component: {fileID: 7701672108133919171}
   - component: {fileID: 4761056363012615424}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -855,7 +853,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1038,7 +1036,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7971428973786537705}
   m_Layer: 0
-  m_Name: Group_SampleEffect
+  m_Name: GroupSampleEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1154,7 +1152,7 @@ GameObject:
   - component: {fileID: 2043933542033841158}
   - component: {fileID: 5830231899661116913}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1257,7 +1255,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1291,7 +1289,7 @@ GameObject:
   - component: {fileID: 200893362156010648}
   - component: {fileID: 5685564468325417521}
   m_Layer: 0
-  m_Name: Button_Prev
+  m_Name: ButtonPrev
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1396,7 +1394,7 @@ RectTransform:
   - {fileID: 1639365339379869061}
   - {fileID: 318094317213735393}
   - {fileID: 6133707238899442488}
-  m_Father: {fileID: 4174833323943601818}
+  m_Father: {fileID: 5820929005592192941}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -1483,13 +1481,51 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2455402565164572337}
-  - {fileID: 5805113185379933219}
+  - {fileID: 5820929005592192941}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1080, y: 1920}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &8173929940165482958
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5820929005592192941}
+  m_Layer: 0
+  m_Name: Main
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5820929005592192941
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173929940165482958}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2194130991708552057}
+  - {fileID: 4610413534178603939}
+  - {fileID: 5805113185379933219}
+  m_Father: {fileID: 4174833323943601818}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8286140214045956990
 GameObject:
@@ -1503,7 +1539,7 @@ GameObject:
   - component: {fileID: 6969246575136217494}
   - component: {fileID: 468240637626957479}
   m_Layer: 0
-  m_Name: Text_StageName
+  m_Name: TextStageName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1606,7 +1642,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1718,7 +1754,7 @@ GameObject:
   - component: {fileID: 5871434886573820838}
   - component: {fileID: 4432819007226577458}
   m_Layer: 0
-  m_Name: Image (1)
+  m_Name: Image1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1793,7 +1829,7 @@ GameObject:
   - component: {fileID: 3003323287114901816}
   - component: {fileID: 7749882359562272087}
   m_Layer: 0
-  m_Name: Button_Next
+  m_Name: ButtonNext
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1864,9 +1900,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5805113185379933219}
     m_Modifications:
+    - target: {fileID: 1202549974124825339, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 3306282048303674448, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
       propertyPath: m_Name
-      value: Title_LineTopBottom_01
+      value: TitleLineTopBottom01
+      objectReference: {fileID: 0}
+    - target: {fileID: 3861883795490645776, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     - target: {fileID: 8858207863654051444, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
       propertyPath: m_Pivot.x
@@ -2056,7 +2100,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501745, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_Name
-      value: Button_Convex_LeftFlush_01_Gray
+      value: ButtonConvexLeftFlush01Gray
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2078,7 +2122,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 214426797798218503, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_Name
-      value: Button_01_l_Yellow
+      value: Button01LYellow
+      objectReference: {fileID: 0}
+    - target: {fileID: 790272354597735765, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     - target: {fileID: 1668742668238826407, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -2087,6 +2135,10 @@ PrefabInstance:
     - target: {fileID: 7864822477672593429, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_text
       value: START
+      objectReference: {fileID: 0}
+    - target: {fileID: 7864822477672593429, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 9046734675079702302, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_Pivot.x

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2891857598060355695}
   - component: {fileID: 2333257837651665586}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -115,7 +115,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -298,7 +298,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5416472743386603962}
-  - component: {fileID: 6047898821282655553}
   m_Layer: 0
   m_Name: PlayChoiceCardGUI
   m_TagString: Untagged
@@ -318,29 +317,51 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7543371174146239532}
-  - {fileID: 5413976357051648951}
+  - {fileID: 5585981424102862116}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1080, y: 1920}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &6047898821282655553
-MonoBehaviour:
+--- !u!1 &4337808960931117372
+GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3110496210756753188}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 99cf42140c3104393ba145bec6abebb6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _otherPanels:
-  - {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5585981424102862116}
+  m_Layer: 0
+  m_Name: Main
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5585981424102862116
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4337808960931117372}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7543371174146239532}
+  - {fileID: 4514285630298440161}
+  m_Father: {fileID: 5416472743386603962}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &4613324250172003784
 GameObject:
   m_ObjectHideFlags: 0
@@ -353,7 +374,7 @@ GameObject:
   - component: {fileID: 6127749498129051663}
   - component: {fileID: 7971248747638595101}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -456,7 +477,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -490,7 +511,7 @@ GameObject:
   - component: {fileID: 8730213721656671818}
   - component: {fileID: 521472746961397351}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -593,7 +614,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -615,6 +636,42 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4791828407277201446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4514285630298440161}
+  m_Layer: 0
+  m_Name: Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4514285630298440161
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4791828407277201446}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5413976357051648951}
+  m_Father: {fileID: 5585981424102862116}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1080, y: 1920}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &4818028302377554918
 GameObject:
   m_ObjectHideFlags: 0
@@ -645,7 +702,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5416472743386603962}
+  m_Father: {fileID: 5585981424102862116}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -702,7 +759,7 @@ GameObject:
   - component: {fileID: 8614828355001680967}
   - component: {fileID: 1313244835685163181}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -805,7 +862,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -913,7 +970,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5209496845378693040, guid: 17b37225fff3c4e15b73ca66b97d684a, type: 3}
       propertyPath: m_Name
-      value: ConvexFrame_Circle_01_H86_Green
+      value: ConvexFrameCircle01H86Green
       objectReference: {fileID: 0}
     - target: {fileID: 5332908756988875046, guid: 17b37225fff3c4e15b73ca66b97d684a, type: 3}
       propertyPath: m_Pivot.x
@@ -1023,7 +1080,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5209496845378693040, guid: 17b37225fff3c4e15b73ca66b97d684a, type: 3}
       propertyPath: m_Name
-      value: ConvexFrame_Circle_01_H86_Green
+      value: ConvexFrameCircle01H86Green
       objectReference: {fileID: 0}
     - target: {fileID: 5332908756988875046, guid: 17b37225fff3c4e15b73ca66b97d684a, type: 3}
       propertyPath: m_Pivot.x
@@ -1130,6 +1187,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 5413976357051648951}
     m_Modifications:
+    - target: {fileID: 343032792531496924, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: CardFrameHexagon01Yellow
+      objectReference: {fileID: 0}
     - target: {fileID: 796316540263398412, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_Spacing
       value: 47.44
@@ -1137,6 +1198,10 @@ PrefabInstance:
     - target: {fileID: 796316540263398412, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_ChildAlignment
       value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1228856979859986447, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: BgMask
       objectReference: {fileID: 0}
     - target: {fileID: 1267953694338845541, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_Pivot.x
@@ -1247,6 +1312,10 @@ PrefabInstance:
       value: -126.5
       objectReference: {fileID: 0}
     - target: {fileID: 3669911654358539814, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: CardFrameHexagon01Purple
+      objectReference: {fileID: 0}
+    - target: {fileID: 3669911654358539814, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
@@ -1298,9 +1367,17 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -126.5
       objectReference: {fileID: 0}
+    - target: {fileID: 4299561304166665796, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: BgMask
+      objectReference: {fileID: 0}
     - target: {fileID: 4814736632526178623, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_Name
-      value: CardFrame_03_Hexagon-Group
+      value: CardFrame03HexagonGroup
+      objectReference: {fileID: 0}
+    - target: {fileID: 5739827407598266784, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: CardFrameHexagon01Green
       objectReference: {fileID: 0}
     - target: {fileID: 5808317149414329941, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1326,6 +1403,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -126.5
       objectReference: {fileID: 0}
+    - target: {fileID: 6054459097131214691, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: BgMask
+      objectReference: {fileID: 0}
+    - target: {fileID: 6633866430856343814, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: CardFrameHexagon01Blue
+      objectReference: {fileID: 0}
+    - target: {fileID: 7106295117886731159, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: BgMask
+      objectReference: {fileID: 0}
+    - target: {fileID: 7262469987863734972, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: BgMask
+      objectReference: {fileID: 0}
     - target: {fileID: 7743608500334467903, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1349,6 +1442,10 @@ PrefabInstance:
     - target: {fileID: 7743608500334467903, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -126.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8066585043487459452, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
+      propertyPath: m_Name
+      value: CardFrameHexagon01Red
       objectReference: {fileID: 0}
     - target: {fileID: 8066585043487459452, guid: 878f0fd2512da4263ba20a1b4e542989, type: 3}
       propertyPath: m_IsActive
@@ -1403,8 +1500,12 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 5416472743386603962}
+    m_TransformParent: {fileID: 4514285630298440161}
     m_Modifications:
+    - target: {fileID: 437383842916156466, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: m_Name
+      value: TitleRibbon01Purple
+      objectReference: {fileID: 0}
     - target: {fileID: 514235971412979142, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1489,21 +1590,49 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1867842258526015783, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
+    - target: {fileID: 2142665431696370686, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 3289335496375229555, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: m_Name
+      value: TextDescription
+      objectReference: {fileID: 0}
     - target: {fileID: 3630130258598872792, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
       propertyPath: m_Name
-      value: Popup_MiddleFlush_01
+      value: PopupMiddleFlush01
       objectReference: {fileID: 0}
     - target: {fileID: 3747707158180654503, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -5.0999756
       objectReference: {fileID: 0}
+    - target: {fileID: 3969287479409259660, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: m_Name
+      value: Button01SYellow
+      objectReference: {fileID: 0}
     - target: {fileID: 4112941506144876995, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
       propertyPath: m_text
       value: Select Magic Card
       objectReference: {fileID: 0}
+    - target: {fileID: 4112941506144876995, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 6852852514547169650, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
       propertyPath: m_text
       value: You can only choose one
+      objectReference: {fileID: 0}
+    - target: {fileID: 6852852514547169650, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 7204562172663525400, guid: 81dc44f69e5464546831ba111db5ef13, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1612,7 +1741,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7749079995483666514, guid: 5af0faf837638450ba4ce37e7e2d7681, type: 3}
       propertyPath: m_Name
-      value: ConvexFrame_Circle_01_H86_Gray
+      value: ConvexFrameCircle01H86Gray
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

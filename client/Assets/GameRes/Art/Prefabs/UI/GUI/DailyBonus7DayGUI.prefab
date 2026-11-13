@@ -48,7 +48,7 @@ GameObject:
   - component: {fileID: 860574737744136708}
   - component: {fileID: 7449526302067927691}
   m_Layer: 0
-  m_Name: Text_Num (3)
+  m_Name: TextNum3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -151,7 +151,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -260,7 +260,7 @@ GameObject:
   - component: {fileID: 3493846464150314602}
   - component: {fileID: 3320383913221825255}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -363,7 +363,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -500,7 +500,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -534,7 +534,7 @@ GameObject:
   - component: {fileID: 1215074585988558035}
   - component: {fileID: 3140870463756971686}
   m_Layer: 0
-  m_Name: Text_Num
+  m_Name: TextNum
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -637,7 +637,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -659,6 +659,43 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &2657831294585072526
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8971418304118318867}
+  m_Layer: 0
+  m_Name: Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &8971418304118318867
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2657831294585072526}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7235605334013207918}
+  - {fileID: 197353663037573673}
+  m_Father: {fileID: 9075164347711545672}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 1080, y: 1920}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2993437649176175360
 GameObject:
   m_ObjectHideFlags: 0
@@ -669,7 +706,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3793375508979282653}
   m_Layer: 0
-  m_Name: List (2)
+  m_Name: List2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -693,6 +730,43 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &3056601766606082289
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9075164347711545672}
+  m_Layer: 0
+  m_Name: Main
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &9075164347711545672
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3056601766606082289}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8522975222984755722}
+  - {fileID: 8971418304118318867}
+  m_Father: {fileID: 3126971228733392941}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -745,7 +819,7 @@ GameObject:
   - component: {fileID: 8522641853910140079}
   - component: {fileID: 1474703557832665069}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -848,7 +922,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -882,7 +956,7 @@ GameObject:
   - component: {fileID: 2010789042889288724}
   - component: {fileID: 7549348600507564341}
   m_Layer: 0
-  m_Name: Text_NextReward
+  m_Name: TextNextReward
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -985,7 +1059,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1017,7 +1091,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2934492549981685005}
   m_Layer: 0
-  m_Name: Area
+  m_Name: Area4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1053,7 +1127,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3607290642000909891}
   m_Layer: 0
-  m_Name: Area
+  m_Name: Area2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1091,7 +1165,7 @@ GameObject:
   - component: {fileID: 2846580840014807709}
   - component: {fileID: 5072552889717187476}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1194,7 +1268,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1227,7 +1301,7 @@ GameObject:
   - component: {fileID: 1911451057224742486}
   - component: {fileID: 7111551281129217809}
   m_Layer: 0
-  m_Name: Group_Texts
+  m_Name: GroupTexts
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1293,7 +1367,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2585617720417627025}
   m_Layer: 0
-  m_Name: List (4)
+  m_Name: List4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1332,7 +1406,7 @@ GameObject:
   - component: {fileID: 6441014700337676759}
   - component: {fileID: 6506887891103481188}
   m_Layer: 0
-  m_Name: Text_SilverChest
+  m_Name: TextSilverChest
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1435,7 +1509,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1469,7 +1543,7 @@ GameObject:
   - component: {fileID: 8187894137331231044}
   - component: {fileID: 4539843650812280282}
   m_Layer: 0
-  m_Name: Text_Num (2)
+  m_Name: TextNum2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1572,7 +1646,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1606,7 +1680,7 @@ GameObject:
   - component: {fileID: 1729109960374947764}
   - component: {fileID: 8876425953635632271}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1709,7 +1783,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1741,7 +1815,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7918417575171937681}
   m_Layer: 0
-  m_Name: Area
+  m_Name: Area5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1779,7 +1853,7 @@ GameObject:
   - component: {fileID: 106018501033578323}
   - component: {fileID: 4525990342177120910}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: Label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1797,7 +1871,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3126971228733392941}
+  m_Father: {fileID: 8971418304118318867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
@@ -1882,7 +1956,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -1934,7 +2008,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3126971228733392941}
+  m_Father: {fileID: 9075164347711545672}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -1989,7 +2063,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3329918020046193804}
   m_Layer: 0
-  m_Name: List (1)
+  m_Name: List1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2027,7 +2101,7 @@ GameObject:
   - component: {fileID: 8754151536540886482}
   - component: {fileID: 7042763812966734470}
   m_Layer: 0
-  m_Name: Group_ItemFrame_03
+  m_Name: GroupItemFrame03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2095,7 +2169,7 @@ GameObject:
   - component: {fileID: 7752796160485580538}
   - component: {fileID: 3758263141193912731}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2198,7 +2272,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2230,7 +2304,7 @@ GameObject:
   m_Component:
   - component: {fileID: 265365388204399586}
   m_Layer: 0
-  m_Name: RewardFrame_Day7
+  m_Name: RewardFrameDay7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2270,7 +2344,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1545232725606723587}
   m_Layer: 0
-  m_Name: List (3)
+  m_Name: List3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2309,7 +2383,7 @@ GameObject:
   - component: {fileID: 6151588653592765729}
   - component: {fileID: 1535479729583010268}
   m_Layer: 0
-  m_Name: Text_Num (4)
+  m_Name: TextNum4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2412,7 +2486,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2445,7 +2519,7 @@ GameObject:
   - component: {fileID: 8094276701684841270}
   - component: {fileID: 3554007096832431680}
   m_Layer: 0
-  m_Name: RewardFrame_Group
+  m_Name: RewardFrameGroup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2512,7 +2586,7 @@ GameObject:
   - component: {fileID: 8918244974809799790}
   - component: {fileID: 6738861775186600250}
   m_Layer: 0
-  m_Name: Text_Num (1)
+  m_Name: TextNum1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2615,7 +2689,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2649,7 +2723,7 @@ GameObject:
   - component: {fileID: 7509396913377985340}
   - component: {fileID: 6646762690540999302}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2752,7 +2826,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2802,15 +2876,13 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8522975222984755722}
-  - {fileID: 7235605334013207918}
-  - {fileID: 197353663037573673}
+  - {fileID: 9075164347711545672}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1080, y: 1920}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8653426620513814249
 GameObject:
@@ -2822,7 +2894,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3002634136103904936}
   m_Layer: 0
-  m_Name: Area
+  m_Name: Area3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2860,7 +2932,7 @@ GameObject:
   - component: {fileID: 6251391642754918329}
   - component: {fileID: 7759303797655485788}
   m_Layer: 0
-  m_Name: Text_Day
+  m_Name: TextDay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2963,7 +3035,7 @@ MonoBehaviour:
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 1
-  m_ActiveFontFeatures: 00000000
+  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -2995,7 +3067,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2898914536589528508}
   m_Layer: 0
-  m_Name: List (5)
+  m_Name: List5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3042,9 +3114,13 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.7
       objectReference: {fileID: 0}
+    - target: {fileID: 2953131020820267887, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 3392674064143063412, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Name
-      value: ItemFrame_03_Navy (3)
+      value: ItemFrame03Navy3
       objectReference: {fileID: 0}
     - target: {fileID: 5162793580809459999, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Pivot.x
@@ -3134,9 +3210,17 @@ PrefabInstance:
       propertyPath: m_text
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 5206613332792965654, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 5760686914579802770, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: IconCheck
       objectReference: {fileID: 0}
     - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
@@ -3160,9 +3244,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7298114993183477268}
     m_Modifications:
+    - target: {fileID: 1299928512217532667, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomal
+      objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097912, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Disable
+      value: RewardFrame02DecoDiamondDisable
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097919, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Pivot.x
@@ -3260,6 +3348,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 31.099998
       objectReference: {fileID: 0}
+    - target: {fileID: 4531549951131975943, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 4653968518929548277, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -3267,6 +3359,14 @@ PrefabInstance:
     - target: {fileID: 5975594855916167678, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 40.800003
+      objectReference: {fileID: 0}
+    - target: {fileID: 6054592142129563840, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
+    - target: {fileID: 6256864542528993833, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseDim
       objectReference: {fileID: 0}
     - target: {fileID: 8183069089281776538, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -3376,7 +3476,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 918509219330429998, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
       propertyPath: m_Name
-      value: Slider_Border_Tapered_03_Green
+      value: '[Slider]SliderBorderTapered03Green'
       objectReference: {fileID: 0}
     - target: {fileID: 2417233514646547746, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
       propertyPath: m_AnchorMax.x
@@ -3419,9 +3519,13 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.7
       objectReference: {fileID: 0}
+    - target: {fileID: 2953131020820267887, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 3392674064143063412, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Name
-      value: ItemFrame_03_Navy (4)
+      value: ItemFrame03Navy4
       objectReference: {fileID: 0}
     - target: {fileID: 5162793580809459999, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Pivot.x
@@ -3511,9 +3615,17 @@ PrefabInstance:
       propertyPath: m_text
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 5206613332792965654, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 5760686914579802770, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: IconCheck
       objectReference: {fileID: 0}
     - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
@@ -3541,9 +3653,17 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2774732163726733985, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalPurple
+      objectReference: {fileID: 0}
     - target: {fileID: 3334869857506684193, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4240098071455950356, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     - target: {fileID: 4340469614706855722, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -3639,7 +3759,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8649055071346865132, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoRectangle_Nomal_Purple
+      value: RewardFrame02DecoRectangleNomalPurple
       objectReference: {fileID: 0}
     - target: {fileID: 9062580081178396619, guid: 2c39e7c4a927d412395d09643a2b23de, type: 3}
       propertyPath: m_IsActive
@@ -3667,6 +3787,10 @@ PrefabInstance:
       propertyPath: m_text
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 71540600124751862, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 538346059452692916, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 31.099998
@@ -3677,7 +3801,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: fe89dc7563c7d4873a3318998a211c95, type: 3}
     - target: {fileID: 2939471089518306249, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Focus
+      value: RewardFrame02DecoDiamondFocus
       objectReference: {fileID: 0}
     - target: {fileID: 2939471089518306254, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_Pivot.x
@@ -3771,6 +3895,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7503526639427477843, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseFocus
+      objectReference: {fileID: 0}
+    - target: {fileID: 7645808256641414705, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 9118472949231828228, guid: 6725a6406c75c4116981c9cfa2b0ccd5, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -3804,6 +3936,10 @@ PrefabInstance:
     - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_text
       value: 3000
+      objectReference: {fileID: 0}
+    - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443899, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Pivot.x
@@ -3903,11 +4039,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple
+      value: RewardFrame02DecoDiamondNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
       objectReference: {fileID: 0}
     - target: {fileID: 7035561364451657393, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3939,9 +4083,13 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.7
       objectReference: {fileID: 0}
+    - target: {fileID: 2953131020820267887, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 3392674064143063412, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Name
-      value: ItemFrame_03_Navy (1)
+      value: ItemFrame03Navy1
       objectReference: {fileID: 0}
     - target: {fileID: 5162793580809459999, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Pivot.x
@@ -4031,9 +4179,17 @@ PrefabInstance:
       propertyPath: m_text
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5206613332792965654, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 5760686914579802770, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: IconCheck
       objectReference: {fileID: 0}
     - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
@@ -4059,8 +4215,12 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 3126971228733392941}
+    m_TransformParent: {fileID: 8971418304118318867}
     m_Modifications:
+    - target: {fileID: 517013619084362137, guid: 016608a36166647df9bf350d6702e371, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 3079343458181579934, guid: 016608a36166647df9bf350d6702e371, type: 3}
       propertyPath: m_Name
       value: Deco1
@@ -4151,11 +4311,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3079343458373727881, guid: 016608a36166647df9bf350d6702e371, type: 3}
       propertyPath: m_Name
-      value: Popup_Box_CornerDeco_Ribbon
+      value: PopupBoxCornerDecoRibbon
       objectReference: {fileID: 0}
     - target: {fileID: 3079343458373727881, guid: 016608a36166647df9bf350d6702e371, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4046820639274368104, guid: 016608a36166647df9bf350d6702e371, type: 3}
+      propertyPath: m_Name
+      value: TitleRibbon01Purple
+      objectReference: {fileID: 0}
+    - target: {fileID: 6756359007582734402, guid: 016608a36166647df9bf350d6702e371, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4190,9 +4358,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3329918020046193804}
     m_Modifications:
+    - target: {fileID: 1299928512217532667, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomal
+      objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097912, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Disable
+      value: RewardFrame02DecoDiamondDisable
       objectReference: {fileID: 0}
     - target: {fileID: 1645639061347097919, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_Pivot.x
@@ -4298,6 +4470,10 @@ PrefabInstance:
       propertyPath: m_text
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 4531549951131975943, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 4653968518929548277, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -4305,6 +4481,14 @@ PrefabInstance:
     - target: {fileID: 5975594855916167678, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 40.800003
+      objectReference: {fileID: 0}
+    - target: {fileID: 6054592142129563840, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
+    - target: {fileID: 6256864542528993833, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseDim
       objectReference: {fileID: 0}
     - target: {fileID: 8183069089281776538, guid: d21725378a5f649d5aaf3f0df860dee4, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -4340,9 +4524,13 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.7
       objectReference: {fileID: 0}
+    - target: {fileID: 2953131020820267887, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 3392674064143063412, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Name
-      value: ItemFrame_03_Navy
+      value: ItemFrame03Navy
       objectReference: {fileID: 0}
     - target: {fileID: 5162793580809459999, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Pivot.x
@@ -4432,6 +4620,14 @@ PrefabInstance:
       propertyPath: m_text
       value: "10\x03"
       objectReference: {fileID: 0}
+    - target: {fileID: 5206613332792965654, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: IconCheck
+      objectReference: {fileID: 0}
     - target: {fileID: 7165396817487295508, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -4465,6 +4661,10 @@ PrefabInstance:
     - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_text
       value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443899, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Pivot.x
@@ -4564,11 +4764,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple
+      value: RewardFrame02DecoDiamondNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
       objectReference: {fileID: 0}
     - target: {fileID: 7035561364451657393, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4600,9 +4808,13 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.7
       objectReference: {fileID: 0}
+    - target: {fileID: 2953131020820267887, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: Label
+      objectReference: {fileID: 0}
     - target: {fileID: 3392674064143063412, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Name
-      value: ItemFrame_03_Navy (2)
+      value: ItemFrame03Navy2
       objectReference: {fileID: 0}
     - target: {fileID: 5162793580809459999, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_Pivot.x
@@ -4692,9 +4904,17 @@ PrefabInstance:
       propertyPath: m_text
       value: 100
       objectReference: {fileID: 0}
+    - target: {fileID: 5206613332792965654, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 5760686914579802770, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
+      propertyPath: m_Name
+      value: IconCheck
       objectReference: {fileID: 0}
     - target: {fileID: 6099584249796846430, guid: ec6e90adf97b140818f7715c1dfaa542, type: 3}
       propertyPath: m_IsActive
@@ -4729,6 +4949,10 @@ PrefabInstance:
     - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_text
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2294072560642819139, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443899, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Pivot.x
@@ -4828,11 +5052,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4027096013434443900, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_Name
-      value: RewardFrame_02_DecoDiamond_Nomal_DarkPurple
+      value: RewardFrame02DecoDiamondNomalDarkPurple
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345021510468259045, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: RewardFrame01BgBaseNomalDarkPurple
       objectReference: {fileID: 0}
     - target: {fileID: 7035561364451657393, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8445191603164679556, guid: adf359ee873ec4a64beee3b061e66dd4, type: 3}
+      propertyPath: m_Name
+      value: Label
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
