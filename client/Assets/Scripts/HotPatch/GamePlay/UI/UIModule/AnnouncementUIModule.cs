@@ -205,12 +205,21 @@ namespace Game.GamePlay.UI
         {
             private TextMeshProUGUI _title;
             private GameObject _redDot;
+            private GameObject _selection;
 
             protected override void OnInit()
             {
                 _title = Transform.FindComponent<TextMeshProUGUI>("Label");
                 _redDot = Transform.FindGameObject("RedDot");
+                _selection = Transform.FindGameObject("Select");
+                _selection.SetSelfActive(false);
                 Transform.GetComponent<Button>().SetClick(() => DoSelect());
+            }
+
+            protected override void OnSelectedChanged(bool isSelected)
+            {
+                _selection.SetSelfActive(isSelected);
+                _title.color = isSelected ? new Color(1f, 0.94f, 0.76f) : new Color(0.8f, 0.78f, 0.88f);
             }
 
             public override void Render(object data, int index)
