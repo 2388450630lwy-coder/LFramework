@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Game.Core;
 using Game.Editor.Common;
 using Game.Editor.Luban;
@@ -14,6 +16,10 @@ namespace Game.Editor.Localization
         const string MenuPath = "游戏框架/Localization/本地化调试";
         const string WindowTitle = "本地化调试";
         const float RefreshButtonWidth = 50f;
+
+        private static readonly GameLanguage[] Languages = GameLanguageExtensions.GetSupportedLanguages().ToArray();
+        private static readonly string[] LanguageNames = Languages
+            .Select(language => $"{language.GetDisplayName()} ({language.ToLanguageCode()})").ToArray();
 
         readonly List<int> _ids = new();
         readonly Dictionary<int, LocalizationRowSnapshot> _rowsById = new();
@@ -45,16 +51,22 @@ namespace Game.Editor.Localization
                 {
                     if (Application.isPlaying && LocalizationManager.Instance != null)
                     {
-                        GameLanguage newLanguage = (GameLanguage)EditorGUILayout.EnumPopup(
-                            LocalizationManager.Instance.CurrentLanguage, GUILayout.Width(100f));
+                        GameLanguage newLanguage = DrawLanguagePopup(LocalizationManager.Instance.CurrentLanguage);
                         if (newLanguage != LocalizationManager.Instance.CurrentLanguage)
                             LocalizationManager.Instance.SetLanguage(newLanguage);
                     }
                     else
                     {
-                        _previewLanguage = (GameLanguage)EditorGUILayout.EnumPopup(_previewLanguage, GUILayout.Width(100f));
+                        _previewLanguage = DrawLanguagePopup(_previewLanguage);
                     }
                 });
+        }
+
+        private static GameLanguage DrawLanguagePopup(GameLanguage language)
+        {
+            int selectedIndex = Array.IndexOf(Languages, language);
+            int newIndex = EditorGUILayout.Popup(selectedIndex, LanguageNames, GUILayout.Width(170f));
+            return Languages[newIndex];
         }
 
         protected override void DrawLeftPane()
@@ -96,6 +108,7 @@ namespace Game.Editor.Localization
             EditorGUILayout.LabelField("ZhCn", row.ZhCn);
             EditorGUILayout.LabelField("ZhTw", row.ZhTw);
             EditorGUILayout.LabelField("En", row.En);
+            EditorGUILayout.LabelField("Ko", row.Ko);
 
             if (Application.isPlaying && LocalizationManager.Instance != null)
             {
@@ -151,6 +164,7 @@ namespace Game.Editor.Localization
                     ZhCn = rowNode["ZhCn"],
                     ZhTw = rowNode["ZhTw"],
                     En = rowNode["En"],
+                    Ko = rowNode["Ko"],
                     ExportCode = rowNode["ExportCode"].AsBool,
                 };
                 _rowsById[id] = row;
@@ -194,6 +208,7 @@ namespace Game.Editor.Localization
             public string ZhCn;
             public string ZhTw;
             public string En;
+            public string Ko;
             public bool ExportCode;
         }
     }

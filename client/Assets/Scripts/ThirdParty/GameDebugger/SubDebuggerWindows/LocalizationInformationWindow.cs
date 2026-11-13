@@ -37,6 +37,8 @@ namespace Debugger
                 LocalizationManager.Instance?.SetLanguage(GameLanguage.ZhTW);
             if (GUILayout.Button("English"))
                 LocalizationManager.Instance.SetLanguage(GameLanguage.En);
+            if (GUILayout.Button("한국어"))
+                LocalizationManager.Instance.SetLanguage(GameLanguage.Ko);
 #endif
         }
     }
