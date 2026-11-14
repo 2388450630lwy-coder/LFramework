@@ -10,7 +10,6 @@ namespace Game.GamePlay.Model
 
         public LoginState State { get; private set; }
         public string Account { get; private set; }
-        public uint ErrorCode { get; private set; }
 
         internal string SessionToken
         {
@@ -32,27 +31,32 @@ namespace Game.GamePlay.Model
             return await LoginService.Instance.LoginAsync(account, password);
         }
 
+        public async UniTask<bool> RegisterAsync(string account, string password)
+        {
+            return await LoginService.Instance.RegisterAsync(account, password);
+        }
+
         internal void Reset()
         {
-            SetState(LoginState.Idle, string.Empty, 0, null);
+            SetState(LoginState.Idle, string.Empty, null);
         }
 
         internal void BeginLogin(string account)
         {
-            SetState(LoginState.LoggingIn, account, 0, null);
+            SetState(LoginState.LoggingIn, account, null);
             PublishStateChanged();
         }
 
         internal void ApplyResponse(string account, uint errorCode, string token)
         {
             bool isSuccess = errorCode == 0;
-            SetState(isSuccess ? LoginState.Succeeded : LoginState.Failed, account, errorCode, isSuccess ? token : null);
+            SetState(isSuccess ? LoginState.Succeeded : LoginState.Failed, account, isSuccess ? token : null);
             PublishStateChanged();
         }
 
         internal void ApplyNetworkFailure(string account)
         {
-            SetState(LoginState.Failed, account, 0, null);
+            SetState(LoginState.Failed, account, null);
             PublishStateChanged();
         }
 
@@ -67,12 +71,11 @@ namespace Game.GamePlay.Model
             EventManager.Instance.BroadcastEvent(new LoginStateChangedEvent(State));
         }
 
-        private void SetState(LoginState state, string account, uint errorCode, string token)
+        private void SetState(LoginState state, string account, string token)
         {
             _sessionToken = token;
             State = state;
             Account = account ?? string.Empty;
-            ErrorCode = errorCode;
         }
     }
 }

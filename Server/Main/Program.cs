@@ -10,6 +10,7 @@
 // ================================================================================
 
 using Fantasy;
+using Main;
 
 try
 {
@@ -20,11 +21,18 @@ try
     AssemblyHelper.Initialize();
     // 配置 NLog 日志基础设施
     var logger = new Fantasy.NLog("Server");
+    // Entry.Start returns after Fantasy stops pumping its synchronization context.
+    await using var lifetime = new ServerLifetime().ConfigureAwait(false);
     // 使用 NLog 日志系统启动 Fantasy.Net 框架
     await Fantasy.Platform.Net.Entry.Start(logger);
 }
 catch (Exception ex)
 {
     Console.Error.WriteLine($"服务器初始化过程中发生致命错误：{ex}");
-    Environment.Exit(1);
+    global::NLog.LogManager.GetLogger("Server").Fatal(ex, "Server terminated unexpectedly.");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    global::NLog.LogManager.Shutdown();
 }

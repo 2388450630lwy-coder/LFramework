@@ -33,7 +33,7 @@ namespace Fantasy
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Initialize(string appId, ProcessMode processMode)
         {
-            LogManager.Configuration.Variables["appId"] = string.IsNullOrEmpty(appId) || appId=="0" ? "Develop" : appId;
+            LogManager.Configuration.Variables["appId"] = string.IsNullOrEmpty(appId) || appId == "0" ? "Develop" : appId;
             ApplyFileFlushOptions(processMode);
             
             if (processMode == ProcessMode.Release)
@@ -43,6 +43,8 @@ namespace Fantasy
                 LogManager.Configuration.RemoveRuleByName("ConsoleInfo");
                 LogManager.Configuration.RemoveRuleByName("ConsoleWarn");
                 LogManager.Configuration.RemoveRuleByName("ConsoleError");
+                LogManager.Configuration.RemoveRuleByName("ServerTrace");
+                LogManager.Configuration.RemoveRuleByName("ServerDebug");
             }
             
             LogManager.ReconfigExistingLoggers();
@@ -265,6 +267,11 @@ namespace Fantasy
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Write(LogLevel level, string sceneName, string message, params object[] args)
         {
+            if (!_logger.IsEnabled(level))
+            {
+                return;
+            }
+
             var logEvent = LogEventInfo.Create(level, _logger.Name, null, message, args);
             logEvent.Properties["sceneName"] = sceneName;
             _logger.Log(logEvent);

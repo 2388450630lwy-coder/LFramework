@@ -88,12 +88,14 @@ namespace Game.Core
         private void RegisterModels()
         {
             _models.Register<LoginModel>(model => ((IGameModel)model).Init());
+            _models.Register<PlayerModel>(model => ((IGameModel)model).Init());
             _models.Register<AnnouncementModel>(model => ((IGameModel)model).Init());
         }
 
         private void RegisterServices()
         {
             _services.Register<LoginService>(service => ((IGameService)service).Init());
+            _services.Register<PlayerService>(service => ((IGameService)service).Init());
             _services.Register<AnnouncementService>(service => ((IGameService)service).Init());
         }
     }

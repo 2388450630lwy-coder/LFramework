@@ -5,9 +5,49 @@ message C2G_Login // IRequest,G2C_Login
 {
 	string Account = 1;
 	string Password = 2;
+	bool IsTestLogin = 3;
 }
 
 message G2C_Login // IResponse
 {
 	string Token = 1;
+	PlayerProfile Player = 3;
+}
+
+message C2G_Register // IRequest,G2C_Register
+{
+    string Account = 1;
+    string Password = 2;
+}
+
+message G2C_Register // IResponse
+{
+    int64 PlayerId = 1;
+}
+
+message PlayerProfile
+{
+    int64 PlayerId = 1;
+    string Nickname = 2;
+    int32 Level = 3;
+    int64 Experience = 4;
+}
+
+message C2G_GetPlayer // IRequest,G2C_GetPlayer
+{
+}
+
+message G2C_GetPlayer // IResponse
+{
+    PlayerProfile Player = 1;
+}
+
+message C2G_UpdateNickname // IRequest,G2C_UpdateNickname
+{
+    string Nickname = 1;
+}
+
+message G2C_UpdateNickname // IResponse
+{
+    PlayerProfile Player = 1;
 }

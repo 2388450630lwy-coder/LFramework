@@ -16,7 +16,7 @@ if not errorlevel 1 (
 )
 
 echo [StartServer] 正在编译当前源码 Server.sln ...
-dotnet build "%SERVER_ROOT%Server.sln" -c Debug
+dotnet build "%SERVER_ROOT%Server.sln" -c Debug -p:RestoreLockedMode=true
 if errorlevel 1 (
     echo [StartServer] 编译失败。
     pause
@@ -38,10 +38,12 @@ if not errorlevel 1 (
 )
 
 echo [StartServer] 启动 Fantasy Gate（TCP :20000，--m Develop）
-echo [StartServer] 工作目录: %SERVER_ROOT%%MAIN_EXE%
+echo [StartServer] 工作目录: %SERVER_ROOT%Main\bin\Debug\net10.0
 cd /d "%SERVER_ROOT%Main\bin\Debug\net10.0"
 Main.exe --m Develop
+set "SERVER_EXIT_CODE=%ERRORLEVEL%"
 
 echo.
-echo [StartServer] 进程已退出，代码: %ERRORLEVEL%
+echo [StartServer] 进程已退出，代码: %SERVER_EXIT_CODE%
 pause
+exit /b %SERVER_EXIT_CODE%
