@@ -15,19 +15,22 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
         await AccountRpc.RunAsync(session, request, response, reply, RunAsync);
     }
 
+#if !DEBUG
+    private Task RunAsync(Session session, C2G_Login request, G2C_Login response)
+    {
+        response.ErrorCode = AccountError.InvalidCredentials;
+        return Task.CompletedTask;
+    }
+#else
     private async Task RunAsync(Session session, C2G_Login request, G2C_Login response)
     {
-#if !DEBUG
-        if (request.IsTestLogin)
+        // SDK 验票尚未接入，只允许编辑器使用的测试登录。
+        if (!request.IsTestLogin)
         {
             response.ErrorCode = AccountError.InvalidCredentials;
             return;
         }
-#endif
-        string normalized;
-        response.ErrorCode = request.IsTestLogin
-            ? AccountValidation.ValidateAccount(request.Account, out normalized)
-            : AccountValidation.ValidateCredentials(request.Account, request.Password, out normalized);
+        response.ErrorCode = AccountValidation.ValidateAccount(request.Account, out string normalized);
         if (response.ErrorCode != 0)
         {
             return;
@@ -46,13 +49,9 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
         identity.Token = string.Empty;
         try
         {
-            var account = await AccountRpc.GetRepository(session).FindByAccountAsync(normalized);
-            if (account == null || (!request.IsTestLogin
-                && !await Task.Run(() => PasswordHasher.Verify(account, request.Password))))
-            {
-                response.ErrorCode = AccountError.InvalidCredentials;
-                return;
-            }
+            var repository = AccountRpc.GetRepository(session);
+            var account = await repository.GetOrCreateAsync(session.Scene.EntityIdFactory.Create,
+                request.Account.Trim(), normalized);
             if (session.RuntimeId != runtimeId || session.IsDisposed)
             {
                 return;
@@ -71,4 +70,5 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
             }
         }
     }
+#endif
 }

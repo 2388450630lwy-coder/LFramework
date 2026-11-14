@@ -29,7 +29,7 @@ namespace Game.GamePlay.Service
             _lifetimeCancellation.Dispose();
         }
 
-        public async UniTask<bool> RegisterAsync(string account, string password)
+        public async UniTask<bool> RegisterAsync(string account)
         {
             if (_isDisposed || IsBusy || PlayerService.Instance.IsBusy)
                 return false;
@@ -37,7 +37,7 @@ namespace Game.GamePlay.Service
             IsBusy = true;
             try
             {
-                var request = new C2G_Register { Account = account, Password = password };
+                var request = new C2G_Register { Account = account };
                 RpcResult<G2C_Register> result = await RpcHelper.CallWithResultAsync<C2G_Register, G2C_Register>(request,
                     cancellationToken: _lifetimeCancellation.Token);
                 if (!result.IsSuccess)
@@ -59,17 +59,7 @@ namespace Game.GamePlay.Service
             }
         }
 
-        public UniTask<bool> LoginAsync(string account, string password)
-        {
-            return LoginAsync(account, password, isTestLogin: false);
-        }
-
-        public UniTask<bool> TestLoginAsync(string account)
-        {
-            return LoginAsync(account, string.Empty, isTestLogin: true);
-        }
-
-        private async UniTask<bool> LoginAsync(string account, string password, bool isTestLogin)
+        public async UniTask<bool> LoginAsync(string account)
         {
             if (_isDisposed || IsBusy || PlayerService.Instance.IsBusy)
                 return false;
@@ -79,7 +69,7 @@ namespace Game.GamePlay.Service
             {
                 PlayerModel.Instance.Reset();
                 LoginModel.Instance.BeginLogin(account);
-                var request = new C2G_Login { Account = account, Password = password, IsTestLogin = isTestLogin };
+                var request = new C2G_Login { Account = account, IsTestLogin = UnityEngine.Application.isEditor };
                 RpcResult<G2C_Login> result = await RpcHelper.CallWithResultAsync<C2G_Login, G2C_Login>(request,
                     cancellationToken: _lifetimeCancellation.Token);
                 if (!result.IsSuccess)

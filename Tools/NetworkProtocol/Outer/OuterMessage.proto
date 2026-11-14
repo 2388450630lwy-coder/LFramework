@@ -4,7 +4,6 @@ package Fantasy.Network.Message;
 message C2G_Login // IRequest,G2C_Login
 {
 	string Account = 1;
-	string Password = 2;
 	bool IsTestLogin = 3;
 }
 
@@ -17,7 +16,6 @@ message G2C_Login // IResponse
 message C2G_Register // IRequest,G2C_Register
 {
     string Account = 1;
-    string Password = 2;
 }
 
 message G2C_Register // IResponse

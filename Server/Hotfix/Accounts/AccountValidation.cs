@@ -4,20 +4,6 @@ namespace Hotfix.Accounts;
 
 public static class AccountValidation
 {
-    public static uint ValidateCredentials(string? account, string? password, out string normalizedAccount)
-    {
-        uint errorCode = ValidateAccount(account, out normalizedAccount);
-        if (errorCode != 0)
-        {
-            return errorCode;
-        }
-        if (password == null || password.Length is < 8 or > 128)
-        {
-            return AccountError.InvalidPassword;
-        }
-        return 0;
-    }
-
     public static uint ValidateAccount(string? account, out string normalizedAccount)
     {
         normalizedAccount = string.Empty;

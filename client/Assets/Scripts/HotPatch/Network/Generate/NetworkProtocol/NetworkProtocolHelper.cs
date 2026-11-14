@@ -14,11 +14,10 @@ namespace Fantasy
 			return (G2C_Login)await session.Call(C2G_Login_request);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static async FTask<G2C_Login> C2G_Login(this Session session, string account, string password, bool isTestLogin)
+		public static async FTask<G2C_Login> C2G_Login(this Session session, string account, bool isTestLogin)
 		{
 			using var C2G_Login_request = Fantasy.C2G_Login.Create();
 			C2G_Login_request.Account = account;
-			C2G_Login_request.Password = password;
 			C2G_Login_request.IsTestLogin = isTestLogin;
 			return (G2C_Login)await session.Call(C2G_Login_request);
 		}
@@ -28,11 +27,10 @@ namespace Fantasy
 			return (G2C_Register)await session.Call(C2G_Register_request);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
-		public static async FTask<G2C_Register> C2G_Register(this Session session, string account, string password)
+		public static async FTask<G2C_Register> C2G_Register(this Session session, string account)
 		{
 			using var C2G_Register_request = Fantasy.C2G_Register.Create();
 			C2G_Register_request.Account = account;
-			C2G_Register_request.Password = password;
 			return (G2C_Register)await session.Call(C2G_Register_request);
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]

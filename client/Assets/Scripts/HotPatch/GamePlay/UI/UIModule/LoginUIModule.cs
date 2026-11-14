@@ -11,6 +11,8 @@ namespace Game.GamePlay.UI
 {
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
+        private const string LastAccountPrefsKey = "LoginLastAccount";
+
         private bool _isSubmitting;
 
         public LoginUIModule(string moduleName) : base(moduleName)
@@ -19,7 +21,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            var isTestMode = Application.isEditor || Debug.isDebugBuild;
+            var isTestMode = Application.isEditor;
             rootGUI.ObjDirectLogin.SetActive(isTestMode);
             rootGUI.ObjChannelLogin.SetActive(!isTestMode);
             rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
@@ -29,7 +31,10 @@ namespace Game.GamePlay.UI
         protected override void OnShow()
         {
             RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
-            rootGUI.InputAccount.SetTextWithoutNotify(LoginModel.Instance.Account);
+            string account = LoginModel.Instance.Account;
+            if (string.IsNullOrEmpty(account))
+                account = LocalDataPrefs.Global.GetString(LastAccountPrefsKey);
+            rootGUI.InputAccount.SetTextWithoutNotify(account);
             RefreshUI();
         }
 
@@ -45,14 +50,14 @@ namespace Game.GamePlay.UI
             rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
         }
 
-        public async UniTask<bool> RegisterAsync(string account, string password)
+        public async UniTask<bool> RegisterAsync(string account)
         {
-            return await LoginModel.Instance.RegisterAsync(account, password);
+            return await LoginModel.Instance.RegisterAsync(account);
         }
 
         public async UniTask<bool> LoginAsync(string account)
         {
-            return await LoginService.Instance.TestLoginAsync(account);
+            return await LoginService.Instance.LoginAsync(account);
         }
 
         private void OnLoginStateChanged(LoginStateChangedEvent evt)
@@ -74,7 +79,8 @@ namespace Game.GamePlay.UI
             RefreshUI();
             try
             {
-                await LoginAsync(account);
+                if (await LoginAsync(account))
+                    LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
             }
             catch (Exception error)
             {

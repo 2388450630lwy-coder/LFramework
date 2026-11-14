@@ -59,7 +59,6 @@ namespace Fantasy
         {
             if (!IsPool()) return;
             Account = default;
-            Password = default;
             IsTestLogin = default;
             MessageObjectPool<C2G_Login>.Return(this);
         }
@@ -71,7 +70,6 @@ namespace Fantasy
                 other = Create(false);
             }
             other.Account = Account;
-            other.Password = Password;
             other.IsTestLogin = IsTestLogin;
 
         }
@@ -87,8 +85,6 @@ namespace Fantasy
         public G2C_Login ResponseType { get; set; }
         [ProtoMember(1)]
         public string Account { get; set; }
-        [ProtoMember(2)]
-        public string Password { get; set; }
         [ProtoMember(3)]
         public bool IsTestLogin { get; set; }
     }
@@ -197,7 +193,6 @@ namespace Fantasy
         {
             if (!IsPool()) return;
             Account = default;
-            Password = default;
             MessageObjectPool<C2G_Register>.Return(this);
         }
 
@@ -208,7 +203,6 @@ namespace Fantasy
                 other = Create(false);
             }
             other.Account = Account;
-            other.Password = Password;
 
         }
 
@@ -223,8 +217,6 @@ namespace Fantasy
         public G2C_Register ResponseType { get; set; }
         [ProtoMember(1)]
         public string Account { get; set; }
-        [ProtoMember(2)]
-        public string Password { get; set; }
     }
     [Serializable]
     [ProtoContract]

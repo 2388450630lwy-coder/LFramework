@@ -13,7 +13,6 @@ using MongoDB.Driver;
 internal sealed class AccountFlowChecks : IAsyncDisposable
 {
     private const string DefaultConnectionString = "mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=3000&connectTimeoutMS=3000&socketTimeoutMS=5000";
-    private const string Password = "Checks-password-123";
     private const string SavedNickname = "持久化玩家";
     private readonly MongoClient _client;
     private readonly string _account = "checks_" + Guid.NewGuid().ToString("N")[..16];
@@ -58,47 +57,52 @@ internal sealed class AccountFlowChecks : IAsyncDisposable
         using var rpc = new RpcClient(port);
         var unauthorized = await rpc.CallAsync<C2G_GetPlayer, G2C_GetPlayer>(new());
         Check(unauthorized.ErrorCode == AccountError.LoginRequired, "A new connection must authenticate");
+        var accounts = _client.GetDatabase(DatabaseName).GetCollection<AccountDocument>("Accounts");
+        var documents = _client.GetDatabase(DatabaseName).GetCollection<BsonDocument>("Accounts");
         if (isRestart)
         {
-            var testLogin = await rpc.CallAsync<C2G_Login, G2C_Login>(new()
+            foreach (bool isTestLogin in new[] { true, false })
             {
-                Account = _account, Password = Password, IsTestLogin = true
+                var rejected = await rpc.CallAsync<C2G_Login, G2C_Login>(new()
+                {
+                    Account = _account, IsTestLogin = isTestLogin
+                });
+                Check(rejected.ErrorCode == AccountError.InvalidCredentials,
+                    "Release refuses unverified account login regardless of the test flag");
+            }
+            string missingAccount = _account + "_release";
+            var rejectedLogin = await rpc.CallAsync<C2G_Login, G2C_Login>(new()
+            {
+                Account = missingAccount, IsTestLogin = true
             });
-            Check(testLogin.ErrorCode == AccountError.InvalidCredentials,
-                "Release builds refuse passwordless test login even with a valid password");
-            var restored = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, Password = Password });
-            Check(restored.ErrorCode == 0 && restored.Player.PlayerId == _playerId
-                && restored.Player.Nickname == SavedNickname && restored.Player.Level == 1,
-                "Login restores the same player after server restart");
-            Console.WriteLine("PASS: account, password and player save survive server restart");
+            var rejectedCreate = await rpc.CallAsync<C2G_Register, G2C_Register>(new() { Account = missingAccount });
+            Check(rejectedLogin.ErrorCode == AccountError.InvalidCredentials
+                && rejectedCreate.ErrorCode == AccountError.InvalidCredentials
+                && await accounts.CountDocumentsAsync(account => account.NormalizedAccount
+                    == missingAccount.ToUpperInvariant()) == 0,
+                "Release account-only requests cannot create accounts");
+            var stored = await accounts.Find(account => account.Id == _playerId).SingleAsync();
+            Check(stored.Nickname == SavedNickname && stored.Level == 1 && stored.Experience == 0,
+                "The same player save survives server restart and password removal");
+            var migrated = await documents.Find(Builders<BsonDocument>.Filter.Eq("_id", _playerId)).SingleAsync();
+            CheckNoPasswordFields(migrated);
+            Console.WriteLine("PASS: restart preserves player data, removes legacy password fields and refuses Release direct login");
             return;
         }
 
-        var missing = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, Password = Password });
-        Check(missing.ErrorCode == AccountError.InvalidCredentials, "Login does not implicitly register an account");
-        var missingTest = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, IsTestLogin = true });
-        Check(missingTest.ErrorCode == AccountError.InvalidCredentials, "Test login also requires explicit registration");
-        var invalidTest = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = "bad name", IsTestLogin = true });
-        Check(invalidTest.ErrorCode == AccountError.InvalidAccount, "Test login validates the account");
-        var invalid = await rpc.CallAsync<C2G_Register, G2C_Register>(new() { Account = "bad name", Password = Password });
-        Check(invalid.ErrorCode == AccountError.InvalidAccount, "Registration validates the account");
-        var weak = await rpc.CallAsync<C2G_Register, G2C_Register>(new() { Account = _account, Password = "short" });
-        Check(weak.ErrorCode == AccountError.InvalidPassword, "Registration validates the password");
-
-        var registered = await rpc.CallAsync<C2G_Register, G2C_Register>(new() { Account = _account, Password = Password });
-        Check(registered.ErrorCode == 0 && registered.PlayerId != 0, "Registration persists a player");
-        _playerId = registered.PlayerId;
-        var duplicate = await rpc.CallAsync<C2G_Register, G2C_Register>(new()
-        {
-            Account = " " + _account.ToUpperInvariant() + " ", Password = Password
-        });
-        Check(duplicate.ErrorCode == AccountError.AccountAlreadyExists, "Account uniqueness uses normalized names");
-
-        var wrong = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, Password = "wrong-password" });
-        Check(wrong.ErrorCode == AccountError.InvalidCredentials, "Login rejects an incorrect password");
-        var login = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account.ToUpperInvariant(), Password = Password });
+        var unverified = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account });
+        Check(unverified.ErrorCode == AccountError.InvalidCredentials
+            && await accounts.CountDocumentsAsync(account => account.NormalizedAccount == _account.ToUpperInvariant()) == 0,
+            "An unverified non-editor login cannot create an account before SDK integration");
+        var invalidLogin = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = "bad name", IsTestLogin = true });
+        Check(invalidLogin.ErrorCode == AccountError.InvalidAccount, "Direct login validates the account");
+        var invalidCreate = await rpc.CallAsync<C2G_Register, G2C_Register>(new() { Account = "bad name" });
+        Check(invalidCreate.ErrorCode == AccountError.InvalidAccount, "Account creation validates the account");
+        await CheckTestAccountCreationAsync(port);
+        var login = await rpc.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, IsTestLogin = true });
         Check(login.ErrorCode == 0 && login.Player.PlayerId == _playerId && login.Player.Level == 1
-            && login.Player.Experience == 0 && !string.IsNullOrEmpty(login.Token), "Login returns the initial player save");
+            && login.Player.Experience == 0 && !string.IsNullOrEmpty(login.Token),
+            "Account-only login returns the persisted initial player");
 
         var rejectedName = await rpc.CallAsync<C2G_UpdateNickname, G2C_UpdateNickname>(new() { Nickname = " " });
         Check(rejectedName.ErrorCode == AccountError.InvalidNickname, "Nickname validation rejects empty names");
@@ -110,39 +114,72 @@ internal sealed class AccountFlowChecks : IAsyncDisposable
         using var other = new RpcClient(port);
         var denied = await other.CallAsync<C2G_UpdateNickname, G2C_UpdateNickname>(new() { Nickname = "unauthenticated" });
         Check(denied.ErrorCode == AccountError.LoginRequired, "Unauthenticated writes are refused");
-
-        var accounts = _client.GetDatabase(DatabaseName).GetCollection<AccountDocument>("Accounts");
-        var stored = await accounts.Find(account => account.Id == _playerId).SingleAsync();
-        Check(stored.Nickname == SavedNickname && stored.Level == 1 && stored.Experience == 0,
-            "The acknowledged update is already in MongoDB and preserves server-owned fields");
-        using var testRpc = new RpcClient(port);
-        var passwordless = await testRpc.CallAsync<C2G_Login, G2C_Login>(new()
+        var recreated = await other.CallAsync<C2G_Register, G2C_Register>(new()
+        {
+            Account = " " + _account.ToUpperInvariant() + " "
+        });
+        Check(recreated.ErrorCode == 0 && recreated.PlayerId == _playerId,
+            "Creating an existing normalized account returns its original identity");
+        var restored = await other.CallAsync<C2G_Login, G2C_Login>(new()
         {
             Account = " " + _account.ToUpperInvariant() + " ", IsTestLogin = true
         });
-        Check(passwordless.ErrorCode == 0 && passwordless.Player.PlayerId == _playerId
-            && passwordless.Player.Nickname == SavedNickname && !string.IsNullOrEmpty(passwordless.Token),
-            "Debug test login needs only the account and restores the existing player save");
-        var testProfile = await testRpc.CallAsync<C2G_GetPlayer, G2C_GetPlayer>(new());
-        Check(testProfile.ErrorCode == 0 && testProfile.Player.PlayerId == _playerId,
-            "Test login authenticates the session for player reads");
-        Console.WriteLine("PASS: account-only Debug login restores the save and authenticates the session");
-        Check(stored.PasswordSalt.Length == 16 && stored.PasswordHash.Length == 32 && stored.PasswordIterations >= 600000,
-            "Passwords are stored with a salted password derivation function");
-        Check(!stored.ToBsonDocument().ToJson().Contains(Password), "No plaintext password is stored");
+        Check(restored.ErrorCode == 0 && restored.Player.PlayerId == _playerId && restored.Player.Nickname == SavedNickname,
+            "Repeated login and creation preserve the saved profile");
+        var storedProfile = await accounts.Find(account => account.Id == _playerId).SingleAsync();
+        Check(storedProfile.Nickname == SavedNickname && storedProfile.Level == 1 && storedProfile.Experience == 0,
+            "Acknowledged updates are persisted without resetting server-owned fields");
 
         string racedAccount = "race_" + Guid.NewGuid().ToString("N")[..16];
         using var first = new RpcClient(port);
         using var second = new RpcClient(port);
         var results = await Task.WhenAll(
-            first.CallAsync<C2G_Register, G2C_Register>(new() { Account = racedAccount, Password = Password }),
-            second.CallAsync<C2G_Register, G2C_Register>(new() { Account = racedAccount, Password = Password }));
-        Check(results.Count(result => result.ErrorCode == 0) == 1
-            && results.Count(result => result.ErrorCode == AccountError.AccountAlreadyExists) == 1,
-            "Concurrent registration creates exactly one account");
-        Check(await accounts.CountDocumentsAsync(account => account.NormalizedAccount == racedAccount.ToUpperInvariant()) == 1,
-            "The database contains no duplicate registration");
-        Console.WriteLine("PASS: explicit registration, password verification, authorization, atomic saves and unique accounts");
+            first.CallAsync<C2G_Register, G2C_Register>(new() { Account = racedAccount }),
+            second.CallAsync<C2G_Register, G2C_Register>(new() { Account = racedAccount.ToUpperInvariant() }));
+        Check(results.All(result => result.ErrorCode == 0 && result.PlayerId == results[0].PlayerId)
+            && results[0].PlayerId != 0
+            && await accounts.CountDocumentsAsync(account => account.NormalizedAccount == racedAccount.ToUpperInvariant()) == 1,
+            "Concurrent account creation returns one persisted account to both callers");
+        foreach (var document in await documents.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
+        {
+            CheckNoPasswordFields(document);
+        }
+
+        // 模拟旧版本账号，下一次启动应仅清理密码字段而保留存档。
+        await documents.UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", _playerId),
+            Builders<BsonDocument>.Update.Set("PasswordSalt", new byte[16]).Set("PasswordHash", new byte[32])
+                .Set("PasswordIterations", 600000));
+        Console.WriteLine("PASS: account-only login, idempotent creation, authorization, atomic saves and unique accounts");
+    }
+
+    private async Task CheckTestAccountCreationAsync(int port)
+    {
+        using var first = new RpcClient(port);
+        using var second = new RpcClient(port);
+        var logins = await Task.WhenAll(
+            first.CallAsync<C2G_Login, G2C_Login>(new() { Account = _account, IsTestLogin = true }),
+            second.CallAsync<C2G_Login, G2C_Login>(new()
+            {
+                Account = " " + _account.ToUpperInvariant() + " ", IsTestLogin = true
+            }));
+        Check(logins.All(login => login.ErrorCode == 0), "Concurrent first logins succeed");
+        _playerId = logins[0].Player.PlayerId;
+        Check(logins.All(login => login.Player.PlayerId == _playerId && login.Player.Level == 1
+            && login.Player.Experience == 0 && !string.IsNullOrEmpty(login.Token)) && _playerId != 0,
+            "Concurrent first logins authenticate the same new player");
+        var accounts = _client.GetDatabase(DatabaseName).GetCollection<AccountDocument>("Accounts");
+        var stored = await accounts.Find(account => account.NormalizedAccount == _account.ToUpperInvariant()).SingleAsync();
+        Check(stored.Id == _playerId && stored.Account.Equals(_account, StringComparison.OrdinalIgnoreCase)
+            && stored.Nickname == stored.Account && stored.Level == 1 && stored.Experience == 0
+            && stored.CreatedAtUtc != default && stored.UpdatedAtUtc != default,
+            "First login persists one complete account before responding");
+        Console.WriteLine("PASS: concurrent first Debug logins create and persist exactly one account without a password");
+    }
+
+    private static void CheckNoPasswordFields(BsonDocument document)
+    {
+        Check(!document.Names.Any(name => name.StartsWith("Password", StringComparison.Ordinal)),
+            "Account documents do not contain password fields");
     }
 
     public async Task CheckPendingWriteShutdownAsync(int port, int processId)
@@ -151,7 +188,7 @@ internal sealed class AccountFlowChecks : IAsyncDisposable
         using var rpc = new RpcClient(port);
         Task<G2C_Register> pending = rpc.CallAsync<C2G_Register, G2C_Register>(new()
         {
-            Account = account, Password = Password
+            Account = account
         });
         await Task.Delay(20);
         using var pipe = new NamedPipeClientStream(".", $"Fantasy.Server.{processId}", PipeDirection.Out);

@@ -26,14 +26,14 @@ namespace Game.GamePlay.Model
             Reset();
         }
 
-        public async UniTask<bool> LoginAsync(string account, string password)
+        public async UniTask<bool> LoginAsync(string account)
         {
-            return await LoginService.Instance.LoginAsync(account, password);
+            return await LoginService.Instance.LoginAsync(account);
         }
 
-        public async UniTask<bool> RegisterAsync(string account, string password)
+        public async UniTask<bool> RegisterAsync(string account)
         {
-            return await LoginService.Instance.RegisterAsync(account, password);
+            return await LoginService.Instance.RegisterAsync(account);
         }
 
         internal void Reset()
