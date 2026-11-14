@@ -16,15 +16,9 @@ namespace Game.GamePlay.Service
 
         public bool IsBusy { get; private set; }
 
-        protected override void OnInit()
-        {
-            EventManager.Instance.RegisterEvent<NetworkStateChangedEvent>(this, OnNetworkStateChanged);
-        }
-
         public override void Dispose()
         {
             _isDisposed = true;
-            EventManager.Instance?.UnregisterEvent(this);
             _lifetimeCancellation.Cancel();
             _lifetimeCancellation.Dispose();
         }
@@ -96,22 +90,12 @@ namespace Game.GamePlay.Service
             catch (TimeoutException error)
             {
                 LoginModel.Instance.ApplyNetworkFailure(account);
-                GameLogger.LogError($"LoginService.LoginAsync timeout. State={LoginModel.Instance.State}, " + $"ErrorType={error.GetType().Name}", Logger.Channel.NetWork);
+                GameLogger.LogError($"LoginService.LoginAsync timeout. State={LoginModel.Instance.State}, ErrorType={error.GetType().Name}", Logger.Channel.NetWork);
                 return false;
             }
             finally
             {
                 IsBusy = false;
-            }
-        }
-
-        private void OnNetworkStateChanged(NetworkStateChangedEvent change)
-        {
-            if (change.PreviousState == NetworkConnectionState.Connected
-                && change.CurrentState != NetworkConnectionState.Connected)
-            {
-                LoginModel.Instance.CancelLogin();
-                PlayerModel.Instance.Reset();
             }
         }
     }

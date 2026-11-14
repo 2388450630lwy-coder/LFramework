@@ -1,10 +1,7 @@
-using System;
 using Cysharp.Threading.Tasks;
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.GamePlay.Model;
-using Game.GamePlay.Service;
-using Game.Logger;
 using UnityEngine;
 
 namespace Game.GamePlay.UI
@@ -55,20 +52,15 @@ namespace Game.GamePlay.UI
             return await LoginModel.Instance.RegisterAsync(account);
         }
 
-        public async UniTask<bool> LoginAsync(string account)
-        {
-            return await LoginService.Instance.LoginAsync(account);
-        }
-
         private void OnLoginStateChanged(LoginStateChangedEvent evt)
         {
             if (IsShow && rootGUI != null)
                 RefreshUI();
         }
 
-        private async void OnClickEnterGame()
+        private void OnClickEnterGame()
         {
-            if (_isSubmitting || !rootGUI.ObjDirectLogin.activeSelf || LoginService.Instance.IsBusy)
+            if (_isSubmitting || !rootGUI.ObjDirectLogin.activeSelf || LoginModel.Instance.State == LoginState.LoggingIn)
                 return;
 
             string account = rootGUI.InputAccount.text.Trim();
@@ -77,21 +69,15 @@ namespace Game.GamePlay.UI
 
             _isSubmitting = true;
             RefreshUI();
-            try
+            LoginModel.Instance.LoginAsync(account).ContinueWith(isSuccess =>
             {
-                if (await LoginAsync(account))
+                if (isSuccess)
                     LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
-            }
-            catch (Exception error)
-            {
-                GameLogger.LogError($"LoginUIModule.LoginAsync failed. ErrorType={error.GetType().Name}", Game.Logger.Channel.UI);
-            }
-            finally
-            {
+
                 _isSubmitting = false;
                 if (IsShow && !IsDestroy)
                     RefreshUI();
-            }
+            }).Forget();
         }
 
         private void OnAccountSubmit(string account)

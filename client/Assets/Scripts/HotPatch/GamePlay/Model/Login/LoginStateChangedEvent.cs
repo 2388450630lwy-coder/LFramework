@@ -1,6 +1,4 @@
-using Game.GamePlay.Model;
-
-namespace Game.GamePlay.Service
+namespace Game.GamePlay.Model
 {
     public readonly struct LoginStateChangedEvent
     {

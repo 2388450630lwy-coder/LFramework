@@ -5,7 +5,7 @@ description: Apply this project's mandatory C# conventions when creating, modify
 
 # C# Code Style
 
-Apply correctness first, readability second, and formatting consistency third. Preserve existing business behavior unless the user explicitly requests a semantic change.
+Apply correctness first, readability second, and formatting consistency third. Preserve existing business behavior unless the user explicitly requests a semantic change. Minimize additions and edits; remove redundant code or comments when appropriate.
 
 ## Naming and formatting
 
@@ -41,8 +41,9 @@ Apply correctness first, readability second, and formatting consistency third. P
 - Dispose `IDisposable` resources with `using` or `await using` where appropriate.
 - Use `async`/`await`; return `Task` or `Task<T>`, or `UniTask` only where the project already uses it.
 - Use the `Async` suffix. Do not use `async void` except for event handlers.
-- Make fire-and-forget behavior explicit and handle failures.
-- Do not swallow exceptions. Handle, translate, or rethrow them.
+- Make fire-and-forget explicit. Put its failure handling in a base class or a place the user specifies, not in a new try-catch at each call site.
+- Do not add try-catch casually. Generally add try-catch only in a base class, or where the user specifies it.
+- Do not swallow exceptions. When a catch exists, handle, translate, or rethrow it.
 - Include operation name and relevant IDs/state in error logs; do not use logs as control flow.
 
 ## Comments
@@ -55,9 +56,11 @@ Apply correctness first, readability second, and formatting consistency third. P
 
 Before completing C# work, check:
 
+- Changes stay within the requested scope; redundant content was removed when touched.
 - Names and constants are meaningful.
 - Methods are focused and nesting is shallow.
 - Null, error, cancellation, and lifecycle paths are handled.
+- New try-catch appears only in a base class or a place the user specified.
 - Async signatures are correct.
 - Logs include useful context.
 - Comments explain only necessary `why` information.

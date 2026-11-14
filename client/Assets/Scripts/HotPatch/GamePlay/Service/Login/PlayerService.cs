@@ -11,6 +11,8 @@ namespace Game.GamePlay.Service
 {
     public sealed class PlayerService : GameService<PlayerService>
     {
+        private const uint SessionInvalidErrorCode = 1005;
+
         private readonly CancellationTokenSource _lifetimeCancellation = new();
         private bool _isDisposed;
 
@@ -36,7 +38,7 @@ namespace Game.GamePlay.Service
 
         private async UniTask<bool> CallAsync<TRequest, TResponse>(TRequest request, Func<TResponse, PlayerProfile> getProfile)
             where TRequest : IRequest
-            where TResponse : class, IResponse
+            where TResponse : class, IResponse, IDisposable
         {
             if (_isDisposed || IsBusy || LoginService.Instance.IsBusy)
                 return false;
@@ -51,22 +53,16 @@ namespace Game.GamePlay.Service
                     cancellationToken: _lifetimeCancellation.Token);
                 if (!result.IsSuccess)
                 {
-                    if (result.ErrorCode == 1005)
+                    if (result.ErrorCode == SessionInvalidErrorCode)
                     {
                         LoginModel.Instance.CancelLogin();
                         model.Reset();
                     }
                     return false;
                 }
-                TResponse response = result.Response;
-                try
-                {
-                    model.Apply(getProfile(response));
-                }
-                finally
-                {
-                    response.Dispose();
-                }
+
+                using TResponse response = result.Response;
+                model.Apply(getProfile(response));
                 return true;
             }
             catch (OperationCanceledException)

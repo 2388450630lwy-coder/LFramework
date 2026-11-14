@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Game.Core;
+using Game.Core.Network;
 using Game.GamePlay.Service;
 
 namespace Game.GamePlay.Model
@@ -19,15 +20,20 @@ namespace Game.GamePlay.Model
         protected override void OnInit()
         {
             Reset();
+            EventManager.Instance.RegisterEvent<NetworkStateChangedEvent>(this, OnNetworkStateChanged);
         }
 
         public override void Dispose()
         {
+            EventManager.Instance?.UnregisterEvent(this);
             Reset();
         }
 
         public async UniTask<bool> LoginAsync(string account)
         {
+            if (State == LoginState.LoggingIn)
+                return false;
+
             return await LoginService.Instance.LoginAsync(account);
         }
 
@@ -64,6 +70,16 @@ namespace Game.GamePlay.Model
         {
             Reset();
             PublishStateChanged();
+        }
+
+        private void OnNetworkStateChanged(NetworkStateChangedEvent change)
+        {
+            if (change.PreviousState != NetworkConnectionState.Connected
+                || change.CurrentState == NetworkConnectionState.Connected)
+                return;
+
+            CancelLogin();
+            PlayerModel.Instance.Reset();
         }
 
         private void PublishStateChanged()
