@@ -1,9 +1,10 @@
 
-
 using System;
 using System.Threading;
+using cfg;
 using Cysharp.Threading.Tasks;
 using Fantasy.Network.Interface;
+using Game.Core;
 
 namespace Game.Core.Network
 {
@@ -48,7 +49,26 @@ namespace Game.Core.Network
             if (network == null || !await network.ConnectGateAsync(cancellationToken))
                 return RpcResult<TResponse>.ClientOffline(request.OpCode());
 
-            return await network.CallRpcWithResultAsync<TRequest, TResponse>(request, timeoutSeconds, cancellationToken);
+            RpcResult<TResponse> result = await network.CallRpcWithResultAsync<TRequest, TResponse>(request, timeoutSeconds, cancellationToken);
+            TryShowErrorToast(result);
+            return result;
+        }
+
+        private static void TryShowErrorToast<TResponse>(RpcResult<TResponse> result)
+            where TResponse : class, IResponse
+        {
+            if (result.IsClientOffline || result.IsSuccess || result.ErrorCode == 0)
+                return;
+
+            ConfigDataManager config = ConfigDataManager.Instance;
+            if (config == null || !config.IsLoaded || config.TbErrorCode == null)
+                return;
+
+            ErrorCode errorCode = config.TbErrorCode.GetOrDefault((int)result.ErrorCode);
+            if (errorCode == null || errorCode.LocalizationId <= 0)
+                return;
+
+            ToastHelper.Info(errorCode.LocalizationId);
         }
     }
 }
