@@ -25,6 +25,7 @@ namespace Game.Editor.Luban
         public static string BuildCommandPreview()
         {
             return $"dotnet \"{LubanPathSettings.LubanDllPath}\" -t client -c cs-simple-json -d json " +
+                   "--validationFailAsError " +
                    $"--conf \"{LubanPathSettings.ConfPath}\" " +
                    $"-x outputCodeDir=\"{LubanPathSettings.OutputCodeDir}\" " +
                    $"-x outputDataDir=\"{LubanPathSettings.OutputDataDir}\"";
@@ -72,6 +73,7 @@ namespace Game.Editor.Luban
                 args.Append('"').Append(LubanPathSettings.LubanDllPath).Append('"');
                 args.Append(" -t client -c cs-simple-json -d json");
                 args.Append(" --conf \"").Append(LubanPathSettings.ConfPath).Append('"');
+                args.Append(" --validationFailAsError");
                 args.Append(" -x outputCodeDir=\"").Append(LubanPathSettings.OutputCodeDir).Append('"');
                 args.Append(" -x outputDataDir=\"").Append(LubanPathSettings.OutputDataDir).Append('"');
 
@@ -82,6 +84,17 @@ namespace Game.Editor.Luban
 
                 if (result.Success)
                 {
+                    string validatorPath = System.IO.Path.Combine(LubanPathSettings.ConfigRoot,
+                        "tools", "ValidateBasicTables.cs");
+                    string validatorArgs = $"run --file \"{validatorPath}\" -- \"{LubanPathSettings.OutputDataDir}\"";
+                    var validation = await Task.Run(() => RunProcess("dotnet", validatorArgs,
+                        LubanPathSettings.ConfigRoot, onLog));
+                    if (!validation.Success)
+                    {
+                        validation.Error = "基础配表业务校验失败，请检查任务目标、依赖、活动时间和奖励配置。";
+                        return validation;
+                    }
+
                     if (!LubanGlobalDataCodegen.Generate())
                     {
                         result.Success = false;

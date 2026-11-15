@@ -1,0 +1,66 @@
+[
+  {
+    "Id": 2001,
+    "NameId": 10011,
+    "DescId": 10012,
+    "TaskType": 1,
+    "ResetType": 0,
+    "PreTaskIds": [],
+    "RewardId": 1001,
+    "SortOrder": 10
+  },
+  {
+    "Id": 2002,
+    "NameId": 10013,
+    "DescId": 10014,
+    "TaskType": 3,
+    "ResetType": 1,
+    "PreTaskIds": [],
+    "RewardId": 1001,
+    "SortOrder": 20
+  },
+  {
+    "Id": 2003,
+    "NameId": 10015,
+    "DescId": 10016,
+    "TaskType": 4,
+    "ResetType": 2,
+    "PreTaskIds": [],
+    "RewardId": 1002,
+    "SortOrder": 30
+  },
+  {
+    "Id": 2004,
+    "NameId": 10017,
+    "DescId": 10018,
+    "TaskType": 5,
+    "ResetType": 0,
+    "PreTaskIds": [],
+    "RewardId": 1003,
+    "SortOrder": 40
+  },
+  {
+    "Id": 2005,
+    "NameId": 10019,
+    "DescId": 10020,
+    "TaskType": 5,
+    "ResetType": 0,
+    "PreTaskIds": [
+      2004
+    ],
+    "RewardId": 1004,
+    "SortOrder": 50
+  },
+  {
+    "Id": 2006,
+    "NameId": 10021,
+    "DescId": 10022,
+    "TaskType": 2,
+    "ResetType": 0,
+    "PreTaskIds": [
+      2001
+    ],
+    "RewardId": 1004,
+    "SortOrder": 60
+  }
+]

@@ -7,6 +7,8 @@ Luban 配表与工具统一目录（与 `client` 同级，例如 `trunk/Tables`�
 - `Excel/Defines/`：类型定义
 - `Tools/Luban/`：Luban 导表工具（`Luban.dll`）
 
+基础业务表、字段语义和校验规则见 [Excel/BasicTables.md](Excel/BasicTables.md)。
+
 Unity 菜单：`游戏框架/Luban/配表编辑器`
 
 生成输出（写入 Unity 工程 `client`）：

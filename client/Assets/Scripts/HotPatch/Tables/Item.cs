@@ -18,10 +18,16 @@ public sealed partial class Item : Luban.BeanBase
     public Item(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
-        { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
-        { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
-        { if(!_buf["Count"].IsNumber) { throw new SerializationException(); }  Count = _buf["Count"]; }
+        { if(!_buf["NameId"].IsNumber) { throw new SerializationException(); }  NameId = _buf["NameId"]; }
+        NameId_Ref = null;
+        { if(!_buf["DescId"].IsNumber) { throw new SerializationException(); }  DescId = _buf["DescId"]; }
+        DescId_Ref = null;
+        { if(!_buf["ItemType"].IsNumber) { throw new SerializationException(); }  ItemType = (ItemType)_buf["ItemType"].AsInt; }
+        { if(!_buf["Quality"].IsNumber) { throw new SerializationException(); }  Quality = (ItemQuality)_buf["Quality"].AsInt; }
+        { if(!_buf["Icon"].IsString) { throw new SerializationException(); }  Icon = _buf["Icon"]; }
+        { if(!_buf["MaxStack"].IsNumber) { throw new SerializationException(); }  MaxStack = _buf["MaxStack"]; }
         { if(!_buf["ShowBag"].IsBoolean) { throw new SerializationException(); }  ShowBag = _buf["ShowBag"]; }
+        { if(!_buf["SortOrder"].IsNumber) { throw new SerializationException(); }  SortOrder = _buf["SortOrder"]; }
     }
 
     public static Item DeserializeItem(JSONNode _buf)
@@ -34,37 +40,61 @@ public sealed partial class Item : Luban.BeanBase
     /// </summary>
     public readonly int Id;
     /// <summary>
-    /// 名称
+    /// 名称本地化
     /// </summary>
-    public readonly string Name;
+    public readonly int NameId;
+    public Localization NameId_Ref;
     /// <summary>
-    /// 描述
+    /// 描述本地化
     /// </summary>
-    public readonly string Desc;
+    public readonly int DescId;
+    public Localization DescId_Ref;
     /// <summary>
-    /// 个数
+    /// 物品类型
     /// </summary>
-    public readonly int Count;
+    public readonly ItemType ItemType;
+    /// <summary>
+    /// 品质
+    /// </summary>
+    public readonly ItemQuality Quality;
+    /// <summary>
+    /// 图标资源标识（可空）
+    /// </summary>
+    public readonly string Icon;
+    /// <summary>
+    /// 堆叠上限
+    /// </summary>
+    public readonly int MaxStack;
     /// <summary>
     /// 背包显示
     /// </summary>
     public readonly bool ShowBag;
+    /// <summary>
+    /// 排序
+    /// </summary>
+    public readonly int SortOrder;
    
     public const int __ID__ = 2289459;
     public override int GetTypeId() => __ID__;
 
     public  void ResolveRef(Tables tables)
     {
+        NameId_Ref = tables.TbLocalization.GetOrDefault(NameId);
+        DescId_Ref = tables.TbLocalization.GetOrDefault(DescId);
     }
 
     public override string ToString()
     {
         return "{ "
         + "Id:" + Id + ","
-        + "Name:" + Name + ","
-        + "Desc:" + Desc + ","
-        + "Count:" + Count + ","
+        + "NameId:" + NameId + ","
+        + "DescId:" + DescId + ","
+        + "ItemType:" + ItemType + ","
+        + "Quality:" + Quality + ","
+        + "Icon:" + Icon + ","
+        + "MaxStack:" + MaxStack + ","
         + "ShowBag:" + ShowBag + ","
+        + "SortOrder:" + SortOrder + ","
         + "}";
     }
 }

@@ -15,5 +15,8 @@ dotnet "$LUBAN_DLL" \
   -c cs-simple-json \
   -d json \
   --conf "$WORKSPACE/luban.conf" \
+  --validationFailAsError \
   -x outputCodeDir="$OUTPUT_CODE" \
   -x outputDataDir="$OUTPUT_DATA"
+
+dotnet run --file "$WORKSPACE/tools/ValidateBasicTables.cs" -- "$OUTPUT_DATA"

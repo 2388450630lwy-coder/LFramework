@@ -18,9 +18,7 @@ public sealed partial class Reward : Luban.BeanBase
     public Reward(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
-        { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
-        { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
-        { if(!_buf["Count"].IsNumber) { throw new SerializationException(); }  Count = _buf["Count"]; }
+        { var __json0 = _buf["Items"]; if(!__json0.IsArray) { throw new SerializationException(); } Items = new System.Collections.Generic.List<RewardItem>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { RewardItem __v0;  { if(!__e0.IsObject) { throw new SerializationException(); }  __v0 = global::cfg.RewardItem.DeserializeRewardItem(__e0);  }  Items.Add(__v0); }   }
     }
 
     public static Reward DeserializeReward(JSONNode _buf)
@@ -33,32 +31,23 @@ public sealed partial class Reward : Luban.BeanBase
     /// </summary>
     public readonly int Id;
     /// <summary>
-    /// 名称
+    /// 奖励列表（物品编号,数量；英文分号分隔）
     /// </summary>
-    public readonly string Name;
-    /// <summary>
-    /// 描述
-    /// </summary>
-    public readonly string Desc;
-    /// <summary>
-    /// 数量
-    /// </summary>
-    public readonly int Count;
+    public readonly System.Collections.Generic.List<RewardItem> Items;
    
     public const int __ID__ = -1850459313;
     public override int GetTypeId() => __ID__;
 
     public  void ResolveRef(Tables tables)
     {
+        foreach (var _e in Items) { _e?.ResolveRef(tables); }
     }
 
     public override string ToString()
     {
         return "{ "
         + "Id:" + Id + ","
-        + "Name:" + Name + ","
-        + "Desc:" + Desc + ","
-        + "Count:" + Count + ","
+        + "Items:" + Luban.StringUtil.CollectionToString(Items) + ","
         + "}";
     }
 }

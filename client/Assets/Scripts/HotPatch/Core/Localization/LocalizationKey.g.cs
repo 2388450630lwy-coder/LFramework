@@ -9,6 +9,54 @@ namespace Game.Core
 {
     public static class LocalizationKey
     {
+        /// <summary>activity.gathering.desc</summary>
+        public const int ActivityGatheringDesc = 10024;
+        /// <summary>activity.gathering.name</summary>
+        public const int ActivityGatheringName = 10023;
+        /// <summary>item.coin.desc</summary>
+        public const int ItemCoinDesc = 10004;
+        /// <summary>item.coin.name</summary>
+        public const int ItemCoinName = 10003;
+        /// <summary>item.diamond.desc</summary>
+        public const int ItemDiamondDesc = 10006;
+        /// <summary>item.diamond.name</summary>
+        public const int ItemDiamondName = 10005;
+        /// <summary>item.experiencePotion.desc</summary>
+        public const int ItemExperiencePotionDesc = 10008;
+        /// <summary>item.experiencePotion.name</summary>
+        public const int ItemExperiencePotionName = 10007;
+        /// <summary>item.oldKey.desc</summary>
+        public const int ItemOldKeyDesc = 10010;
+        /// <summary>item.oldKey.name</summary>
+        public const int ItemOldKeyName = 10009;
+        /// <summary>item.wood.desc</summary>
+        public const int ItemWoodDesc = 10002;
+        /// <summary>item.wood.name</summary>
+        public const int ItemWoodName = 10001;
+        /// <summary>task.dailyLogin.desc</summary>
+        public const int TaskDailyLoginDesc = 10014;
+        /// <summary>task.dailyLogin.name</summary>
+        public const int TaskDailyLoginName = 10013;
+        /// <summary>task.eventGather.desc</summary>
+        public const int TaskEventGatherDesc = 10020;
+        /// <summary>task.eventGather.name</summary>
+        public const int TaskEventGatherName = 10019;
+        /// <summary>task.eventLogin.desc</summary>
+        public const int TaskEventLoginDesc = 10018;
+        /// <summary>task.eventLogin.name</summary>
+        public const int TaskEventLoginName = 10017;
+        /// <summary>task.finishFirstTask.desc</summary>
+        public const int TaskFinishFirstTaskDesc = 10022;
+        /// <summary>task.finishFirstTask.name</summary>
+        public const int TaskFinishFirstTaskName = 10021;
+        /// <summary>task.gatherWood.desc</summary>
+        public const int TaskGatherWoodDesc = 10012;
+        /// <summary>task.gatherWood.name</summary>
+        public const int TaskGatherWoodName = 10011;
+        /// <summary>task.weeklySpend.desc</summary>
+        public const int TaskWeeklySpendDesc = 10016;
+        /// <summary>task.weeklySpend.name</summary>
+        public const int TaskWeeklySpendName = 10015;
         /// <summary>ui.bag.item_count</summary>
         public const int UiBagItemCount = 3;
     }

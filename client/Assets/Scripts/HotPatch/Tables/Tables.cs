@@ -42,6 +42,22 @@ public partial class Tables
     /// 错误码表
     /// </summary>
     public TbErrorCode TbErrorCode {get; }
+    /// <summary>
+    /// 任务表
+    /// </summary>
+    public TbTask TbTask {get; }
+    /// <summary>
+    /// 任务目标表
+    /// </summary>
+    public TbTaskObjective TbTaskObjective {get; }
+    /// <summary>
+    /// 活动表
+    /// </summary>
+    public TbActivity TbActivity {get; }
+    /// <summary>
+    /// 活动任务关联表
+    /// </summary>
+    public TbActivityTask TbActivityTask {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
@@ -52,6 +68,10 @@ public partial class Tables
         TbGpuProfile = new TbGpuProfile(loader("tbgpuprofile"));
         TbLocalization = new TbLocalization(loader("tblocalization"));
         TbErrorCode = new TbErrorCode(loader("tberrorcode"));
+        TbTask = new TbTask(loader("tbtask"));
+        TbTaskObjective = new TbTaskObjective(loader("tbtaskobjective"));
+        TbActivity = new TbActivity(loader("tbactivity"));
+        TbActivityTask = new TbActivityTask(loader("tbactivitytask"));
         ResolveRef();
     }
     
@@ -64,6 +84,10 @@ public partial class Tables
         TbGpuProfile.ResolveRef(this);
         TbLocalization.ResolveRef(this);
         TbErrorCode.ResolveRef(this);
+        TbTask.ResolveRef(this);
+        TbTaskObjective.ResolveRef(this);
+        TbActivity.ResolveRef(this);
+        TbActivityTask.ResolveRef(this);
     }
 }
 

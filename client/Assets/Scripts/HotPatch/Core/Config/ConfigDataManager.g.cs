@@ -17,5 +17,9 @@ namespace Game.Core
         public TbGpuProfile TbGpuProfile => _tables?.TbGpuProfile;
         public TbLocalization TbLocalization => _tables?.TbLocalization;
         public TbErrorCode TbErrorCode => _tables?.TbErrorCode;
+        public TbTask TbTask => _tables?.TbTask;
+        public TbTaskObjective TbTaskObjective => _tables?.TbTaskObjective;
+        public TbActivity TbActivity => _tables?.TbActivity;
+        public TbActivityTask TbActivityTask => _tables?.TbActivityTask;
     }
 }
