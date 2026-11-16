@@ -201,7 +201,7 @@ namespace Game.Core.UI.Module
                 return;
 
             OnInit();
-            rootGUI.BtnPopopBack.SetClick(OnClickPopopBack);
+            rootGUI.BtnPopupBack.SetClick(OnClickPopopBack);
             _isInited = true;
             _isFirstShow = true;
         }

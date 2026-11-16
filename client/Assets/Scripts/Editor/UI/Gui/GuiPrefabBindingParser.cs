@@ -11,8 +11,10 @@ namespace Game.Editor.UI.Gui
 {
     internal static class GuiPrefabBindingParser
     {
+        public const string SubGuiTag = "*";
+
         private static readonly Regex TagNameRegex = new(
-            @"^(?:\[(\w+)\])+(?<suffix>.+)$",
+            @"^(?:\[([^\]]+)\])+(?<suffix>.+)$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private static Dictionary<string, Type> _componentTypeMap;
@@ -23,6 +25,17 @@ namespace Game.Editor.UI.Gui
             _componentTypeMap = null;
         }
 
+        public static string ToGuiClassName(string nameSuffix)
+        {
+            if (string.IsNullOrEmpty(nameSuffix))
+                return null;
+
+            if (nameSuffix.EndsWith("GUI", StringComparison.Ordinal))
+                return nameSuffix;
+
+            return nameSuffix + "GUI";
+        }
+
         public static List<GuiPrefabBinding> CollectBindings(Transform root)
         {
             var bindings = new List<GuiPrefabBinding>();
@@ -31,16 +44,54 @@ namespace Game.Editor.UI.Gui
             return bindings;
         }
 
+        public static List<Transform> CollectSubGuiMountPoints(Transform prefabRoot)
+        {
+            var mountPoints = new List<Transform>();
+            CollectSubGuiMountPointsRecursive(prefabRoot, prefabRoot, mountPoints);
+            return mountPoints;
+        }
+
+        private static void CollectSubGuiMountPointsRecursive(Transform prefabRoot, Transform current, List<Transform> mountPoints)
+        {
+            if (current != prefabRoot && IsSubGuiRoot(current.name))
+            {
+                mountPoints.Add(current);
+                return;
+            }
+
+            for (int i = 0; i < current.childCount; i++)
+                CollectSubGuiMountPointsRecursive(prefabRoot, current.GetChild(i), mountPoints);
+        }
+
         private static void CollectBindingsRecursive(Transform root, Transform current, List<GuiPrefabBinding> bindings)
         {
             TryAddBinding(root, current, bindings);
+            if (current != root && IsSubGuiRoot(current.name))
+                return;
+
             for (int i = 0; i < current.childCount; i++)
                 CollectBindingsRecursive(root, current.GetChild(i), bindings);
         }
 
         private static void TryAddBinding(Transform root, Transform current, List<GuiPrefabBinding> bindings)
         {
-            if (!TryParseTaggedName(current.name, out string componentTag, out string suffix))
+            if (IsSubGuiRoot(current.name) && current != root)
+            {
+                if (!TryExtractNameTags(current.name, out _, out string suffix))
+                    return;
+
+                bindings.Add(new GuiPrefabBinding
+                {
+                    FieldName = "Trans" + suffix,
+                    ComponentTag = "transform",
+                    ComponentType = typeof(Transform),
+                    HierarchyPath = GetHierarchyPath(root, current),
+                    GameObjectName = current.name,
+                });
+                return;
+            }
+
+            if (!TryParseTaggedName(current.name, out string componentTag, out string nameSuffix))
                 return;
 
             if (!TryResolveComponentType(componentTag, current, out Type componentType))
@@ -49,7 +100,7 @@ namespace Game.Editor.UI.Gui
                 return;
             }
 
-            string fieldName = BuildFieldName(componentTag, suffix);
+            string fieldName = BuildFieldName(componentTag, nameSuffix);
             bindings.Add(new GuiPrefabBinding
             {
                 FieldName = fieldName,
@@ -60,11 +111,54 @@ namespace Game.Editor.UI.Gui
             });
         }
 
+        public static bool IsSubGuiRoot(string gameObjectName)
+        {
+            if (!TryExtractNameTags(gameObjectName, out List<string> tags, out _))
+                return false;
+
+            for (int i = 0; i < tags.Count; i++)
+            {
+                if (string.Equals(tags[i], SubGuiTag, StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static bool TryGetSubGuiClassName(string gameObjectName, out string className)
+        {
+            className = null;
+            if (!IsSubGuiRoot(gameObjectName) || !TryExtractNameTags(gameObjectName, out _, out string suffix))
+                return false;
+
+            className = ToGuiClassName(suffix);
+            return !string.IsNullOrEmpty(className);
+        }
+
         public static bool TryParseTaggedName(string gameObjectName, out string componentTag, out string suffix)
         {
             componentTag = null;
             suffix = null;
-            if (string.IsNullOrEmpty(gameObjectName) || !gameObjectName.StartsWith("[", StringComparison.Ordinal))
+            if (!TryExtractNameTags(gameObjectName, out List<string> tags, out suffix))
+                return false;
+
+            for (int i = tags.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(tags[i], SubGuiTag, StringComparison.Ordinal))
+                    continue;
+
+                componentTag = tags[i];
+                return true;
+            }
+
+            return false;
+        }
+
+        public static bool TryExtractNameTags(string gameObjectName, out List<string> tags, out string suffix)
+        {
+            tags = null;
+            suffix = null;
+            if (string.IsNullOrEmpty(gameObjectName) || gameObjectName[0] != '[')
                 return false;
 
             Match match = TagNameRegex.Match(gameObjectName);
@@ -75,7 +169,7 @@ namespace Game.Editor.UI.Gui
             if (string.IsNullOrEmpty(suffix))
                 return false;
 
-            var tags = new List<string>();
+            tags = new List<string>();
             int index = 0;
             while (index < gameObjectName.Length && gameObjectName[index] == '[')
             {
@@ -87,8 +181,7 @@ namespace Game.Editor.UI.Gui
                 index = closeIndex + 1;
             }
 
-            componentTag = tags[tags.Count - 1];
-            return true;
+            return tags.Count > 0;
         }
 
         private static string BuildFieldName(string componentTag, string suffix)
@@ -264,11 +357,8 @@ namespace Game.Editor.UI.Gui
 
         private static Type ResolveTextType(Transform transform)
         {
-            if (transform.GetComponent<UITmp>() != null)
-                return typeof(UITmp);
-
-            if (transform.GetComponent<TextMeshProUGUI>() != null)
-                return typeof(TextMeshProUGUI);
+            if (transform.GetComponent<TMP_Text>() != null)
+                return typeof(TMP_Text);
 
             return typeof(Text);
         }

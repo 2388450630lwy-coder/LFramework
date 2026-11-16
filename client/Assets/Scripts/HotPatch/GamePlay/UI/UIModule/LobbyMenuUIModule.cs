@@ -11,8 +11,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.BtnSetting.SetClick(OnClickSetting);
-            rootGUI.BtnAchievement.SetClick(OnClickAchievement);
         }
 
         protected override void OnShow()
@@ -24,20 +22,43 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnSetting.SetClick(OnClickSetting);
             rootGUI.BtnAchievement.SetClick(OnClickAchievement);
+            rootGUI.BtnDailyLogin.SetClick(OnClickDailyLogin);
+            rootGUI.BtnInBox.SetClick(OnClickInBox);
+            rootGUI.BtnSaveMode.SetClick(OnClickSaveMode);
         }
 
         private void RemoveEventListeners()
         {
             rootGUI.BtnSetting.RemoveClick(OnClickSetting);
             rootGUI.BtnAchievement.RemoveClick(OnClickAchievement);
+            rootGUI.BtnDailyLogin.RemoveClick(OnClickDailyLogin);
+            rootGUI.BtnInBox.RemoveClick(OnClickInBox);
+            rootGUI.BtnSaveMode.RemoveClick(OnClickSaveMode);
         }
 
         private void OnClickSetting()
         {
+            UIManager.Instance.OpenAbove(UIModuleName.SETTING_MODULE);
         }
 
         private void OnClickAchievement()
         {
+            UIManager.Instance.Open(UIModuleName.ACHIEVEMENT_MODULE);
+        }
+
+        private void OnClickDailyLogin()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.DAILY_LOGIN_MODULE);
+        }
+
+        private void OnClickInBox()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.INBOX_MODULE);
+        }
+
+        private void OnClickSaveMode()
+        {
+            UIManager.Instance.Open(UIModuleName.SAVE_MODE_MODULE);
         }
 
         protected override void OnHide()

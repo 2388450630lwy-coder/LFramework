@@ -9,6 +9,11 @@ namespace Game.Core.UI.Module
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<SettingUIModule>(UIModuleName.SETTING_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<AcheivementUIModule>(UIModuleName.ACHIEVEMENT_MODULE, hideMainHud: false, UILayerType.Middle);
+            Register<DailyBonus7DayUIModule>(UIModuleName.DAILY_LOGIN_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<MailboxListUIModule>(UIModuleName.INBOX_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<SaveModeUIModule>(UIModuleName.SAVE_MODE_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<AnnouncementUIModule>(UIModuleName.ANNOUNCEMENT_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<LoadingUIModule>(UIModuleName.LOADING_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE,

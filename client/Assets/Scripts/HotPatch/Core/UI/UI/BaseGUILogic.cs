@@ -93,6 +93,12 @@ namespace Game.Core.UI.View
 
         protected TSub AddSubModule<TSub>(Transform subRoot, bool isSelfShow = true) where TSub : class, ISubUIModule, new()
         {
+            if (subRoot == null)
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, subRoot is null.", Channel.UI);
+                return null;
+            }
+
             if (!EnsureCanAddSubModule())
                 return null;
 
@@ -105,6 +111,18 @@ namespace Game.Core.UI.View
 
         protected TSub AddSubModule<TSub>(string name, Transform parent, bool isAutoLoad = true) where TSub : class, ISubUIModule, new()
         {
+            if (string.IsNullOrEmpty(name))
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, name is null or empty.", Channel.UI);
+                return null;
+            }
+
+            if (parent == null)
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, parent is null.", Channel.UI);
+                return null;
+            }
+
             if (!EnsureCanAddSubModule())
                 return null;
 
@@ -117,6 +135,24 @@ namespace Game.Core.UI.View
 
         protected void AddSubModule(ISubUIModule module, string name, Transform parent)
         {
+            if (module == null)
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, module is null.", Channel.UI);
+                return;
+            }
+
+            if (string.IsNullOrEmpty(name))
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, name is null or empty.", Channel.UI);
+                return;
+            }
+
+            if (parent == null)
+            {
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, parent is null.", Channel.UI);
+                return;
+            }
+
             if (!EnsureCanAddSubModule())
                 return;
 

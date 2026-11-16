@@ -1,5 +1,4 @@
 using Game.Core;
-using Game.Core.UI.Atlas;
 using Game.Core.UI.Module;
 using Game.GamePlay.Model;
 
@@ -13,6 +12,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
+            AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
         }
 
         protected override void OnShow()
@@ -58,11 +58,6 @@ namespace Game.GamePlay.UI
         {
             rootGUI.TxtPlayerName.SetText(PlayerModel.Instance.Nickname);
             rootGUI.TxtPlayerLevel.SetText("{0}", PlayerModel.Instance.Level);
-            
-            string avatarIcon = SpritePathHelper.GetAvatarSpritePath(PlayerModel.Instance.AvatarId);
-            string frameIcon = SpritePathHelper.GetAvatarFrameSpritePath(PlayerModel.Instance.AvatarFrameId);
-            rootGUI.ImgPlayerAvatar.SetSprite(avatarIcon);
-            rootGUI.ImgPlayerAvatarFrame.SetSprite(frameIcon);
         }
 
         private void RefreshCurrency()
