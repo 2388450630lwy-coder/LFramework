@@ -1,0 +1,1578 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4281559686651786437
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 717883643246927631}
+  - component: {fileID: 8456896495997071162}
+  - component: {fileID: 6825112510823679998}
+  - component: {fileID: 8467590944170103788}
+  - component: {fileID: 6456989715323809429}
+  - component: {fileID: 2175570873087460279}
+  - component: {fileID: 3864946887586808272}
+  - component: {fileID: 1227810803452816326}
+  - component: {fileID: 782022301861776937}
+  - component: {fileID: 2690817803066721534}
+  - component: {fileID: 6052032964528929146}
+  - component: {fileID: 1430006654003601608}
+  - component: {fileID: 1444780934923827145}
+  - component: {fileID: 6077462097091367921}
+  - component: {fileID: 3049812672497101963}
+  - component: {fileID: 6938029484105188717}
+  - component: {fileID: 5459733386822609809}
+  - component: {fileID: 549643690688281138}
+  - component: {fileID: 2728950316555038867}
+  - component: {fileID: 3567163586726441865}
+  - component: {fileID: 3955535958031465432}
+  - component: {fileID: 2550320493472675044}
+  - component: {fileID: 1528019466669049310}
+  - component: {fileID: 8585152183511727416}
+  - component: {fileID: 8181695794565586208}
+  - component: {fileID: 6100121668766236807}
+  - component: {fileID: 2962582106343749156}
+  - component: {fileID: 6458770374813480804}
+  - component: {fileID: 6082878378049046551}
+  - component: {fileID: 5739047012151580574}
+  - component: {fileID: 5596162747236511180}
+  - component: {fileID: 615791538333204108}
+  - component: {fileID: 4260672373622954070}
+  - component: {fileID: 8329993733525941003}
+  - component: {fileID: 2342123677754541629}
+  - component: {fileID: 5442386022171219016}
+  - component: {fileID: 2963035286745570644}
+  - component: {fileID: 681611741783680118}
+  - component: {fileID: 5802356621919906723}
+  - component: {fileID: 6370801132746739023}
+  - component: {fileID: 3748166529507666505}
+  - component: {fileID: 262334413678798348}
+  - component: {fileID: 8571127451544432116}
+  - component: {fileID: 9053945976840095067}
+  - component: {fileID: 372576343432314217}
+  - component: {fileID: 1480317073315422239}
+  - component: {fileID: 2691768940659437600}
+  m_Layer: 0
+  m_Name: AtlasInfo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &717883643246927631
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8456896495997071162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Battle
+  pngNames:
+  - Image_Grass
+  - Image_Stage_1
+  - Image_Stage_2
+  - StageFrame_01_Bg
+  - StageFrame_01_Border
+  - StageFrame_01_DecoBg
+  - StageFrame_01_DecoBorder
+  - StageFrame_01_Focus
+  - StageFrame_01_Focus_Glow
+  - StageFrame_01_Gradient
+  - StageFrame_01_InnerBorder
+  - StageFrame_02_BackBg
+  - StageFrame_02_Bg
+  - StageFrame_02_Border
+  - StageFrame_02_Focus_BorderGlow
+  - StageFrame_02_Focus_InnerBorder
+  - StageFrame_02_Focus_Light
+  - TextImage_vs
+  - Title_Result_Defeat
+  - Title_Result_Victory
+  md5: 15bb9c9a57a6b40975341eb1cd9c5a1a55495f426174746c653430
+  hasCheckModify: 1
+--- !u!114 &6825112510823679998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Battle_Bars
+  pngNames:
+  - Slider_Play_01_Bg
+  - Slider_Play_01_Border
+  - Slider_Play_01_FillArea
+  - Slider_Play_02_Bg
+  - Slider_Play_02_Border
+  - Slider_Play_02_BorderDeco
+  - Slider_Play_02_Fill_Red
+  - Slider_Play_03_Bg
+  - Slider_Play_03_Border
+  - Slider_Play_04_Bg
+  - Slider_Play_04_Border
+  - Slider_Play_04_Fill_Blue
+  - Slider_Play_04_Level
+  md5: b05794362f36f46c235b9dfc262077f055495f426174746c655f426172733236
+  hasCheckModify: 1
+--- !u!114 &8467590944170103788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Battle_Controls
+  pngNames:
+  - Joystick_Direction_Bg
+  - Joystick_Direction_Focus
+  - Joystick_Direction_Handle
+  md5: c782000dde1e1756f81c786d257aad3355495f426174746c655f436f6e74726f6c7336
+  hasCheckModify: 1
+--- !u!114 &6456989715323809429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Characters_Avatars
+  pngNames:
+  - SampleCharacter_Profile_1
+  - SampleCharacter_Profile_2
+  - SampleCharacter_Profile_3
+  - SampleCharacter_Profile_4
+  - SampleCharacter_Profile_5
+  md5: 58fd17e80a5031dcc66dbf9a1851359855495f436861726163746572735f417661746172733130
+  hasCheckModify: 1
+--- !u!114 &2175570873087460279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Characters_Enemies
+  pngNames:
+  - SampleCharacter_Dragon
+  - SampleCharacter_Play_Monster_1
+  - SampleCharacter_Play_Monster_2
+  - SampleCharacter_Play_Monster_3
+  - SampleCharacter_Play_Monster_4
+  - SampleCharacter_Play_Monster_5
+  - SampleCharacter_Wolf_1
+  - SampleCharacter_Wolf_2
+  md5: 8d8c1056d403f334c08849aa7503a9e355495f436861726163746572735f456e656d6965733136
+  hasCheckModify: 1
+--- !u!114 &3864946887586808272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Characters_Frames
+  pngNames:
+  - ProfileFrame_01_Bg
+  - ProfileFrame_01_Border
+  - ProfileFrame_01_BorderDeco_Christmas
+  - ProfileFrame_01_BorderDeco_Gold
+  - ProfileFrame_01_BorderDeco_GoldCrown
+  - ProfileFrame_01_BorderDeco_Green
+  - ProfileFrame_01_BorderDeco_Halloween
+  - ProfileFrame_01_BorderDeco_Mint
+  - ProfileFrame_01_BorderDeco_Purple
+  - ProfileFrame_01_BorderDeco_Red
+  - ProfileFrame_01_Deco
+  - ProfileFrame_01_Focus_White_Border
+  - ProfileFrame_01_Focus_White_BorderGlow
+  - ProfileFrame_01_Focus_White_Light
+  - ProfileFrame_01_InnerBorder
+  md5: 5857d23c7e7fd47741a832ef8b3d2a4f55495f436861726163746572735f4672616d65733330
+  hasCheckModify: 1
+--- !u!114 &1227810803452816326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Characters_Portraits
+  pngNames:
+  - SampleCharacter_01_l
+  - SampleCharacter_01_s
+  - SampleCharacter_02
+  - SampleCharacter_03
+  - SampleCharacter_04
+  md5: 8ff0bc237bd812cf84ac2ee4b2b3784855495f436861726163746572735f506f727472616974733130
+  hasCheckModify: 1
+--- !u!114 &782022301861776937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Characters_Silhouettes
+  pngNames:
+  - SampleCharacter_Silhouette_1
+  - SampleCharacter_Silhouette_2
+  - SampleCharacter_Silhouette_3
+  - SampleCharacter_Silhouette_4
+  - SampleCharacter_Silhouette_5
+  - SampleCharacter_Silhouette_6
+  md5: fbacd8f149e346d428ad613b823a94cf55495f436861726163746572735f53696c686f7565747465733132
+  hasCheckModify: 1
+--- !u!114 &2690817803066721534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Clan
+  pngNames:
+  - Image_Flag_01
+  md5: e7f0b0903e6a57ad6e16327bec9a64f755495f436c616e32
+  hasCheckModify: 1
+--- !u!114 &6052032964528929146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Bubbles
+  pngNames:
+  - BubbleFrame_01_ArrowBg
+  - BubbleFrame_01_ArrowShadow
+  - BubbleFrame_01_Bg
+  - BubbleFrame_01_BgShadow
+  - BubbleFrame_02_Bg
+  - BubbleFrame_02_InnerBorder
+  - BubbleFrame_02_Shadow
+  - BubbleFrame_03_Bg
+  - BubbleFrame_03_Shadow
+  md5: 6e63b7812b55599688c233099386708355495f436f6d6d6f6e5f427562626c65733138
+  hasCheckModify: 1
+--- !u!114 &1430006654003601608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Buttons
+  pngNames:
+  - Button_01_Mian_l_Bg_Blue
+  - Button_01_Mian_l_Bg_Brown
+  - Button_01_Mian_l_Bg_Dark
+  - Button_01_Mian_l_Bg_Gary
+  - Button_01_Mian_l_Bg_Green
+  - Button_01_Mian_l_Bg_Mint
+  - Button_01_Mian_l_Bg_Navy
+  - Button_01_Mian_l_Bg_Orange
+  - Button_01_Mian_l_Bg_Pink
+  - Button_01_Mian_l_Bg_Plum
+  - Button_01_Mian_l_Bg_Purple
+  - Button_01_Mian_l_Bg_Red
+  - Button_01_Mian_l_Bg_Sky
+  - Button_01_Mian_l_Bg_White
+  - Button_01_Mian_l_Bg_Yellow
+  - Button_01_Mian_l_Deco
+  - Button_01_Mian_s_Bg_Blue
+  - Button_01_Mian_s_Bg_Brown
+  - Button_01_Mian_s_Bg_Dark
+  - Button_01_Mian_s_Bg_Gray
+  - Button_01_Mian_s_Bg_Green
+  - Button_01_Mian_s_Bg_Mint
+  - Button_01_Mian_s_Bg_Navy
+  - Button_01_Mian_s_Bg_Orange
+  - Button_01_Mian_s_Bg_Pink
+  - Button_01_Mian_s_Bg_Plum
+  - Button_01_Mian_s_Bg_Purple
+  - Button_01_Mian_s_Bg_Red
+  - Button_01_Mian_s_Bg_Sky
+  - Button_01_Mian_s_Bg_White
+  - Button_01_Mian_s_Bg_Yellow
+  - Button_01_Mian_s_Deco
+  - Button_01_Mian_s_Dim
+  - Button_Basic_Rectangle_H46_White
+  - Button_Border_Circle_H53_White_Bg
+  - Button_Border_Circle_H53_White_Border
+  - Button_Border_Circle_H53_White_InnerBorder1
+  - Button_Border_Circle_H53_White_InnerBorder2
+  - Button_Border_Circle_H67_White_Bg
+  - Button_Border_Circle_H67_White_Border
+  - Button_Border_Circle_H67_White_InnerBorder
+  - Button_Border_Rectangle_H35_White_Bg
+  - Button_Border_Rectangle_H35_White_Border
+  - Button_Border_Rectangle_W182_Bg
+  - Button_Border_Rectangle_W182_InnerBg
+  - Button_Border_Rectangle_W182_InnerBgBorder
+  - Button_Convex_Circle_01_Red
+  - Button_Convex_Circle_02_Red
+  - Button_Convex_LeftFlush_01_Gray
+  - Button_Convex_Rectangle_01_Gray
+  - Button_Convex_Rectangle_01_Green
+  - Button_Convex_Rectangle_01_H58_Gray
+  - Button_Convex_Rectangle_02_Gray
+  md5: be0bb4118bf8653c2d00ef26a53bf69e55495f436f6d6d6f6e5f427574746f6e73313036
+  hasCheckModify: 1
+--- !u!114 &1444780934923827145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Controls
+  pngNames:
+  - InputField_01_Bg
+  - InputField_01_Border
+  - InputField_02_Bg
+  - InputField_02_Icon_Emoji
+  - Slider_Handle_01_Bg
+  - Slider_Handle_01_Border
+  - Slider_Handle_01_Fill_Yellow
+  - Slider_Handle_01_Handle
+  - Switch_01_Bg
+  - Switch_01_Fill_Off
+  - Switch_01_Fill_On_Green
+  - Switch_01_Handle
+  md5: 01fb4b20d21ca24f040b5a2dc01757e355495f436f6d6d6f6e5f436f6e74726f6c733234
+  hasCheckModify: 1
+--- !u!114 &6077462097091367921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Decor
+  pngNames:
+  - Image_BackDeco_01
+  - Image_Gradient_Bottom_01
+  - Image_Gradient_Bottom_02
+  - Image_Gradient_Bottom_03
+  - Image_Gradient_Top_01
+  - Image_LevelUp
+  - Image_Oval
+  - Image_SwordBadge
+  md5: 66d052b615c532c9635a2fa05f56d84955495f436f6d6d6f6e5f4465636f723136
+  hasCheckModify: 1
+--- !u!114 &3049812672497101963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Frames
+  pngNames:
+  - BaseFrame_Basic_Circle_H58
+  - BaseFrame_Basic_Circle_H98
+  - BaseFrame_Basic_Gradient_01
+  - BaseFrame_Basic_Gradient_02
+  - BaseFrame_Basic_Rectangle_H40_Bg
+  - BaseFrame_Basic_Rectangle_H40_InnerBg
+  - BaseFrame_Basic_Rectangle_H40_InnerBorder
+  - BaseFrame_Basic_Rectangle_H50
+  - BaseFrame_Border_Circle_H106
+  - BaseFrame_Border_Rectangle_H50_Bg
+  - BaseFrame_Border_Rectangle_H50_Border
+  - BaseFrame_Border_Rectangle_H60_Bg
+  - BaseFrame_Border_Rectangle_H60_Border
+  - BaseFrame_Border_Rectangle_H60_DecoLine
+  - BaseFrame_Border_Rectangle_H60_InnerGlow
+  - BaseFrame_Border_Rectangle_H80_Bg
+  - BaseFrame_Border_Rectangle_H80_Border
+  - BaseFrame_Border_Rectangle_H80_Gradient
+  - BaseFrame_Border_Rectangle_H80_InnerBorder
+  - BaseFrame_Convex_Circle_01_Gray
+  - BaseFrame_Convex_Circle_01_Green
+  - BaseFrame_Convex_Crimped_01_Single_Blue
+  - BaseFrame_Convex_Diamond_01_Gray
+  - BaseFrame_Convex_Diamond_01_Yellow
+  - BaseFrame_Convex_Tapered_01_Gray
+  - BaseFrame_Convex_Tapered_01_Yellow
+  - FlagFrame_01_Bg_Blue
+  - FlagFrame_01_Bg_Green
+  - FlagFrame_01_Bg_Purple
+  - FlagFrame_01_Bg_Red
+  - FlagFrame_01_Bg_Yellow
+  - FlagFrame_01_Focus
+  - FlagFrame_01_InnerDeco
+  - FlushFrame_Flag_Flush_Blue
+  - FlushFrame_Flag_Flush_Red
+  - LineFrame_DecoLine_01
+  - LineFrame_DecoLine_02
+  - LineFrame_TopDeco_01
+  md5: 02a91e9e2f3caf589d417d684e7d701655495f436f6d6d6f6e5f4672616d65733736
+  hasCheckModify: 1
+--- !u!114 &6938029484105188717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Icons
+  pngNames:
+  - Icon_Ad
+  - Icon_Add_01
+  - Icon_Add_02
+  - Icon_Arrow_01
+  - Icon_Arrow_03_Next
+  - Icon_Arrow_03_Prev
+  - Icon_Arrow_04
+  - Icon_Arrow_Up
+  - Icon_Back
+  - Icon_Battle_01
+  - Icon_Battle_02
+  - Icon_Book
+  - Icon_Check_01
+  - Icon_Check_02
+  - Icon_Close_01
+  - Icon_Close_02
+  - Icon_Clothes
+  - Icon_Coin_01
+  - Icon_Coin_02
+  - Icon_Copy
+  - Icon_Drop
+  - Icon_Feathers
+  - Icon_Filter
+  - Icon_Gear_Armor
+  - Icon_Gear_Boots
+  - Icon_Gear_Ring
+  - Icon_Gear_Shield
+  - Icon_Gear_Sword
+  - Icon_Gem_01
+  - Icon_Gem_02
+  - Icon_Guild_01
+  - Icon_Guild_02__3
+  - Icon_Guild_02_1
+  - Icon_Guild_02_2
+  - Icon_Guild_02_Empty
+  - Icon_Guild_03
+  - Icon_Hamberger
+  - Icon_help
+  - Icon_Home
+  - Icon_Info
+  - Icon_Lock_01
+  - Icon_Lock_02
+  - Icon_Lock_03
+  - Icon_Lock_Gold
+  - Icon_Logo_Apple
+  - Icon_Logo_Facebook
+  - Icon_Logo_Google
+  - Icon_Pin
+  - Icon_Potion
+  - Icon_Ranking
+  - Icon_Rating
+  - Icon_Search
+  - Icon_Send
+  - Icon_Setting
+  - Icon_Setting_Alarm
+  - Icon_Setting_Language
+  - Icon_Setting_Music
+  - Icon_Setting_Sfx
+  - Icon_Setting_Vivration
+  - Icon_Shield
+  - Icon_Timer_01
+  - Icon_Timer_02
+  - Icon_Timer_03
+  - Icon_Trash
+  - Icon_Trophy
+  - Icon_Wifi
+  md5: d8a58e55aa4ee0e806aa01366042e21c55495f436f6d6d6f6e5f49636f6e73313332
+  hasCheckModify: 1
+--- !u!114 &5459733386822609809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Icons_128
+  pngNames:
+  - ItemIcon_Badge_Clan_Sword
+  - ItemIcon_Badge_Token_Crown
+  - ItemIcon_Bag
+  - ItemIcon_Battery
+  - ItemIcon_Battle
+  - ItemIcon_Calendar
+  - ItemIcon_Chat
+  - ItemIcon_Clover
+  - ItemIcon_Compass
+  - ItemIcon_Crown_1
+  - ItemIcon_Drop
+  - ItemIcon_Dungeon
+  - ItemIcon_File
+  - ItemIcon_Friend
+  - ItemIcon_GearWheel
+  - ItemIcon_Heart
+  - ItemIcon_Mail
+  - ItemIcon_Map
+  - ItemIcon_Medal_Bronze_1
+  - ItemIcon_Medal_Gold_1
+  - ItemIcon_Medal_Silver_1
+  - ItemIcon_Ranking
+  - ItemIcon_Ranking_Gold
+  - ItemIcon_Shop
+  - ItemIcon_Skull_Boss
+  - ItemIcon_Star
+  - ItemIcon_Trophy
+  - PictoIcon_Attack
+  - PictoIcon_Bow
+  - PictoIcon_Helmet_1
+  - PictoIcon_Ring
+  - PictoIcon_Shield
+  - PictoIcon_Temple
+  - PictoIcon_Thunder
+  md5: 42e4a2561f39b5d89f466a03b9e022a255495f436f6d6d6f6e5f49636f6e735f3132383638
+  hasCheckModify: 1
+--- !u!114 &549643690688281138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Icons_256
+  pngNames:
+  - ItemIcon_Badge_Token_Crown
+  - ItemIcon_Battle
+  - ItemIcon_Clover
+  - ItemIcon_Compass
+  - ItemIcon_Crown_1
+  - ItemIcon_Heart
+  - ItemIcon_Star
+  - ItemIcon_Star_Disable
+  - ItemIcon_Star_Rate
+  md5: 34b97fc0b2a7474d64cc2f6a37896e2055495f436f6d6d6f6e5f49636f6e735f3235363138
+  hasCheckModify: 1
+--- !u!114 &2728950316555038867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Icons_Original
+  pngNames:
+  - PictoIcon_Armor
+  - PictoIcon_Attack
+  - PictoIcon_Boots
+  - PictoIcon_Helmet_1
+  - PictoIcon_Helmet_2
+  - PictoIcon_Ring
+  md5: 5f576f439630059c51c313c7db0dad3055495f436f6d6d6f6e5f49636f6e735f4f726967696e616c3132
+  hasCheckModify: 1
+--- !u!114 &3567163586726441865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Labels
+  pngNames:
+  - Label_Bubble_01_Bg
+  - Label_Bubble_01_Light
+  - Label_Bubble_01_Shadow
+  - Label_Flag_01_Bg
+  - Label_Flag_01_Border
+  - Label_Flag_01_Gradient
+  - Label_Flag_01_InnerBorder
+  - Label_Grade_Octagon_Bg
+  - Label_Grade_Octagon_Border
+  - Label_Grade_Octagon_InnerBorder
+  - Label_Grade_Rectangle_01
+  - Label_Grade_Tapered_01_Bg
+  - Label_Grade_Tapered_01_Border
+  - Label_Grade_Tapered_01_InnerBorder
+  - Label_Grade_Tapered_02_Bg
+  - Label_Grade_Tapered_02_Border
+  - Label_Grade_Tapered_02_InnerBorder
+  - Label_Grade_Tapered_03_Bg
+  - Label_Grade_Tapered_03_Border
+  - Label_Grade_Tapered_03_InnerBorder
+  - Label_Grade_TaperedRight_01_Bg
+  - Label_Grade_TaperedRight_01_Border
+  - Label_Grade_TaperedRight_01_InnerBorder
+  md5: d4d8e855f08966ba14e8ecf18d127b9655495f436f6d6d6f6e5f4c6162656c733436
+  hasCheckModify: 1
+--- !u!114 &3955535958031465432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Lists
+  pngNames:
+  - ListFrame_01_Bg
+  - ListFrame_01_Border
+  - ListFrame_01_Deco1
+  - ListFrame_01_Deco2
+  - ListFrame_01_InnerBorder
+  - ListFrame_01_InnerGlow
+  md5: 51d20a829bbfb4cac4965b97660b241f55495f436f6d6d6f6e5f4c697374733132
+  hasCheckModify: 1
+--- !u!114 &2550320493472675044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Panels
+  pngNames:
+  - Panel_InnerGlow
+  - Panel_Pattern_Gradient
+  - PanelFrame_BottomDeco_01
+  - PanelFrame_BottomDeco_02
+  - PanelFrame_BottomDeco_03
+  - PanelFrame_BottomStone_01_Bg
+  - PanelFrame_BottomStone_01_Stone
+  - Pattern_512
+  - Popup_Box_Bg
+  - Popup_Box_Bg_Bottom
+  - Popup_Box_Bg_Top
+  - Popup_Box_Border
+  - Popup_Box_Deco_Bg
+  - Popup_Box_Deco_Border
+  - Popup_Box_Deco1
+  - Popup_Box_Deco2
+  - Popup_Box_DecoLine1
+  - Popup_Box_DecoLine2
+  - Popup_Box_Gradient_Top
+  - Popup_Box_InnerBorder1
+  - Popup_Box_InnerBorder2
+  - Popup_List_VerticalLayout_Bg
+  - Popup_List_VerticalLayout_Border
+  - Popup_List_VerticalLayout_Line
+  - Popup_MiddleFlush_Line
+  md5: fb4ec4ded48bb72f88427335bbb5635f55495f436f6d6d6f6e5f50616e656c733530
+  hasCheckModify: 1
+--- !u!114 &1528019466669049310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Progress
+  pngNames:
+  - Slider_Battery_Border
+  - Slider_Battery_Fill
+  - Slider_Border_Rectangle_01_Bg
+  - Slider_Border_Rectangle_01_Border
+  - Slider_Border_Rectangle_01_Fill_White
+  - Slider_Border_Rectangle_01_Fill_Yellow
+  - Slider_Border_Tapered_01_Bg
+  - Slider_Border_Tapered_01_Border
+  - Slider_Border_Tapered_01_Fill_Blue
+  - Slider_Border_Tapered_01_Fill_Brown
+  - Slider_Border_Tapered_01_Fill_Green
+  - Slider_Border_Tapered_01_Fill_Mint
+  - Slider_Border_Tapered_01_Fill_OffWhite
+  - Slider_Border_Tapered_01_Fill_Orange
+  - Slider_Border_Tapered_01_Fill_Plum
+  - Slider_Border_Tapered_01_Fill_Purple
+  - Slider_Border_Tapered_01_Fill_Red
+  - Slider_Border_Tapered_01_Fill_Sky
+  - Slider_Border_Tapered_01_Fill_Wine
+  - Slider_Border_Tapered_01_Fill_Yellow
+  - Slider_Border_Tapered_02_Bg
+  - Slider_Border_Tapered_02_Border
+  - Slider_Border_Tapered_02_Fill_Blue
+  - Slider_Border_Tapered_02_Fill_Brown
+  - Slider_Border_Tapered_02_Fill_Green
+  - Slider_Border_Tapered_02_Fill_Mint
+  - Slider_Border_Tapered_02_Fill_Orange
+  - Slider_Border_Tapered_02_Fill_Plum
+  - Slider_Border_Tapered_02_Fill_Purple
+  - Slider_Border_Tapered_02_Fill_Red
+  - Slider_Border_Tapered_02_Fill_Sky
+  - Slider_Border_Tapered_02_Fill_Wine
+  - Slider_Border_Tapered_02_Fill_Yellow
+  - Slider_Border_Tapered_02_OffWhite
+  - Slider_Border_Tapered_03_Border
+  - Slider_Border_Tapered_03_Fill
+  - Slider_Border_Tapered_03_FillArea
+  - Slider_Border_Tapered_03_InnerBorder
+  - Slider_Border_Tapered_03_Point
+  - Slider_BorderDeco_Tapered_01_Border
+  - Slider_BorderDeco_Tapered_01_BorderDeco
+  - Slider_BorderDeco_Tapered_01_Fill
+  - Slider_Icon_01_Bg
+  - Slider_Icon_01_Border
+  - Slider_Icon_01_Fill_Purple
+  - Slider_Icon_01_Icon
+  - Slider_Level_01_Bg
+  - Slider_Level_01_Border
+  - Slider_Level_01_Fill_Purple
+  - Slider_Level_01_Level
+  - Slider_Level_02_Bg
+  - Slider_Level_02_Border
+  - Slider_Level_02_Fill_Yellow
+  - Slider_Level_02_FillArea
+  - Slider_Level_02_Level
+  - Slider_Level_03_Bg
+  - Slider_Level_03_Border
+  - Slider_Level_03_Fill_Blue
+  - Slider_Level_03_Level
+  md5: 50cf090630513e714d8c5750cf93c08855495f436f6d6d6f6e5f50726f6772657373313138
+  hasCheckModify: 1
+--- !u!114 &8585152183511727416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_StageProgress
+  pngNames:
+  - Slider_StageVertical_01_Border
+  - Slider_StageVertical_01_Icon_Lock
+  - Slider_StageVertical_01_Point_Bg
+  - Slider_StageVertical_01_Point_Border
+  - Slider_StageVertical_01_Point_InnerBg
+  - Slider_StageVertical_01_Point_InnerBorder
+  - Slider_StageVertical_02_Bg
+  - Slider_StageVertical_02_BgLeft
+  - Slider_StageVertical_02_BgRight
+  - Slider_StageVertical_02_FillBorder
+  - Slider_StageVertical_02_PointDeco_Left
+  - Slider_StageVertical_02_PointDeco_Right
+  - Slider_Wave_01_bg
+  - Slider_Wave_01_border
+  - Slider_Wave_01_Icon
+  - Slider_Wave_01_Point1_Bg
+  - Slider_Wave_01_Point1_Border
+  - Slider_Wave_01_Point2_Bg
+  - Slider_Wave_01_Point2_Border
+  - Slider_Wave_01_Point2_BorderGlow
+  md5: 99092611d256ffe19a75fe4e31a9e69055495f436f6d6d6f6e5f537461676550726f67726573733430
+  hasCheckModify: 1
+--- !u!114 &8181695794565586208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Status
+  pngNames:
+  - Alert_Diamond_White_Bg
+  - Alert_Diamond_White_Border
+  - Alert_Diamond_White_InnerBorder
+  - Alert_Dot_Green
+  - Alert_Dot_Red
+  - Badge_Value_01_Blue
+  - Badge_Value_01_Red
+  - Badge_Value_02
+  - Grade_Gem_Bg
+  - Grade_Gem_Purple
+  - Grade_Gem_Yellow
+  - Grade_Star
+  - Loading_Circle_1
+  - Loading_Circle_10
+  - Loading_Circle_11
+  - Loading_Circle_12
+  - Loading_Circle_2
+  - Loading_Circle_3
+  - Loading_Circle_4
+  - Loading_Circle_5
+  - Loading_Circle_6
+  - Loading_Circle_7
+  - Loading_Circle_8
+  - Loading_Circle_9
+  - StatusBar_Bg_Rectangle_01
+  - StatusBar_Bg_Rectangle_02
+  - StatusBar_Bg_TaperedRight_l
+  - StatusBar_Bg_TaperedRight_s
+  - StatusBar_Icon_Boss
+  - StatusBar_Icon_Timer
+  - StatusBar_Icon_Trophy
+  - ToastMessage_01_Line
+  - ToastMessage_02_CenterBg
+  - ToastMessage_02_CenterIcon
+  - ToastMessage_02_Line
+  md5: 3a94952159e86f2d9e38faa3858b1cb955495f436f6d6d6f6e5f5374617475733730
+  hasCheckModify: 1
+--- !u!114 &6100121668766236807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Tabs
+  pngNames:
+  - Tab_BottomFlush_01_White_Bg
+  - Tab_BottomFlush_01_White_Border
+  - Tab_BottomFlush_01_White_InnerShadow
+  - Tab_BottomFlush_01_White_Light
+  - Tab_BottomFlush_02_White_Bg
+  - Tab_BottomFlush_02_White_Border
+  - Tab_BottomFlush_02_White_Deco
+  - Tab_BottomFlush_02_White_Glow
+  - Tab_BottomFlush_02_White_InnerBorder
+  - Tab_Middle_01_White_Bg
+  - Tab_Middle_01_White_Border
+  - Tab_Middle_01_White_Deco
+  - Tab_Middle_01_White_Glow
+  - Tab_Middle_01_White_InnerBorder
+  - Tab_Middle_02_Bg
+  - Tab_Middle_02_Border
+  - Tab_Middle_02_Focus
+  - Tab_Middle_02_FocusGlow
+  - Tab_Middle_02_Glow
+  md5: e1f12cd072bf93b9b564d021ae6bb33c55495f436f6d6d6f6e5f546162733338
+  hasCheckModify: 1
+--- !u!114 &2962582106343749156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Common_Titles
+  pngNames:
+  - Title_Flag_01_Blue
+  - Title_Flag_01_Brown
+  - Title_Flag_01_Green
+  - Title_Flag_01_Mint
+  - Title_Flag_01_Orange
+  - Title_Flag_01_Plum
+  - Title_Flag_01_Purple
+  - Title_Flag_01_Red
+  - Title_Flag_01_Sky
+  - Title_Flag_01_Wine
+  - Title_Flag_01_Yellow
+  - Title_LineBottom_01
+  - Title_LineDivider_01_Left_Bg
+  - Title_LineDivider_01_Left_Border
+  - Title_LineDivider_01_Left_Gradient
+  - Title_LineDivider_01_Right_Bg
+  - Title_LineDivider_01_Right_Border
+  - Title_LineDivider_01_Right_Gradient
+  - Title_LineDivider_02_Left
+  - Title_LineDivider_02_Right
+  - Title_LineDivider_03_Left
+  - Title_LineDivider_03_Right
+  - Title_LineDivider_04_Left
+  - Title_LineDivider_04_Right
+  - Title_LineTopBottom_01
+  - Title_LineTopBottom_02
+  - Title_LineTopBottom_03_Bg
+  - Title_LineTopBottom_03_CenterBg_Navy
+  - Title_LineTopBottom_03_CenterBg_Red
+  - Title_LineTopBottom_03_CenterIcon_1
+  - Title_LineTopBottom_03_CenterIcon_2
+  - Title_LineTopBottom_03_Line
+  - Title_LineTopBottom_04_BgGlow
+  - Title_LineTopBottom_04_Dust
+  - Title_LineTopBottom_04_Line
+  - Title_Ribbon_01_Blue
+  - Title_Ribbon_01_Brown
+  - Title_Ribbon_01_Green
+  - Title_Ribbon_01_Mint
+  - Title_Ribbon_01_Orange
+  - Title_Ribbon_01_Plum
+  - Title_Ribbon_01_Purple
+  - Title_Ribbon_01_Red
+  - Title_Ribbon_01_Sky
+  - Title_Ribbon_01_Wine
+  - Title_Ribbon_01_Yellow
+  - Title_Ribbon_02_Blue
+  - Title_Ribbon_02_Brown
+  - Title_Ribbon_02_Green
+  - Title_Ribbon_02_Mint
+  - Title_Ribbon_02_Orange
+  - Title_Ribbon_02_Plum
+  - Title_Ribbon_02_Purple
+  - Title_Ribbon_02_Red
+  - Title_Ribbon_02_Sky
+  - Title_Ribbon_02_Wine
+  - Title_Ribbon_02_Yellow
+  - Title_Ribbon_03_Purple
+  md5: 66d6f3dd227cd07c9a221a259e71e1f855495f436f6d6d6f6e5f5469746c6573313136
+  hasCheckModify: 1
+--- !u!114 &6458770374813480804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Currency_Bars
+  pngNames:
+  - ResourceBar_01_Coin
+  - ResourceBar_01_Energy
+  - ResourceBar_01_Gem_Blue
+  - ResourceBar_01_Gem_Green
+  - ResourceBar_01_White_Add_Bg
+  - ResourceBar_01_White_Add_Border
+  - ResourceBar_01_White_Add_Icon
+  - ResourceBar_01_White_Add_IconBorder
+  - ResourceBar_01_White_Add_InnerBorder
+  - ResourceBar_01_White_Bg
+  md5: 9236094cf8910087c385815b4b6330f855495f43757272656e63795f426172733230
+  hasCheckModify: 1
+--- !u!114 &6082878378049046551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Effects
+  pngNames:
+  - Effect_Lihgt_01
+  - Effect_Lihgt_02
+  - Image_Dust
+  - Image_Glow_Circle_01
+  - Image_Glow_Circle_02
+  - Image_Glow_Circle_03
+  - Image_Glow_Light_01
+  - Image_Glow_Oval_01
+  - Image_Glow_Oval_02
+  - Image_Star_Glow
+  - Image_SwordBadgeEffect
+  - SampleEffect_1
+  - SampleEffect_2
+  - SampleEffect_3
+  - SampleEffect_4
+  - SampleEffect_5
+  - SampleEffect_6
+  - SampleEffect_7
+  - SampleEffect_8
+  - SampleEffect_9
+  - SampleEffect_Light
+  md5: 4c3c07256e60a7506ceb326e80d76e2b55495f456666656374733432
+  hasCheckModify: 1
+--- !u!114 &5739047012151580574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Equipment
+  pngNames:
+  - Image_BackDeco_02
+  md5: 890b83aac464cbb7be6f550b320dcc0855495f45717569706d656e7432
+  hasCheckModify: 1
+--- !u!114 &5596162747236511180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Items_128
+  pngNames:
+  - ItemIcon_Bomb
+  - ItemIcon_Book_1_Purple
+  - ItemIcon_Book_2_Brown
+  - ItemIcon_Card_1
+  - ItemIcon_Card_2_Blue
+  - ItemIcon_Card_2_Purple
+  - ItemIcon_Card_2_Yellow
+  - ItemIcon_Coin_Gold
+  - ItemIcon_Energy_Purple
+  - ItemIcon_Gear_Hammer
+  - ItemIcon_Gear_Sword
+  - ItemIcon_Gem_Diamond_Blue
+  - ItemIcon_Gem_Triangle_Green
+  - ItemIcon_GemStone_Red
+  - ItemIcon_Key_Bronze
+  - ItemIcon_Key_Gold
+  - ItemIcon_Key_Silver
+  - ItemIcon_Potion_Green
+  - ItemIcon_Scroll
+  - ItemIcon_Scroll_Feather
+  - ItemIcon_Skill_Attack
+  - ItemIcon_Skill_Critical
+  - ItemIcon_Skill_Damage
+  - ItemIcon_Skill_DamageEnemy
+  - ItemIcon_Skill_Defense
+  - ItemIcon_Skill_Health
+  md5: f5cb214c3762d4ff8a16539fa18aa28355495f4974656d735f3132383532
+  hasCheckModify: 1
+--- !u!114 &615791538333204108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Items_256
+  pngNames:
+  - ItemIcon_Bomb
+  - ItemIcon_Book_2_Brown
+  - ItemIcon_Coin_Gold
+  - ItemIcon_Energy_Purple
+  - ItemIcon_Gear_Armor
+  - ItemIcon_Gear_Bow
+  - ItemIcon_Gear_Hammer
+  - ItemIcon_Gear_Helmet
+  - ItemIcon_Gear_Ring
+  - ItemIcon_Gear_Shield_Metal
+  - ItemIcon_Gear_Sword
+  - ItemIcon_Gem_Diamond_Blue
+  - ItemIcon_GemStone_Red
+  - ItemIcon_Key_Bronze
+  - ItemIcon_Key_Gold
+  - ItemIcon_Key_Silver
+  - ItemIcon_Potion_Green
+  - ItemIcon_Scroll
+  - ItemIcon_Scroll_Feather
+  md5: 3ad467f4cbe1f46a2345f26e47764f9955495f4974656d735f3235363338
+  hasCheckModify: 1
+--- !u!114 &4260672373622954070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Items_Frames
+  pngNames:
+  - CardFrame_Hexagon_01_Blue_Border
+  - CardFrame_Hexagon_01_Green_Bg
+  - CardFrame_Hexagon_01_Green_Border
+  - CardFrame_Hexagon_01_Purple_Border
+  - CardFrame_Hexagon_01_Red_Border
+  - CardFrame_Hexagon_01_Yellow_Border
+  - CardFrame_Rectangle_01_Blue_Bg
+  - CardFrame_Rectangle_01_Blue_Border
+  - CardFrame_Rectangle_01_Blue_BorderGem
+  - CardFrame_Rectangle_01_Green_Bg
+  - CardFrame_Rectangle_01_Green_Border
+  - CardFrame_Rectangle_01_Green_BorderGem
+  - CardFrame_Rectangle_01_Purple_Bg
+  - CardFrame_Rectangle_01_Purple_Border
+  - CardFrame_Rectangle_01_Purple_BorderGem
+  - CardFrame_Rectangle_01_Red_Bg
+  - CardFrame_Rectangle_01_Red_Border
+  - CardFrame_Rectangle_01_Red_BorderGem
+  - CardFrame_Rectangle_01_Yellow_Bg
+  - CardFrame_Rectangle_01_Yellow_Border
+  - CardFrame_Rectangle_01_Yellow_BorderGem
+  - CardFrame_Rectangle_02_Bg
+  - CardFrame_Rectangle_02_BgDeco
+  - CardFrame_Rectangle_02_BgGradient
+  - CardFrame_Rectangle_02_Border
+  - CardFrame_Rectangle_02_FrontGradient
+  - CardFrame_Rectangle_02_InnerBorder
+  - ItemFrame_Square_01_Blue
+  - ItemFrame_Square_01_Dim
+  - ItemFrame_Square_01_Gray
+  - ItemFrame_Square_01_Green
+  - ItemFrame_Square_01_Navy
+  - ItemFrame_Square_01_Purple
+  - ItemFrame_Square_01_Red
+  - ItemFrame_Square_01_Yellow
+  - ItemFrame_Square_02_White_Bg
+  - ItemFrame_Square_02_White_Border
+  - ItemFrame_Square_02_White_FocusBorder
+  - ItemFrame_Square_02_White_FocusGlow
+  - ItemFrame_Square_02_White_Glow
+  - ItemFrame_Square_02_White_Gradient
+  - ItemFrame_Square_02_White_InnerDeco
+  - ItemFrame_Square_03_Bg
+  - ItemFrame_Square_03_Border
+  - ItemFrame_Square_03_InnerBorder1
+  - ItemFrame_Square_03_InnerBorder2
+  md5: 7420823e30c59c50e9701120e4ac2efe55495f4974656d735f4672616d65733932
+  hasCheckModify: 1
+--- !u!114 &8329993733525941003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Language
+  pngNames:
+  - SampleLanguage_Deutsch
+  - SampleLanguage_English
+  - "SampleLanguage_Espan\u0303ol"
+  - "SampleLanguage_Franc\u0327ais"
+  - SampleLanguage_Italiano 1
+  - SampleLanguage_Korea
+  - "SampleLanguage_Portugue\u0302s"
+  - "SampleLanguage_\u0420\u0443\u0441\u0441\u043A\u0438\u0438\u0306"
+  - "SampleLanguage_\u65E5\u672C\u8A9E"
+  - "SampleLanguage_\u7B80\u4F53\u4E2D\u6587"
+  - "SampleLanguage_\u7E41\u9AD4\u4E2D\u6587"
+  md5: f8ed6e6295337f51067b8a667cfb0cb755495f4c616e67756167653232
+  hasCheckModify: 1
+--- !u!114 &2342123677754541629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Login
+  pngNames:
+  - Text_Image_FantasyHero
+  md5: 4346a39c4199b29ece273e9883c5a33955495f4c6f67696e32
+  hasCheckModify: 1
+--- !u!114 &5442386022171219016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Mailbox
+  pngNames:
+  - Image_Mail
+  md5: 4e0345ab010a71fda81d37e67404470d55495f4d61696c626f7832
+  hasCheckModify: 1
+--- !u!114 &2963035286745570644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Pass
+  pngNames:
+  - PassFrame_Divided_01_Bg
+  - PassFrame_Divided_01_Bg_InnerBorder
+  - PassFrame_Divided_01_Bg_LightDeco
+  - PassFrame_Divided_01_Center
+  - PassFrame_Divided_01_Center_InnerBorder
+  - PassFrame_Rectangle_01_Gray
+  - PassFrame_Rectangle_02_Gold
+  - PassFrame_Rectangle_02_Gold_BackGlow
+  md5: 70089452ce1c443c6ca56975674438d555495f506173733136
+  hasCheckModify: 1
+--- !u!114 &681611741783680118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Ranking
+  pngNames:
+  - RankingFrame_1st
+  - RankingFrame_2nd
+  md5: 883f43165ae7c2d7f7d1a62e77c3c28955495f52616e6b696e6734
+  hasCheckModify: 1
+--- !u!114 &5802356621919906723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Rewards
+  pngNames:
+  - Image_Chest_01
+  - Image_Chest_02
+  - Image_Ticket
+  md5: 871a12464bbb41652f3cc95388d6dfd655495f5265776172647336
+  hasCheckModify: 1
+--- !u!114 &6370801132746739023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Rewards_128
+  pngNames:
+  - ItemIcon_Chest_Gold
+  - ItemIcon_Chest_Silver
+  - ItemIcon_Gift_Yellow
+  - ItemIcon_Ticket_Gold
+  md5: 4728b108070a2c51a9095c851ab4f5f955495f526577617264735f31323838
+  hasCheckModify: 1
+--- !u!114 &3748166529507666505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Rewards_256
+  pngNames:
+  - ItemIcon_Chest_Gold
+  - ItemIcon_Chest_Premium
+  - ItemIcon_Chest_Silver
+  - ItemIcon_Chest_Wood
+  md5: 939925ebf54458c3fe9ef3fbc7351b3255495f526577617264735f32353638
+  hasCheckModify: 1
+--- !u!114 &262334413678798348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Rewards_Frames
+  pngNames:
+  - RewardFrame_01_Advanced_Border
+  - RewardFrame_01_Advanced_BorderDeco
+  - RewardFrame_01_Bg
+  - RewardFrame_01_Default_Border
+  - RewardFrame_01_Default_BorderDeco
+  - RewardFrame_01_Dim
+  - RewardFrame_01_Focus_Border
+  - RewardFrame_01_Focus_BorderDeco
+  - RewardFrame_01_InnerBg
+  - RewardFrame_01_InnerBorder
+  - RewardFrame_01_InnerDeco_s
+  - RewardFrame_01_TextBox
+  md5: a68259bd09465ab030e33a58df516f2655495f526577617264735f4672616d65733234
+  hasCheckModify: 1
+--- !u!114 &8571127451544432116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Roulette
+  pngNames:
+  - Roulette_Bg
+  - Roulette_Border
+  - Roulette_Center_Bg
+  - Roulette_Center_Icon
+  - Roulette_Focus
+  - Roulette_Focus_Arrow
+  - Roulette_Pocket
+  md5: e1bffa6badcf1ec0fbc772dd15a2d3a255495f526f756c657474653134
+  hasCheckModify: 1
+--- !u!114 &9053945976840095067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Shop
+  pngNames:
+  - Image_Discount
+  - ShopItem_Coin_1
+  - ShopItem_Coin_2
+  - ShopItem_Coin_3
+  - ShopItem_Gem_1
+  - ShopItem_Gem_2
+  - ShopItem_Gem_3
+  - ShopItem_Gem_4
+  - ShopItem_Gem_5
+  - ShopItem_Gem_6
+  md5: fcf53e533883c5fc6a133c925ca9c73655495f53686f703230
+  hasCheckModify: 1
+--- !u!114 &372576343432314217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Skills
+  pngNames:
+  - SampleSkill_01_1
+  - SampleSkill_01_2
+  - SampleSkill_01_3
+  - SampleSkill_01_4
+  - SampleSkill_01_5
+  - SampleSkill_02_1
+  - SampleSkill_02_2
+  - SampleSkill_02_3
+  - SampleSkill_02_4
+  - SampleSkill_02_5
+  - SkillFrame_01_Bg
+  - SkillFrame_01_Border_Blue
+  - SkillFrame_01_Border_Green
+  - SkillFrame_01_Border_Purple
+  - SkillFrame_01_Border_Red
+  - SkillFrame_01_Border_Yellow
+  md5: c3bc812d8cbc12912eee6f83baa5270055495f536b696c6c733332
+  hasCheckModify: 1
+--- !u!114 &1480317073315422239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Trait
+  pngNames:
+  - Image_TraitLIne_Bg
+  - Image_TraitLIne_Border
+  - Image_TraitLIne_Fill
+  md5: ec8ce5af79515dad78980c4bba8e67bc55495f547261697436
+  hasCheckModify: 1
+--- !u!114 &2691768940659437600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Tutorial
+  pngNames:
+  - Tutorial_Focus
+  - Tutorial_Hand
+  md5: 796c6fcf6e26ebdeeab25f4aa4d9cadc55495f5475746f7269616c34
+  hasCheckModify: 1

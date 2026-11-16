@@ -85,13 +85,14 @@ SpriteAtlas:
     variantMultiplier: 1
     packables:
     - {fileID: 102900000, guid: 8abfc86bcfbf4b8d97a9bcd2cfe42e87, type: 3}
-    bindAsDefault: 1
+    bindAsDefault: 0
     isAtlasV2: 0
     cachedData: {fileID: 0}
     packedSpriteRenderDataKeys:
     - 64279460b590149ed968f96b80c32f90: 21300000
     - 1333a870a77f244f38bf1e2da91b1db1: 21300000
     - 65a87970d20ee4b8fb4b92447dff74cc: 21300000
+    - 997714804dfbc4012a43e6a271af0d5b: 21300000
     - 0164afb0363674807aff56d4c2e1bdc5: 21300000
     - ff7e5fd2f91e347a69aac95cb15462af: 21300000
     - 076a5f03c55034b9486a47b398898ff9: 21300000
@@ -101,14 +102,18 @@ SpriteAtlas:
     - 0e553dc74d63b4914a93fef0cce64ee9: 21300000
     - 2e81df491c724459fa91cbd77e49fdc3: 21300000
     - afeb604b20c0848499b2a20ee81cd731: 21300000
+    - cdedfa8b359f84bb4a1d9cd4cae2e77c: 21300000
     - 79224cbb8f895490f951ae59f1a22bc6: 21300000
     - d603bcfca9d084a4d84a8f7c56f2b474: 21300000
+    - b9e194fdb715c4ab98f0ceefdbdf3837: 21300000
     - 4cee3cce0fd6743d2ab0a5551ec114bf: 21300000
+    - 8ec1a9af40aeb4c93af7af98159f0d8f: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
   - {fileID: 21300000, guid: 64279460b590149ed968f96b80c32f90, type: 3}
   - {fileID: 21300000, guid: 1333a870a77f244f38bf1e2da91b1db1, type: 3}
   - {fileID: 21300000, guid: 65a87970d20ee4b8fb4b92447dff74cc, type: 3}
+  - {fileID: 21300000, guid: 997714804dfbc4012a43e6a271af0d5b, type: 3}
   - {fileID: 21300000, guid: 0164afb0363674807aff56d4c2e1bdc5, type: 3}
   - {fileID: 21300000, guid: ff7e5fd2f91e347a69aac95cb15462af, type: 3}
   - {fileID: 21300000, guid: 076a5f03c55034b9486a47b398898ff9, type: 3}
@@ -118,13 +123,17 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 0e553dc74d63b4914a93fef0cce64ee9, type: 3}
   - {fileID: 21300000, guid: 2e81df491c724459fa91cbd77e49fdc3, type: 3}
   - {fileID: 21300000, guid: afeb604b20c0848499b2a20ee81cd731, type: 3}
+  - {fileID: 21300000, guid: cdedfa8b359f84bb4a1d9cd4cae2e77c, type: 3}
   - {fileID: 21300000, guid: 79224cbb8f895490f951ae59f1a22bc6, type: 3}
   - {fileID: 21300000, guid: d603bcfca9d084a4d84a8f7c56f2b474, type: 3}
+  - {fileID: 21300000, guid: b9e194fdb715c4ab98f0ceefdbdf3837, type: 3}
   - {fileID: 21300000, guid: 4cee3cce0fd6743d2ab0a5551ec114bf, type: 3}
+  - {fileID: 21300000, guid: 8ec1a9af40aeb4c93af7af98159f0d8f, type: 3}
   m_PackedSpriteNamesToIndex:
   - ItemIcon_Potion_Green
   - ItemIcon_Scroll
   - ItemIcon_Book_2_Brown
+  - ItemIcon_Energy_Purple
   - ItemIcon_Key_Bronze
   - ItemIcon_Gear_Shield_Metal
   - ItemIcon_Gear_Hammer
@@ -134,9 +143,12 @@ SpriteAtlas:
   - ItemIcon_Gear_Helmet
   - ItemIcon_Scroll_Feather
   - ItemIcon_Key_Silver
+  - ItemIcon_GemStone_Red
   - ItemIcon_Gear_Sword
   - ItemIcon_Bomb
+  - ItemIcon_Coin_Gold
   - ItemIcon_Gear_Ring
+  - ItemIcon_Gem_Diamond_Blue
   m_RenderDataMap: {}
   m_Tag: UI_Items_256
   m_IsVariant: 0

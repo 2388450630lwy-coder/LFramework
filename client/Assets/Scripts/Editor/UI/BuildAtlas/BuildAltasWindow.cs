@@ -73,7 +73,7 @@ namespace Game.Editor.BuildAtlas
 
         protected override void DrawStatusBar()
         {
-            EditorStatusBar.Draw("就绪", extra: "输出：Assets/BuildRes/Atlas/");
+            EditorStatusBar.Draw("就绪", extra: $"输出：{BuildAltasHelper.AtlasResPath}");
         }
 
         private void RunBuild()

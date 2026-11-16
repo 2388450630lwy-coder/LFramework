@@ -21,11 +21,12 @@ namespace Game.Editor.BuildAtlas
         public const string OriginAtlasPicFoldName = "Raw";
         public const string OriginAtlasPicFoldPath = "Assets/GameRes/Art/UIRaw/Raw";
         public const string BigBgNoAtlasFolderName = "A_BigBg";
+        public const string AtlasResPath = "Assets/GameRes/Art/UIRaw/Altas/";
 
         private const string Md5HelperTxtPath = "Assets/MD5Helper.txt";
-        private const string AtlasResPath = "Assets/BuildRes/Atlas/";
-        private const string AtlasInfoFilePath = "Assets/BuildRes/Atlas/";
+        private const string AtlasInfoFilePath = AtlasResPath;
         private const string AtlasInfoFileName = "AtlasInfo.prefab";
+        private const string AtlasExtension = ".spriteatlas";
 
         private const int LowerAtlasMaxTextureSize = 1024;
         private const int DefaultAtlasMaxTextureSize = 2048;
@@ -53,16 +54,9 @@ namespace Game.Editor.BuildAtlas
         {
             if (Directory.Exists(AtlasResPath))
             {
-                DirectoryInfo info = new DirectoryInfo(AtlasResPath);
-                FileSystemInfo[] arrinfo = info.GetFileSystemInfos();
-                for (int i = 0; i < arrinfo.Length; ++i)
-                {
-                    if (arrinfo[i].Attributes == FileAttributes.Directory)
-                        Directory.Delete(arrinfo[i].ToString(), true);
-                    else
-                        File.Delete(arrinfo[i].ToString());
-                }
-                Directory.Delete(AtlasResPath);
+                foreach (string path in Directory.GetFiles(AtlasResPath, "*" + AtlasExtension))
+                    AssetDatabase.DeleteAsset(path.Replace('\\', '/'));
+                AssetDatabase.DeleteAsset(AtlasInfoFilePath + AtlasInfoFileName);
             }
             AssetDatabase.Refresh();
         }
@@ -119,7 +113,8 @@ namespace Game.Editor.BuildAtlas
                     return false;
                 }
 
-                if (!dir.Contains(OriginAtlasPicFoldPath) || !Directory.Exists(dir))
+                if (!Directory.Exists(dir) || (dir != OriginAtlasPicFoldPath
+                    && Path.GetDirectoryName(dir).Replace('\\', '/') != OriginAtlasPicFoldPath))
                 {
                     GameLogger.LogFatalError(
                         $"BuildAltasHelper.ValidateSelectedAtlasFolders invalid folder path. Path={dir}, ExpectedRoot={OriginAtlasPicFoldPath}",
@@ -138,11 +133,12 @@ namespace Game.Editor.BuildAtlas
             if (resObj == null)
             {
                 GameLogger.Log($"BuildAltasHelper.GetOldAtlasInfo creating AtlasInfo prefab. Path={infoFile}", Channel.UI);
-                _atlasInfoRoot = new GameObject();
+                _atlasInfoRoot = new GameObject("AtlasInfo");
                 PrefabUtility.SaveAsPrefabAsset(_atlasInfoRoot, infoFile);
             }
             else
                 _atlasInfoRoot = GameObject.Instantiate(resObj) as GameObject;
+            _atlasInfoRoot.name = Path.GetFileNameWithoutExtension(AtlasInfoFileName);
 
             var infoSavers = _atlasInfoRoot.GetComponents<SpriteAtlasInfoSaver>();
             _curAtlasInfoByKey = new DictionaryList<string, SpriteAtlasInfoSaver>();
@@ -162,48 +158,32 @@ namespace Game.Editor.BuildAtlas
 
         private static void ScanSelectedFolds(bool isAllCreate, string[] selectFoldPaths = null, bool isForceRebuild = false)
         {
-            if (isAllCreate)
+            try
             {
-                DirectoryInfo atlasFolder = new DirectoryInfo(selectFoldPaths[0]);//获取Atlas文件夹下的所有文件夹数据
-
-                //Atlas目录下的所有子目录
-                DirectoryInfo[] subDirectories = atlasFolder.GetDirectories();
+                string[] folderPaths = isAllCreate ? Directory.GetDirectories(selectFoldPaths[0]) : selectFoldPaths;
                 float index = 0;
-                //遍历所有文件夹内的图片数据，并生成该文件夹的MD5
-                foreach (var selectFolder in subDirectories)
+                foreach (string folderPath in folderPaths)
                 {
+                    DirectoryInfo selectFolder = new DirectoryInfo(folderPath);
                     if (selectFolder.FullName.Contains(BigBgNoAtlasFolderName))
                         continue;
-                        
+
                     CompareFoldMD5(selectFolder, isForceRebuild);
                     index++;
                     if (!_isJenkinsBuild)
-                        EditorUtility.DisplayProgressBar("对比MD5", "正在对比图集MD5: " + selectFolder.Name, index / subDirectories.Length);
+                        EditorUtility.DisplayProgressBar("对比MD5", "正在对比图集MD5: " + selectFolder.Name,
+                            index / folderPaths.Length);
                 }
+
+                DoPackAllFinish(isAllCreate);
             }
-            else
+            finally
             {
-                if (selectFoldPaths.Length < 1)
-                {
-                    GameLogger.LogFatalError("BuildAltasHelper.ScanSelectedFolds selected folder paths are empty.", Channel.UI);
-                    return;
-                }
-
-                //所有选中的文件夹
-                UnityEngine.Object[] selectedFolds = Selection.GetFiltered(typeof(DefaultAsset), SelectionMode.Assets);
-                float index = 0;
-                //遍历所有文件夹内的图片数据，并生成该文件夹的MD5
-                foreach (var selectFolder in selectedFolds)
-                {
-                    var path = AssetDatabase.GetAssetPath(selectFolder);
-                    DirectoryInfo selectAtlasFolderInfo = new DirectoryInfo(path);
-                    CompareFoldMD5(selectAtlasFolderInfo, isForceRebuild);
-                    index++;
-                    EditorUtility.DisplayProgressBar("对比MD5", "正在对比图集MD5: " + selectAtlasFolderInfo.Name, index / selectedFolds.Length);
-                }
+                EditorUtility.ClearProgressBar();
+                if (_atlasInfoRoot != null)
+                    GameObject.DestroyImmediate(_atlasInfoRoot);
+                _atlasInfoRoot = null;
             }
-
-            DoPackAllFinish(isAllCreate);
         }
 
         private static void DoPackAllFinish(bool isAllCreate)
@@ -212,7 +192,6 @@ namespace Game.Editor.BuildAtlas
             EditorUtility.ClearProgressBar();
             PrefabUtility.SaveAsPrefabAsset(_atlasInfoRoot, AtlasInfoFilePath + AtlasInfoFileName);
             GameLogger.Log("BuildAltasHelper.DoPackAllFinish completed.", Channel.UI);
-            GameObject.DestroyImmediate(_atlasInfoRoot);
             SortFiles();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -242,30 +221,24 @@ namespace Game.Editor.BuildAtlas
             var path = selectFolder.FullName;
             _scannedFolderNames.Add(selectFolder.Name);
 
-            //文件夹内所有的文件
-            var allPicFileLt = selectFolder.GetFiles().ToList();
-
-            //文件夹内所有.meta文件
-            var metaFilesLt = selectFolder.GetFiles("*.meta").ToList();
-
-            //文件夹内剔除.meta文件后剩余的.png或其他格式的图片文件
-            allPicFileLt = allPicFileLt.Except(metaFilesLt, new FileInfoComparer()).ToList();
+            var allPicFileLt = GetAtlasSourceFiles(selectFolder.FullName).ToList();
+            if (allPicFileLt.Count == 0)
+                return;
 
             FileInfo fi = new FileInfo(Md5HelperTxtPath);
             //创建用于统计改文件夹MD5值的txt文本
-            StreamWriter sw;
-            if (!File.Exists(Md5HelperTxtPath))
-                sw = fi.CreateText();
-            else
-                sw = fi.AppendText();
+            StreamWriter sw = fi.CreateText();
 
-            //遍历png的数组生成每个png文件的MD5值并写入保存到txt文本中
-            CalculateFilesMD5(allPicFileLt.ToArray(), path, sw);
+            // 切片、压缩等导入设置也会影响打包结果。
+            FileInfo[] hashFiles = allPicFileLt
+                .SelectMany(file => new[] { file, new FileInfo(file.FullName + ".meta") })
+                .OrderBy(file => file.Name, StringComparer.Ordinal).ToArray();
+            CalculateFilesMD5(hashFiles, path, sw);
 
             sw.Close();
             sw.Dispose();
             //生成保存MD5值的txt文本的MD5当做这个文件夹的最终MD5值记录
-            var totalFileNum = selectFolder.GetFiles().Length.ToString();
+            var totalFileNum = hashFiles.Length.ToString();
             var finialFs = new FileStream(Md5HelperTxtPath, FileMode.Open);
             var reuslt = CalculateFileMD5(finialFs, selectFolder.Name, totalFileNum);
             //强制全部重打
@@ -273,7 +246,7 @@ namespace Game.Editor.BuildAtlas
                 AddAtlasToNeedToPack(selectFolder.Name, reuslt);
             else if (!CheckAndCompareMD5(reuslt, selectFolder.Name))
             {
-                string atlasPath = AtlasResPath + selectFolder.Name + ".spriteAtlas";
+                string atlasPath = AtlasResPath + selectFolder.Name + AtlasExtension;
                 SpriteAtlas atlasIsExit = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
                 if (atlasIsExit == null)
                     AddAtlasToNeedToPack(selectFolder.Name, reuslt);
@@ -292,7 +265,7 @@ namespace Game.Editor.BuildAtlas
         private static void SortFiles()
         {
             DirectoryInfo dir = new DirectoryInfo(AtlasResPath);
-            FileInfo[] arrFi = dir.GetFiles("*.spriteAtlas");
+            FileInfo[] arrFi = dir.GetFiles("*" + AtlasExtension);
             SortAsFileName(ref arrFi);
         }
         private static void SortAsFileName(ref FileInfo[] arrFi)
@@ -334,68 +307,58 @@ namespace Game.Editor.BuildAtlas
                 else if (isAllCreate && !data.hasCheckModify)
                     result.Add(data.key);
             }
+            if (isAllCreate)
+            {
+                foreach (string path in Directory.GetFiles(AtlasResPath, "*" + AtlasExtension))
+                {
+                    string atlasName = Path.GetFileNameWithoutExtension(path);
+                    if (!_scannedFolderNames.Contains(atlasName) && !result.Contains(atlasName))
+                        result.Add(atlasName);
+                }
+            }
             if (result.Count <= 0)
                 return;
 
             for (int i = 0, max = result.Count; i < max; i++)
             {
-                string path = AtlasResPath + result[i] + ".spriteAtlas";
-                if (!_curAtlasInfoByKey.TryGetValue(result[i], out SpriteAtlasInfoSaver data))
-                    continue;
-
-                GameObject.DestroyImmediate(data);
-                AddDeleteAtlas(data.key);
+                string path = AtlasResPath + result[i] + AtlasExtension;
+                if (_curAtlasInfoByKey.TryGetValue(result[i], out SpriteAtlasInfoSaver data))
+                    GameObject.DestroyImmediate(data);
+                AddDeleteAtlas(result[i]);
                 _curAtlasInfoByKey.Remove(result[i]);
                 AssetDatabase.DeleteAsset(path);
-                GameLogger.LogError($"BuildAltasHelper.DeleteUselessAtlas removed atlas, source assets deleted. Key={result[i]}", Channel.UI);
+                GameLogger.Log($"BuildAltasHelper.DeleteUselessAtlas removed obsolete atlas. Key={result[i]}",
+                    Channel.UI);
             }
         }
 
         private static bool CheckNormalAtlasPngInfoIsSame(List<FileInfo> selectFoldPNGs, SpriteAtlas atlasInfo)
         {
-            var sprinteArr = new Sprite[atlasInfo.spriteCount];
-            atlasInfo.GetSprites(sprinteArr);
+            HashSet<string> packedTextures = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Object packable in atlasInfo.GetPackables())
+            {
+                string path = AssetDatabase.GetAssetPath(packable);
+                if (AssetDatabase.IsValidFolder(path))
+                    packedTextures.UnionWith(GetAtlasSourceFiles(path)
+                        .Select(file => DataPathToAssetPath(file.FullName.Replace('\\', '/'))));
+                else if (packable is Texture2D)
+                    packedTextures.Add(path);
+            }
+            return packedTextures.SetEquals(selectFoldPNGs
+                .Select(file => DataPathToAssetPath(file.FullName.Replace('\\', '/'))));
+        }
 
-            var spriteList = sprinteArr.ToList();
-            spriteList.Sort((a, b) =>
-            {
-                return a.name.Substring(0, a.name.LastIndexOf("(")).CompareTo(b.name.Substring(0, b.name.LastIndexOf("(")));
-            });
-            selectFoldPNGs.Sort((a, b) =>
-            {
-                return a.Name.Substring(0, a.Name.LastIndexOf(".")).CompareTo(b.Name.Substring(0, b.Name.LastIndexOf(".")));
-            });
-            var fileCount = selectFoldPNGs.Count;
-            if (fileCount != atlasInfo.spriteCount)
-                return false;
-            for (int i = 0, max = atlasInfo.spriteCount; i < max; i++)
-            {
-                var sprinte = sprinteArr[i];
-                //代表现有图集数据中有空引用，有删除改动未上传
-                if (sprinte == null)
-                {
-                    GameLogger.LogError($"BuildAltasHelper.CheckNormalAtlasPngInfoIsSame missing sprite reference. Atlas={atlasInfo.name}", Channel.UI);
-                    return false;
-                }
-            }
-            for (int i = 0, max = fileCount; i < max; i++)
-            {
-                var fileName = selectFoldPNGs[i].Name.Substring(0, selectFoldPNGs[i].Name.LastIndexOf("."));
-                var atlasName = spriteList[i].name.Substring(0, spriteList[i].name.LastIndexOf("("));
-                if (!fileName.Equals(atlasName))
-                {
-                    GameLogger.LogError($"BuildAltasHelper.CheckNormalAtlasPngInfoIsSame sprite mismatch. Atlas={atlasInfo.name}, File={fileName}", Channel.UI);
-                    return false;
-                }
-            }
-            return true;
+        private static FileInfo[] GetAtlasSourceFiles(string folderPath)
+        {
+            return new DirectoryInfo(folderPath).GetFiles()
+                .Where(file => file.Extension != ".meta"
+                    && AssetImporter.GetAtPath(DataPathToAssetPath(file.FullName.Replace('\\', '/'))) is TextureImporter)
+                .OrderBy(file => file.Name, StringComparer.Ordinal).ToArray();
         }
 
         private static void BuildTargetFoldAtlasData(string foldName, string foldPath)
         {
-            var allPicFilesPath = Directory.GetFiles(foldPath, "*.*", SearchOption.AllDirectories);
-            var meteFilesPath = Directory.GetFiles(foldPath, "*.meta", SearchOption.AllDirectories);
-            allPicFilesPath = allPicFilesPath.Except(meteFilesPath).ToArray();
+            var allPicFilesPath = GetAtlasSourceFiles(foldPath).Select(file => file.FullName).ToArray();
 
             // 空图集文件夹跳过生成（勿删空文件夹，可能影响其他图集 guid）
             if (allPicFilesPath.Length == 0)
@@ -432,12 +395,11 @@ namespace Game.Editor.BuildAtlas
                 return a.Path.CompareTo(b.Path);
             });
             var atlasInfo = PretreatmentPicDatas(foldName, picObjInfos);
-            DeleteOldAtlasReferenceData(foldName);
-            GerenateNewSprintAtlas(atlasInfo, out var splitCount);
+            GerenateNewSprintAtlas(atlasInfo);
 
             picObjInfos.Clear();
             //通过反射获取图集Preview如果成功则图集数据OK
-            CheckSpriteAtlasIsSuccessBuild(splitCount);
+            CheckSpriteAtlasIsSuccessBuild();
 
             AssetDatabase.SaveAssets();
             EditorUtility.ClearProgressBar();
@@ -470,35 +432,6 @@ namespace Game.Editor.BuildAtlas
             return info;
         }
 
-        /// <summary>
-        /// 删除旧的图集及其相关数据
-        /// </summary>
-        private static void DeleteOldAtlasReferenceData(string atlasName)
-        {
-            //是否存在图集根目录
-            if (!Directory.Exists(AtlasResPath))
-            {
-                Directory.CreateDirectory(AtlasResPath);
-                return;
-            }
-
-            string[] files = Directory.GetFiles(AtlasResPath, $"{atlasName}.spriteAtlas", SearchOption.AllDirectories);
-            if (files.Length <= 0)
-                return;
-
-            if (files.Length > 1)
-                GameLogger.LogError($"BuildAltasHelper.DeleteOldAtlasReferenceData multiple atlas files found. Key={atlasName}", Channel.UI);
-
-            if (_curAtlasInfoByKey.TryGetValue(atlasName, out SpriteAtlasInfoSaver value))
-            {
-                _curAtlasInfoByKey.Remove(atlasName);
-                GameObject.DestroyImmediate(value);
-            }
-
-            string path = AtlasResPath + atlasName + ".spriteAtlas";
-            AssetDatabase.DeleteAsset(path);
-        }
-
         private static bool IsNeedLowerSize(string atlasName)
         {
             return _lowerSizeAtlasFolders.Contains(atlasName);
@@ -507,28 +440,29 @@ namespace Game.Editor.BuildAtlas
         /// <summary>
         /// 生成目标图集数据
         /// </summary>
-        private static void GerenateNewSprintAtlas(AtlasInfo info, out int splitCount)
+        private static void GerenateNewSprintAtlas(AtlasInfo info)
         {
-            splitCount = 1;
             string name = info.AtlasName;
             Object[] picObjs = info.Objs.ToArray();
 
             int maxSize = IsNeedLowerSize(name) ? LowerAtlasMaxTextureSize : DefaultAtlasMaxTextureSize;
-            SpriteAtlas spriteAtlas = new SpriteAtlas();
-            spriteAtlas.name = name;
+            string atlasPath = AtlasResPath + name + AtlasExtension;
+            SpriteAtlas spriteAtlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
+            if (spriteAtlas == null)
+            {
+                spriteAtlas = new SpriteAtlas { name = name };
+                AssetDatabase.CreateAsset(spriteAtlas, atlasPath);
+            }
+            else
+            {
+                spriteAtlas.Remove(spriteAtlas.GetPackables());
+            }
             UITextureCompressionPolicy.ConfigureAtlas(spriteAtlas, maxSize);
 
-            spriteAtlas.Add(picObjs);
+            Object sourceFolder = AssetDatabase.LoadAssetAtPath<DefaultAsset>(OriginAtlasPicFoldPath + "/" + name);
+            spriteAtlas.Add(new[] { sourceFolder });
             spriteAtlas.SetIncludeInBuild(false);
             GameLogger.Log($"BuildAltasHelper.GerenateNewSprintAtlas building atlas. Key={name}", Channel.UI);
-            try
-            {
-                AssetDatabase.CreateAsset(spriteAtlas, AtlasResPath + name + ".spriteAtlas");
-            }
-            catch
-            {
-                GameLogger.LogError($"BuildAltasHelper.GerenateNewSprintAtlas CreateAsset failed. Key={name}", Channel.UI);
-            }
             EditorUtility.SetDirty(spriteAtlas);
             AssetDatabase.Refresh();
 
@@ -540,37 +474,27 @@ namespace Game.Editor.BuildAtlas
                 i++;
             }
 
-            // 保存图集信息
-            if (_curAtlasInfoByKey.HasKey(name))
+            if (!_curAtlasInfoByKey.TryGetValue(name, out SpriteAtlasInfoSaver saver))
             {
-                _curAtlasInfoByKey[name].pngNames = pngNames;
-
-                if (_changedAtlasFolders.TryGetValue(name, out var md5))
-                    _curAtlasInfoByKey[name].md5 = md5;
-                else
-                    GameLogger.LogError($"BuildAltasHelper.GerenateNewSprintAtlas MD5 missing for existing saver. Key={name}", Channel.UI);
-            }
-            else
-            {
-                var saver = _atlasInfoRoot.GetOrAddComponent<SpriteAtlasInfoSaver>();
+                saver = _atlasInfoRoot.AddComponent<SpriteAtlasInfoSaver>();
                 saver.key = name;
-                saver.pngNames = pngNames;
-                if (_changedAtlasFolders.TryGetValue(saver.key, out var md5))
-                    saver.md5 = md5;
-                else
-                    GameLogger.LogError($"BuildAltasHelper.GerenateNewSprintAtlas MD5 missing for new saver. Key={name}", Channel.UI);
+                _curAtlasInfoByKey.Add(name, saver);
             }
+            saver.pngNames = pngNames;
+            saver.md5 = _changedAtlasFolders[name];
+            saver.hasCheckModify = true;
         }
 
         /// <summary>
         /// 检测图集数据是否成功生成
         /// </summary>
-        private static void CheckSpriteAtlasIsSuccessBuild(int splitCount = 1)
+        private static void CheckSpriteAtlasIsSuccessBuild()
         {
             float index = 0;
             foreach (var kvp in _changedAtlasFolders)
             {
-                GetTextureCount(AssetDatabase.LoadAssetAtPath(AtlasResPath + kvp.Key + ".spriteAtlas", typeof(SpriteAtlas)) as SpriteAtlas);
+                if (!GetTextureCount(AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasResPath + kvp.Key + AtlasExtension)))
+                    throw new InvalidOperationException($"Atlas packing failed. Name={kvp.Key}");
                 index++;
 
                 if (!_isJenkinsBuild)
@@ -581,19 +505,37 @@ namespace Game.Editor.BuildAtlas
         private static bool GetTextureCount(SpriteAtlas atlas)
         {
             if (atlas == null)
-                return true;
-            MethodInfo getPreviewTextureMI = typeof(SpriteAtlasExtensions).GetMethod("GetPreviewTextures", BindingFlags.Static | BindingFlags.NonPublic);
-            Texture2D[] atlasTextures = (Texture2D[])getPreviewTextureMI.Invoke(null, new System.Object[] { atlas });
-            var result = atlasTextures == null ? 0 : atlasTextures.Length;
-            if (result > 1)
-                GameLogger.LogError($"BuildAltasHelper.GetTextureCount atlas split into multiple groups, consider splitting. Key={atlas.name}, GroupCount={result}", Channel.UI);
-            else if (result == 0)
+                return false;
+
+            MethodInfo getPreviewTextureMI = typeof(SpriteAtlasExtensions).GetMethod("GetPreviewTextures",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            if (getPreviewTextureMI == null)
             {
-                GameLogger.LogError($"BuildAltasHelper.GetTextureCount atlas build failed, rebuild required. Key={atlas.name}", Channel.UI);
+                GameLogger.LogError("BuildAltasHelper.GetTextureCount GetPreviewTextures API missing.", Channel.UI);
                 return false;
             }
 
-            return true;
+            string atlasPath = AssetDatabase.GetAssetPath(atlas);
+            SpriteAtlasUtility.PackAtlases(new[] { atlas }, EditorUserBuildSettings.activeBuildTarget);
+            try
+            {
+                atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
+                Texture2D[] atlasTextures = (Texture2D[])getPreviewTextureMI.Invoke(null, new object[] { atlas });
+                var result = atlasTextures == null ? 0 : atlasTextures.Length;
+                if (result > 1)
+                    GameLogger.LogWarning($"GetTextureCount: atlas has {result} pages. Key={atlas.name}", Channel.UI);
+                else if (result == 0)
+                {
+                    GameLogger.LogError($"BuildAltasHelper.GetTextureCount failed. Key={atlas.name}", Channel.UI);
+                    return false;
+                }
+
+                return true;
+            }
+            finally
+            {
+                SpriteAtlasUtility.CleanupAtlasPacking();
+            }
         }
 
         private static string DataPathToAssetPath(string path)
@@ -725,25 +667,6 @@ namespace Game.Editor.BuildAtlas
             public List<ExtraObjsInfo> ObjsExtraInfo;
             public bool IsHaveAlpha;
             public string AtlasName;
-        }
-
-        private sealed class FileInfoComparer : IEqualityComparer<FileInfo>
-        {
-            public bool Equals(FileInfo x, FileInfo y)
-            {
-                if (ReferenceEquals(x, y))
-                    return true;
-
-                if (x is null || y is null)
-                    return false;
-
-                return string.Equals(x.FullName, y.FullName, StringComparison.OrdinalIgnoreCase);
-            }
-
-            public int GetHashCode(FileInfo obj)
-            {
-                return obj == null ? 0 : StringComparer.OrdinalIgnoreCase.GetHashCode(obj.FullName);
-            }
         }
     }
 }
