@@ -21,5 +21,7 @@ namespace Game.Core
         public TbTaskObjective TbTaskObjective => _tables?.TbTaskObjective;
         public TbActivity TbActivity => _tables?.TbActivity;
         public TbActivityTask TbActivityTask => _tables?.TbActivityTask;
+        public TbAvatar TbAvatar => _tables?.TbAvatar;
+        public TbAvatarFrame TbAvatarFrame => _tables?.TbAvatarFrame;
     }
 }

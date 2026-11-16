@@ -24,11 +24,10 @@ namespace Game.Editor.Luban
 
         public static string BuildCommandPreview()
         {
-            return $"dotnet \"{LubanPathSettings.LubanDllPath}\" -t client -c cs-simple-json -d json " +
-                   "--validationFailAsError " +
-                   $"--conf \"{LubanPathSettings.ConfPath}\" " +
-                   $"-x outputCodeDir=\"{LubanPathSettings.OutputCodeDir}\" " +
-                   $"-x outputDataDir=\"{LubanPathSettings.OutputDataDir}\"";
+            string validatorPath = System.IO.Path.Combine(LubanPathSettings.ConfigRoot, "tools", "ValidateBasicTables.cs");
+            return "dotnet " + BuildExportArguments(false) + "\n"
+                + "dotnet " + BuildExportArguments(true) + "\n"
+                + $"dotnet run --file \"{validatorPath}\" -- \"{LubanPathSettings.OutputDataDir}\"";
         }
 
         public static async Task<LubanGenerateResult> RunAsync(Action<string> onLog = null)
@@ -69,18 +68,12 @@ namespace Game.Editor.Luban
             IsRunning = true;
             try
             {
-                var args = new StringBuilder();
-                args.Append('"').Append(LubanPathSettings.LubanDllPath).Append('"');
-                args.Append(" -t client -c cs-simple-json -d json");
-                args.Append(" --conf \"").Append(LubanPathSettings.ConfPath).Append('"');
-                args.Append(" --validationFailAsError");
-                args.Append(" -x outputCodeDir=\"").Append(LubanPathSettings.OutputCodeDir).Append('"');
-                args.Append(" -x outputDataDir=\"").Append(LubanPathSettings.OutputDataDir).Append('"');
-
                 onLog?.Invoke("> " + BuildCommandPreview());
-
-                var result = await Task.Run(() => RunProcess("dotnet", args.ToString(), LubanPathSettings.ConfigRoot,
-                    onLog));
+                var result = await Task.Run(() => RunProcess("dotnet", BuildExportArguments(false),
+                    LubanPathSettings.ConfigRoot, onLog));
+                if (result.Success)
+                    result = await Task.Run(() => RunProcess("dotnet", BuildExportArguments(true),
+                        LubanPathSettings.ConfigRoot, onLog));
 
                 if (result.Success)
                 {
@@ -119,7 +112,21 @@ namespace Game.Editor.Luban
             }
         }
 
-        static LubanGenerateResult RunProcess(string fileName, string arguments, string workingDir,
+        private static string BuildExportArguments(bool isServer)
+        {
+            string serverRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(LubanPathSettings.ConfigRoot,
+                "..", "..", "Server"));
+            string codeDir = isServer ? System.IO.Path.Combine(serverRoot, "Entity", "Generate", "Tables")
+                : LubanPathSettings.OutputCodeDir;
+            string dataDir = isServer ? System.IO.Path.Combine(serverRoot, "Config", "Tables")
+                : LubanPathSettings.OutputDataDir;
+            string target = isServer ? "server -c cs-dotnet-json" : "client -c cs-simple-json";
+            return $"\"{LubanPathSettings.LubanDllPath}\" -t {target} -d json --validationFailAsError "
+                + $"--conf \"{LubanPathSettings.ConfPath}\" -x outputCodeDir=\"{codeDir}\" "
+                + $"-x outputDataDir=\"{dataDir}\"";
+        }
+
+        private static LubanGenerateResult RunProcess(string fileName, string arguments, string workingDir,
             Action<string> onLog)
         {
             var stdout = new StringBuilder();

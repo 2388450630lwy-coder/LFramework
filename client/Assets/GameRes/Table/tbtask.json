@@ -1,8 +1,8 @@
 [
   {
-    "Id": 2001,
-    "NameId": 10011,
-    "DescId": 10012,
+    "Id": 1001,
+    "NameId": 3001,
+    "DescId": 3002,
     "TaskType": 1,
     "ResetType": 0,
     "PreTaskIds": [],
@@ -10,9 +10,21 @@
     "SortOrder": 10
   },
   {
-    "Id": 2002,
-    "NameId": 10013,
-    "DescId": 10014,
+    "Id": 2001,
+    "NameId": 3011,
+    "DescId": 3012,
+    "TaskType": 2,
+    "ResetType": 0,
+    "PreTaskIds": [
+      1001
+    ],
+    "RewardId": 1004,
+    "SortOrder": 60
+  },
+  {
+    "Id": 3001,
+    "NameId": 3003,
+    "DescId": 3004,
     "TaskType": 3,
     "ResetType": 1,
     "PreTaskIds": [],
@@ -20,9 +32,9 @@
     "SortOrder": 20
   },
   {
-    "Id": 2003,
-    "NameId": 10015,
-    "DescId": 10016,
+    "Id": 4001,
+    "NameId": 3005,
+    "DescId": 3006,
     "TaskType": 4,
     "ResetType": 2,
     "PreTaskIds": [],
@@ -30,9 +42,9 @@
     "SortOrder": 30
   },
   {
-    "Id": 2004,
-    "NameId": 10017,
-    "DescId": 10018,
+    "Id": 5001,
+    "NameId": 3007,
+    "DescId": 3008,
     "TaskType": 5,
     "ResetType": 0,
     "PreTaskIds": [],
@@ -40,27 +52,15 @@
     "SortOrder": 40
   },
   {
-    "Id": 2005,
-    "NameId": 10019,
-    "DescId": 10020,
+    "Id": 5002,
+    "NameId": 3009,
+    "DescId": 3010,
     "TaskType": 5,
     "ResetType": 0,
     "PreTaskIds": [
-      2004
+      5001
     ],
     "RewardId": 1004,
     "SortOrder": 50
-  },
-  {
-    "Id": 2006,
-    "NameId": 10021,
-    "DescId": 10022,
-    "TaskType": 2,
-    "ResetType": 0,
-    "PreTaskIds": [
-      2001
-    ],
-    "RewardId": 1004,
-    "SortOrder": 60
   }
 ]

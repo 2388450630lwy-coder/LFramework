@@ -29,6 +29,15 @@ message PlayerProfile
     string Nickname = 2;
     int32 Level = 3;
     int64 Experience = 4;
+    int32 AvatarId = 5;
+    int32 AvatarFrameId = 6;
+    repeated PlayerItem Items = 7;
+}
+
+message PlayerItem
+{
+    int32 ItemId = 1;
+    int64 Count = 2;
 }
 
 message C2G_GetPlayer // IRequest,G2C_GetPlayer

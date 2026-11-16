@@ -318,6 +318,10 @@ namespace Fantasy
             Nickname = default;
             Level = default;
             Experience = default;
+            AvatarId = default;
+            AvatarFrameId = default;
+            foreach (var __t in Items) __t.Dispose();
+            Items.Clear();
             MessageObjectPool<PlayerProfile>.Return(this);
         }
 
@@ -331,6 +335,10 @@ namespace Fantasy
             other.Nickname = Nickname;
             other.Level = Level;
             other.Experience = Experience;
+            other.AvatarId = AvatarId;
+            other.AvatarFrameId = AvatarFrameId;
+            other.Items = new List<PlayerItem>(Items.Count);
+            foreach (var __item in Items) other.Items.Add(__item.DeepCopy());
 
         }
 
@@ -348,6 +356,73 @@ namespace Fantasy
         public int Level { get; set; }
         [ProtoMember(4)]
         public long Experience { get; set; }
+        [ProtoMember(5)]
+        public int AvatarId { get; set; }
+        [ProtoMember(6)]
+        public int AvatarFrameId { get; set; }
+        [ProtoMember(7)]
+        public List<PlayerItem> Items { get; set; } = new List<PlayerItem>();
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class PlayerItem : AMessage, IDisposable
+    {
+        public static PlayerItem Create(bool autoReturn = true)
+        {
+            var playerItem = MessageObjectPool<PlayerItem>.Rent();
+            playerItem.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                playerItem.SetIsPool(false);
+            }
+
+            return playerItem;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ItemId = default;
+            Count = default;
+            MessageObjectPool<PlayerItem>.Return(this);
+        }
+
+        public void CopyTo(ref PlayerItem other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.ItemId = ItemId;
+            other.Count = Count;
+
+        }
+
+        public PlayerItem DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        [ProtoMember(1)]
+        public int ItemId { get; set; }
+        [ProtoMember(2)]
+        public long Count { get; set; }
     }
     [Serializable]
     [ProtoContract]

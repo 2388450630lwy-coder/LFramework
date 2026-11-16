@@ -9,6 +9,8 @@ namespace Game.GamePlay.Model
         public string Nickname { get; private set; } = string.Empty;
         public int Level { get; private set; }
         public long Experience { get; private set; }
+        public int AvatarId { get; private set; }
+        public int AvatarFrameId { get; private set; }
         public bool HasPlayer => PlayerId != 0;
 
         protected override void OnInit()
@@ -18,7 +20,7 @@ namespace Game.GamePlay.Model
 
         public override void Dispose()
         {
-            Reset();
+            ClearData();
         }
 
         internal void Apply(PlayerProfile profile)
@@ -27,14 +29,25 @@ namespace Game.GamePlay.Model
             Nickname = profile.Nickname;
             Level = profile.Level;
             Experience = profile.Experience;
+            AvatarId = profile.AvatarId;
+            AvatarFrameId = profile.AvatarFrameId;
+            EventManager.Instance.BroadcastEvent(new PlayerDataChangedEvent());
         }
 
         internal void Reset()
+        {
+            ClearData();
+            EventManager.Instance?.BroadcastEvent(new PlayerDataChangedEvent());
+        }
+
+        private void ClearData()
         {
             PlayerId = 0;
             Nickname = string.Empty;
             Level = 0;
             Experience = 0;
+            AvatarId = 0;
+            AvatarFrameId = 0;
         }
     }
 }

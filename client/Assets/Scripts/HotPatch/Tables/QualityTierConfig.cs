@@ -18,6 +18,7 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     public QualityTierConfig(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
+        { if(!_buf["Tier"].IsNumber) { throw new SerializationException(); }  Tier = _buf["Tier"]; }
         { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
         { if(!_buf["UnityQualityIndex"].IsNumber) { throw new SerializationException(); }  UnityQualityIndex = _buf["UnityQualityIndex"]; }
         { if(!_buf["TargetFps"].IsNumber) { throw new SerializationException(); }  TargetFps = _buf["TargetFps"]; }
@@ -40,6 +41,10 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     /// Id
     /// </summary>
     public readonly int Id;
+    /// <summary>
+    /// 画质档位（保留0至5）
+    /// </summary>
+    public readonly int Tier;
     /// <summary>
     /// 名称
     /// </summary>
@@ -96,6 +101,7 @@ public sealed partial class QualityTierConfig : Luban.BeanBase
     {
         return "{ "
         + "Id:" + Id + ","
+        + "Tier:" + Tier + ","
         + "Name:" + Name + ","
         + "UnityQualityIndex:" + UnityQualityIndex + ","
         + "TargetFps:" + TargetFps + ","

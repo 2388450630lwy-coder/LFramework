@@ -32,6 +32,14 @@ namespace cfg
         /// 任务物品
         /// </summary>
         Quest = 4,
+        /// <summary>
+        /// 头像
+        /// </summary>
+        Avatar = 5,
+        /// <summary>
+        /// 头像框
+        /// </summary>
+        AvatarFrame = 6,
     }
 
 } 

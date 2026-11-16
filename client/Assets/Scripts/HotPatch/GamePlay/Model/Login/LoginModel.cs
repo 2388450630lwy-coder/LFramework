@@ -80,6 +80,7 @@ namespace Game.GamePlay.Model
 
             CancelLogin();
             PlayerModel.Instance.Reset();
+            ItemModel.Instance.Reset();
         }
 
         private void PublishStateChanged()

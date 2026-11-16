@@ -62,6 +62,7 @@ namespace Game.GamePlay.Service
             try
             {
                 PlayerModel.Instance.Reset();
+                ItemModel.Instance.Reset();
                 LoginModel.Instance.BeginLogin(account);
                 var request = new C2G_Login { Account = account, IsTestLogin = UnityEngine.Application.isEditor };
                 RpcResult<G2C_Login> result = await RpcHelper.CallWithResultAsync<C2G_Login, G2C_Login>(request,
@@ -77,6 +78,7 @@ namespace Game.GamePlay.Service
                 using G2C_Login response = result.Response;
 
                 PlayerModel.Instance.Apply(response.Player);
+                ItemModel.Instance.Apply(response.Player.Items);
                 LoginModel.Instance.ApplyResponse(account, response.ErrorCode, response.Token);
                 GameLogger.Log($"LoginService login success. Account={account}", Logger.Channel.NetWork);
                 return true;

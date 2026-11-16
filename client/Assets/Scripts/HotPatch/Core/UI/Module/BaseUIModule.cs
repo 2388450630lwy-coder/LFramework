@@ -201,8 +201,14 @@ namespace Game.Core.UI.Module
                 return;
 
             OnInit();
+            rootGUI.BtnPopopBack.SetClick(OnClickPopopBack);
             _isInited = true;
             _isFirstShow = true;
+        }
+
+        private void OnClickPopopBack()
+        {
+            Hide();
         }
 
         public override void Show()

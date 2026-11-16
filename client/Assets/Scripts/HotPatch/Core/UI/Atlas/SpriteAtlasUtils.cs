@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Game.Core;
 using Game.Logger;
-using Game.Core.UI.Internal;
 using UnityEngine;
-using UnityEngine.U2D;
 using UnityEngine.UI;
 
 namespace Game.Core.UI.Atlas
@@ -28,27 +25,31 @@ namespace Game.Core.UI.Atlas
 
             _atlasInfoLoaded = true;
             _atlasDic = new Dictionary<string, string>();
-            string path = (AtlasRootPath + AtlasInfoFile).ToLower();
-            UIAssetLoader.LoadPrefab(path, infoObj =>
+
+            if (ResourceManager.Instance == null)
             {
-                if (infoObj == null)
-                {
-                    GameLogger.LogError($"Atlas info prefab missing. Path={path}", Channel.UI);
-                    return;
-                }
+                GameLogger.LogError("SpriteAtlasUtils.EnsureAtlasInfoLoaded failed, ResourceManager unavailable.", Channel.UI);
+                return;
+            }
 
-                SpriteAtlasInfoSaver[] savers = infoObj.GetComponents<SpriteAtlasInfoSaver>();
-                foreach (SpriteAtlasInfoSaver saver in savers)
-                {
-                    if (string.IsNullOrEmpty(saver.key) || saver.pngNames == null)
-                        continue;
+            GameObject infoObj = ResourceManager.Instance.InstantiateSync(AtlasInfoFile);
+            if (infoObj == null)
+            {
+                GameLogger.LogError($"Atlas info prefab missing. Path={AtlasInfoFile}", Channel.UI);
+                return;
+            }
 
-                    foreach (string pngName in saver.pngNames)
-                        _atlasDic.TryAdd(saver.key + "/" + pngName, saver.key);
-                }
+            SpriteAtlasInfoSaver[] savers = infoObj.GetComponents<SpriteAtlasInfoSaver>();
+            foreach (SpriteAtlasInfoSaver saver in savers)
+            {
+                if (string.IsNullOrEmpty(saver.key) || saver.pngNames == null)
+                    continue;
 
-                UIAssetLoader.ReleaseInstance(infoObj);
-            });
+                foreach (string pngName in saver.pngNames)
+                    _atlasDic.TryAdd(saver.key + "/" + pngName, saver.key);
+            }
+
+            ResourceManager.Instance.ReleaseInstance(infoObj);
         }
 
         public static void SetSprite(this Image img, string path, Action<bool> callBack = null)

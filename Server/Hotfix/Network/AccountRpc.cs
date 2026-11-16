@@ -58,6 +58,15 @@ public static class AccountRpc
         profile.Nickname = account.Nickname;
         profile.Level = account.Level;
         profile.Experience = account.Experience;
+        profile.AvatarId = account.AvatarId;
+        profile.AvatarFrameId = account.AvatarFrameId;
+        foreach (var item in account.Items)
+        {
+            var playerItem = PlayerItem.Create();
+            playerItem.ItemId = item.ItemId;
+            playerItem.Count = item.Count;
+            profile.Items.Add(playerItem);
+        }
         return profile;
     }
 }

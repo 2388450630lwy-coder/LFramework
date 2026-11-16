@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Core.UI.View
 {
@@ -9,6 +10,8 @@ namespace Game.Core.UI.View
         private RectTransform _rectTransform;
         public Transform Transform => _transform;
         public GameObject GameObject => _transform != null ? _transform.gameObject : null;
+
+        public Button BtnPopopBack;
 
         public RectTransform RectTransform
         {
@@ -31,6 +34,7 @@ namespace Game.Core.UI.View
             if (_init || _transform == null)
                 return;
 
+            BtnPopopBack = Transform.FindComponent<Button>("PopopBack");
             _init = true;
             FindComponents();
         }

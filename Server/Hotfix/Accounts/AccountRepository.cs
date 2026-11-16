@@ -46,6 +46,7 @@ public sealed class AccountRepository
             CreatedAtUtc = DateTime.UtcNow,
             UpdatedAtUtc = DateTime.UtcNow
         };
+        PlayerInitialData.Apply(account);
         try
         {
             await _accounts.InsertOneAsync(account);

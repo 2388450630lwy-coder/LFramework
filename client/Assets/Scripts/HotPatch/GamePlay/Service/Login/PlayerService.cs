@@ -57,12 +57,15 @@ namespace Game.GamePlay.Service
                     {
                         LoginModel.Instance.CancelLogin();
                         model.Reset();
+                        ItemModel.Instance.Reset();
                     }
                     return false;
                 }
 
                 using TResponse response = result.Response;
-                model.Apply(getProfile(response));
+                PlayerProfile profile = getProfile(response);
+                model.Apply(profile);
+                ItemModel.Instance.Apply(profile.Items);
                 return true;
             }
             catch (OperationCanceledException)

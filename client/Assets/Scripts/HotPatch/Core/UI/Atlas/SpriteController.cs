@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Game.Logger;
 using Game.Core.UI.Internal;
 using UnityEngine;
-using UnityEngine.U2D;
 using UnityEngine.UI;
 
 namespace Game.Core.UI.Atlas

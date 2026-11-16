@@ -12,4 +12,9 @@
     <PackageReference Include="Fantasy-Net" Version="2026.1.2003" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\client\Packages\com.code-philosophy.luban\Runtime\BeanBase.cs" Link="Luban\BeanBase.cs" />
+    <Compile Include="..\..\client\Packages\com.code-philosophy.luban\Runtime\StringUtil.cs" Link="Luban\StringUtil.cs" />
+  </ItemGroup>
+
 </Project>

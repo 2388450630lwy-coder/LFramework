@@ -8,6 +8,7 @@ public sealed class AccountDatabaseStartup : IEntryInitializeHook
 {
     public async Task OnInitialize()
     {
+        PlayerInitialData.Initialize(Path.Combine(AppContext.BaseDirectory, "Config", "Tables"));
         foreach (var world in WorldConfigData.Instance.List)
         {
             var config = world.Default;

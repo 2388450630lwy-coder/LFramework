@@ -9,9 +9,11 @@ namespace Game.Core.Internal
             if (ConfigDataManager.Instance != null
                 && ConfigDataManager.Instance.IsLoaded && ConfigDataManager.Instance.TbQualityTier != null)
             {
-                QualityTierConfig config = ConfigDataManager.Instance.TbQualityTier.GetOrDefault((int)tier);
-                if (config != null)
-                    return ToProfile(tier, config);
+                foreach (QualityTierConfig config in ConfigDataManager.Instance.TbQualityTier.DataList)
+                {
+                    if (config.Tier == (int)tier)
+                        return ToProfile(tier, config);
+                }
             }
 
             return GetDefaultProfile(tier);

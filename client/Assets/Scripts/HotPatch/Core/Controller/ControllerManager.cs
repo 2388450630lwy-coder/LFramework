@@ -89,6 +89,7 @@ namespace Game.Core
         {
             _models.Register<LoginModel>(model => ((IGameModel)model).Init());
             _models.Register<PlayerModel>(model => ((IGameModel)model).Init());
+            _models.Register<ItemModel>(model => ((IGameModel)model).Init());
             _models.Register<AnnouncementModel>(model => ((IGameModel)model).Init());
         }
 

@@ -166,9 +166,16 @@ namespace Game.Core
             if (button == null)
                 return;
 
-            button.onClick.RemoveAllListeners();
             if (onClick != null)
                 button.onClick.AddListener(onClick);
+        }
+
+        public static void RemoveClick(this Button button, UnityAction onClick)
+        {
+            if (button == null)
+                return;
+
+            button.onClick.RemoveListener(onClick);
         }
 
         #endregion

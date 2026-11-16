@@ -23,6 +23,7 @@ public sealed partial class Item : Luban.BeanBase
         { if(!_buf["DescId"].IsNumber) { throw new SerializationException(); }  DescId = _buf["DescId"]; }
         DescId_Ref = null;
         { if(!_buf["ItemType"].IsNumber) { throw new SerializationException(); }  ItemType = (ItemType)_buf["ItemType"].AsInt; }
+        { if(!_buf["RelationId"].IsNumber) { throw new SerializationException(); }  RelationId = _buf["RelationId"]; }
         { if(!_buf["Quality"].IsNumber) { throw new SerializationException(); }  Quality = (ItemQuality)_buf["Quality"].AsInt; }
         { if(!_buf["Icon"].IsString) { throw new SerializationException(); }  Icon = _buf["Icon"]; }
         { if(!_buf["MaxStack"].IsNumber) { throw new SerializationException(); }  MaxStack = _buf["MaxStack"]; }
@@ -53,6 +54,10 @@ public sealed partial class Item : Luban.BeanBase
     /// 物品类型
     /// </summary>
     public readonly ItemType ItemType;
+    /// <summary>
+    /// 关联编号
+    /// </summary>
+    public readonly int RelationId;
     /// <summary>
     /// 品质
     /// </summary>
@@ -90,6 +95,7 @@ public sealed partial class Item : Luban.BeanBase
         + "NameId:" + NameId + ","
         + "DescId:" + DescId + ","
         + "ItemType:" + ItemType + ","
+        + "RelationId:" + RelationId + ","
         + "Quality:" + Quality + ","
         + "Icon:" + Icon + ","
         + "MaxStack:" + MaxStack + ","

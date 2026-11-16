@@ -1,0 +1,48 @@
+[
+  {
+    "Id": 1001,
+    "TaskType": 1,
+    "ResetType": 0,
+    "PreTaskIds": [],
+    "RewardId": 1001
+  },
+  {
+    "Id": 2001,
+    "TaskType": 2,
+    "ResetType": 0,
+    "PreTaskIds": [
+      1001
+    ],
+    "RewardId": 1004
+  },
+  {
+    "Id": 3001,
+    "TaskType": 3,
+    "ResetType": 1,
+    "PreTaskIds": [],
+    "RewardId": 1001
+  },
+  {
+    "Id": 4001,
+    "TaskType": 4,
+    "ResetType": 2,
+    "PreTaskIds": [],
+    "RewardId": 1002
+  },
+  {
+    "Id": 5001,
+    "TaskType": 5,
+    "ResetType": 0,
+    "PreTaskIds": [],
+    "RewardId": 1003
+  },
+  {
+    "Id": 5002,
+    "TaskType": 5,
+    "ResetType": 0,
+    "PreTaskIds": [
+      5001
+    ],
+    "RewardId": 1004
+  }
+]

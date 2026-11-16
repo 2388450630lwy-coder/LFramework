@@ -11,6 +11,9 @@ public sealed class AccountDocument
     public string Nickname { get; set; } = string.Empty;
     public int Level { get; set; } = 1;
     public long Experience { get; set; }
+    public int AvatarId { get; set; }
+    public int AvatarFrameId { get; set; }
+    public List<PlayerItemDocument> Items { get; set; } = new();
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

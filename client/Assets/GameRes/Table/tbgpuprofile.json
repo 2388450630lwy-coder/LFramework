@@ -1,6 +1,6 @@
 [
   {
-    "Id": 1,
+    "Id": 1001,
     "Priority": 100,
     "MatchType": 0,
     "MatchPattern": "adreno (tm) 6",
@@ -12,7 +12,7 @@
     "Comment": "骁龙8系"
   },
   {
-    "Id": 2,
+    "Id": 1002,
     "Priority": 90,
     "MatchType": 0,
     "MatchPattern": "adreno (tm) 5",
@@ -24,7 +24,7 @@
     "Comment": "骁龙6/7系"
   },
   {
-    "Id": 3,
+    "Id": 2001,
     "Priority": 100,
     "MatchType": 0,
     "MatchPattern": "mali-g7",
@@ -36,7 +36,7 @@
     "Comment": "高端Mali"
   },
   {
-    "Id": 4,
+    "Id": 2002,
     "Priority": 90,
     "MatchType": 0,
     "MatchPattern": "mali-g5",
@@ -48,7 +48,7 @@
     "Comment": "中低端Mali"
   },
   {
-    "Id": 5,
+    "Id": 3001,
     "Priority": 100,
     "MatchType": 0,
     "MatchPattern": "apple a1",
@@ -60,7 +60,7 @@
     "Comment": "iPhone 13+级"
   },
   {
-    "Id": 6,
+    "Id": 3002,
     "Priority": 80,
     "MatchType": 0,
     "MatchPattern": "apple a",
@@ -72,55 +72,7 @@
     "Comment": "较老iPhone"
   },
   {
-    "Id": 7,
-    "Priority": 100,
-    "MatchType": 0,
-    "MatchPattern": "rtx 40",
-    "Vendor": 4,
-    "TierOffset": 1,
-    "TierCap": 5,
-    "TierFloor": -1,
-    "ForceTier": -1,
-    "Comment": "RTX 40系"
-  },
-  {
-    "Id": 8,
-    "Priority": 90,
-    "MatchType": 0,
-    "MatchPattern": "rtx 30",
-    "Vendor": 4,
-    "TierOffset": 0,
-    "TierCap": 5,
-    "TierFloor": -1,
-    "ForceTier": -1,
-    "Comment": "RTX 30系"
-  },
-  {
-    "Id": 9,
-    "Priority": 80,
-    "MatchType": 0,
-    "MatchPattern": "gtx 10",
-    "Vendor": 4,
-    "TierOffset": -1,
-    "TierCap": 4,
-    "TierFloor": -1,
-    "ForceTier": -1,
-    "Comment": "GTX 10系"
-  },
-  {
-    "Id": 10,
-    "Priority": 70,
-    "MatchType": 0,
-    "MatchPattern": "intel",
-    "Vendor": 6,
-    "TierOffset": -1,
-    "TierCap": 2,
-    "TierFloor": -1,
-    "ForceTier": -1,
-    "Comment": "核显/Intel"
-  },
-  {
-    "Id": 11,
+    "Id": 3003,
     "Priority": 100,
     "MatchType": 1,
     "MatchPattern": "apple m",
@@ -132,7 +84,43 @@
     "Comment": "Apple Silicon Mac"
   },
   {
-    "Id": 12,
+    "Id": 4001,
+    "Priority": 100,
+    "MatchType": 0,
+    "MatchPattern": "rtx 40",
+    "Vendor": 4,
+    "TierOffset": 1,
+    "TierCap": 5,
+    "TierFloor": -1,
+    "ForceTier": -1,
+    "Comment": "RTX 40系"
+  },
+  {
+    "Id": 4002,
+    "Priority": 90,
+    "MatchType": 0,
+    "MatchPattern": "rtx 30",
+    "Vendor": 4,
+    "TierOffset": 0,
+    "TierCap": 5,
+    "TierFloor": -1,
+    "ForceTier": -1,
+    "Comment": "RTX 30系"
+  },
+  {
+    "Id": 4003,
+    "Priority": 80,
+    "MatchType": 0,
+    "MatchPattern": "gtx 10",
+    "Vendor": 4,
+    "TierOffset": -1,
+    "TierCap": 4,
+    "TierFloor": -1,
+    "ForceTier": -1,
+    "Comment": "GTX 10系"
+  },
+  {
+    "Id": 5001,
     "Priority": 90,
     "MatchType": 0,
     "MatchPattern": "radeon rx 6",
@@ -142,5 +130,17 @@
     "TierFloor": -1,
     "ForceTier": -1,
     "Comment": "AMD RX 6000"
+  },
+  {
+    "Id": 6001,
+    "Priority": 70,
+    "MatchType": 0,
+    "MatchPattern": "intel",
+    "Vendor": 6,
+    "TierOffset": -1,
+    "TierCap": 2,
+    "TierFloor": -1,
+    "ForceTier": -1,
+    "Comment": "核显/Intel"
   }
 ]

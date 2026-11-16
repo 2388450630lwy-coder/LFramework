@@ -35,16 +35,16 @@ namespace Game.Core.Internal
     {
         private static readonly QualityGpuProfileRule[] FallbackRules =
         {
-            new QualityGpuProfileRule(1, 100, QualityGpuMatchType.Contains, "Adreno (TM) 6", QualityGpuVendor.Adreno, 0, 4, -1, -1),
-            new QualityGpuProfileRule(2, 90, QualityGpuMatchType.Contains, "Adreno (TM) 5", QualityGpuVendor.Adreno, -1, 3, -1, -1),
-            new QualityGpuProfileRule(3, 100, QualityGpuMatchType.Contains, "Mali-G7", QualityGpuVendor.Mali, 0, 4, -1, -1),
-            new QualityGpuProfileRule(4, 90, QualityGpuMatchType.Contains, "Mali-G5", QualityGpuVendor.Mali, -1, 2, -1, -1),
-            new QualityGpuProfileRule(5, 100, QualityGpuMatchType.Contains, "Apple A1", QualityGpuVendor.Apple, 0, 4, -1, -1),
-            new QualityGpuProfileRule(6, 80, QualityGpuMatchType.Contains, "Apple A", QualityGpuVendor.Apple, -1, 3, -1, -1),
-            new QualityGpuProfileRule(7, 100, QualityGpuMatchType.Contains, "RTX 40", QualityGpuVendor.NVIDIA, 1, 5, -1, -1),
-            new QualityGpuProfileRule(8, 90, QualityGpuMatchType.Contains, "RTX 30", QualityGpuVendor.NVIDIA, 0, 5, -1, -1),
-            new QualityGpuProfileRule(9, 80, QualityGpuMatchType.Contains, "GTX 10", QualityGpuVendor.NVIDIA, -1, 4, -1, -1),
-            new QualityGpuProfileRule(10, 70, QualityGpuMatchType.Contains, "Intel", QualityGpuVendor.Intel, -1, 2, -1, -1),
+            new QualityGpuProfileRule(1001, 100, QualityGpuMatchType.Contains, "Adreno (TM) 6", QualityGpuVendor.Adreno, 0, 4, -1, -1),
+            new QualityGpuProfileRule(1002, 90, QualityGpuMatchType.Contains, "Adreno (TM) 5", QualityGpuVendor.Adreno, -1, 3, -1, -1),
+            new QualityGpuProfileRule(2001, 100, QualityGpuMatchType.Contains, "Mali-G7", QualityGpuVendor.Mali, 0, 4, -1, -1),
+            new QualityGpuProfileRule(2002, 90, QualityGpuMatchType.Contains, "Mali-G5", QualityGpuVendor.Mali, -1, 2, -1, -1),
+            new QualityGpuProfileRule(3001, 100, QualityGpuMatchType.Contains, "Apple A1", QualityGpuVendor.Apple, 0, 4, -1, -1),
+            new QualityGpuProfileRule(3002, 80, QualityGpuMatchType.Contains, "Apple A", QualityGpuVendor.Apple, -1, 3, -1, -1),
+            new QualityGpuProfileRule(4001, 100, QualityGpuMatchType.Contains, "RTX 40", QualityGpuVendor.NVIDIA, 1, 5, -1, -1),
+            new QualityGpuProfileRule(4002, 90, QualityGpuMatchType.Contains, "RTX 30", QualityGpuVendor.NVIDIA, 0, 5, -1, -1),
+            new QualityGpuProfileRule(4003, 80, QualityGpuMatchType.Contains, "GTX 10", QualityGpuVendor.NVIDIA, -1, 4, -1, -1),
+            new QualityGpuProfileRule(6001, 70, QualityGpuMatchType.Contains, "Intel", QualityGpuVendor.Intel, -1, 2, -1, -1),
         };
 
         public static QualityTier Apply(string graphicsDeviceName, QualityTier baseTier, bool enableWhitelist,

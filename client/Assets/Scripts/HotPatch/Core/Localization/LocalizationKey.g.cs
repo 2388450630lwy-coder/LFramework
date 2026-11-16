@@ -10,54 +10,62 @@ namespace Game.Core
     public static class LocalizationKey
     {
         /// <summary>activity.gathering.desc</summary>
-        public const int ActivityGatheringDesc = 10024;
+        public const int ActivityGatheringDesc = 4002;
         /// <summary>activity.gathering.name</summary>
-        public const int ActivityGatheringName = 10023;
+        public const int ActivityGatheringName = 4001;
         /// <summary>item.coin.desc</summary>
-        public const int ItemCoinDesc = 10004;
+        public const int ItemCoinDesc = 2004;
         /// <summary>item.coin.name</summary>
-        public const int ItemCoinName = 10003;
+        public const int ItemCoinName = 2003;
+        /// <summary>item.defaultAvatar.desc</summary>
+        public const int ItemDefaultAvatarDesc = 2012;
+        /// <summary>item.defaultAvatarFrame.desc</summary>
+        public const int ItemDefaultAvatarFrameDesc = 2014;
+        /// <summary>item.defaultAvatarFrame.name</summary>
+        public const int ItemDefaultAvatarFrameName = 2013;
+        /// <summary>item.defaultAvatar.name</summary>
+        public const int ItemDefaultAvatarName = 2011;
         /// <summary>item.diamond.desc</summary>
-        public const int ItemDiamondDesc = 10006;
+        public const int ItemDiamondDesc = 2006;
         /// <summary>item.diamond.name</summary>
-        public const int ItemDiamondName = 10005;
+        public const int ItemDiamondName = 2005;
         /// <summary>item.experiencePotion.desc</summary>
-        public const int ItemExperiencePotionDesc = 10008;
+        public const int ItemExperiencePotionDesc = 2008;
         /// <summary>item.experiencePotion.name</summary>
-        public const int ItemExperiencePotionName = 10007;
+        public const int ItemExperiencePotionName = 2007;
         /// <summary>item.oldKey.desc</summary>
-        public const int ItemOldKeyDesc = 10010;
+        public const int ItemOldKeyDesc = 2010;
         /// <summary>item.oldKey.name</summary>
-        public const int ItemOldKeyName = 10009;
+        public const int ItemOldKeyName = 2009;
         /// <summary>item.wood.desc</summary>
-        public const int ItemWoodDesc = 10002;
+        public const int ItemWoodDesc = 2002;
         /// <summary>item.wood.name</summary>
-        public const int ItemWoodName = 10001;
+        public const int ItemWoodName = 2001;
         /// <summary>task.dailyLogin.desc</summary>
-        public const int TaskDailyLoginDesc = 10014;
+        public const int TaskDailyLoginDesc = 3004;
         /// <summary>task.dailyLogin.name</summary>
-        public const int TaskDailyLoginName = 10013;
+        public const int TaskDailyLoginName = 3003;
         /// <summary>task.eventGather.desc</summary>
-        public const int TaskEventGatherDesc = 10020;
+        public const int TaskEventGatherDesc = 3010;
         /// <summary>task.eventGather.name</summary>
-        public const int TaskEventGatherName = 10019;
+        public const int TaskEventGatherName = 3009;
         /// <summary>task.eventLogin.desc</summary>
-        public const int TaskEventLoginDesc = 10018;
+        public const int TaskEventLoginDesc = 3008;
         /// <summary>task.eventLogin.name</summary>
-        public const int TaskEventLoginName = 10017;
+        public const int TaskEventLoginName = 3007;
         /// <summary>task.finishFirstTask.desc</summary>
-        public const int TaskFinishFirstTaskDesc = 10022;
+        public const int TaskFinishFirstTaskDesc = 3012;
         /// <summary>task.finishFirstTask.name</summary>
-        public const int TaskFinishFirstTaskName = 10021;
+        public const int TaskFinishFirstTaskName = 3011;
         /// <summary>task.gatherWood.desc</summary>
-        public const int TaskGatherWoodDesc = 10012;
+        public const int TaskGatherWoodDesc = 3002;
         /// <summary>task.gatherWood.name</summary>
-        public const int TaskGatherWoodName = 10011;
+        public const int TaskGatherWoodName = 3001;
         /// <summary>task.weeklySpend.desc</summary>
-        public const int TaskWeeklySpendDesc = 10016;
+        public const int TaskWeeklySpendDesc = 3006;
         /// <summary>task.weeklySpend.name</summary>
-        public const int TaskWeeklySpendName = 10015;
+        public const int TaskWeeklySpendName = 3005;
         /// <summary>ui.bag.item_count</summary>
-        public const int UiBagItemCount = 3;
+        public const int UiBagItemCount = 1003;
     }
 }

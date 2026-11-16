@@ -44,6 +44,7 @@ Apply correctness first, readability second, and formatting consistency third. P
 - Make fire-and-forget explicit. Put its failure handling in a base class or a place the user specifies, not in a new try-catch at each call site.
 - Do not add try-catch casually. Generally add try-catch only in a base class, or where the user specifies it.
 - Do not swallow exceptions. When a catch exists, handle, translate, or rethrow it.
+- Do not throw casually in runtime paths (helpers, UI, gameplay). For recoverable config/data/format errors, log with `GameLogger.LogError` (include type/method and relevant IDs or values) and return a safe fallback (`null`, `false`, `0`, empty collection). Reserve `throw` for startup/bootstrap invariants the user or spec requires to abort (for example `GlobalData.Initialize`), or explicit caller contracts that must fail fast.
 - Include operation name and relevant IDs/state in error logs; do not use logs as control flow.
 
 ## Comments

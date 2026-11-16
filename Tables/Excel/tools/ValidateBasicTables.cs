@@ -24,6 +24,12 @@ namespace Game.Tools
             var bindings = ReadTable(args[0], "tbactivitytask");
             var errors = new List<string>();
             CheckRewards(rewards, errors);
+            CheckPlayerData(args[0], items, rewards, errors);
+            CheckSegments(tasks, "Task", "TaskType", new[] { 1, 2, 3, 4, 5 }, errors);
+            CheckSegments(objectives, "TaskObjective", "ObjectiveType", new[] { 1, 2, 3, 4 }, errors);
+            CheckSegments(activities, "Activity", null, new[] { 1 }, errors);
+            CheckSegments(bindings, "ActivityTask", null, new[] { 1 }, errors);
+            CheckSegments(rewards, "Reward", null, new[] { 1 }, errors);
             CheckObjectives(items, tasks, objectives, errors);
             CheckTaskCycles(tasks, errors);
             CheckActivities(activities, bindings, errors);
@@ -43,6 +49,89 @@ namespace Game.Tools
             using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, name + ".json")));
             return document.RootElement.EnumerateArray().ToDictionary(row => row.GetProperty("Id").GetInt32(),
                 row => row.Clone());
+        }
+
+        private static void CheckSegments(Dictionary<int, JsonElement> rows, string table, string? typeField,
+            int[] segments, List<string> errors)
+        {
+            foreach (var (id, row) in rows)
+            {
+                int type = typeField == null ? 1 : row.GetProperty(typeField).GetInt32();
+                if (type < 1 || type > segments.Length || id % 1000 == 0 || id / 1000 != segments[type - 1])
+                    errors.Add($"{table}.xlsx Id={id}：类型与 ID 分段不匹配。");
+            }
+        }
+
+        private static void CheckPlayerData(string directory, Dictionary<int, JsonElement> items,
+            Dictionary<int, JsonElement> rewards, List<string> errors)
+        {
+            var avatars = ReadTable(directory, "tbavatar");
+            var frames = ReadTable(directory, "tbavatarframe");
+            CheckSegments(avatars, "Avatar", null, new[] { 1 }, errors);
+            CheckSegments(frames, "AvatarFrame", null, new[] { 1 }, errors);
+            CheckSegments(items, "Item", "ItemType", new[] { 1, 3, 4, 5, 2, 2 }, errors);
+            foreach (var (id, item) in items)
+            {
+                int type = item.GetProperty("ItemType").GetInt32();
+                int relationId = item.GetProperty("RelationId").GetInt32();
+                bool isValid = type switch
+                {
+                    5 => avatars.ContainsKey(relationId),
+                    6 => frames.ContainsKey(relationId),
+                    _ => relationId == 0,
+                };
+                if (!isValid || (type is 5 or 6 && item.GetProperty("MaxStack").GetInt32() != 1))
+                    errors.Add($"Item.xlsx Id={id}：外观引用、类型或堆叠上限不匹配。");
+            }
+
+            using JsonDocument global = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "tbglobaldata.json")));
+            var values = new Dictionary<string, int>();
+            string[] keys = { "DefaultPlayerRewardId", "DefaultPlayerAvatarId", "DefaultPlayerAvatarFrameId",
+                "CoinItemId", "DiamondItemId" };
+            foreach (string key in keys)
+            {
+                JsonElement row = global.RootElement.EnumerateArray().FirstOrDefault(row =>
+                    row.GetProperty("Key").GetString() == key);
+                if (row.ValueKind == JsonValueKind.Undefined || row.GetProperty("Type").GetString() != "int"
+                    || !int.TryParse(row.GetProperty("Value").GetString(), out int value))
+                    errors.Add($"GlobalData.xlsx Key={key}：必须配置有效 int 值。");
+                else
+                    values.Add(key, value);
+            }
+            if (values.Count != keys.Length)
+                return;
+
+            foreach (string key in new[] { "CoinItemId", "DiamondItemId" })
+            {
+                if (!items.TryGetValue(values[key], out JsonElement item) || item.GetProperty("ItemType").GetInt32() != 1)
+                    errors.Add($"GlobalData.xlsx Key={key}：必须引用货币物品。");
+            }
+            if (values["CoinItemId"] == values["DiamondItemId"])
+                errors.Add("GlobalData.xlsx：金币与钻石必须使用不同物品。");
+            if (!rewards.TryGetValue(values["DefaultPlayerRewardId"], out JsonElement reward))
+            {
+                errors.Add("GlobalData.xlsx Key=DefaultPlayerRewardId：奖励组不存在。");
+                return;
+            }
+            var rewardItems = reward.GetProperty("Items").EnumerateArray().ToArray();
+            foreach (var definition in new[] { ("DefaultPlayerAvatarId", 5, avatars),
+                ("DefaultPlayerAvatarFrameId", 6, frames) })
+            {
+                int id = values[definition.Item1];
+                bool hasOwnedAppearance = definition.Item3.ContainsKey(id) && rewardItems.Any(entry =>
+                    entry.GetProperty("Count").GetInt64() == 1
+                    && items.TryGetValue(entry.GetProperty("ItemId").GetInt32(), out JsonElement item)
+                    && item.GetProperty("ItemType").GetInt32() == definition.Item2
+                    && item.GetProperty("RelationId").GetInt32() == id);
+                if (!hasOwnedAppearance)
+                    errors.Add($"GlobalData.xlsx Key={definition.Item1}：默认奖励必须包含对应外观物品且数量为1。");
+            }
+            foreach (string key in new[] { "CoinItemId", "DiamondItemId" })
+            {
+                if (!rewardItems.Any(entry => entry.GetProperty("ItemId").GetInt32() == values[key]
+                    && entry.GetProperty("Count").GetInt64() > 0))
+                    errors.Add($"Reward.xlsx：默认奖励必须包含 {key} 货币。");
+            }
         }
 
         private static void CheckRewards(Dictionary<int, JsonElement> rewards, List<string> errors)

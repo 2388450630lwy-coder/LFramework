@@ -72,7 +72,10 @@ namespace Game.GamePlay.UI
             LoginModel.Instance.LoginAsync(account).ContinueWith(isSuccess =>
             {
                 if (isSuccess)
+                {
                     LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
+                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE);
+                }
 
                 _isSubmitting = false;
                 if (IsShow && !IsDestroy)

@@ -58,6 +58,14 @@ public partial class Tables
     /// 活动任务关联表
     /// </summary>
     public TbActivityTask TbActivityTask {get; }
+    /// <summary>
+    /// 头像表
+    /// </summary>
+    public TbAvatar TbAvatar {get; }
+    /// <summary>
+    /// 头像框表
+    /// </summary>
+    public TbAvatarFrame TbAvatarFrame {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
@@ -72,6 +80,8 @@ public partial class Tables
         TbTaskObjective = new TbTaskObjective(loader("tbtaskobjective"));
         TbActivity = new TbActivity(loader("tbactivity"));
         TbActivityTask = new TbActivityTask(loader("tbactivitytask"));
+        TbAvatar = new TbAvatar(loader("tbavatar"));
+        TbAvatarFrame = new TbAvatarFrame(loader("tbavatarframe"));
         ResolveRef();
     }
     
@@ -88,6 +98,8 @@ public partial class Tables
         TbTaskObjective.ResolveRef(this);
         TbActivity.ResolveRef(this);
         TbActivityTask.ResolveRef(this);
+        TbAvatar.ResolveRef(this);
+        TbAvatarFrame.ResolveRef(this);
     }
 }
 
