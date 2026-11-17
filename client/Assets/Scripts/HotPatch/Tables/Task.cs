@@ -18,10 +18,10 @@ public sealed partial class Task : Luban.BeanBase
     public Task(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
-        { if(!_buf["NameId"].IsNumber) { throw new SerializationException(); }  NameId = _buf["NameId"]; }
-        NameId_Ref = null;
-        { if(!_buf["DescId"].IsNumber) { throw new SerializationException(); }  DescId = _buf["DescId"]; }
-        DescId_Ref = null;
+        { if(!_buf["NameKey"].IsString) { throw new SerializationException(); }  NameKey = _buf["NameKey"]; }
+        NameKey_Ref = null;
+        { if(!_buf["DescKey"].IsString) { throw new SerializationException(); }  DescKey = _buf["DescKey"]; }
+        DescKey_Ref = null;
         { if(!_buf["TaskType"].IsNumber) { throw new SerializationException(); }  TaskType = (TaskType)_buf["TaskType"].AsInt; }
         { if(!_buf["ResetType"].IsNumber) { throw new SerializationException(); }  ResetType = (ResetType)_buf["ResetType"].AsInt; }
         { var __json0 = _buf["PreTaskIds"]; if(!__json0.IsArray) { throw new SerializationException(); } PreTaskIds = new System.Collections.Generic.List<int>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { int __v0;  { if(!__e0.IsNumber) { throw new SerializationException(); }  __v0 = __e0; }  PreTaskIds.Add(__v0); }   }
@@ -42,13 +42,13 @@ public sealed partial class Task : Luban.BeanBase
     /// <summary>
     /// 名称本地化
     /// </summary>
-    public readonly int NameId;
-    public Localization NameId_Ref;
+    public readonly string NameKey;
+    public Localization NameKey_Ref;
     /// <summary>
     /// 描述本地化
     /// </summary>
-    public readonly int DescId;
-    public Localization DescId_Ref;
+    public readonly string DescKey;
+    public Localization DescKey_Ref;
     /// <summary>
     /// 任务类型
     /// </summary>
@@ -77,8 +77,8 @@ public sealed partial class Task : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        NameId_Ref = tables.TbLocalization.GetOrDefault(NameId);
-        DescId_Ref = tables.TbLocalization.GetOrDefault(DescId);
+        NameKey_Ref = tables.TbLocalization.GetOrDefault(NameKey);
+        DescKey_Ref = tables.TbLocalization.GetOrDefault(DescKey);
         PreTaskIds_Ref = new System.Collections.Generic.List<Task>();
         foreach (var _v in PreTaskIds) { PreTaskIds_Ref.Add(tables.TbTask.GetOrDefault(_v)); }
 
@@ -89,8 +89,8 @@ public sealed partial class Task : Luban.BeanBase
     {
         return "{ "
         + "Id:" + Id + ","
-        + "NameId:" + NameId + ","
-        + "DescId:" + DescId + ","
+        + "NameKey:" + NameKey + ","
+        + "DescKey:" + DescKey + ","
         + "TaskType:" + TaskType + ","
         + "ResetType:" + ResetType + ","
         + "PreTaskIds:" + Luban.StringUtil.CollectionToString(PreTaskIds) + ","

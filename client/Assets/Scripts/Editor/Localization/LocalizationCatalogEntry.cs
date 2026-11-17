@@ -5,14 +5,12 @@ namespace Game.Editor.Localization
 {
     public readonly struct LocalizationCatalogEntry
     {
-        public int Id { get; }
         public string Key { get; }
         public string Desc { get; }
         public string ZhCn { get; }
 
-        public LocalizationCatalogEntry(int id, string key, string desc, string zhCn)
+        public LocalizationCatalogEntry(string key, string desc, string zhCn)
         {
-            Id = id;
             Key = key ?? string.Empty;
             Desc = desc ?? string.Empty;
             ZhCn = zhCn ?? string.Empty;
@@ -60,20 +58,20 @@ namespace Game.Editor.Localization
         {
             string pathLabel = GetDescPathLabel();
             if (!string.IsNullOrEmpty(pathLabel))
-                return $"{pathLabel}  (#{Id})";
+                return $"{pathLabel}  ({Key})";
 
             if (!string.IsNullOrEmpty(ZhCn))
-                return $"{ZhCn}  (#{Id})";
+                return $"{ZhCn}  ({Key})";
 
             if (!string.IsNullOrEmpty(Key))
-                return $"{Key}  (#{Id})";
+                return Key;
 
-            return $"#{Id}";
+            return string.Empty;
         }
 
         public string GetSearchText()
         {
-            return $"{Id} {Key} {Desc} {ZhCn} {GetDescPathLabel()}".Replace('/', ' ');
+            return $"{Key} {Desc} {ZhCn} {GetDescPathLabel()}".Replace('/', ' ');
         }
     }
 }

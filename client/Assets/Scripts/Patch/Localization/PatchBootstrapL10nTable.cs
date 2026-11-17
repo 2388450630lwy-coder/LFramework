@@ -7,16 +7,16 @@ namespace Patch
     {
         internal readonly struct Entry
         {
-            public Entry(int id, string zhCn, string zhTw, string en, string ko)
+            public Entry(string key, string zhCn, string zhTw, string en, string ko)
             {
-                Id = id;
+                Key = key;
                 ZhCn = zhCn;
                 ZhTw = zhTw;
                 En = en;
                 Ko = ko;
             }
 
-            public int Id { get; }
+            public string Key { get; }
 
             public string ZhCn { get; }
 
@@ -223,11 +223,11 @@ namespace Patch
                 "씬 로드 실패: {0}, 오류: {1}"),
         };
 
-        internal static bool TryGet(int id, out Entry entry)
+        internal static bool TryGet(string key, out Entry entry)
         {
             for (int i = 0; i < Entries.Length; i++)
             {
-                if (Entries[i].Id != id)
+                if (Entries[i].Key != key)
                     continue;
 
                 entry = Entries[i];

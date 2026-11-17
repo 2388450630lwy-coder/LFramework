@@ -1,49 +1,49 @@
 namespace Patch
 {
     /// <summary>
-    /// Patch 启动期文案 id（手写首版；后续与 Localization.xlsx 对齐）。
+    /// Patch 启动期文案 Key，独立于热更 Localization 表。
     /// </summary>
     public static class PatchLocalizationKey
     {
-        public const int InitPackageFailedTitle = 1001;
-        public const int InitPackageRetryTitle = 1002;
-        public const int CommonErrorTitle = 1003;
-        public const int InitPackageRetryMessage = 1004;
-        public const int InitPackageNoPackages = 1005;
-        public const int InitPackageUnsupportedServerMode = 1006;
-        public const int InitPackagePackageFailed = 1007;
+        public const string InitPackageFailedTitle = "patch.init_package_failed_title";
+        public const string InitPackageRetryTitle = "patch.init_package_retry_title";
+        public const string CommonErrorTitle = "patch.common_error_title";
+        public const string InitPackageRetryMessage = "patch.init_package_retry_message";
+        public const string InitPackageNoPackages = "patch.init_package_no_packages";
+        public const string InitPackageUnsupportedServerMode = "patch.init_package_unsupported_server_mode";
+        public const string InitPackagePackageFailed = "patch.init_package_package_failed";
 
-        public const int UpdateManifestLoadTitle = 1008;
-        public const int UpdateManifestMissingPackageVersion = 1009;
-        public const int UpdateManifestPackageFailed = 1010;
-        public const int UpdateManifestRetryMessage = 1011;
+        public const string UpdateManifestLoadTitle = "patch.update_manifest_load_title";
+        public const string UpdateManifestMissingPackageVersion = "patch.update_manifest_missing_package_version";
+        public const string UpdateManifestPackageFailed = "patch.update_manifest_package_failed";
+        public const string UpdateManifestRetryMessage = "patch.update_manifest_retry_message";
 
-        public const int ClearCacheLoadTitle = 1012;
-        public const int ClearCacheCompleteTitle = 1013;
-        public const int ClearCacheFailedTitle = 1014;
+        public const string ClearCacheLoadTitle = "patch.clear_cache_load_title";
+        public const string ClearCacheCompleteTitle = "patch.clear_cache_complete_title";
+        public const string ClearCacheFailedTitle = "patch.clear_cache_failed_title";
 
-        public const int CommonNoticeTitle = 1015;
-        public const int CreateDownloaderLoadTitle = 1016;
-        public const int CreateDownloaderPatchPrompt = 1017;
+        public const string CommonNoticeTitle = "patch.common_notice_title";
+        public const string CreateDownloaderLoadTitle = "patch.create_downloader_load_title";
+        public const string CreateDownloaderPatchPrompt = "patch.create_downloader_patch_prompt";
 
-        public const int UpdateVersionLoadTitle = 1018;
-        public const int UpdateVersionNetworkUnavailable = 1019;
-        public const int UpdateVersionRequestingTitle = 1020;
-        public const int UpdateVersionRetryMessage = 1021;
+        public const string UpdateVersionLoadTitle = "patch.update_version_load_title";
+        public const string UpdateVersionNetworkUnavailable = "patch.update_version_network_unavailable";
+        public const string UpdateVersionRequestingTitle = "patch.update_version_requesting_title";
+        public const string UpdateVersionRetryMessage = "patch.update_version_retry_message";
 
-        public const int DownloadFileLoadTitle = 1022;
-        public const int DownloadFileFailedMessage = 1023;
-        public const int DownloadFileProgressTitle = 1024;
+        public const string DownloadFileLoadTitle = "patch.download_file_load_title";
+        public const string DownloadFileFailedMessage = "patch.download_file_failed_message";
+        public const string DownloadFileProgressTitle = "patch.download_file_progress_title";
 
-        public const int DownloadOverCompleteTitle = 1025;
+        public const string DownloadOverCompleteTitle = "patch.download_over_complete_title";
 
-        public const int LoadAssemblyFailedTitle = 1026;
-        public const int LoadAssemblyRetryMessage = 1027;
+        public const string LoadAssemblyFailedTitle = "patch.load_assembly_failed_title";
+        public const string LoadAssemblyRetryMessage = "patch.load_assembly_retry_message";
 
-        public const int StartGameLoadingTitle = 1028;
-        public const int StartGameLoadingSceneTitle = 1029;
-        public const int StartGamePackageNotFound = 1030;
-        public const int StartGameSceneSuspendFailed = 1031;
-        public const int StartGameSceneLoadFailed = 1032;
+        public const string StartGameLoadingTitle = "patch.start_game_loading_title";
+        public const string StartGameLoadingSceneTitle = "patch.start_game_loading_scene_title";
+        public const string StartGamePackageNotFound = "patch.start_game_package_not_found";
+        public const string StartGameSceneSuspendFailed = "patch.start_game_scene_suspend_failed";
+        public const string StartGameSceneLoadFailed = "patch.start_game_scene_load_failed";
     }
 }

@@ -18,10 +18,10 @@ public sealed partial class Item : Luban.BeanBase
     public Item(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
-        { if(!_buf["NameId"].IsNumber) { throw new SerializationException(); }  NameId = _buf["NameId"]; }
-        NameId_Ref = null;
-        { if(!_buf["DescId"].IsNumber) { throw new SerializationException(); }  DescId = _buf["DescId"]; }
-        DescId_Ref = null;
+        { if(!_buf["NameKey"].IsString) { throw new SerializationException(); }  NameKey = _buf["NameKey"]; }
+        NameKey_Ref = null;
+        { if(!_buf["DescKey"].IsString) { throw new SerializationException(); }  DescKey = _buf["DescKey"]; }
+        DescKey_Ref = null;
         { if(!_buf["ItemType"].IsNumber) { throw new SerializationException(); }  ItemType = (ItemType)_buf["ItemType"].AsInt; }
         { if(!_buf["RelationId"].IsNumber) { throw new SerializationException(); }  RelationId = _buf["RelationId"]; }
         { if(!_buf["Quality"].IsNumber) { throw new SerializationException(); }  Quality = (ItemQuality)_buf["Quality"].AsInt; }
@@ -43,13 +43,13 @@ public sealed partial class Item : Luban.BeanBase
     /// <summary>
     /// 名称本地化
     /// </summary>
-    public readonly int NameId;
-    public Localization NameId_Ref;
+    public readonly string NameKey;
+    public Localization NameKey_Ref;
     /// <summary>
     /// 描述本地化
     /// </summary>
-    public readonly int DescId;
-    public Localization DescId_Ref;
+    public readonly string DescKey;
+    public Localization DescKey_Ref;
     /// <summary>
     /// 物品类型
     /// </summary>
@@ -84,16 +84,16 @@ public sealed partial class Item : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        NameId_Ref = tables.TbLocalization.GetOrDefault(NameId);
-        DescId_Ref = tables.TbLocalization.GetOrDefault(DescId);
+        NameKey_Ref = tables.TbLocalization.GetOrDefault(NameKey);
+        DescKey_Ref = tables.TbLocalization.GetOrDefault(DescKey);
     }
 
     public override string ToString()
     {
         return "{ "
         + "Id:" + Id + ","
-        + "NameId:" + NameId + ","
-        + "DescId:" + DescId + ","
+        + "NameKey:" + NameKey + ","
+        + "DescKey:" + DescKey + ","
         + "ItemType:" + ItemType + ","
         + "RelationId:" + RelationId + ","
         + "Quality:" + Quality + ","

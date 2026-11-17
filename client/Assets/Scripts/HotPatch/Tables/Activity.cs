@@ -18,10 +18,10 @@ public sealed partial class Activity : Luban.BeanBase
     public Activity(JSONNode _buf) 
     {
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
-        { if(!_buf["NameId"].IsNumber) { throw new SerializationException(); }  NameId = _buf["NameId"]; }
-        NameId_Ref = null;
-        { if(!_buf["DescId"].IsNumber) { throw new SerializationException(); }  DescId = _buf["DescId"]; }
-        DescId_Ref = null;
+        { if(!_buf["NameKey"].IsString) { throw new SerializationException(); }  NameKey = _buf["NameKey"]; }
+        NameKey_Ref = null;
+        { if(!_buf["DescKey"].IsString) { throw new SerializationException(); }  DescKey = _buf["DescKey"]; }
+        DescKey_Ref = null;
         { if(!_buf["Banner"].IsString) { throw new SerializationException(); }  Banner = _buf["Banner"]; }
         { if(!_buf["StartTime"].IsNumber) { throw new SerializationException(); }  StartTime = _buf["StartTime"]; }
         { if(!_buf["EndTime"].IsNumber) { throw new SerializationException(); }  EndTime = _buf["EndTime"]; }
@@ -41,13 +41,13 @@ public sealed partial class Activity : Luban.BeanBase
     /// <summary>
     /// 名称本地化
     /// </summary>
-    public readonly int NameId;
-    public Localization NameId_Ref;
+    public readonly string NameKey;
+    public Localization NameKey_Ref;
     /// <summary>
     /// 说明本地化
     /// </summary>
-    public readonly int DescId;
-    public Localization DescId_Ref;
+    public readonly string DescKey;
+    public Localization DescKey_Ref;
     /// <summary>
     /// 横幅资源标识（可空）
     /// </summary>
@@ -74,16 +74,16 @@ public sealed partial class Activity : Luban.BeanBase
 
     public  void ResolveRef(Tables tables)
     {
-        NameId_Ref = tables.TbLocalization.GetOrDefault(NameId);
-        DescId_Ref = tables.TbLocalization.GetOrDefault(DescId);
+        NameKey_Ref = tables.TbLocalization.GetOrDefault(NameKey);
+        DescKey_Ref = tables.TbLocalization.GetOrDefault(DescKey);
     }
 
     public override string ToString()
     {
         return "{ "
         + "Id:" + Id + ","
-        + "NameId:" + NameId + ","
-        + "DescId:" + DescId + ","
+        + "NameKey:" + NameKey + ","
+        + "DescKey:" + DescKey + ","
         + "Banner:" + Banner + ","
         + "StartTime:" + StartTime + ","
         + "EndTime:" + EndTime + ","

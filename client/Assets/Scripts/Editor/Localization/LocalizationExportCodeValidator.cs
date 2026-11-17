@@ -24,7 +24,7 @@ namespace Game.Editor.Localization
                 string key = row["Key"];
                 if (string.IsNullOrEmpty(key))
                 {
-                    error = $"ExportCode=true 的行 id={row["Id"]} key 为空。";
+                    error = "ExportCode=true 的行 Key 为空。";
                     return false;
                 }
 

@@ -489,7 +489,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1006
+  _key: ""
   _applyLanguageFont: 1
 --- !u!1 &4262469070049280083
 GameObject:
@@ -740,7 +740,29 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2968194606886584966, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 724051625880031159}
+    - targetCorrespondingSourceObject: {fileID: 2968194607349243259, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 353319344773153716}
   m_SourcePrefab: {fileID: 100100000, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
+--- !u!1 &2116432210462460624 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2968194607349243259, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
+  m_PrefabInstance: {fileID: 3778017220320778155}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &353319344773153716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116432210462460624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
+  _key: ""
+  _applyLanguageFont: 1
 --- !u!224 &2116432210523460678 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2968194607561917421, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
@@ -763,7 +785,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1009
+  _key: "ui.login.account"
   _applyLanguageFont: 1
 --- !u!1001 &4553163056182497939
 PrefabInstance:
@@ -962,7 +984,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1010
+  _key: "ui.login.enter_game"
   _applyLanguageFont: 1
 --- !u!114 &5232515116879170224 stripped
 MonoBehaviour:
@@ -1120,7 +1142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1005
+  _key: "ui.login.brand"
   _applyLanguageFont: 1
 --- !u!224 &6800566183528936962 stripped
 RectTransform:
@@ -1291,7 +1313,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1008
+  _key: "ui.login.google"
   _applyLanguageFont: 1
 --- !u!1 &5414489333576419512 stripped
 GameObject:
@@ -1516,7 +1538,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1007
+  _key: "ui.login.facebook"
   _applyLanguageFont: 1
 --- !u!224 &3846621863652346683 stripped
 RectTransform:

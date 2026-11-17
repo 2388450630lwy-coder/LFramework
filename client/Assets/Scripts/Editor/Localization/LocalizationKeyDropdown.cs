@@ -8,12 +8,12 @@ namespace Game.Editor.Localization
     sealed class LocalizationKeyDropdown : AdvancedDropdown
     {
         readonly IReadOnlyList<LocalizationCatalogEntry> _entries;
-        readonly Action<int> _onSelected;
+        readonly Action<string> _onSelected;
 
         public LocalizationKeyDropdown(
             AdvancedDropdownState state,
             IReadOnlyList<LocalizationCatalogEntry> entries,
-            Action<int> onSelected)
+            Action<string> onSelected)
             : base(state)
         {
             _entries = entries;
@@ -24,26 +24,26 @@ namespace Game.Editor.Localization
         protected override AdvancedDropdownItem BuildRoot()
         {
             var root = new AdvancedDropdownItem("Localization");
-            root.AddChild(new LocalizationIdDropdownItem(0, "(无)"));
+            root.AddChild(new LocalizationKeyDropdownItem(string.Empty, "(无)"));
             LocalizationDescPathTreeBuilder.Build(root, _entries);
             return root;
         }
 
         protected override void ItemSelected(AdvancedDropdownItem item)
         {
-            if (item is LocalizationIdDropdownItem idItem)
-                _onSelected?.Invoke(idItem.Id);
+            if (item is LocalizationKeyDropdownItem keyItem)
+                _onSelected?.Invoke(keyItem.Key);
         }
     }
 
-    sealed class LocalizationIdDropdownItem : AdvancedDropdownItem
+    sealed class LocalizationKeyDropdownItem : AdvancedDropdownItem
     {
-        public int Id { get; }
+        public string Key { get; }
 
-        public LocalizationIdDropdownItem(int id, string displayName, string pathLabel = null)
+        public LocalizationKeyDropdownItem(string key, string displayName, string pathLabel = null)
             : base(BuildItemName(displayName, pathLabel))
         {
-            Id = id;
+            Key = key;
         }
 
         static string BuildItemName(string displayName, string pathLabel)

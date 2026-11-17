@@ -21,8 +21,8 @@ namespace Game.Editor.Localization
         private static readonly string[] LanguageNames = Languages
             .Select(language => $"{language.GetDisplayName()} ({language.ToLanguageCode()})").ToArray();
 
-        readonly List<int> _ids = new();
-        readonly Dictionary<int, LocalizationRowSnapshot> _rowsById = new();
+        readonly List<string> _keys = new();
+        readonly Dictionary<string, LocalizationRowSnapshot> _rowsByKey = new();
 
         Vector2 _listScroll;
         int _selectedIndex = -1;
@@ -72,12 +72,12 @@ namespace Game.Editor.Localization
         protected override void DrawLeftPane()
         {
             _listScroll = EditorGUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
-            for (int i = 0; i < _ids.Count; i++)
+            for (int i = 0; i < _keys.Count; i++)
             {
-                int id = _ids[i];
-                string label = _rowsById.TryGetValue(id, out LocalizationRowSnapshot row) && row.ExportCode
-                    ? $"* #{id}"
-                    : $"#{id}";
+                string key = _keys[i];
+                string label = _rowsByKey.TryGetValue(key, out LocalizationRowSnapshot row) && row.ExportCode
+                    ? $"* {key}"
+                    : key;
                 if (GUILayout.Toggle(_selectedIndex == i, label, EditorStyles.toolbarButton))
                     _selectedIndex = i;
             }
@@ -87,21 +87,20 @@ namespace Game.Editor.Localization
 
         protected override void DrawContent()
         {
-            if (_selectedIndex < 0 || _selectedIndex >= _ids.Count)
+            if (_selectedIndex < 0 || _selectedIndex >= _keys.Count)
             {
-                EditorGUILayout.HelpBox("选择左侧 id 查看详情。", MessageType.Info);
+                EditorGUILayout.HelpBox("选择左侧 Key 查看详情。", MessageType.Info);
                 DrawScanSection();
                 return;
             }
 
-            int id = _ids[_selectedIndex];
-            if (!_rowsById.TryGetValue(id, out LocalizationRowSnapshot row))
+            string key = _keys[_selectedIndex];
+            if (!_rowsByKey.TryGetValue(key, out LocalizationRowSnapshot row))
             {
                 DrawScanSection();
                 return;
             }
 
-            EditorGUILayout.LabelField("Id", id.ToString());
             EditorGUILayout.LabelField("Key", string.IsNullOrEmpty(row.Key) ? "(空)" : row.Key);
             EditorGUILayout.LabelField("Desc", row.Desc);
             EditorGUILayout.LabelField("Export Code", row.ExportCode.ToString());
@@ -113,7 +112,7 @@ namespace Game.Editor.Localization
             if (Application.isPlaying && LocalizationManager.Instance != null)
             {
                 EditorGUILayout.Space(8f);
-                EditorGUILayout.LabelField("Runtime", LocalizationManager.Instance.Get(id));
+                EditorGUILayout.LabelField("Runtime", LocalizationManager.Instance.Get(key));
             }
 
             DrawScanSection();
@@ -122,8 +121,8 @@ namespace Game.Editor.Localization
         void DrawScanSection()
         {
             EditorGUILayout.Space(12f);
-            if (GUILayout.Button("扫描 LocalizeText 缺失 id"))
-                ScanMissingIds();
+            if (GUILayout.Button("扫描 LocalizeText 缺失 Key"))
+                ScanMissingKeys();
 
             if (!string.IsNullOrEmpty(_scanResult))
                 EditorGUILayout.HelpBox(_scanResult, MessageType.None);
@@ -131,8 +130,8 @@ namespace Game.Editor.Localization
 
         void ReloadTableData()
         {
-            _ids.Clear();
-            _rowsById.Clear();
+            _keys.Clear();
+            _rowsByKey.Clear();
             _selectedIndex = -1;
 
             LocalizationKeyCatalog.InvalidateCache();
@@ -153,8 +152,8 @@ namespace Game.Editor.Localization
 
             foreach (JSONNode rowNode in root.Children)
             {
-                int id = rowNode["Id"];
-                if (id <= 0)
+                string key = rowNode["Key"];
+                if (string.IsNullOrEmpty(key))
                     continue;
 
                 var row = new LocalizationRowSnapshot
@@ -167,18 +166,19 @@ namespace Game.Editor.Localization
                     Ko = rowNode["Ko"],
                     ExportCode = rowNode["ExportCode"].AsBool,
                 };
-                _rowsById[id] = row;
-                _ids.Add(id);
+                _rowsByKey[key] = row;
+                _keys.Add(key);
             }
 
-            _ids.Sort();
+            _keys.Sort(StringComparer.Ordinal);
             Repaint();
         }
 
-        void ScanMissingIds()
+        private void ScanMissingKeys()
         {
             ReloadTableData();
-            var missing = new List<int>();
+            var keys = new HashSet<string>(_rowsByKey.Keys, StringComparer.Ordinal);
+            var missing = new List<string>();
             string[] guids = AssetDatabase.FindAssets("t:Prefab");
             for (int i = 0; i < guids.Length; i++)
             {
@@ -190,15 +190,15 @@ namespace Game.Editor.Localization
                 LocalizeText[] components = prefab.GetComponentsInChildren<LocalizeText>(true);
                 for (int j = 0; j < components.Length; j++)
                 {
-                    int id = components[j].Id;
-                    if (id > 0 && !_rowsById.ContainsKey(id) && !missing.Contains(id))
-                        missing.Add(id);
+                    string key = components[j].Key;
+                    if (!string.IsNullOrEmpty(key) && !keys.Contains(key) && !missing.Contains(key))
+                        missing.Add(key);
                 }
             }
 
             _scanResult = missing.Count == 0
-                ? "未发现缺失 id。"
-                : $"缺失 id ({missing.Count}):\n" + string.Join("\n", missing);
+                ? "未发现缺失 Key。"
+                : $"缺失 Key ({missing.Count}):\n" + string.Join("\n", missing);
         }
 
         sealed class LocalizationRowSnapshot

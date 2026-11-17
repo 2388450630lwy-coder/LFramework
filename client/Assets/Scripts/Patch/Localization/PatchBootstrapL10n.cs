@@ -22,12 +22,15 @@ namespace Patch
         private const string PrefKeyLanguage = "Game.Localization.Language";
         private static TMP_FontAsset _cachedFont;
 
-        public static string Get(int id, params object[] args)
+        public static string Get(string key, params object[] args)
         {
-            if (!TryGetTemplate(id, ResolveLanguage(), out string template))
+            if (string.IsNullOrEmpty(key))
+                return string.Empty;
+
+            if (!TryGetTemplate(key, ResolveLanguage(), out string template))
             {
-                Debug.LogWarning($"{LogTag} Missing id: {id}");
-                template = $"#{id}";
+                Debug.LogWarning($"{LogTag} Missing key: {key}");
+                template = key;
             }
 
             if (args.Length == 0)
@@ -39,7 +42,7 @@ namespace Patch
             }
             catch (FormatException ex)
             {
-                Debug.LogWarning($"{LogTag} Format failed: {ex.Message}, id={id}, template={template}");
+                Debug.LogWarning($"{LogTag} Format failed: {ex.Message}, key={key}, template={template}");
                 return template;
             }
         }
@@ -90,10 +93,10 @@ namespace Patch
             };
         }
 
-        private static bool TryGetTemplate(int id, PatchBootstrapLanguage language, out string template)
+        private static bool TryGetTemplate(string key, PatchBootstrapLanguage language, out string template)
         {
             template = null;
-            if (!PatchBootstrapL10nTable.TryGet(id, out PatchBootstrapL10nTable.Entry entry))
+            if (!PatchBootstrapL10nTable.TryGet(key, out PatchBootstrapL10nTable.Entry entry))
                 return false;
 
             template = language switch

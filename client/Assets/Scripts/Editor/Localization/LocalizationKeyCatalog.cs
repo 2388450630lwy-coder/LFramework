@@ -18,12 +18,12 @@ namespace Game.Editor.Localization
             return Entries;
         }
 
-        public static bool TryGetEntry(int id, out LocalizationCatalogEntry entry)
+        public static bool TryGetEntry(string key, out LocalizationCatalogEntry entry)
         {
             RefreshIfNeeded();
             for (int i = 0; i < Entries.Count; i++)
             {
-                if (Entries[i].Id == id)
+                if (Entries[i].Key == key)
                 {
                     entry = Entries[i];
                     return true;
@@ -64,14 +64,14 @@ namespace Game.Editor.Localization
 
             foreach (JSONNode row in root.Children)
             {
-                int id = row["Id"];
-                if (id <= 0)
+                string key = row["Key"];
+                if (string.IsNullOrEmpty(key))
                     continue;
 
-                Entries.Add(new LocalizationCatalogEntry(id, row["Key"], row["Desc"], row["ZhCn"]));
+                Entries.Add(new LocalizationCatalogEntry(key, row["Desc"], row["ZhCn"]));
             }
 
-            Entries.Sort((left, right) => left.Id.CompareTo(right.Id));
+            Entries.Sort((left, right) => System.StringComparer.Ordinal.Compare(left.Key, right.Key));
             _lastWriteTicks = writeTicks;
         }
     }

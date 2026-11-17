@@ -20,7 +20,7 @@ public sealed partial class ErrorCode : Luban.BeanBase
         Id = _buf.GetProperty("Id").GetInt32();
         Name = _buf.GetProperty("Name").GetString();
         Desc = _buf.GetProperty("Desc").GetString();
-        LocalizationId = _buf.GetProperty("LocalizationId").GetInt32();
+        LocalizationKey = _buf.GetProperty("LocalizationKey").GetString();
     }
 
     public static ErrorCode DeserializeErrorCode(JsonElement _buf)
@@ -41,9 +41,9 @@ public sealed partial class ErrorCode : Luban.BeanBase
     /// </summary>
     public readonly string Desc;
     /// <summary>
-    /// 本地化编号（0=待配置）
+    /// 本地化 Key（空=待配置）
     /// </summary>
-    public readonly int LocalizationId;
+    public readonly string LocalizationKey;
    
     public const int __ID__ = -1961963531;
     public override int GetTypeId() => __ID__;
@@ -58,7 +58,7 @@ public sealed partial class ErrorCode : Luban.BeanBase
         + "Id:" + Id + ","
         + "Name:" + Name + ","
         + "Desc:" + Desc + ","
-        + "LocalizationId:" + LocalizationId + ","
+        + "LocalizationKey:" + LocalizationKey + ","
         + "}";
     }
 }

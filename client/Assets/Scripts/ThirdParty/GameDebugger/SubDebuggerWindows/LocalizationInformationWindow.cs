@@ -25,7 +25,7 @@ namespace Debugger
             DrawItem("Export Code Count", snapshot?.ExportCodeCount.ToString());
             DrawItem("Row Count", snapshot?.RowCount.ToString());
             DrawItem("LocalizeText Count", snapshot?.RegisteredLocalizeTextCount.ToString());
-            DrawItem("Missing Id Warnings", snapshot?.MissingIdWarningCount.ToString());
+            DrawItem("Missing Key Warnings", snapshot?.MissingKeyWarningCount.ToString());
             GUILayout.EndVertical();
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR

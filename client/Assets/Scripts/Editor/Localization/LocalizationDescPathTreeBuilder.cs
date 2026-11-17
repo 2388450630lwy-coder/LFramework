@@ -51,7 +51,6 @@ namespace Game.Editor.Localization
                 {
                     FolderName = pair.Key,
                     FolderNode = pair.Value,
-                    MinId = GetMinEntryId(pair.Value),
                 });
             }
 
@@ -61,7 +60,6 @@ namespace Game.Editor.Localization
                 {
                     FolderName = UncategorizedFolderName,
                     RootEntries = rootEntries,
-                    MinId = GetMinEntryId(rootEntries),
                 });
             }
 
@@ -93,7 +91,6 @@ namespace Game.Editor.Localization
                 {
                     FolderName = pair.Key,
                     FolderNode = pair.Value,
-                    MinId = GetMinEntryId(pair.Value),
                 });
             }
 
@@ -109,7 +106,7 @@ namespace Game.Editor.Localization
 
         static void AddFolderEntries(AdvancedDropdownItem parent, List<LocalizationCatalogEntry> entries)
         {
-            entries.Sort(CompareEntriesById);
+            entries.Sort(CompareEntriesByKey);
             for (int i = 0; i < entries.Count; i++)
                 parent.AddChild(CreateLeafItem(entries[i]));
         }
@@ -119,7 +116,7 @@ namespace Game.Editor.Localization
             if (entries.Count == 0)
                 return;
 
-            entries.Sort(CompareEntriesById);
+            entries.Sort(CompareEntriesByKey);
             var uncategorizedFolder = new AdvancedDropdownItem(UncategorizedFolderName);
             for (int i = 0; i < entries.Count; i++)
                 uncategorizedFolder.AddChild(CreateLeafItem(entries[i]));
@@ -127,57 +124,32 @@ namespace Game.Editor.Localization
             root.AddChild(uncategorizedFolder);
         }
 
-        static LocalizationIdDropdownItem CreateLeafItem(LocalizationCatalogEntry entry)
+        private static LocalizationKeyDropdownItem CreateLeafItem(LocalizationCatalogEntry entry)
         {
             string pathLabel = entry.GetDescPathLabel();
             if (!string.IsNullOrEmpty(pathLabel))
             {
                 string leafName = entry.GetDescLeafName();
                 string label = !string.IsNullOrEmpty(entry.ZhCn) && entry.ZhCn != leafName
-                    ? $"{leafName}  {entry.ZhCn}  (#{entry.Id})"
-                    : $"{leafName}  (#{entry.Id})";
-                return new LocalizationIdDropdownItem(entry.Id, label, pathLabel);
+                    ? $"{leafName}  {entry.ZhCn}  ({entry.Key})"
+                    : $"{leafName}  ({entry.Key})";
+                return new LocalizationKeyDropdownItem(entry.Key, label, pathLabel);
             }
 
             if (!string.IsNullOrEmpty(entry.ZhCn))
-                return new LocalizationIdDropdownItem(entry.Id, $"{entry.ZhCn}  (#{entry.Id})", entry.ZhCn);
+                return new LocalizationKeyDropdownItem(entry.Key, $"{entry.ZhCn}  ({entry.Key})", entry.ZhCn);
 
-            if (!string.IsNullOrEmpty(entry.Key))
-                return new LocalizationIdDropdownItem(entry.Id, $"{entry.Key}  (#{entry.Id})", entry.Key);
-
-            return new LocalizationIdDropdownItem(entry.Id, $"#{entry.Id}", entry.Id.ToString());
+            return new LocalizationKeyDropdownItem(entry.Key, entry.Key, entry.Key);
         }
 
-        static int CompareEntriesById(LocalizationCatalogEntry left, LocalizationCatalogEntry right)
+        private static int CompareEntriesByKey(LocalizationCatalogEntry left, LocalizationCatalogEntry right)
         {
-            return left.Id.CompareTo(right.Id);
+            return StringComparer.Ordinal.Compare(left.Key, right.Key);
         }
 
-        static int CompareRootGroups(RootGroup left, RootGroup right)
+        private static int CompareRootGroups(RootGroup left, RootGroup right)
         {
-            return left.MinId.CompareTo(right.MinId);
-        }
-
-        static int GetMinEntryId(FolderNode node)
-        {
-            int minId = int.MaxValue;
-
-            for (int i = 0; i < node.Entries.Count; i++)
-                minId = Math.Min(minId, node.Entries[i].Id);
-
-            foreach (KeyValuePair<string, FolderNode> pair in node.Children)
-                minId = Math.Min(minId, GetMinEntryId(pair.Value));
-
-            return minId == int.MaxValue ? 0 : minId;
-        }
-
-        static int GetMinEntryId(List<LocalizationCatalogEntry> entries)
-        {
-            int minId = int.MaxValue;
-            for (int i = 0; i < entries.Count; i++)
-                minId = Math.Min(minId, entries[i].Id);
-
-            return minId == int.MaxValue ? 0 : minId;
+            return StringComparer.Ordinal.Compare(left.FolderName, right.FolderName);
         }
 
         sealed class FolderNode
@@ -191,7 +163,6 @@ namespace Game.Editor.Localization
             public string FolderName;
             public FolderNode FolderNode;
             public List<LocalizationCatalogEntry> RootEntries;
-            public int MinId;
         }
     }
 }

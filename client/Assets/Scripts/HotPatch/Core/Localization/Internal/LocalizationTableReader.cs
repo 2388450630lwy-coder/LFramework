@@ -4,43 +4,28 @@ namespace Game.Core.Internal
 {
     internal static class LocalizationTableReader
     {
-        public static bool TryFindRow(TbLocalization table, int id, out Localization row)
+        public static bool TryFindRow(TbLocalization table, string key, out Localization row)
         {
             row = null;
-            if (table == null || id <= 0)
+            if (table == null || string.IsNullOrEmpty(key))
                 return false;
 
-            row = table.GetOrDefault(id);
+            row = table.GetOrDefault(key);
             return row != null;
         }
 
-        public static bool TryResolve(TbLocalization table, int id, GameLanguage language, out string value)
+        public static bool TryResolve(TbLocalization table, string key, GameLanguage language, out string value)
         {
             value = null;
-            if (!TryFindRow(table, id, out Localization row))
+            if (!TryFindRow(table, key, out Localization row))
                 return false;
 
-            string direct = GetLanguageValue(row, language);
-            if (!string.IsNullOrEmpty(direct))
-            {
-                value = direct;
-                return true;
-            }
-
-            if (language == GameLanguage.ZhCN)
-                return false;
-
-            string fallback = row.ZhCn;
-            if (string.IsNullOrEmpty(fallback))
-                return false;
-
-            value = fallback;
-            return true;
+            return TryResolve(row, language, out value);
         }
 
-        public static bool ContainsId(TbLocalization table, int id)
+        public static bool ContainsKey(TbLocalization table, string key)
         {
-            return TryFindRow(table, id, out _);
+            return TryFindRow(table, key, out _);
         }
 
         public static int GetRowCount(TbLocalization table)
@@ -63,7 +48,19 @@ namespace Game.Core.Internal
             return count;
         }
 
-        static string GetLanguageValue(Localization row, GameLanguage language)
+        private static bool TryResolve(Localization row, GameLanguage language, out string value)
+        {
+            value = GetLanguageValue(row, language);
+            if (!string.IsNullOrEmpty(value))
+                return true;
+
+            if (language != GameLanguage.ZhCN)
+                value = row.ZhCn;
+
+            return !string.IsNullOrEmpty(value);
+        }
+
+        private static string GetLanguageValue(Localization row, GameLanguage language)
         {
             return language switch
             {

@@ -8,7 +8,7 @@ namespace Game.Core
     public sealed class LocalizeText : MonoBehaviour
     {
         [SerializeField]
-        private int _id;
+        private string _key;
 
         [SerializeField]
         private bool _applyLanguageFont = true;
@@ -16,10 +16,10 @@ namespace Game.Core
         private TMP_Text _tmpText;
 
 
-        public int Id
+        public string Key
         {
-            get => _id;
-            set => _id = value;
+            get => _key;
+            set => _key = value;
         }
 
         private void Awake()
@@ -39,9 +39,9 @@ namespace Game.Core
             LocalizationManager.Instance?.UnregisterLocalizeText(this);
         }
 
-        public void SetId(int id, bool refresh = true)
+        public void SetKey(string key, bool refresh = true)
         {
-            _id = id;
+            _key = key;
             if (refresh)
                 Refresh();
         }
@@ -50,17 +50,17 @@ namespace Game.Core
         {
             if (_tmpText == null)
             {
-                GameLogger.LogError($"[L10n] LocalizeText missing TMP_Text component: id={_id}");
+                GameLogger.LogError($"[L10n] LocalizeText missing TMP_Text component: key={_key}");
                 return;
             }
 
             if (_applyLanguageFont)
                 LocalizationManager.Instance.ApplyLanguageFont(_tmpText);
 
-            if (_id <= 0)
+            if (string.IsNullOrEmpty(_key))
                 return;
 
-            _tmpText.text = LocalizationManager.Instance.Get(_id);
+            _tmpText.text = LocalizationManager.Instance.Get(_key);
         }
 
     }

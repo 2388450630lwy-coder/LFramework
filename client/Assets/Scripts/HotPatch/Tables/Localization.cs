@@ -17,7 +17,6 @@ public sealed partial class Localization : Luban.BeanBase
 {
     public Localization(JSONNode _buf) 
     {
-        { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
         { if(!_buf["Key"].IsString) { throw new SerializationException(); }  Key = _buf["Key"]; }
         { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
         { if(!_buf["ZhCn"].IsString) { throw new SerializationException(); }  ZhCn = _buf["ZhCn"]; }
@@ -32,10 +31,6 @@ public sealed partial class Localization : Luban.BeanBase
         return new Localization(_buf);
     }
 
-    /// <summary>
-    /// Id
-    /// </summary>
-    public readonly int Id;
     /// <summary>
     /// Key
     /// </summary>
@@ -75,7 +70,6 @@ public sealed partial class Localization : Luban.BeanBase
     public override string ToString()
     {
         return "{ "
-        + "Id:" + Id + ","
         + "Key:" + Key + ","
         + "Desc:" + Desc + ","
         + "ZhCn:" + ZhCn + ","

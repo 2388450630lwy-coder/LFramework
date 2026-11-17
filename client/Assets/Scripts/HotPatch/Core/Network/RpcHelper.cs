@@ -65,10 +65,10 @@ namespace Game.Core.Network
                 return;
 
             ErrorCode errorCode = config.TbErrorCode.GetOrDefault((int)result.ErrorCode);
-            if (errorCode == null || errorCode.LocalizationId <= 0)
+            if (errorCode == null || string.IsNullOrEmpty(errorCode.LocalizationKey))
                 return;
 
-            ToastHelper.Info(errorCode.LocalizationId);
+            ToastHelper.InfoKey(errorCode.LocalizationKey);
         }
     }
 }

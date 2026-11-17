@@ -18,13 +18,13 @@ namespace cfg
 /// </summary>
 public partial class TbLocalization
 {
-    private readonly System.Collections.Generic.Dictionary<int, Localization> _dataMap;
+    private readonly System.Collections.Generic.Dictionary<string, Localization> _dataMap;
     private readonly System.Collections.Generic.List<Localization> _dataList;
     
     public TbLocalization(JSONNode _buf)
     {
         int count = _buf.Count;
-        _dataMap = new System.Collections.Generic.Dictionary<int, Localization>(count);
+        _dataMap = new System.Collections.Generic.Dictionary<string, Localization>(count);
         _dataList = new System.Collections.Generic.List<Localization>(count);
         
         foreach(JSONNode _ele in _buf.Children)
@@ -32,16 +32,16 @@ public partial class TbLocalization
             Localization _v;
             { if(!_ele.IsObject) { throw new SerializationException(); }  _v = global::cfg.Localization.DeserializeLocalization(_ele);  }
             _dataList.Add(_v);
-            _dataMap.Add(_v.Id, _v);
+            _dataMap.Add(_v.Key, _v);
         }
     }
 
-    public System.Collections.Generic.IReadOnlyDictionary<int, Localization> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyDictionary<string, Localization> DataMap => _dataMap;
     public System.Collections.Generic.IReadOnlyList<Localization> DataList => _dataList;
 
-    public Localization GetOrDefault(int key) => _dataMap.TryGetValue(key, out var v) ? v : default;
-    public Localization Get(int key) => _dataMap[key];
-    public Localization this[int key] => _dataMap[key];
+    public Localization GetOrDefault(string key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+    public Localization Get(string key) => _dataMap[key];
+    public Localization this[string key] => _dataMap[key];
 
     public void ResolveRef(Tables tables)
     {

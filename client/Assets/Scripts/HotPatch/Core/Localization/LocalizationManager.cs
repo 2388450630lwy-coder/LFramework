@@ -13,7 +13,7 @@ namespace Game.Core
         private readonly LocalizationFontCache _fontCache = new();
         private readonly List<LocalizeText> _localizeTexts = new();
 
-        private int _missingIdWarningCount;
+        private int _missingKeyWarningCount;
 
         public bool IsReady => TryGetTable(out _);
 
@@ -85,38 +85,38 @@ namespace Game.Core
                 tmpText.font = fontAsset;
         }
 
-        public string Get(int id)
+        public string Get(string key)
         {
-            if (id <= 0)
+            if (string.IsNullOrEmpty(key))
                 return string.Empty;
 
             if (!TryGetTable(out TbLocalization table))
             {
-                GameLogger.LogWarning($"[L10n] Not ready, return id: {id}");
-                return FormatMissingId(id);
+                GameLogger.LogWarning($"[L10n] Not ready, return key: {key}");
+                return key;
             }
 
-            if (LocalizationTableReader.TryResolve(table, id, _languageStore.CurrentLanguage, out string value))
+            if (LocalizationTableReader.TryResolve(table, key, _languageStore.CurrentLanguage, out string value))
                 return value;
 
-            _missingIdWarningCount++;
-            GameLogger.LogWarning($"[L10n] Missing id: {id}");
-            return FormatMissingId(id);
+            _missingKeyWarningCount++;
+            GameLogger.LogWarning($"[L10n] Missing key: {key}");
+            return key;
         }
 
-        public string Get(int id, params object[] args)
+        public string Get(string key, params object[] args)
         {
-            return LocalizationFormatter.Format(Get(id), args);
+            return LocalizationFormatter.Format(Get(key), args);
         }
 
-        public string Get(int id, IReadOnlyDictionary<string, object> namedArgs)
+        public string Get(string key, IReadOnlyDictionary<string, object> namedArgs)
         {
-            return LocalizationFormatter.FormatNamed(Get(id), namedArgs);
+            return LocalizationFormatter.FormatNamed(Get(key), namedArgs);
         }
 
-        public bool TryGet(int id, out string value)
+        public bool TryGet(string key, out string value)
         {
-            if (id <= 0)
+            if (string.IsNullOrEmpty(key))
             {
                 value = string.Empty;
                 return false;
@@ -124,20 +124,20 @@ namespace Game.Core
 
             if (!TryGetTable(out TbLocalization table))
             {
-                value = FormatMissingId(id);
+                value = key;
                 return false;
             }
 
-            if (LocalizationTableReader.TryResolve(table, id, _languageStore.CurrentLanguage, out value))
+            if (LocalizationTableReader.TryResolve(table, key, _languageStore.CurrentLanguage, out value))
                 return true;
 
-            value = FormatMissingId(id);
+            value = key;
             return false;
         }
 
-        public bool ContainsId(int id)
+        public bool ContainsKey(string key)
         {
-            return id > 0 && TryGetTable(out TbLocalization table) && LocalizationTableReader.ContainsId(table, id);
+            return TryGetTable(out TbLocalization table) && LocalizationTableReader.ContainsKey(table, key);
         }
 
         public void SetLanguage(GameLanguage language)
@@ -181,7 +181,7 @@ namespace Game.Core
                 ExportCodeCount = LocalizationTableReader.GetExportCodeCount(table),
                 RowCount = LocalizationTableReader.GetRowCount(table),
                 RegisteredLocalizeTextCount = _localizeTexts.Count,
-                MissingIdWarningCount = _missingIdWarningCount,
+                MissingKeyWarningCount = _missingKeyWarningCount,
             };
         }
 
@@ -236,9 +236,5 @@ namespace Game.Core
             }
         }
 
-        private static string FormatMissingId(int id)
-        {
-            return $"#{id}";
-        }
     }
 }

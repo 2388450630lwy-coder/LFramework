@@ -27,10 +27,6 @@ public partial class Tables
     /// </summary>
     public TbGlobalData TbGlobalData {get; }
     /// <summary>
-    /// 本地化表
-    /// </summary>
-    public TbLocalization TbLocalization {get; }
-    /// <summary>
     /// 错误码表
     /// </summary>
     public TbErrorCode TbErrorCode {get; }
@@ -64,7 +60,6 @@ public partial class Tables
         TbReward = new TbReward(loader("tbreward"));
         TbItem = new TbItem(loader("tbitem"));
         TbGlobalData = new TbGlobalData(loader("tbglobaldata"));
-        TbLocalization = new TbLocalization(loader("tblocalization"));
         TbErrorCode = new TbErrorCode(loader("tberrorcode"));
         TbTask = new TbTask(loader("tbtask"));
         TbTaskObjective = new TbTaskObjective(loader("tbtaskobjective"));
@@ -80,7 +75,6 @@ public partial class Tables
         TbReward.ResolveRef(this);
         TbItem.ResolveRef(this);
         TbGlobalData.ResolveRef(this);
-        TbLocalization.ResolveRef(this);
         TbErrorCode.ResolveRef(this);
         TbTask.ResolveRef(this);
         TbTaskObjective.ResolveRef(this);

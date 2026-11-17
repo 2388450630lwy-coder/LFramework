@@ -11,9 +11,9 @@ namespace Game.Core
             Show(ToastType.Info, message, duration);
         }
 
-        public static void Info(int locationId, float? duration = null)
+        public static void InfoKey(string key, float? duration = null)
         {
-            Show(ToastType.Info, locationId, duration);
+            ShowKey(ToastType.Info, key, duration);
         }
 
         public static void Warning(string message, float? duration = null)
@@ -21,9 +21,9 @@ namespace Game.Core
             Show(ToastType.Warning, message, duration);
         }
 
-        public static void Warning(int locationId, float? duration = null)
+        public static void WarningKey(string key, float? duration = null)
         {
-            Show(ToastType.Warning, locationId, duration);
+            ShowKey(ToastType.Warning, key, duration);
         }
 
         public static void Error(string message, float? duration = null)
@@ -31,9 +31,9 @@ namespace Game.Core
             Show(ToastType.Error, message, duration);
         }
 
-        public static void Error(int locationId, float? duration = null)
+        public static void ErrorKey(string key, float? duration = null)
         {
-            Show(ToastType.Error, locationId, duration);
+            ShowKey(ToastType.Error, key, duration);
         }
 
         public static void FatalError(string message, float? duration = null)
@@ -41,17 +41,17 @@ namespace Game.Core
             Show(ToastType.FatalError, message, duration);
         }
 
-        public static void FatalError(int locationId, float? duration = null)
+        public static void FatalErrorKey(string key, float? duration = null)
         {
-            Show(ToastType.FatalError, locationId, duration);
+            ShowKey(ToastType.FatalError, key, duration);
         }
 
-        private static void Show(ToastType type, int locationId, float? duration)
+        private static void ShowKey(ToastType type, string key, float? duration)
         {
-            if (locationId <= 0)
+            if (string.IsNullOrEmpty(key))
                 return;
 
-            Show(type, LocalizationManager.Instance.Get(locationId), duration);
+            Show(type, LocalizationManager.Instance.Get(key), duration);
         }
 
         private static void Show(ToastType type, string message, float? duration)

@@ -520,6 +520,7 @@ GameObject:
   - component: {fileID: 1594495483614166188}
   - component: {fileID: 3671173404627175247}
   - component: {fileID: 1035230303207858161}
+  - component: {fileID: 7433068085975879693}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -646,6 +647,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7433068085975879693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1954748136030685016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
+  _key: ""
+  _applyLanguageFont: 1
 --- !u!1 &2290810553648426661
 GameObject:
   m_ObjectHideFlags: 0
@@ -888,6 +903,7 @@ GameObject:
   - component: {fileID: 4619236098544625536}
   - component: {fileID: 374200684374608962}
   - component: {fileID: 8774153747760678637}
+  - component: {fileID: 4177022485544234941}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -1014,6 +1030,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4177022485544234941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2538122381518568209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
+  _key: ""
+  _applyLanguageFont: 1
 --- !u!1 &3030240147815069882
 GameObject:
   m_ObjectHideFlags: 0
@@ -2390,7 +2420,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _id: 1004
+  _key: "ui.announcement.title"
   _applyLanguageFont: 1
 --- !u!1 &7004189702130269962
 GameObject:
@@ -2403,6 +2433,7 @@ GameObject:
   - component: {fileID: 7016664281172833312}
   - component: {fileID: 8174390658355043065}
   - component: {fileID: 8783150269231926083}
+  - component: {fileID: 4651139158158735040}
   m_Layer: 5
   m_Name: '[Text]Content'
   m_TagString: Untagged
@@ -2529,6 +2560,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4651139158158735040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7004189702130269962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
+  _key: ""
+  _applyLanguageFont: 1
 --- !u!1 &7563137562122967545
 GameObject:
   m_ObjectHideFlags: 0

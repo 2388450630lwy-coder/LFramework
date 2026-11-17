@@ -8,6 +8,6 @@ namespace Game.Core
         public int ExportCodeCount;
         public int RowCount;
         public int RegisteredLocalizeTextCount;
-        public int MissingIdWarningCount;
+        public int MissingKeyWarningCount;
     }
 }

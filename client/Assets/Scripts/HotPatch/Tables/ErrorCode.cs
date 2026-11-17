@@ -20,7 +20,7 @@ public sealed partial class ErrorCode : Luban.BeanBase
         { if(!_buf["Id"].IsNumber) { throw new SerializationException(); }  Id = _buf["Id"]; }
         { if(!_buf["Name"].IsString) { throw new SerializationException(); }  Name = _buf["Name"]; }
         { if(!_buf["Desc"].IsString) { throw new SerializationException(); }  Desc = _buf["Desc"]; }
-        { if(!_buf["LocalizationId"].IsNumber) { throw new SerializationException(); }  LocalizationId = _buf["LocalizationId"]; }
+        { if(!_buf["LocalizationKey"].IsString) { throw new SerializationException(); }  LocalizationKey = _buf["LocalizationKey"]; }
     }
 
     public static ErrorCode DeserializeErrorCode(JSONNode _buf)
@@ -41,9 +41,9 @@ public sealed partial class ErrorCode : Luban.BeanBase
     /// </summary>
     public readonly string Desc;
     /// <summary>
-    /// 本地化编号（0=待配置）
+    /// 本地化 Key（空=待配置）
     /// </summary>
-    public readonly int LocalizationId;
+    public readonly string LocalizationKey;
    
     public const int __ID__ = -1961963531;
     public override int GetTypeId() => __ID__;
@@ -58,7 +58,7 @@ public sealed partial class ErrorCode : Luban.BeanBase
         + "Id:" + Id + ","
         + "Name:" + Name + ","
         + "Desc:" + Desc + ","
-        + "LocalizationId:" + LocalizationId + ","
+        + "LocalizationKey:" + LocalizationKey + ","
         + "}";
     }
 }

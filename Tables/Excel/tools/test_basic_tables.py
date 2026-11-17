@@ -1,4 +1,5 @@
 import copy
+import io
 import json
 from pathlib import Path
 import shutil
@@ -12,7 +13,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "client/Assets/GameRes/Table"
 VALIDATOR = Path(__file__).with_name("ValidateBasicTables.cs")
-TABLES = ("tbitem", "tbreward", "tbtask", "tbtaskobjective", "tbactivity", "tbactivitytask")
+TABLES = ("tbitem", "tbreward", "tbtask", "tbtaskobjective", "tbactivity", "tbactivitytask",
+          "tbavatar", "tbavatarframe", "tbglobaldata")
 
 
 class BasicTableValidationTests(unittest.TestCase):
@@ -107,6 +109,54 @@ class BasicTableValidationTests(unittest.TestCase):
 
     def test_luban_rejects_duplicate_item_id(self):
         self.validate_luban_cell("Item.xlsx", "B6", 1001)
+
+    def test_luban_rejects_missing_localization_key(self):
+        self.validate_luban_cell("Item.xlsx", "D5", "item.missing.name")
+
+    def test_luban_rejects_duplicate_localization_key(self):
+        self.validate_luban_cell("Localization.xlsx", "B6", "ui.common.confirm")
+
+    def test_luban_accepts_localization_without_id(self):
+        rows = json.loads((DATA / "tblocalization.json").read_text(encoding="utf-8-sig"))
+        self.assertTrue(rows)
+        self.assertTrue(all(isinstance(row.get("Key"), str) and "Id" not in row for row in rows))
+        self.validate_luban_cell("Localization.xlsx", "B5", "ui.common.confirm", should_fail=False)
+
+    def test_luban_server_omits_localization(self):
+        with tempfile.TemporaryDirectory(prefix="luban-server-tables-") as directory:
+            directory = Path(directory)
+            code = directory / "Code"
+            data = directory / "Data"
+            result = subprocess.run(["dotnet", str(ROOT / "Tables/Tools/Luban/Luban.dll"), "-t", "server",
+                                     "-c", "cs-dotnet-json", "-d", "json",
+                                     "--conf", str(ROOT / "Tables/Excel/luban.conf"), "--validationFailAsError",
+                                     "-x", f"outputCodeDir={code}", "-x", f"outputDataDir={data}"],
+                                    capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((data / "tbitem.json").exists())
+            self.assertFalse((data / "tblocalization.json").exists())
+            self.assertFalse((code / "Localization.cs").exists())
+            self.assertFalse((code / "TbLocalization.cs").exists())
+            self.assertNotIn("TbLocalization", (code / "Tables.cs").read_text(encoding="utf-8-sig"))
+
+    def test_workbook_compatibility_namespaces_are_declared(self):
+        compatibility = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Ignorable"
+        for workbook in (ROOT / "Tables/Excel/Data").glob("*.xlsx"):
+            if workbook.name.startswith("~$"):
+                continue
+            with zipfile.ZipFile(workbook) as archive:
+                for name in archive.namelist():
+                    if not name.startswith("xl/worksheets/") or not name.endswith(".xml"):
+                        continue
+                    with self.subTest(workbook=workbook.name, part=name):
+                        prefixes = set()
+                        for event, value in ET.iterparse(io.BytesIO(archive.read(name)), events=("start-ns", "start")):
+                            if event == "start-ns":
+                                prefixes.add(value[0])
+                            else:
+                                self.assertTrue(set(value.get(compatibility, "").split()).issubset(prefixes),
+                                                "Excel compatibility prefixes must be declared on the worksheet")
+                                break
 
 
 if __name__ == "__main__":
