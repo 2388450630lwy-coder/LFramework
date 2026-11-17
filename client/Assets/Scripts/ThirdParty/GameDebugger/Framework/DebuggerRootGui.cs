@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Debugger
@@ -9,23 +10,34 @@ namespace Debugger
     {
 
         private static int MaxTabCountPerRow => Screen.width < Screen.height ? 4 : 6;
-        public static void DrawRootContent(DebuggerManager manager)
+        public static void DrawRootContent(DebuggerManager manager, Action onExit = null)
         {
             DebuggerWindowGroup rootGroup = manager?.DebuggerWindowRoot as DebuggerWindowGroup;
             if (rootGroup == null) return;
 
             GUILayout.BeginVertical();
-            DrawGroupTab(rootGroup);
+            DrawGroupTab(rootGroup, onExit);
             GUILayout.EndVertical();
         }
 
-        public static void DrawGroupTab(DebuggerWindowGroup group)
+        public static void DrawGroupTab(DebuggerWindowGroup group, Action onExit = null)
         {
             GUILayout.BeginVertical("box");
 
             string[] names = group.GetDebuggerWindowNames();
+            if (onExit != null)
+            {
+                Array.Resize(ref names, names.Length + 1);
+                names[names.Length - 1] = "Exit";
+            }
             int newIndex = GUILayout.SelectionGrid(group.SelectedIndex, names, MaxTabCountPerRow);
             GUILayout.EndVertical();
+
+            if (onExit != null && newIndex == names.Length - 1)
+            {
+                onExit();
+                return;
+            }
 
             if (newIndex != group.SelectedIndex)
             {

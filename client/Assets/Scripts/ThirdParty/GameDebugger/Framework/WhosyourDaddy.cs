@@ -166,7 +166,7 @@ namespace Debugger
         private void DrawWindow(int windowId)
         {
             GUI.DragWindow(_dragRect);
-            DebuggerRootGui.DrawRootContent(_debuggerManager);
+            DebuggerRootGui.DrawRootContent(_debuggerManager, () => _showFullWindow = false);
         }
 
         private void DrawDebuggerWindowIcon(int windowId)
