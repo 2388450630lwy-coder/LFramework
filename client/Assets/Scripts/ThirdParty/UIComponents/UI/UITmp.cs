@@ -35,12 +35,12 @@ namespace UIComponents
         public string dynamicFontPath = string.Empty;
 
 
-        public void SetText(string text)
+        public new void SetText(string text)
         {
-            if (!string.IsNullOrEmpty(text))
-            {
-                this.text = text.Replace("\\n", "\n");
-            }
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            base.SetText(text.Replace("\\n", "\n"));
         }
 
         public void SetColor(Color color)

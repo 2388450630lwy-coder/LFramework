@@ -29,6 +29,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickPlayerAvatar()
         {
+            UIManager.Instance.OpenAbove(UIModuleName.PLAYER_PROFILE_MODULE);
         }
 
         protected override void OnShow()

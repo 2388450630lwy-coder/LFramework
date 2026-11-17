@@ -31,16 +31,17 @@ namespace UIComponents.UIAnim
                 if (flag == null && graphic != null && graphic.material != null)
                 {
                     flag = Target.GetAndAddComponent<UIAnimatorMaterialFlag>();
-                    if (flag.instanceMaterial != null && flag.instanceID != flag.gameObject.GetInstanceID())
+                    EntityId gameObjectId = flag.gameObject.GetEntityId();
+                    if (flag.instanceMaterial != null && flag.instanceId != gameObjectId)
                     {
                         flag.instanceMaterial = null;
-                        flag.instanceID = 0;
+                        flag.instanceId = default;
                     }
 
                     if (flag.instanceMaterial == null)
                     {
                         flag.instanceMaterial = instanceMat = Material.Instantiate<Material>(graphic.material);
-                        flag.instanceID = flag.gameObject.GetInstanceID();
+                        flag.instanceId = gameObjectId;
                         flag.origionMaterial = graphic.material;
                         flag.graphic = graphic;
                         graphic.material = flag.instanceMaterial;

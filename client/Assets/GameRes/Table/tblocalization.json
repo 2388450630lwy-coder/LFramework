@@ -9,30 +9,84 @@
     "ExportCode": false
   },
   {
+    "Key": "ui.common.on",
+    "Desc": "通用/开启",
+    "ZhCn": "开启",
+    "ZhTw": "開啟",
+    "En": "ON",
+    "Ko": "켜기",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.off",
+    "Desc": "通用/关闭",
+    "ZhCn": "关闭",
+    "ZhTw": "關閉",
+    "En": "OFF",
+    "Ko": "끄기",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.touch_to_continue",
+    "Desc": "通用/点击继续",
+    "ZhCn": "点击继续",
+    "ZhTw": "點擊繼續",
+    "En": "Touch to Continue",
+    "Ko": "터치하여 계속",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.claim",
+    "Desc": "通用/领取",
+    "ZhCn": "领取",
+    "ZhTw": "領取",
+    "En": "Claim",
+    "Ko": "수령",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.global",
+    "Desc": "通用/全球",
+    "ZhCn": "全球",
+    "ZhTw": "全球",
+    "En": "Global",
+    "Ko": "글로벌",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.go",
+    "Desc": "通用/前往",
+    "ZhCn": "前往",
+    "ZhTw": "前往",
+    "En": "Go",
+    "Ko": "이동",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.search",
+    "Desc": "通用/搜索",
+    "ZhCn": "搜索",
+    "ZhTw": "搜尋",
+    "En": "Search",
+    "Ko": "검색",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.common.members",
+    "Desc": "通用/成员",
+    "ZhCn": "成员",
+    "ZhTw": "成員",
+    "En": "Members",
+    "Ko": "멤버",
+    "ExportCode": false
+  },
+  {
     "Key": "ui.login.title",
     "Desc": "登录界面/按钮",
     "ZhCn": "登录",
     "ZhTw": "登入",
     "En": "Login",
     "Ko": "로그인",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.bag.item_count",
-    "Desc": "背包界面/拥有 {0} 个",
-    "ZhCn": "拥有 {0} 个",
-    "ZhTw": "擁有 {0} 個",
-    "En": "You have {0}",
-    "Ko": "{0}개 보유",
-    "ExportCode": true
-  },
-  {
-    "Key": "ui.announcement.title",
-    "Desc": "公告界面/标题",
-    "ZhCn": "公告",
-    "ZhTw": "公告",
-    "En": "Announcements",
-    "Ko": "공지사항",
     "ExportCode": false
   },
   {
@@ -144,33 +198,6 @@
     "ExportCode": false
   },
   {
-    "Key": "ui.achievement.title",
-    "Desc": "成就界面/入口",
-    "ZhCn": "成就",
-    "ZhTw": "成就",
-    "En": "Achievement",
-    "Ko": "업적",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.mailbox.inbox",
-    "Desc": "邮箱界面/入口",
-    "ZhCn": "收件箱",
-    "ZhTw": "收件匣",
-    "En": "Inbox",
-    "Ko": "받은 편지함",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.save_mode.title",
-    "Desc": "省电模式界面/入口",
-    "ZhCn": "省电模式",
-    "ZhTw": "省電模式",
-    "En": "Save Mode",
-    "Ko": "절전 모드",
-    "ExportCode": false
-  },
-  {
     "Key": "ui.setting.music",
     "Desc": "设置界面/音乐",
     "ZhCn": "音乐",
@@ -195,24 +222,6 @@
     "ZhTw": "推播通知",
     "En": "Push Notifications",
     "Ko": "푸시 알림",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.common.on",
-    "Desc": "通用/开启",
-    "ZhCn": "开启",
-    "ZhTw": "開啟",
-    "En": "ON",
-    "Ko": "켜기",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.common.off",
-    "Desc": "通用/关闭",
-    "ZhCn": "关闭",
-    "ZhTw": "關閉",
-    "En": "OFF",
-    "Ko": "끄기",
     "ExportCode": false
   },
   {
@@ -297,6 +306,159 @@
     "ExportCode": false
   },
   {
+    "Key": "ui.profile.title",
+    "Desc": "个人资料界面/标题",
+    "ZhCn": "个人资料",
+    "ZhTw": "個人資料",
+    "En": "Profile",
+    "Ko": "프로필",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.stats",
+    "Desc": "个人资料界面/统计标题",
+    "ZhCn": "统计",
+    "ZhTw": "統計",
+    "En": "Stats",
+    "Ko": "통계",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.stage_clear",
+    "Desc": "个人资料界面/统计/通关进度",
+    "ZhCn": "通关进度",
+    "ZhTw": "通關進度",
+    "En": "Stage Clear",
+    "Ko": "스테이지 클리어",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.highest_crown",
+    "Desc": "个人资料界面/统计/最高皇冠数",
+    "ZhCn": "最高皇冠数",
+    "ZhTw": "最高皇冠數",
+    "En": "Highest Crown",
+    "Ko": "최고 왕관 수",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.highest_league",
+    "Desc": "个人资料界面/统计/最高段位",
+    "ZhCn": "最高段位",
+    "ZhTw": "最高段位",
+    "En": "Highest League",
+    "Ko": "최고 리그",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.monsters_defeated",
+    "Desc": "个人资料界面/统计/击败怪物",
+    "ZhCn": "击败怪物",
+    "ZhTw": "擊敗怪物",
+    "En": "Monsters Defeated",
+    "Ko": "처치한 몬스터",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.profile.victories",
+    "Desc": "个人资料界面/统计/胜利次数",
+    "ZhCn": "胜利次数",
+    "ZhTw": "勝利次數",
+    "En": "Victories",
+    "Ko": "승리 횟수",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.stage_select.map",
+    "Desc": "关卡选择界面/地图",
+    "ZhCn": "地图",
+    "ZhTw": "地圖",
+    "En": "Map",
+    "Ko": "지도",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.stage_select.recommended_level",
+    "Desc": "关卡选择界面/推荐等级",
+    "ZhCn": "推荐等级",
+    "ZhTw": "建議等級",
+    "En": "Recommended Level",
+    "Ko": "권장 레벨",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.stage_select.start",
+    "Desc": "关卡选择界面/开始",
+    "ZhCn": "开始",
+    "ZhTw": "開始",
+    "En": "Start",
+    "Ko": "시작",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.stage_select.clear_reward",
+    "Desc": "关卡选择界面/通关奖励",
+    "ZhCn": "通关奖励",
+    "ZhTw": "通關獎勵",
+    "En": "Clear Reward",
+    "Ko": "클리어 보상",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.bag.item_count",
+    "Desc": "背包界面/拥有 {0} 个",
+    "ZhCn": "拥有 {0} 个",
+    "ZhTw": "擁有 {0} 個",
+    "En": "You have {0}",
+    "Ko": "{0}개 보유",
+    "ExportCode": true
+  },
+  {
+    "Key": "ui.mission.daily",
+    "Desc": "任务界面/每日页签",
+    "ZhCn": "每日",
+    "ZhTw": "每日",
+    "En": "Daily",
+    "Ko": "일일",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.mission.weekly",
+    "Desc": "任务界面/每周页签",
+    "ZhCn": "每周",
+    "ZhTw": "每週",
+    "En": "Weekly",
+    "Ko": "주간",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.mission.complete",
+    "Desc": "任务界面/已完成",
+    "ZhCn": "已完成！",
+    "ZhTw": "已完成！",
+    "En": "COMPLETE!",
+    "Ko": "완료!",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.mission.watch",
+    "Desc": "任务界面/观看",
+    "ZhCn": "观看",
+    "ZhTw": "觀看",
+    "En": "Watch",
+    "Ko": "시청",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.achievement.title",
+    "Desc": "成就界面/入口",
+    "ZhCn": "成就",
+    "ZhTw": "成就",
+    "En": "Achievement",
+    "Ko": "업적",
+    "ExportCode": false
+  },
+  {
     "Key": "ui.achievement.kingdom_guardian",
     "Desc": "成就界面/王国守护者",
     "ZhCn": "王国守护者",
@@ -360,21 +522,57 @@
     "ExportCode": false
   },
   {
-    "Key": "ui.daily_login.silver_chest",
-    "Desc": "每日登录界面/白银宝箱",
-    "ZhCn": "白银宝箱",
-    "ZhTw": "白銀寶箱",
-    "En": "Silver Chest",
-    "Ko": "실버 상자",
+    "Key": "ui.clan.leave",
+    "Desc": "公会界面/退出公会",
+    "ZhCn": "退出公会",
+    "ZhTw": "退出公會",
+    "En": "Leave",
+    "Ko": "클랜 탈퇴",
     "ExportCode": false
   },
   {
-    "Key": "ui.common.touch_to_continue",
-    "Desc": "通用/点击继续",
-    "ZhCn": "点击继续",
-    "ZhTw": "點擊繼續",
-    "En": "Touch to Continue",
-    "Ko": "터치하여 계속",
+    "Key": "ui.clan.rating",
+    "Desc": "公会界面/评分",
+    "ZhCn": "评分",
+    "ZhTw": "評分",
+    "En": "Rating",
+    "Ko": "평점",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.chat.title",
+    "Desc": "聊天界面/标题",
+    "ZhCn": "聊天",
+    "ZhTw": "聊天",
+    "En": "Chat",
+    "Ko": "채팅",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.chat.new_message",
+    "Desc": "聊天界面/新消息分隔",
+    "ZhCn": "新消息",
+    "ZhTw": "新訊息",
+    "En": "NEW MESSAGE",
+    "Ko": "새 메시지",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.chat.input_placeholder",
+    "Desc": "聊天界面/输入框提示",
+    "ZhCn": "输入消息…",
+    "ZhTw": "輸入訊息…",
+    "En": "Enter Text...",
+    "Ko": "메시지를 입력하세요...",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.mailbox.inbox",
+    "Desc": "邮箱界面/入口",
+    "ZhCn": "收件箱",
+    "ZhTw": "收件匣",
+    "En": "Inbox",
+    "Ko": "받은 편지함",
     "ExportCode": false
   },
   {
@@ -393,15 +591,6 @@
     "ZhTw": "通知",
     "En": "Notice",
     "Ko": "알림",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.common.claim",
-    "Desc": "通用/领取",
-    "ZhCn": "领取",
-    "ZhTw": "領取",
-    "En": "Claim",
-    "Ko": "수령",
     "ExportCode": false
   },
   {
@@ -432,21 +621,12 @@
     "ExportCode": false
   },
   {
-    "Key": "ui.save_mode.in_battle",
-    "Desc": "省电模式界面/战斗中",
-    "ZhCn": "战斗中…",
-    "ZhTw": "戰鬥中…",
-    "En": "In battle...",
-    "Ko": "전투 중...",
-    "ExportCode": false
-  },
-  {
-    "Key": "ui.save_mode.wake_up",
-    "Desc": "省电模式界面/唤醒提示",
-    "ZhCn": "拔剑唤醒",
-    "ZhTw": "拔劍喚醒",
-    "En": "Pull the sword to wake up",
-    "Ko": "검을 뽑아 깨우기",
+    "Key": "ui.daily_login.silver_chest",
+    "Desc": "每日登录界面/白银宝箱",
+    "ZhCn": "白银宝箱",
+    "ZhTw": "白銀寶箱",
+    "En": "Silver Chest",
+    "Ko": "실버 상자",
     "ExportCode": false
   },
   {
@@ -510,6 +690,42 @@
     "ZhTw": "第7天",
     "En": "DAY 7",
     "Ko": "7일차",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.announcement.title",
+    "Desc": "公告界面/标题",
+    "ZhCn": "公告",
+    "ZhTw": "公告",
+    "En": "Announcements",
+    "Ko": "공지사항",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.save_mode.title",
+    "Desc": "省电模式界面/入口",
+    "ZhCn": "省电模式",
+    "ZhTw": "省電模式",
+    "En": "Save Mode",
+    "Ko": "절전 모드",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.save_mode.in_battle",
+    "Desc": "省电模式界面/战斗中",
+    "ZhCn": "战斗中…",
+    "ZhTw": "戰鬥中…",
+    "En": "In battle...",
+    "Ko": "전투 중...",
+    "ExportCode": false
+  },
+  {
+    "Key": "ui.save_mode.wake_up",
+    "Desc": "省电模式界面/唤醒提示",
+    "ZhCn": "拔剑唤醒",
+    "ZhTw": "拔劍喚醒",
+    "En": "Pull the sword to wake up",
+    "Ko": "검을 뽑아 깨우기",
     "ExportCode": false
   },
   {
@@ -636,132 +852,6 @@
     "ZhTw": "基础头像框。",
     "En": "The basic avatar frame.",
     "Ko": "The basic avatar frame.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.gatherWood.name",
-    "Desc": "收集木材",
-    "ZhCn": "收集木材",
-    "ZhTw": "收集木材",
-    "En": "Gather Wood",
-    "Ko": "목재 수집",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.gatherWood.desc",
-    "Desc": "累计获得五个木材。",
-    "ZhCn": "累计获得五个木材。",
-    "ZhTw": "累計獲得五個木材。",
-    "En": "Obtain five wood in total.",
-    "Ko": "목재를 총 5개 획득하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.dailyLogin.name",
-    "Desc": "每日登录",
-    "ZhCn": "每日登录",
-    "ZhTw": "每日登入",
-    "En": "Daily Login",
-    "Ko": "매일 로그인",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.dailyLogin.desc",
-    "Desc": "登录一次。",
-    "ZhCn": "登录一次。",
-    "ZhTw": "登入一次。",
-    "En": "Log in once.",
-    "Ko": "한 번 로그인하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.weeklySpend.name",
-    "Desc": "每周消耗",
-    "ZhCn": "每周消耗",
-    "ZhTw": "每週消耗",
-    "En": "Weekly Spending",
-    "Ko": "주간 소비",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.weeklySpend.desc",
-    "Desc": "累计消耗一百金币。",
-    "ZhCn": "累计消耗一百金币。",
-    "ZhTw": "累計消耗一百金幣。",
-    "En": "Spend one hundred coins in total.",
-    "Ko": "골드를 총 100 소비하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.eventLogin.name",
-    "Desc": "活动登录",
-    "ZhCn": "活动登录",
-    "ZhTw": "活動登入",
-    "En": "Event Login",
-    "Ko": "이벤트 로그인",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.eventLogin.desc",
-    "Desc": "活动期间登录一次。",
-    "ZhCn": "活动期间登录一次。",
-    "ZhTw": "活動期間登入一次。",
-    "En": "Log in once during the event.",
-    "Ko": "이벤트 기간 중 한 번 로그인하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.eventGather.name",
-    "Desc": "活动收集",
-    "ZhCn": "活动收集",
-    "ZhTw": "活動收集",
-    "En": "Event Gathering",
-    "Ko": "이벤트 수집",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.eventGather.desc",
-    "Desc": "累计获得十个木材。",
-    "ZhCn": "累计获得十个木材。",
-    "ZhTw": "累計獲得十個木材。",
-    "En": "Obtain ten wood in total.",
-    "Ko": "목재를 총 10개 획득하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.finishFirstTask.name",
-    "Desc": "完成首次任务",
-    "ZhCn": "完成首次任务",
-    "ZhTw": "完成首次任務",
-    "En": "Complete the First Task",
-    "Ko": "첫 퀘스트 완료",
-    "ExportCode": true
-  },
-  {
-    "Key": "task.finishFirstTask.desc",
-    "Desc": "完成收集木材任务。",
-    "ZhCn": "完成收集木材任务。",
-    "ZhTw": "完成收集木材任務。",
-    "En": "Complete the Gather Wood task.",
-    "Ko": "목재 수집 퀘스트를 완료하세요.",
-    "ExportCode": true
-  },
-  {
-    "Key": "activity.gathering.name",
-    "Desc": "收集庆典",
-    "ZhCn": "收集庆典",
-    "ZhTw": "收集慶典",
-    "En": "Gathering Festival",
-    "Ko": "수집 축제",
-    "ExportCode": true
-  },
-  {
-    "Key": "activity.gathering.desc",
-    "Desc": "完成活动任务获得奖励。",
-    "ZhCn": "完成活动任务获得奖励。",
-    "ZhTw": "完成活動任務獲得獎勵。",
-    "En": "Complete event tasks to earn rewards.",
-    "Ko": "이벤트 퀘스트를 완료하고 보상을 받으세요.",
     "ExportCode": true
   },
   {
@@ -979,5 +1069,131 @@
     "En": "Red gem-style frame.",
     "Ko": "Red gem-style frame.",
     "ExportCode": false
+  },
+  {
+    "Key": "task.gatherWood.name",
+    "Desc": "收集木材",
+    "ZhCn": "收集木材",
+    "ZhTw": "收集木材",
+    "En": "Gather Wood",
+    "Ko": "목재 수집",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.gatherWood.desc",
+    "Desc": "累计获得五个木材。",
+    "ZhCn": "累计获得五个木材。",
+    "ZhTw": "累計獲得五個木材。",
+    "En": "Obtain five wood in total.",
+    "Ko": "목재를 총 5개 획득하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.dailyLogin.name",
+    "Desc": "每日登录",
+    "ZhCn": "每日登录",
+    "ZhTw": "每日登入",
+    "En": "Daily Login",
+    "Ko": "매일 로그인",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.dailyLogin.desc",
+    "Desc": "登录一次。",
+    "ZhCn": "登录一次。",
+    "ZhTw": "登入一次。",
+    "En": "Log in once.",
+    "Ko": "한 번 로그인하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.weeklySpend.name",
+    "Desc": "每周消耗",
+    "ZhCn": "每周消耗",
+    "ZhTw": "每週消耗",
+    "En": "Weekly Spending",
+    "Ko": "주간 소비",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.weeklySpend.desc",
+    "Desc": "累计消耗一百金币。",
+    "ZhCn": "累计消耗一百金币。",
+    "ZhTw": "累計消耗一百金幣。",
+    "En": "Spend one hundred coins in total.",
+    "Ko": "골드를 총 100 소비하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.eventLogin.name",
+    "Desc": "活动登录",
+    "ZhCn": "活动登录",
+    "ZhTw": "活動登入",
+    "En": "Event Login",
+    "Ko": "이벤트 로그인",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.eventLogin.desc",
+    "Desc": "活动期间登录一次。",
+    "ZhCn": "活动期间登录一次。",
+    "ZhTw": "活動期間登入一次。",
+    "En": "Log in once during the event.",
+    "Ko": "이벤트 기간 중 한 번 로그인하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.eventGather.name",
+    "Desc": "活动收集",
+    "ZhCn": "活动收集",
+    "ZhTw": "活動收集",
+    "En": "Event Gathering",
+    "Ko": "이벤트 수집",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.eventGather.desc",
+    "Desc": "累计获得十个木材。",
+    "ZhCn": "累计获得十个木材。",
+    "ZhTw": "累計獲得十個木材。",
+    "En": "Obtain ten wood in total.",
+    "Ko": "목재를 총 10개 획득하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.finishFirstTask.name",
+    "Desc": "完成首次任务",
+    "ZhCn": "完成首次任务",
+    "ZhTw": "完成首次任務",
+    "En": "Complete the First Task",
+    "Ko": "첫 퀘스트 완료",
+    "ExportCode": true
+  },
+  {
+    "Key": "task.finishFirstTask.desc",
+    "Desc": "完成收集木材任务。",
+    "ZhCn": "完成收集木材任务。",
+    "ZhTw": "完成收集木材任務。",
+    "En": "Complete the Gather Wood task.",
+    "Ko": "목재 수집 퀘스트를 완료하세요.",
+    "ExportCode": true
+  },
+  {
+    "Key": "activity.gathering.name",
+    "Desc": "收集庆典",
+    "ZhCn": "收集庆典",
+    "ZhTw": "收集慶典",
+    "En": "Gathering Festival",
+    "Ko": "수집 축제",
+    "ExportCode": true
+  },
+  {
+    "Key": "activity.gathering.desc",
+    "Desc": "完成活动任务获得奖励。",
+    "ZhCn": "完成活动任务获得奖励。",
+    "ZhTw": "完成活動任務獲得獎勵。",
+    "En": "Complete event tasks to earn rewards.",
+    "Ko": "이벤트 퀘스트를 완료하고 보상을 받으세요.",
+    "ExportCode": true
   }
 ]

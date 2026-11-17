@@ -23,14 +23,28 @@ namespace Game.GamePlay.UI
 
         private void AddEventListeners()
         {
+            rootGUI.BtnCampaign.SetClick(OnClickCampaign);
+            rootGUI.BtnChatMessage.SetClick(OnClickChatMessage);
+            rootGUI.BtnClan.SetClick(OnClickClan);
+            rootGUI.BtnFriends.SetClick(OnClickFriends);
             rootGUI.BtnMenu.SetClick(OnClickMenu);
+            rootGUI.BtnRanking.SetClick(OnClickRanking);
+            rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
+            rootGUI.BtnTask.SetClick(OnClickTask);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
             RegisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
         private void RemoveEventListeners()
         {
+            rootGUI.BtnCampaign.RemoveClick(OnClickCampaign);
+            rootGUI.BtnChatMessage.RemoveClick(OnClickChatMessage);
+            rootGUI.BtnClan.RemoveClick(OnClickClan);
+            rootGUI.BtnFriends.RemoveClick(OnClickFriends);
             rootGUI.BtnMenu.RemoveClick(OnClickMenu);
+            rootGUI.BtnRanking.RemoveClick(OnClickRanking);
+            rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
+            rootGUI.BtnTask.RemoveClick(OnClickTask);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
             UnregisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
@@ -80,9 +94,44 @@ namespace Game.GamePlay.UI
 
         }
 
+        private void OnClickCampaign()
+        {
+            ToastHelper.Info("战役功能即将开放");
+        }
+
+        private void OnClickChatMessage()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.CHAT_MODULE);
+        }
+
+        private void OnClickClan()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.CLAN_MODULE);
+        }
+
+        private void OnClickFriends()
+        {
+            ToastHelper.Info("好友功能即将开放");
+        }
+
         private void OnClickMenu()
         {
             UIManager.Instance.OpenAbove(UIModuleName.LOBBY_MENU_MODULE);
+        }
+
+        private void OnClickRanking()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.RANKING_MODULE);
+        }
+
+        private void OnClickStartBattle()
+        {
+            UIManager.Instance.Open(UIModuleName.PLAY_STAGE_SELECT_MODULE);
+        }
+
+        private void OnClickTask()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.MISSION_MODULE);
         }
     }
 }

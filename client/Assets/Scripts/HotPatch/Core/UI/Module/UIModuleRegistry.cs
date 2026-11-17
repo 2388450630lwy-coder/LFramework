@@ -9,7 +9,9 @@ namespace Game.Core.UI.Module
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<PlayerProfileUIModule>(UIModuleName.PLAYER_PROFILE_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<SettingUIModule>(UIModuleName.SETTING_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<LanguageUIModule>(UIModuleName.LANGUAGE_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<AcheivementUIModule>(UIModuleName.ACHIEVEMENT_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<DailyBonus7DayUIModule>(UIModuleName.DAILY_LOGIN_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<MailboxListUIModule>(UIModuleName.INBOX_MODULE, hideMainHud: false, UILayerType.Popup);
@@ -18,6 +20,11 @@ namespace Game.Core.UI.Module
             Register<LoadingUIModule>(UIModuleName.LOADING_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE,
                 hideMainHud: false, UILayerType.Loading);
+            Register<RankingUIModule>(UIModuleName.RANKING_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<MissionUIModule>(UIModuleName.MISSION_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<ClanUIModule>(UIModuleName.CLAN_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<ChatUIModule>(UIModuleName.CHAT_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<PlayStageSelect1UIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, hideMainHud: false, UILayerType.Middle);
         }
 
         public static void Register<TModule>(string moduleKey, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)

@@ -15,7 +15,7 @@ namespace UIComponents.UIAnim
         public Material origionMaterial = null;
         [Sirenix.OdinInspector.ReadOnly]
         public Material instanceMaterial = null;
-        public int instanceID = -1;
+        public EntityId instanceId;
 
         /// <summary>
         /// 静态替换：共享的材质
