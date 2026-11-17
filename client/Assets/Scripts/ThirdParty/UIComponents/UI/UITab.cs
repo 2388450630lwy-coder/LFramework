@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 
 namespace UIComponents
 {
@@ -16,7 +17,9 @@ namespace UIComponents
         public ActiveType activeType;
         public Transform[] onTransArr;
         public Transform[] offTransArr;
-        public Transform panelTrans;
+
+        [Header("选中本 Tab 时显示的内容根节点；未选中时隐藏。")]
+        public Transform contentRoot;
 
         private int _index;
         private Func<UITab, bool> _preCheckClickCall;
@@ -109,8 +112,8 @@ namespace UIComponents
                     SetTransActive(offTransArr[i], !isSelect);
             }
 
-            if (panelTrans != null)
-                SetTransActive(panelTrans, isSelect);
+            if (contentRoot != null)
+                SetTransActive(contentRoot, isSelect);
 
             _selectChangeCall?.Invoke(isSelect);
         }

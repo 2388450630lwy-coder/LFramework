@@ -105,7 +105,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickChatMessage()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.CHAT_MODULE);
+            UIManager.Instance.Open(UIModuleName.CHAT_MODULE);
         }
 
         private void OnClickChestReward()
@@ -115,12 +115,12 @@ namespace Game.GamePlay.UI
 
         private void OnClickCrownPass()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.PASS_MODULE);
+            UIManager.Instance.Open(UIModuleName.PASS_MODULE);
         }
 
         private void OnClickClan()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.CLAN_MODULE);
+            UIManager.Instance.Open(UIModuleName.CLAN_MODULE);
         }
 
         private void OnClickFriends()
@@ -135,7 +135,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickRanking()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.RANKING_MODULE);
+            UIManager.Instance.Open(UIModuleName.RANKING_MODULE);
         }
 
         private void OnClickStartBattle()
@@ -145,7 +145,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickTask()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.MISSION_MODULE);
+            UIManager.Instance.Open(UIModuleName.MISSION_MODULE);
         }
     }
 }

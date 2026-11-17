@@ -3251,9 +3251,29 @@ PrefabInstance:
       propertyPath: m_Name
       value: TabDisable
       objectReference: {fileID: 0}
+    - target: {fileID: 3017241200888321436, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3238870460790448891, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: activeType
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3692887654882755465, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -22.800034
+      objectReference: {fileID: 0}
+    - target: {fileID: 3776322022650219154, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: activeType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4002185271791663261, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4217615238854793258, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: activeType
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4242423510745296265, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       propertyPath: m_IsActive
@@ -3459,6 +3479,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8879203299505849795, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: activeType
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8928979138811758451, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      propertyPath: activeType
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9064871673858785865, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       propertyPath: m_Name
       value: Label
@@ -3493,10 +3521,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9cbf4a99688d5cf4fac67ec5df9f37b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UITabControl
-  defaultTab: {fileID: 0}
+  defaultTab: {fileID: 6930469830781415175}
   isClickSwitch: 1
   needSelectDefault: 1
   AwakeRefreshIncludeInActive: 1
+--- !u!114 &6930469830781415175 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8928979138811758451, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+  m_PrefabInstance: {fileID: 2001817802951239796}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92608e23ca5c3e94d9c59521cc8b066b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UITab
 --- !u!1001 &2105527533999475463
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -10,7 +10,7 @@ namespace UIComponents.Editor
         private SerializedProperty _activeTypeProperty;
         private SerializedProperty _onTransArrProperty;
         private SerializedProperty _offTransArrProperty;
-        private SerializedProperty _panelTransProperty;
+        private SerializedProperty _contentRootProperty;
 
         protected override void OnEnable()
         {
@@ -19,7 +19,7 @@ namespace UIComponents.Editor
             _activeTypeProperty = serializedObject.FindProperty("activeType");
             _onTransArrProperty = serializedObject.FindProperty("onTransArr");
             _offTransArrProperty = serializedObject.FindProperty("offTransArr");
-            _panelTransProperty = serializedObject.FindProperty("panelTrans");
+            _contentRootProperty = serializedObject.FindProperty("contentRoot");
         }
 
         public override void OnInspectorGUI()
@@ -31,7 +31,7 @@ namespace UIComponents.Editor
             EditorGUILayout.PropertyField(_activeTypeProperty);
             EditorGUILayout.PropertyField(_onTransArrProperty, true);
             EditorGUILayout.PropertyField(_offTransArrProperty, true);
-            EditorGUILayout.PropertyField(_panelTransProperty);
+            EditorGUILayout.PropertyField(_contentRootProperty);
 
             if (EditorGUI.EndChangeCheck())
                 serializedObject.ApplyModifiedProperties();

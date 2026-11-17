@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Core.UI.Module;
 
 namespace Game.GamePlay.UI
@@ -14,14 +15,26 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
+            AddEventListeners();
         }
 
         protected override void OnHide()
         {
+            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
+        }
+
+        private void AddEventListeners()
+        {
+            rootGUI.BtnBack.SetClick(Hide);
+        }
+
+        private void RemoveEventListeners()
+        {
+            rootGUI.BtnBack.RemoveClick(Hide);
         }
     }
 }

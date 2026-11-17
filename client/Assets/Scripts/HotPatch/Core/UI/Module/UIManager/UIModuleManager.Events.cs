@@ -66,7 +66,7 @@ namespace Game.Core.UI.Module
             bool closingHideMainHud = hideModule.HideMainHud;
             RemoveActivatedModule(hideModule);
             TryAddToPool(hideModule);
-            ApplyMainHudAfterStackChange(closingHideMainHud);
+            ApplyMainHudAfterStackChange(evt.ModuleKey, closingHideMainHud);
         }
 
         private static void HandleSceneModuleHide(UIModuleHideEvent evt)

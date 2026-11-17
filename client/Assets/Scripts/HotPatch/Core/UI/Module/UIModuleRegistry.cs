@@ -18,15 +18,14 @@ namespace Game.Core.UI.Module
             Register<SaveModeUIModule>(UIModuleName.SAVE_MODE_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<AnnouncementUIModule>(UIModuleName.ANNOUNCEMENT_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<LoadingUIModule>(UIModuleName.LOADING_MODULE, hideMainHud: false, UILayerType.Loading);
-            Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE,
-                hideMainHud: false, UILayerType.Loading);
+            Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<RankingUIModule>(UIModuleName.RANKING_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<MissionUIModule>(UIModuleName.MISSION_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<ClanUIModule>(UIModuleName.CLAN_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<ChatUIModule>(UIModuleName.CHAT_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<PlayStageSelect1UIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<PopupChestInfoUIModule>(UIModuleName.POPUP_CHEST_INFO_MODULE, hideMainHud: false, UILayerType.Popup);
-            Register<PassUIModule>(UIModuleName.PASS_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<PassUIModule>(UIModuleName.PASS_MODULE, hideMainHud: false, UILayerType.Middle);
         }
 
         public static void Register<TModule>(string moduleKey, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)

@@ -22,6 +22,7 @@ namespace Game.Core.UI.Module
 
             if (RemoveActivatedModule(appModule))
             {
+                RememberOpenCoverVisible(appModule.Name);
                 CloseAll(isClearActivates, false);
 
                 AddActivatedModule(appModule);
@@ -31,7 +32,9 @@ namespace Game.Core.UI.Module
                 return appModule;
             }
 
+            RememberOpenCoverVisible(appModule.Name);
             CloseAll(isClearActivates, false);
+
             bool hideMainHud = _moduleHideMainHudDict[name];
             if (hideMainHud)
                 CloseMainHud();
@@ -99,7 +102,7 @@ namespace Game.Core.UI.Module
             {
                 moduleToClose.Hide();
                 TryAddToPool(moduleToClose);
-                ApplyMainHudAfterStackChange(moduleToClose.HideMainHud);
+                ApplyMainHudAfterStackChange(moduleName, moduleToClose.HideMainHud);
             }
             finally
             {
@@ -134,6 +137,7 @@ namespace Game.Core.UI.Module
                 if (isClearActivates)
                 {
                     ClearActivatedModules();
+                    _openCoverVisibleByModule?.Clear();
                     CloseAllEvent?.Invoke();
                     OpenMainHud(MainHudHideFlag.CommonUIModule);
                 }

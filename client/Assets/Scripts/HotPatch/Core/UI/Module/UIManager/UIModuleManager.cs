@@ -26,6 +26,8 @@ namespace Game.Core.UI.Module
         private static string[] _hudNames;
         private static int _hudHideFlag;
         private static readonly Dictionary<string, UIModulePoolItem> _uiModulePoolItems = new();
+        private static Dictionary<string, List<string>> _openCoverVisibleByModule;
+        private static readonly List<string> OpenCoverVisibleScratch = new List<string>();
 
         public static event Action CloseAllEvent;
 
@@ -46,6 +48,7 @@ namespace Game.Core.UI.Module
             _freeUIModuleDict = new Dictionary<string, IUIModule>();
             _activatedModuleList = new List<IUIModule>();
             _activatedModuleNames = new HashSet<string>();
+            _openCoverVisibleByModule = new Dictionary<string, List<string>>();
             _hudHideFlag = 0;
             RegisterFrameworkEventHandlers();
         }
@@ -62,6 +65,7 @@ namespace Game.Core.UI.Module
             DisposeModuleDictionary(_freeUIModuleDict);
 
             ClearActivatedModules();
+            _openCoverVisibleByModule?.Clear();
             _hudHideFlag = 0;
             UnregisterFrameworkEventHandlers();
             SuppressedHideCallbacks.Clear();
@@ -154,26 +158,75 @@ namespace Game.Core.UI.Module
             }
         }
 
-        private static void ApplyMainHudAfterStackChange(bool closingModuleHideMainHud)
+        private static void ApplyMainHudAfterStackChange(string closingModuleName, bool closingModuleHideMainHud)
         {
-            MainHudStackState state = ResolveMainHudAfterStackPop(closingModuleHideMainHud);
+            MainHudStackState state = ResolveMainHudAfterStackPop(closingModuleName, closingModuleHideMainHud);
             if (state.NeedShowMainHud)
                 OpenMainHud();
             else if (state.NeedHideMainHud)
                 CloseMainHud();
         }
 
-        private static MainHudStackState ResolveMainHudAfterStackPop(bool closingModuleHideMainHud)
+        private static MainHudStackState ResolveMainHudAfterStackPop(string closingModuleName, bool closingModuleHideMainHud)
         {
             bool needShowMainHud = closingModuleHideMainHud;
+            bool restoredOpenCover = TryRestoreOpenCoverVisible(closingModuleName);
+
             IUIModule nextModule = GetValidStackTopModule();
             if (nextModule == null)
                 return new MainHudStackState(true, false);
 
-            EnsureStackTopShown(nextModule);
+            if (!restoredOpenCover)
+                EnsureStackTopShown(nextModule);
+
             bool needHideMainHud = nextModule.HideMainHud;
             needShowMainHud = needShowMainHud && !needHideMainHud;
             return new MainHudStackState(needShowMainHud, needHideMainHud);
+        }
+
+        /// <summary>Open 会先隐藏栈内界面；记下当时仍 IsShow 的模块，关闭该界面时恢复。</summary>
+        private static void RememberOpenCoverVisible(string openingModuleName)
+        {
+            OpenCoverVisibleScratch.Clear();
+            foreach (IUIModule module in _activatedModuleList)
+            {
+                if (module != null && !module.IsDestroy && module.IsShow)
+                    OpenCoverVisibleScratch.Add(module.Name);
+            }
+
+            if (string.IsNullOrEmpty(openingModuleName) || OpenCoverVisibleScratch.Count == 0)
+                return;
+
+            if (!_openCoverVisibleByModule.TryGetValue(openingModuleName, out List<string> stored))
+            {
+                stored = new List<string>(OpenCoverVisibleScratch.Count);
+                _openCoverVisibleByModule[openingModuleName] = stored;
+            }
+            else
+                stored.Clear();
+
+            stored.AddRange(OpenCoverVisibleScratch);
+        }
+
+        private static bool TryRestoreOpenCoverVisible(string closingModuleName)
+        {
+            if (string.IsNullOrEmpty(closingModuleName)
+                || !_openCoverVisibleByModule.Remove(closingModuleName, out List<string> names))
+                return false;
+
+            foreach (string name in names)
+            {
+                if (!_activatedModuleNames.Contains(name))
+                    continue;
+
+                if (!_moduleDict.TryGetValue(name, out IUIModule module) || module == null || module.IsDestroy)
+                    continue;
+
+                if (!module.IsShow)
+                    module.Show();
+            }
+
+            return true;
         }
 
         private static IUIModule GetValidStackTopModule()
