@@ -10,6 +10,7 @@ namespace UIComponents
     public class UIButton : Button
     {
         private const float ClickAnimationHalfDurationFactor = 0.5f;
+        private const float RaycastBoundaryTolerance = 0.001f;
 
         [Header("点击冷却时间（秒），防止重复点击")]
         [SerializeField]
@@ -37,6 +38,8 @@ namespace UIComponents
 
         private float _lastClickTime;
         private Vector3 _originalScale;
+        private Graphic[] _raycastGraphics;
+        private Vector4[] _originalRaycastPaddings;
 
         private bool _isScaleAnimating;
         private float _scaleAnimationElapsed;
@@ -52,12 +55,16 @@ namespace UIComponents
         {
             base.Awake();
             _originalScale = transform.localScale;
+            _raycastGraphics = GetComponentsInChildren<Graphic>(true);
+            _originalRaycastPaddings = new Vector4[_raycastGraphics.Length];
+            for (int i = 0; i < _raycastGraphics.Length; i++)
+                _originalRaycastPaddings[i] = _raycastGraphics[i].raycastPadding;
         }
 
         protected override void OnDisable()
         {
             _isScaleAnimating = false;
-            transform.localScale = _originalScale;
+            SetAnimatedScale(_originalScale);
             base.OnDisable();
         }
 
@@ -125,13 +132,13 @@ namespace UIComponents
             _scaleAnimationElapsed += Time.unscaledDeltaTime;
             if (_scaleAnimationElapsed >= _scaleAnimationSegmentDuration)
             {
-                transform.localScale = _scaleAnimationTo;
+                SetAnimatedScale(_scaleAnimationTo);
                 _isScaleAnimating = false;
                 return;
             }
 
             float t = _scaleAnimationElapsed / _scaleAnimationSegmentDuration;
-            transform.localScale = Vector3.Lerp(_scaleAnimationFrom, _scaleAnimationTo, t);
+            SetAnimatedScale(Vector3.Lerp(_scaleAnimationFrom, _scaleAnimationTo, t));
         }
 
         private void TryInvokeClick(Action invoke)
@@ -151,13 +158,38 @@ namespace UIComponents
 
             if (_scaleAnimationSegmentDuration <= 0f)
             {
-                transform.localScale = to;
+                SetAnimatedScale(to);
                 _isScaleAnimating = false;
                 return;
             }
 
             _isScaleAnimating = true;
-            transform.localScale = from;
+            SetAnimatedScale(from);
+        }
+
+        private void SetAnimatedScale(Vector3 scale)
+        {
+            transform.localScale = scale;
+            if (_raycastGraphics == null)
+                return;
+
+            // 补偿缩放并预留浮点容差，避免最外沿在动画期间漏判。
+            float scaleRatio = _originalScale.x / scale.x;
+            for (int i = 0; i < _raycastGraphics.Length; i++)
+            {
+                Graphic graphic = _raycastGraphics[i];
+                if (graphic == null)
+                    continue;
+
+                RectTransform rectTransform = graphic.rectTransform;
+                Rect rect = rectTransform.rect;
+                Vector3 pivot = rectTransform.InverseTransformPoint(transform.position);
+                var bounds = new Vector4(rect.xMin - pivot.x, rect.yMin - pivot.y,
+                    pivot.x - rect.xMax, pivot.y - rect.yMax);
+                graphic.raycastPadding = _originalRaycastPaddings[i] * scaleRatio + bounds * (scaleRatio - 1f);
+                if (scaleRatio != 1f)
+                    graphic.raycastPadding -= Vector4.one * RaycastBoundaryTolerance;
+            }
         }
 
         private bool CanHandlePointerInput()
