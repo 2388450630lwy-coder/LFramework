@@ -3507,7 +3507,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 59738540942429119, guid: 4a2b8c1c05de149708def95504511217, type: 3}
       propertyPath: m_Name
-      value: ChestReward
+      value: '[Button]ChestReward'
       objectReference: {fileID: 0}
     - target: {fileID: 3595554012538433068, guid: 4a2b8c1c05de149708def95504511217, type: 3}
       propertyPath: m_Pivot.x
@@ -3605,8 +3605,75 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3595554012538433068, guid: 4a2b8c1c05de149708def95504511217, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8256539672110133646}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 59738540942429119, guid: 4a2b8c1c05de149708def95504511217, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8045563082211554274}
   m_SourcePrefab: {fileID: 100100000, guid: 4a2b8c1c05de149708def95504511217, type: 3}
+--- !u!1 &2156218993148543160 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 59738540942429119, guid: 4a2b8c1c05de149708def95504511217, type: 3}
+  m_PrefabInstance: {fileID: 2105527533999475463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8045563082211554274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2156218993148543160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53ef576265883b479a0ebdd701f38ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIButton
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 0}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+  _clickCooldown: 0.5
+  _enableClickAnimation: 1
+  _clickAnimationScale: 0.9
+  _clickAnimationDuration: 0.1
+  isLongPress: 0
+  onLongPress:
+    m_PersistentCalls:
+      m_Calls: []
+  LongPressDuration: 0.9
+  onPressDown:
+    m_PersistentCalls:
+      m_Calls: []
+  onPressUp:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!224 &3232933011427337515 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3595554012538433068, guid: 4a2b8c1c05de149708def95504511217, type: 3}
@@ -4821,7 +4888,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1640050935100763003, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
       propertyPath: m_Name
-      value: CrownPass
+      value: '[Button]CrownPass'
       objectReference: {fileID: 0}
     - target: {fileID: 5345398295953408640, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
       propertyPath: m_Pivot.x
@@ -4922,13 +4989,80 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5345398295953408640, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3864075988049475587}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1640050935100763003, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2895570215668877479}
   m_SourcePrefab: {fileID: 100100000, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
 --- !u!224 &436515027741117575 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5345398295953408640, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
   m_PrefabInstance: {fileID: 5485520097351634439}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6549037420050081148 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1640050935100763003, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
+  m_PrefabInstance: {fileID: 5485520097351634439}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2895570215668877479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6549037420050081148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53ef576265883b479a0ebdd701f38ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIButton
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 0
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 0}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+  _clickCooldown: 0.5
+  _enableClickAnimation: 1
+  _clickAnimationScale: 0.9
+  _clickAnimationDuration: 0.1
+  isLongPress: 0
+  onLongPress:
+    m_PersistentCalls:
+      m_Calls: []
+  LongPressDuration: 0.9
+  onPressDown:
+    m_PersistentCalls:
+      m_Calls: []
+  onPressUp:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &5737493133209796803
 PrefabInstance:
   m_ObjectHideFlags: 0

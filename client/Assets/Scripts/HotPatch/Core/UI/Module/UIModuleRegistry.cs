@@ -25,6 +25,8 @@ namespace Game.Core.UI.Module
             Register<ClanUIModule>(UIModuleName.CLAN_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<ChatUIModule>(UIModuleName.CHAT_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<PlayStageSelect1UIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, hideMainHud: false, UILayerType.Middle);
+            Register<PopupChestInfoUIModule>(UIModuleName.POPUP_CHEST_INFO_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<PassUIModule>(UIModuleName.PASS_MODULE, hideMainHud: false, UILayerType.Popup);
         }
 
         public static void Register<TModule>(string moduleKey, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)

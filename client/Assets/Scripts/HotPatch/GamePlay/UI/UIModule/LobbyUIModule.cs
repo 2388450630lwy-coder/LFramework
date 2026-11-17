@@ -25,6 +25,8 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnCampaign.SetClick(OnClickCampaign);
             rootGUI.BtnChatMessage.SetClick(OnClickChatMessage);
+            rootGUI.BtnChestReward.SetClick(OnClickChestReward);
+            rootGUI.BtnCrownPass.SetClick(OnClickCrownPass);
             rootGUI.BtnClan.SetClick(OnClickClan);
             rootGUI.BtnFriends.SetClick(OnClickFriends);
             rootGUI.BtnMenu.SetClick(OnClickMenu);
@@ -39,6 +41,8 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnCampaign.RemoveClick(OnClickCampaign);
             rootGUI.BtnChatMessage.RemoveClick(OnClickChatMessage);
+            rootGUI.BtnChestReward.RemoveClick(OnClickChestReward);
+            rootGUI.BtnCrownPass.RemoveClick(OnClickCrownPass);
             rootGUI.BtnClan.RemoveClick(OnClickClan);
             rootGUI.BtnFriends.RemoveClick(OnClickFriends);
             rootGUI.BtnMenu.RemoveClick(OnClickMenu);
@@ -102,6 +106,16 @@ namespace Game.GamePlay.UI
         private void OnClickChatMessage()
         {
             UIManager.Instance.OpenAbove(UIModuleName.CHAT_MODULE);
+        }
+
+        private void OnClickChestReward()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.POPUP_CHEST_INFO_MODULE);
+        }
+
+        private void OnClickCrownPass()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.PASS_MODULE);
         }
 
         private void OnClickClan()

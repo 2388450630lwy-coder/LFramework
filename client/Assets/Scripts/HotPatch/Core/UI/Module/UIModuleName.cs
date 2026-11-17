@@ -20,5 +20,7 @@ namespace Game.Core.UI.Module
         public static readonly string CLAN_MODULE = "ClanGUI";
         public static readonly string CHAT_MODULE = "ChatGUI";
         public static readonly string PLAY_STAGE_SELECT_MODULE = "PlayStageSelectGUI";
+        public static readonly string POPUP_CHEST_INFO_MODULE = "PopupChestInfoGUI";
+        public static readonly string PASS_MODULE = "PassGUI";
     }
 }
