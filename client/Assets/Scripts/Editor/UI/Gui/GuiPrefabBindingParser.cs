@@ -91,24 +91,28 @@ namespace Game.Editor.UI.Gui
                 return;
             }
 
-            if (!TryParseTaggedName(current.name, out string componentTag, out string nameSuffix))
+            if (!TryExtractNameTags(current.name, out List<string> tags, out string nameSuffix))
                 return;
 
-            if (!TryResolveComponentType(componentTag, current, out Type componentType))
+            string hierarchyPath = GetHierarchyPath(root, current);
+            for (int i = 0; i < tags.Count; i++)
             {
-                Debug.LogWarning($"[GuiPrefabBindingParser] 未识别的组件标签 [{componentTag}]：{GetHierarchyPath(root, current)}");
-                return;
+                string componentTag = tags[i];
+                if (!TryResolveComponentType(componentTag, current, out Type componentType))
+                {
+                    Debug.LogWarning($"[GuiPrefabBindingParser] 未识别的组件标签 [{componentTag}]：{hierarchyPath}");
+                    continue;
+                }
+
+                bindings.Add(new GuiPrefabBinding
+                {
+                    FieldName = BuildFieldName(componentTag, nameSuffix),
+                    ComponentTag = componentTag,
+                    ComponentType = componentType,
+                    HierarchyPath = hierarchyPath,
+                    GameObjectName = current.name,
+                });
             }
-
-            string fieldName = BuildFieldName(componentTag, nameSuffix);
-            bindings.Add(new GuiPrefabBinding
-            {
-                FieldName = fieldName,
-                ComponentTag = componentTag,
-                ComponentType = componentType,
-                HierarchyPath = GetHierarchyPath(root, current),
-                GameObjectName = current.name,
-            });
         }
 
         public static bool IsSubGuiRoot(string gameObjectName)
@@ -133,25 +137,6 @@ namespace Game.Editor.UI.Gui
 
             className = ToGuiClassName(suffix);
             return !string.IsNullOrEmpty(className);
-        }
-
-        public static bool TryParseTaggedName(string gameObjectName, out string componentTag, out string suffix)
-        {
-            componentTag = null;
-            suffix = null;
-            if (!TryExtractNameTags(gameObjectName, out List<string> tags, out suffix))
-                return false;
-
-            for (int i = tags.Count - 1; i >= 0; i--)
-            {
-                if (string.Equals(tags[i], SubGuiTag, StringComparison.Ordinal))
-                    continue;
-
-                componentTag = tags[i];
-                return true;
-            }
-
-            return false;
         }
 
         public static bool TryExtractNameTags(string gameObjectName, out List<string> tags, out string suffix)

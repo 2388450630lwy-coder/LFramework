@@ -1,24 +1,43 @@
+using System.Collections.Generic;
 using Game.Core;
 using Game.Core.UI.Module;
+using Game.Core.UI.SimpleListView;
+using SuperScrollView;
 using UIComponents;
+using UnityEngine;
 
 namespace Game.GamePlay.UI
 {
     public class AcheivementUIModule : BaseUIModule<AcheivementGUI>
     {
+        private const string ItemPrefabName = "AcheivementItem";
+
+        private static readonly string[] AchievementNameKeys =
+        {
+            "ui.achievement.kingdom_guardian",
+            "ui.achievement.influencer",
+            "ui.achievement.forest_ruler",
+            "ui.achievement.five_star",
+            "ui.achievement.researcher",
+            "ui.achievement.trade_king",
+            "ui.achievement.brave_adventurer",
+        };
+
         public AcheivementUIModule(string moduleName) : base(moduleName)
         {
         }
 
         protected override void OnInit()
         {
+            rootGUI.SimpleListViewTabs.SetListRenderer<AchievementTabRenderer>();
+            rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
         }
 
         protected override void OnShow()
         {
             AddEventListeners();
-            rootGUI.UITabControlTabs.SelectTab(rootGUI.UITabControlTabs.defaultTab, isCall: false);
-            ResetScrollViews();
+            RefreshTabs();
+            RefreshList(true);
         }
 
         protected override void OnHide()
@@ -29,6 +48,7 @@ namespace Game.GamePlay.UI
         protected override void OnDispose()
         {
             RemoveEventListeners();
+            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
 
         private void AddEventListeners()
@@ -38,7 +58,6 @@ namespace Game.GamePlay.UI
             rootGUI.BtnAddGemDiamond.SetClick(OnClickUnavailable);
             rootGUI.BtnAddGemTriangle.SetClick(OnClickUnavailable);
             rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
         private void RemoveEventListeners()
@@ -48,24 +67,103 @@ namespace Game.GamePlay.UI
             rootGUI.BtnAddGemDiamond.RemoveClick(OnClickUnavailable);
             rootGUI.BtnAddGemTriangle.RemoveClick(OnClickUnavailable);
             rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
-        private void OnTabSelected(UITab tab)
+        private void RefreshTabs()
         {
-            ResetScrollViews();
+            rootGUI.SimpleListViewTabs.SetListDataSource(new List<string>(AchievementNameKeys));
+            rootGUI.SimpleListViewTabs.SelectIndexWithoutNotification(0);
         }
 
-        private void ResetScrollViews()
+        private void OnTabSelected(int index, SimpleListView.BaseItemRenderer renderer)
         {
-            rootGUI.ScrollRectList.StopMovement();
-            rootGUI.ScrollRectList.verticalNormalizedPosition = 1f;
-            rootGUI.ScrollRectList.horizontalNormalizedPosition = 0f;
+            RefreshList(true);
+        }
+
+        private void RefreshList(bool shouldResetPosition)
+        {
+            LoopGridView grid = rootGUI.LoopGridViewAcheivementList;
+            if (grid == null)
+                return;
+
+            int itemCount = AchievementNameKeys.Length;
+            rootGUI.ObjEmptyState.SetActive(itemCount == 0);
+            if (!grid.IsListViewInited)
+            {
+                grid.InitGridView(itemCount, OnGetAchievementItem);
+                return;
+            }
+
+            grid.SetListItemCount(itemCount, shouldResetPosition);
+            grid.RefreshAllShownItem();
+            if (shouldResetPosition && itemCount > 0)
+                grid.MovePanelToItemByRowColumn(0, 0);
+        }
+
+        private LoopGridViewItem OnGetAchievementItem(LoopGridView grid, int itemIndex, int row, int column)
+        {
+            LoopGridViewItem item = grid.NewListViewItem(ItemPrefabName);
+            if (item == null)
+                return null;
+
+            if (!item.IsInitHandlerCalled)
+            {
+                item.IsInitHandlerCalled = true;
+                Transform nameTransform = item.transform.Find("Active/Name");
+                if (nameTransform != null)
+                    item.UserObjectData = nameTransform.GetComponent<LocalizeText>();
+            }
+
+            if (item.UserObjectData is LocalizeText nameText
+                && itemIndex >= 0 && itemIndex < AchievementNameKeys.Length)
+                nameText.SetKey(AchievementNameKeys[itemIndex]);
+
+            return item;
         }
 
         private void OnClickUnavailable()
         {
             ToastHelper.InfoKey("ui.common.feature_unavailable");
+        }
+
+        private sealed class AchievementTabRenderer : SimpleListView.BaseItemRenderer
+        {
+            private UITab _tab;
+            private LocalizeText _selectedLabel;
+            private LocalizeText _normalLabel;
+
+            protected override void OnInit()
+            {
+                _tab = Transform.GetComponent<UITab>();
+                _selectedLabel = Transform.FindComponent<LocalizeText>("Selected/Label");
+                _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
+                _tab.AddClickListener(OnClick);
+            }
+
+            public override void Render(object data, int index)
+            {
+                if (data is not string key)
+                    return;
+
+                _selectedLabel.SetKey(key, _selectedLabel.isActiveAndEnabled);
+                _normalLabel.SetKey(key, _normalLabel.isActiveAndEnabled);
+            }
+
+            protected override void OnSelectedChanged(bool isSelected)
+            {
+                _tab.SetSelect(isSelected);
+            }
+
+            public override void Dispose()
+            {
+                _tab.RemoveClickListener(OnClick);
+                base.Dispose();
+            }
+
+            private void OnClick(UITab tab)
+            {
+                DoSelect();
+            }
         }
     }
 }
