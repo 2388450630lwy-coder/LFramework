@@ -9,11 +9,8 @@ namespace UIComponents.UIAnim
     /// </summary>
     public class UIAnimatorMaterialFlag : MonoBehaviour
     {
-        [Sirenix.OdinInspector.ReadOnly]
         public Graphic graphic;
-        [Sirenix.OdinInspector.ReadOnly]
         public Material origionMaterial = null;
-        [Sirenix.OdinInspector.ReadOnly]
         public Material instanceMaterial = null;
         public EntityId instanceId;
 
