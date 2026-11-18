@@ -11,11 +11,11 @@ description: 为当前 Unity 项目生成或修改弹窗、全屏 UGUI prefab，
 
 从工作目录定位有 Assets 和 ProjectSettings 的 Unity 根目录。本项目为 `D:/Fork/Main/Trunk/client`，本文 Assets 路径均相对此目录。先读适用的 AGENTS.md；需要写 C# 时读项目要求的代码风格技能。离开本项目后重新定位资源，不直接套用绝对路径。
 
-源 prefab：`Assets/GameRes/Art/Prefabs/UI/GUI/AnnouncementGUI.prefab`、同目录 `LoadingGUI.prefab`。绑定类：`Assets/Scripts/HotPatch/GamePlay/UI/GUI/` 下同名 `.cs`。当前资源是事实来源，生成前重读所选样例，reference 仅用于导航和解释。
+模板位于 `Assets/GameRes/Art/Prefabs/UI/GUI/`。`AnnouncementGUI` 和 `LoadingGUI` 分别提供弹窗和全屏参考，`AcheivementGUI` 提供循环网格参考，`ChatGUI` 提供循环消息列表和数据化页签参考。修改前读取相应 Prefab、同名 BaseGUI 和 UIModule，以当前资源和运行时绑定为准。
 
 ## 让用户选择
 
-用户已指定的选项直接采用；界面类型不明确时先让用户选择弹窗或全屏，等待选择后再生成具体 prefab，期间可继续读取资源。公告、加载等是内容参考，不是与弹窗、全屏并列的类型。
+改造已有 Prefab 时，从现有层级、挂载入口和运行时行为确认界面类型与布局。只有新建方案仍有歧义且会影响交付时，才确认弹窗或全屏等选项。
 
 | 界面类型 | 必须采用的结构 | 可选内容参考 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ description: 为当前 Unity 项目生成或修改弹窗、全屏 UGUI prefab，
 
 把剩余选项合并为简短选择表，允许用户逐项修改，不重复询问已知答案：
 
-- **范围**：仅 prefab（默认）；prefab + BaseGUI 绑定；仅层级与绑定方案。业务 UIModule 仅在明确要求时生成。
+- **范围**：仅 prefab（默认）；prefab + BaseGUI 绑定；仅层级与绑定方案。同步更新受层级、组件或模板变化影响的现有 UIModule 调用，沿用原有行为。
 - **节点**：按内容需求选择背景、标题、关闭按钮、列表、Banner、滚动区、动画、进度条、百分比等。
 - **重复元素**：确认是否表格配置驱动，以及预期总量和是否需要循环复用；按下文规则选列表组件，不人为设定统一数量阈值。
 - **美术与布局**：默认复用样例资源和公共 prefab，可指定替换资源、尺寸、锚点及间距。
@@ -40,27 +40,33 @@ description: 为当前 Unity 项目生成或修改弹窗、全屏 UGUI prefab，
 
 ```text
 PopupGUI                       FullScreenGUI
-└─ Main                        ├─ Bg       # 可选，背景绘制顺序在 Main 前
-   └─ Root                     └─ Main
-      ├─ Bg                       ├─ Title
-      ├─ Title                    └─ Content
+├─ PopupBack（可选）            ├─ Bg（可选）
+└─ Main                        └─ Main
+   └─ Root                        ├─ Top
+      ├─ Bg                       ├─ Content
+      ├─ Title                    └─ Bottom
       └─ Content
 ```
 
 - **全屏**：有背景时 Bg 必须在 Main 外，与 Main 同级；除这个背景外，其余节点均放在 Main 下。无背景不创建空 Bg。需要按图片比例覆盖父区域时，在 Bg 上添加 AspectRatioFitter 组件，Aspect Mode 选择 Envelope Parent；aspectRatio 根据实际图片宽高设置。这里指组件，不另建名为 AspectRatioFitter 的空物体。让该组件驱动 Bg 尺寸，避免再用其他布局组件同时控制同一尺寸。
-- **弹窗**：必须创建 Main/Root，Root 的 anchorMin 和 anchorMax 都为 (0.5,0.5)，默认 pivot=(0.5,0.5)、anchoredPosition=(0,0)，尺寸按弹窗需求确定。弹窗面板背景与内容放在 Root 下；需要独立全屏遮罩时放在 Main 下、Root 前，遮罩作为可选项。Root 不强制拉伸，也不强制使用样例的自动布局。
+- **弹窗**：`Main/Root` 使用中心锚点和 pivot，默认偏移为零，尺寸按面板内容确定。迁移时保留面板现有视觉偏移和遮罩的关闭行为。项目的可点击遮罩放在 Prefab 根的 `PopupBack`，并排在 `Main` 之前，供 `BaseGUI.BtnPopupBack` 绑定。
 
 ### 重复元素与表格配置
 
-存在相同元素且需要表格配置时，少量用 **SimpleListComponent**，大量用 **LoopList** 循环列表。选择依据是预期总量、屏幕可见数量和是否需要回收复用；不凭空定义“超过 N 个”的硬阈值。需求不明确且影响选型时向用户确认。仅保留项模板和必要引用，不为每行配置手工复制整组节点。
+- 固定少量的页签、奖励、统计卡片用 `SimpleListView`，可扩展且需要滚动复用的单列列表用 `LoopListView2`，固定行数或列数的循环网格用 `LoopGridView`。根据数据规模、布局和可见数量选择组件。
+- 每组只保留一个可复用项模板。相同布局共享节点，差异由数据驱动。需要不同布局时，在同一个模板中按状态切换必要的子节点。保留现有展示数据、图标、顺序和按钮行为。
+- 循环列表按 `列表根/Viewport/Content/Item` 组织，循环组件与 ScrollRect 同节点。`Content` 的尺寸及条目位置由循环组件管理。页签模板、空状态、回收绑定、验证步骤见 [lists.md](references/lists.md)。
 
-实际组件映射、可用性与序列化要求见 [lists.md](references/lists.md)，用到列表时再读。用户指定的是生成规则，不能因为旧公告用了 SimpleListView 就默认继续照抄。缺少目标组件时明确说明缺失并确认映射，不伪造类、GUID 或标签，也不自行扩展任务实现列表框架。
+### 按钮组件
+
+- 所有 Button 节点必须挂载项目的 **UIComponents.UIButton** 组件（菜单 `UIComponents/UIButton`，源码 `Assets/Scripts/ThirdParty/UIComponents/UI/UIButton.cs`）。UIButton 继承 UnityEngine.UI.Button，不能仅挂原生 Button，也不要在同一节点重复挂载 Button 和 UIButton。复用公共或嵌套 prefab 时同样检查，并保留原有点击事件、导航和 Target Graphic 引用。
 
 ### 命名与文本
 
 - 普通节点名和绑定标签后的语义名均为大驼峰（PascalCase），如 Main、Root、DetailScroll、RewardItem、`[Button]Close`、`[Text]Progress`。保留约定的 GUI 缩写；避免空格、下划线、短横线、纯数字名或默认名称 Text (TMP)。
 - 需要绑定的节点必须满足 GuiScriptGenerator 及其 GuiPrefabBindingParser 规则：`[真实组件标签]PascalCase语义名`，生成合法且不重名的 C# 字段，绑定路径相对 prefab 根。
 - UGUI 文本统一使用 **TextMeshProUGUI**（TextMeshPro 的 UI 组件），需要绑定时采用 `[Text]Title` 等命名。新建界面不使用 UnityEngine.UI.Text，也不用 3D TextMeshPro 代替 UGUI 文本。复用 TMP 字体、材质及回退字体，核对实际文案的字符覆盖、换行与溢出。
+- 按钮文案、标题、提示和占位文字等固定界面文本挂载 `Game.Core.LocalizeText` 并配置有效 Key。优先复用 `Tables/Excel/Data/Localization.xlsx` 已有条目，新增条目经 Luban 导出。玩家名、时间、计数等动态内容由渲染器填充，LocalizeText 的 Key 可留空以使用其字体切换功能。
 
 ## 构建与绑定
 
@@ -72,20 +78,21 @@ PopupGUI                       FullScreenGUI
 
 | 节点示例 | 实际组件 / 字段 |
 | --- | --- |
-| `[Button]Close` | Button / BtnClose |
+| `[Button]Close` | UIComponents.UIButton（继承 Button，按 Button 类型绑定） / BtnClose |
 | `[Text]Progress` | TextMeshProUGUI / TxtProgress |
 | `[Slider]Progress` | Slider / SliderProgress |
 | `[LoopListView2]RewardList` | 当前项目大量列表实现 LoopListView2 / LoopListView2RewardList |
 | `[ImageFitterSprite]Banner` | ImageFitterSprite / ImageFitterSpriteBanner |
 
-绑定规则以 `Assets/Scripts/Editor/UI/Gui/GuiPrefabBindingParser.cs` 为准：Text 标签按实际组件解析，因此生成后要核对字段类型确为 TextMeshProUGUI；连续标签只取最后一个，优先使用单个标签。避免依赖重名字段的数字后缀。列表标签必须写真实组件类型，不能仅用概念名称 LoopList。
+绑定规则以 `Assets/Scripts/Editor/UI/Gui/GuiPrefabBindingParser.cs` 为准。一个节点需要绑定两个组件时可以使用 `[UITabControl][SimpleListView]Tabs`，分别生成对应字段。可复用条目内的按钮、文本和进度条用语义名称，由渲染器或列表回调按实例绑定，GUI 根仅绑定列表入口和界面级控件。
 
-需要绑定时复用 `Assets/Scripts/Editor/UI/Gui/GuiScriptGenerator.cs`。Unity 菜单 `Assets/生成 GUI 脚本` 或 `GameObject/生成 GUI 脚本` 支持所选 prefab。输出由 prefab **直接父目录名**决定：`Assets/Scripts/HotPatch/GamePlay/UI/<父目录>/<Prefab名>.cs`，命名空间 Game.GamePlay.UI。保留 auto-generated fields / find 标记及用户自写内容。现有命令行入口只针对 LoginGUI，不将它误作任意 prefab 的 CLI。
+需要绑定时复用 `Assets/Scripts/Editor/UI/Gui/GuiScriptGenerator.cs`。Unity 菜单 `Assets/生成 GUI 脚本` 或 `GameObject/生成 GUI 脚本` 支持所选 prefab。输出由 prefab **直接父目录名**决定：`Assets/Scripts/HotPatch/GamePlay/UI/<父目录>/<Prefab名>.cs`，命名空间 Game.GamePlay.UI。保留 auto-generated fields / find 标记及用户自写内容。批量处理时可从 Unity 编辑器调用 `GuiScriptGenerator.GenerateForPrefab(assetPath)`。检查生成字段的调用方并同步更新，尤其是已迁到条目内部的按钮。
 
 ## 检查与交付
 
 - 输出选择、生成路径、层级概要、可选节点取舍和绑定字段。
 - 静态检查新增 GUID 不重复、内部引用存在、外部资源可定位、标签组件和绑定路径匹配；对任务改动运行 git diff --check。
+- 检查按钮挂载 UIButton，文本使用 TextMeshProUGUI。核对固定文案的 LocalizeText Key 及导出内容。
 - 检查根和 Main 的四边零偏移、全屏 Bg 层级与 Envelope Parent（需要比例适配时）、弹窗 Root 中心锚点、大驼峰节点名、全部文本类型，以及配置驱动重复元素的列表选型与项模板引用。
-- 有 Unity 环境时检查能打开 prefab、无 Missing Script，并查看布局、遮罩、文本溢出、射线目标、列表模板与进度填充。仅完成静态检查时明确说明尚未在 Unity 导入和预览。
+- 在 Unity 中检查 Prefab 可打开、脚本与序列化引用完整，并核对布局、遮罩、射线与文本。Play Mode 验证首次打开、重新打开、页签切换、从列表项发起拖动、回收后重新绑定和条目按钮。报告实际通过的检查。
 - 默认不添加公告下载、场景加载、网络请求、模块注册等业务逻辑。

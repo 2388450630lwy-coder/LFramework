@@ -239,7 +239,7 @@ GameObject:
   - component: {fileID: 9119972234047356901}
   - component: {fileID: 8730534530276720642}
   m_Layer: 0
-  m_Name: Image1
+  m_Name: CurrentStagePreview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -315,7 +315,7 @@ GameObject:
   - component: {fileID: 1987122206803468982}
   - component: {fileID: 5933829313000409250}
   m_Layer: 0
-  m_Name: TextTMP1
+  m_Name: RewardTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -705,7 +705,7 @@ GameObject:
   - component: {fileID: 2132767129578465528}
   - component: {fileID: 8065205003602753549}
   m_Layer: 0
-  m_Name: GlowGlow
+  m_Name: TopGlow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -861,7 +861,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
+  m_fontSize: 51.1
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1008,7 +1008,7 @@ GameObject:
   - component: {fileID: 4914119433575970375}
   - component: {fileID: 4381061050494139531}
   m_Layer: 0
-  m_Name: Image
+  m_Name: NextStagePreview
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1198,7 +1198,7 @@ GameObject:
   - component: {fileID: 5830231899661116913}
   - component: {fileID: 2877326241425431267}
   m_Layer: 0
-  m_Name: Label
+  m_Name: RecommendedLevelTitle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1278,7 +1278,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 34.5
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1485,7 +1485,7 @@ GameObject:
   - component: {fileID: 8528977416492464617}
   - component: {fileID: 139112978612525481}
   m_Layer: 0
-  m_Name: Mask
+  m_Name: Stage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1660,7 +1660,7 @@ GameObject:
   - component: {fileID: 468240637626957479}
   - component: {fileID: 3322932305532369881}
   m_Layer: 0
-  m_Name: TextStageName
+  m_Name: StageName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1811,7 +1811,7 @@ GameObject:
   - component: {fileID: 7304238385701759580}
   - component: {fileID: 1281130187967988285}
   m_Layer: 0
-  m_Name: Chest
+  m_Name: ClearReward
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2096,12 +2096,16 @@ PrefabInstance:
     m_TransformParent: {fileID: 5805113185379933219}
     m_Modifications:
     - target: {fileID: 1202549974124825339, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
+      propertyPath: m_fontSize
+      value: 63.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 1202549974124825339, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
       value: 1801810542
       objectReference: {fileID: 0}
     - target: {fileID: 3306282048303674448, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
       propertyPath: m_Name
-      value: TitleLineTopBottom01
+      value: RecommendedLevel
       objectReference: {fileID: 0}
     - target: {fileID: 3861883795490645776, guid: 08b813378d36e4ee2bf9edc1c23e3fbe, type: 3}
       propertyPath: m_Name
@@ -2233,11 +2237,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_Pivot.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_Pivot.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_RootOrder
@@ -2297,11 +2301,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 85.32001
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 103.140015
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501744, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
