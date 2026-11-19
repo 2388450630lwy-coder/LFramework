@@ -92,7 +92,7 @@ namespace Game.GamePlay.UI
             public override void Render(object data, int index)
             {
                 var (dayKey, amount, state, icon) = ((string, string, RewardState, Sprite))data;
-                _dayLabel.SetKey(dayKey, _dayLabel.isActiveAndEnabled);
+                _dayLabel.SetKey(dayKey);
                 Transform reward = Transform.Find(state.ToString());
                 Transform.Find("Claimed").gameObject.SetActive(state == RewardState.Claimed);
                 Transform.Find("Current").gameObject.SetActive(state == RewardState.Current);

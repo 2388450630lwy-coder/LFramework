@@ -72,7 +72,7 @@ namespace Game.GamePlay.UI
             public override void Render(object data, int index)
             {
                 var (rarityKey, amount, color, icon) = ((string, string, Color32, Sprite))data;
-                _rarity.SetKey(rarityKey, _rarity.isActiveAndEnabled);
+                _rarity.SetKey(rarityKey);
                 _rarityLabel.color = color;
                 _amount.text = amount;
                 _icon.sprite = icon;

@@ -139,7 +139,7 @@ namespace Game.GamePlay.UI
             public override void Render(object data, int index)
             {
                 var (key, value, icon) = ((string, string, Sprite))data;
-                _title.SetKey(key, _title.isActiveAndEnabled);
+                _title.SetKey(key);
                 _value.text = value;
                 _icon.sprite = icon;
             }

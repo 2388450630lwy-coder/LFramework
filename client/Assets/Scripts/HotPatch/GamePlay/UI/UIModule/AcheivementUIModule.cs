@@ -152,8 +152,8 @@ namespace Game.GamePlay.UI
                 if (data is not string key)
                     return;
 
-                _selectedLabel.SetKey(key, _selectedLabel.isActiveAndEnabled);
-                _normalLabel.SetKey(key, _normalLabel.isActiveAndEnabled);
+                _selectedLabel.SetKey(key);
+                _normalLabel.SetKey(key);
             }
 
             protected override void OnSelectedChanged(bool isSelected)

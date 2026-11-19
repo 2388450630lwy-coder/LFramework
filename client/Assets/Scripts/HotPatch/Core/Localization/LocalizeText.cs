@@ -14,6 +14,7 @@ namespace Game.Core
         private bool _applyLanguageFont = true;
 
         private TMP_Text _tmpText;
+        private string[] _formatArgs;
 
 
         public string Key
@@ -39,10 +40,11 @@ namespace Game.Core
             LocalizationManager.Instance?.UnregisterLocalizeText(this);
         }
 
-        public void SetKey(string key, bool refresh = true)
+        public void SetKey(string key, params string[] args)
         {
             _key = key;
-            if (refresh)
+            _formatArgs = args.Length == 0 ? null : args;
+            if (isActiveAndEnabled)
                 Refresh();
         }
 
@@ -60,7 +62,9 @@ namespace Game.Core
             if (string.IsNullOrEmpty(_key))
                 return;
 
-            _tmpText.text = LocalizationManager.Instance.Get(_key);
+            _tmpText.text = _formatArgs == null || _formatArgs.Length == 0
+                ? LocalizationManager.Instance.Get(_key)
+                : LocalizationManager.Instance.Get(_key, _formatArgs);
         }
 
     }

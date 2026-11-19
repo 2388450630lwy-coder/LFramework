@@ -17,8 +17,8 @@ namespace Game.GamePlay.UI
         public override void Render(object data, int index)
         {
             string key = (string)data;
-            _selectedLabel.SetKey(key, _selectedLabel.isActiveAndEnabled);
-            _normalLabel.SetKey(key, _normalLabel.isActiveAndEnabled);
+            _selectedLabel.SetKey(key);
+            _normalLabel.SetKey(key);
         }
     }
 }
