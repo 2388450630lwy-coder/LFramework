@@ -5,6 +5,7 @@ using Fantasy.Async;
 using Fantasy.Network;
 using Fantasy.Network.Interface;
 using Hotfix.Accounts;
+using ErrorCodes = cfg.ErrorCodes;
 
 namespace Hotfix.Network;
 
@@ -18,7 +19,7 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
 #if !DEBUG
     private Task RunAsync(Session session, C2G_Login request, G2C_Login response)
     {
-        response.ErrorCode = AccountError.InvalidCredentials;
+        response.ErrorCode = ErrorCodes.ErrorInvalidCredentials;
         return Task.CompletedTask;
     }
 #else
@@ -27,7 +28,7 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
         // SDK 验票尚未接入，只允许编辑器使用的测试登录。
         if (!request.IsTestLogin)
         {
-            response.ErrorCode = AccountError.InvalidCredentials;
+            response.ErrorCode = ErrorCodes.ErrorInvalidCredentials;
             return;
         }
         response.ErrorCode = AccountValidation.ValidateAccount(request.Account, out string normalized);
@@ -39,14 +40,13 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
         var identity = session.GetOrAddComponent<AccountSession>();
         if (identity.IsAuthenticating)
         {
-            response.ErrorCode = AccountError.RequestBusy;
+            response.ErrorCode = ErrorCodes.ErrorRequestBusy;
             return;
         }
 
         long runtimeId = session.RuntimeId;
         identity.IsAuthenticating = true;
-        identity.AccountId = 0;
-        identity.Token = string.Empty;
+        identity.Unbind();
         try
         {
             var repository = AccountRpc.GetRepository(session);
@@ -57,7 +57,7 @@ public sealed class C2G_LoginHandler : MessageRPC<C2G_Login, G2C_Login>
                 return;
             }
 
-            identity.AccountId = account.Id;
+            identity.Bind(account.Id);
             identity.Token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
             response.Token = identity.Token;
             response.Player = AccountRpc.ToProfile(account);

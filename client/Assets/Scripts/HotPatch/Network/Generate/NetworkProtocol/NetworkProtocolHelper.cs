@@ -56,6 +56,31 @@ namespace Fantasy
 			C2G_UpdateNickname_request.Nickname = nickname;
 			return (G2C_UpdateNickname)await session.Call(C2G_UpdateNickname_request);
 		}
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static void G2C_PlayerSync(this Session session, G2C_PlayerSync G2C_PlayerSync_message)
+		{
+			session.Send(G2C_PlayerSync_message);
+		}
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static void G2C_PlayerSync(this Session session, PlayerProfile player)
+		{
+			using var G2C_PlayerSync_message = Fantasy.G2C_PlayerSync.Create();
+			G2C_PlayerSync_message.Player = player;
+			session.Send(G2C_PlayerSync_message);
+		}
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static async FTask<G2C_SetAppearance> C2G_SetAppearance(this Session session, C2G_SetAppearance C2G_SetAppearance_request)
+		{
+			return (G2C_SetAppearance)await session.Call(C2G_SetAppearance_request);
+		}
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		public static async FTask<G2C_SetAppearance> C2G_SetAppearance(this Session session, int itemType, int appearanceId)
+		{
+			using var C2G_SetAppearance_request = Fantasy.C2G_SetAppearance.Create();
+			C2G_SetAppearance_request.ItemType = itemType;
+			C2G_SetAppearance_request.AppearanceId = appearanceId;
+			return (G2C_SetAppearance)await session.Call(C2G_SetAppearance_request);
+		}
 
    }
 }

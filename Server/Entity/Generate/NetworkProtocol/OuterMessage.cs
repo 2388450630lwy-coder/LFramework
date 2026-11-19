@@ -322,6 +322,7 @@ namespace Fantasy
             AvatarFrameId = default;
             foreach (var __t in Items) __t.Dispose();
             Items.Clear();
+            ServerTimeUtc = default;
             MessageObjectPool<PlayerProfile>.Return(this);
         }
 
@@ -339,6 +340,7 @@ namespace Fantasy
             other.AvatarFrameId = AvatarFrameId;
             other.Items = new List<PlayerItem>(Items.Count);
             foreach (var __item in Items) other.Items.Add(__item.DeepCopy());
+            other.ServerTimeUtc = ServerTimeUtc;
 
         }
 
@@ -362,6 +364,8 @@ namespace Fantasy
         public int AvatarFrameId { get; set; }
         [ProtoMember(7)]
         public List<PlayerItem> Items { get; set; } = new List<PlayerItem>();
+        [ProtoMember(8)]
+        public long ServerTimeUtc { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -399,6 +403,9 @@ namespace Fantasy
             if (!IsPool()) return;
             ItemId = default;
             Count = default;
+            ExpiresAtUtc = default;
+            IsAppearanceUnlockPending = default;
+            AppearanceTicketCount = default;
             MessageObjectPool<PlayerItem>.Return(this);
         }
 
@@ -410,6 +417,9 @@ namespace Fantasy
             }
             other.ItemId = ItemId;
             other.Count = Count;
+            other.ExpiresAtUtc = ExpiresAtUtc;
+            other.IsAppearanceUnlockPending = IsAppearanceUnlockPending;
+            other.AppearanceTicketCount = AppearanceTicketCount;
 
         }
 
@@ -423,6 +433,12 @@ namespace Fantasy
         public int ItemId { get; set; }
         [ProtoMember(2)]
         public long Count { get; set; }
+        [ProtoMember(3)]
+        public long ExpiresAtUtc { get; set; }
+        [ProtoMember(4)]
+        public bool IsAppearanceUnlockPending { get; set; }
+        [ProtoMember(5)]
+        public long AppearanceTicketCount { get; set; }
     }
     [Serializable]
     [ProtoContract]
@@ -667,6 +683,198 @@ namespace Fantasy
             return other;
         }
         public uint OpCode() { return OuterOpcode.G2C_UpdateNickname; }
+        [ProtoMember(2)]
+        public uint ErrorCode { get; set; }
+        [ProtoMember(1)]
+        public PlayerProfile Player { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class G2C_PlayerSync : AMessage, IMessage
+    {
+        public static G2C_PlayerSync Create(bool autoReturn = true)
+        {
+            var g2C_PlayerSync = MessageObjectPool<G2C_PlayerSync>.Rent();
+            g2C_PlayerSync.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                g2C_PlayerSync.SetIsPool(false);
+            }
+
+            return g2C_PlayerSync;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            if (Player != null)
+            {
+                Player.Dispose();
+                Player = null;
+            }
+            MessageObjectPool<G2C_PlayerSync>.Return(this);
+        }
+
+        public void CopyTo(ref G2C_PlayerSync other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.Player = Player?.DeepCopy();
+
+        }
+
+        public G2C_PlayerSync DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        public uint OpCode() { return OuterOpcode.G2C_PlayerSync; }
+        [ProtoMember(1)]
+        public PlayerProfile Player { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class C2G_SetAppearance : AMessage, IRequest
+    {
+        public static C2G_SetAppearance Create(bool autoReturn = true)
+        {
+            var c2G_SetAppearance = MessageObjectPool<C2G_SetAppearance>.Rent();
+            c2G_SetAppearance.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                c2G_SetAppearance.SetIsPool(false);
+            }
+
+            return c2G_SetAppearance;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ItemType = default;
+            AppearanceId = default;
+            MessageObjectPool<C2G_SetAppearance>.Return(this);
+        }
+
+        public void CopyTo(ref C2G_SetAppearance other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.ItemType = ItemType;
+            other.AppearanceId = AppearanceId;
+
+        }
+
+        public C2G_SetAppearance DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        public uint OpCode() { return OuterOpcode.C2G_SetAppearance; }
+        [ProtoIgnore]
+        public G2C_SetAppearance ResponseType { get; set; }
+        [ProtoMember(1)]
+        public int ItemType { get; set; }
+        [ProtoMember(2)]
+        public int AppearanceId { get; set; }
+    }
+    [Serializable]
+    [ProtoContract]
+    public partial class G2C_SetAppearance : AMessage, IResponse
+    {
+        public static G2C_SetAppearance Create(bool autoReturn = true)
+        {
+            var g2C_SetAppearance = MessageObjectPool<G2C_SetAppearance>.Rent();
+            g2C_SetAppearance.AutoReturn = autoReturn;
+
+            if (!autoReturn)
+            {
+                g2C_SetAppearance.SetIsPool(false);
+            }
+
+            return g2C_SetAppearance;
+        }
+
+        public void Return()
+        {
+            if (!AutoReturn)
+            {
+                SetIsPool(true);
+                AutoReturn = true;
+            }
+            else if (!IsPool())
+            {
+                return;
+            }
+            Dispose();
+        }
+
+        public void Dispose()
+        {
+            if (!IsPool()) return;
+            ErrorCode = 0;
+            if (Player != null)
+            {
+                Player.Dispose();
+                Player = null;
+            }
+            MessageObjectPool<G2C_SetAppearance>.Return(this);
+        }
+
+        public void CopyTo(ref G2C_SetAppearance other)
+        {
+            if (other == null)
+            {
+                other = Create(false);
+            }
+            other.ErrorCode = ErrorCode;
+            other.Player = Player?.DeepCopy();
+
+        }
+
+        public G2C_SetAppearance DeepCopy()
+        {
+            var other = Create(false);
+            CopyTo(ref other);
+            return other;
+        }
+        public uint OpCode() { return OuterOpcode.G2C_SetAppearance; }
         [ProtoMember(2)]
         public uint ErrorCode { get; set; }
         [ProtoMember(1)]

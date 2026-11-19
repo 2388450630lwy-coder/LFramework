@@ -13,7 +13,7 @@ Excel 源表位于 `Data/`，生成代码和 JSON 通过 Luban 维护。字段�
 | Activity | 固定时间段活动 | 1001 收集庆典，默认不启用 |
 | ActivityTask | 活动与任务的关联 | 1001 关联任务 5001、5002 |
 
-Avatar、AvatarFrame 各自从 1001 开始，字段为 Id、Comment、Icon。Comment 不导出，Icon 仅客户端导出，资源地址使用采集器的目录_文件名格式。Item 统一使用 int 字段 RelationId：Avatar=5 关联 Avatar.Id，AvatarFrame=6 关联 AvatarFrame.Id，两类 MaxStack=1；当前其他物品没有关联记录，填0。关联表由 ItemType 决定，由业务校验检查对应记录，不生成分类型的关联字段。
+Avatar、AvatarFrame 各自从 1001 开始，字段为 Id、Comment、Icon。Comment 不导出，Icon 仅客户端导出，资源地址使用采集器的目录_文件名格式。Item 统一使用 int 字段 RelationId：Avatar=5 关联 Avatar.Id，AvatarFrame=6 关联 AvatarFrame.Id，两类 MaxStack 限制待使用券的数量；当前其他物品没有关联记录，填0。关联表由 ItemType 决定，由业务校验检查对应记录，不生成分类型的关联字段。
 
 整数记录 ID 按每张表内的种类划分千位段，段内从 1001、2001 等顺序分配，不使用整千号，跨表允许重复。Item：货币1001起、头像与头像框共享2001起、消耗品3001起、材料4001起、任务物品5001起。Task：Main1001、Side2001、Daily3001、Weekly4001、Activity5001起；TaskObjective：Login1001、GainItem2001、ConsumeItem3001、CompleteTask4001起。Activity、ActivityTask、Reward 各自1001起。GpuProfile 按 Adreno/Mali/Apple/NVIDIA/AMD/Intel 分别从1001至6001起。
 
@@ -28,6 +28,9 @@ Localization 仅客户端导出，使用字符串 `Key` 作为主键，不含 `I
 - 所有带 `Id` 的业务表按 `Id` 升序整行排列，保留原 ID、业务排序值和引用；GlobalData、Localization 等字符串 Key 表不套用此规则。
 - 业务表的 `Comment` 列紧跟 `Id`，用于填写描述或注释，示例数据已逐行填写；无业务含义，分组为 `e`，不参与客户端和服务端导出。
 - `Reward.Items`：`物品编号,数量;物品编号,数量`，使用英文逗号和分号，例如 `4001,5;1001,50`。
+- `Item.DurationSeconds` 为每张外观券使用时增加的有效秒数，`0` 表示永久。限时权益从当前时间和已有到期时间中的较晚者起算。默认外观及其他物品填 `0`。
+- `Item.AcquireAction` 定义获得时的处理方式。`AutoUse` 立即使用，`InstantConsume` 直接折算为货币、经验等，`StoreToBag` 存入背包，`Vanish` 获得后消失且无效果。
+- `Item.ItemPermission` 仅在 `AcquireAction` 为 `StoreToBag` 时生效。`UsableSell` 可使用且可出售，`UsableNonSell` 可使用且不可出售，`Unusable` 不可使用且不可出售。其他获得行为填 `Unusable` 作为占位。
 - `Task.PreTaskIds`：使用英文竖线分隔，例如 `2001|2002`；空白表示无前置任务，多项表示全部完成。
 - 一个任务可以有多条 `TaskObjective`，按全部目标完成设计。`TaskObjective.TaskId` 是归属关系，不在任务表重复维护目标列表。
 - `GainItem` 表示累计获得，`ConsumeItem` 表示累计消耗；不代表当前持有数量。
@@ -39,11 +42,15 @@ Localization 仅客户端导出，使用字符串 `Key` 作为主键，不含 `I
 
 ## 导出与校验
 
+`ErrorCode.xlsx` 的 `Name` 和 `Id` 在命令行和 Unity 一键打表时导出为双端 `cfg.ErrorCodes` 常量。`Desc` 和 `LocalizationKey` 随 JSON 导出，供客户端展示错误提示。
+
 完整编辑器流程：`游戏框架/Luban/一键打表`。它执行 Luban 严格校验、基础业务校验，并生成 ConfigDataManager、GlobalData 和 LocalizationKey 访问代码。
+
+校验通过后，编辑器和命令行同步业务表的 Excel 下拉框。枚举选项读取 `__enums__.xlsx`，布尔选项使用 `FALSE` 和 `TRUE`。保存枚举表后照常打表即可更新。同步仅在选项或规则变化时写回工作簿。
 
 命令行流程：Windows 执行 `gen.bat`，其他环境执行 `gen.sh`。脚本导出客户端 cs-simple-json C# 与 JSON，以及服务端 cs-dotnet-json C# 与 JSON（Server/Entity/Generate/Tables、Server/Config/Tables），并调用 `dotnet run --file tools/ValidateBasicTables.cs -- <JSON目录>` 执行业务校验；需要仓库 `global.json` 指定的 .NET 10 SDK。命令行不会执行 Unity 编辑器后处理，新增表或本地化常量后应再执行编辑器一键打表。
 
-Luban 负责主键唯一、枚举、跨表引用、堆叠上限及奖励/目标数量的范围校验。业务校验补充物品分类 ID 分段、外观引用/类型/堆叠、初始奖励与默认装备/货币关系、奖励非空、任务至少一个目标、目标类型与目标编号匹配、前置任务无环、活动时间顺序和绑定去重。
+Luban 负责主键唯一、枚举、跨表引用、堆叠上限及奖励/目标数量的范围校验。业务校验补充物品分类 ID 分段、外观引用及类型、初始奖励与默认装备/货币关系、奖励非空、任务至少一个目标、目标类型与目标编号匹配、前置任务无环、活动时间顺序和绑定去重。
 
 业务规则字段使用 `c,s` 分组，展示字段使用 `c`。`luban.conf` 已有 server target，可导出相同的业务规则；服务端启动时加载生成 JSON，默认数据错误会阻止启动。
 

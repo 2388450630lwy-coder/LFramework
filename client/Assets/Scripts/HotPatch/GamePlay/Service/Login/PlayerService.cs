@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Fantasy;
 using Fantasy.Network.Interface;
@@ -11,20 +10,6 @@ namespace Game.GamePlay.Service
 {
     public sealed class PlayerService : GameService<PlayerService>
     {
-        private const uint SessionInvalidErrorCode = 1005;
-
-        private readonly CancellationTokenSource _lifetimeCancellation = new();
-        private bool _isDisposed;
-
-        public bool IsBusy { get; private set; }
-
-        public override void Dispose()
-        {
-            _isDisposed = true;
-            _lifetimeCancellation.Cancel();
-            _lifetimeCancellation.Dispose();
-        }
-
         public UniTask<bool> LoadAsync()
         {
             return CallAsync<C2G_GetPlayer, G2C_GetPlayer>(new C2G_GetPlayer(), response => response.Player);
@@ -40,31 +25,18 @@ namespace Game.GamePlay.Service
             where TRequest : IRequest
             where TResponse : class, IResponse, IDisposable
         {
-            if (_isDisposed || IsBusy || LoginService.Instance.IsBusy)
-                return false;
-            PlayerModel model = PlayerModel.Instance;
             if (LoginModel.Instance.State != LoginState.Succeeded || !NetWorkManager.Instance.IsConnected)
                 return false;
 
-            IsBusy = true;
             try
             {
-                RpcResult<TResponse> result = await RpcHelper.CallWithResultAsync<TRequest, TResponse>(request,
-                    cancellationToken: _lifetimeCancellation.Token);
+                RpcResult<TResponse> result = await RpcHelper.CallWithResultAsync<TRequest, TResponse>(request);
                 if (!result.IsSuccess)
-                {
-                    if (result.ErrorCode == SessionInvalidErrorCode)
-                    {
-                        LoginModel.Instance.CancelLogin();
-                        model.Reset();
-                        ItemModel.Instance.Reset();
-                    }
                     return false;
-                }
 
                 using TResponse response = result.Response;
                 PlayerProfile profile = getProfile(response);
-                model.Apply(profile);
+                PlayerModel.Instance.Apply(profile);
                 ItemModel.Instance.Apply(profile.Items);
                 return true;
             }
@@ -75,10 +47,6 @@ namespace Game.GamePlay.Service
             catch (TimeoutException)
             {
                 return false;
-            }
-            finally
-            {
-                IsBusy = false;
             }
         }
     }

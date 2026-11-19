@@ -25,6 +25,9 @@ namespace Game.GamePlay.Model
 
         internal void Apply(PlayerProfile profile)
         {
+            if (profile == null)
+                return;
+
             PlayerId = profile.PlayerId;
             Nickname = profile.Nickname;
             Level = profile.Level;

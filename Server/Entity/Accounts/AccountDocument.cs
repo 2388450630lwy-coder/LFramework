@@ -14,6 +14,8 @@ public sealed class AccountDocument
     public int AvatarId { get; set; }
     public int AvatarFrameId { get; set; }
     public List<PlayerItemDocument> Items { get; set; } = new();
+    public List<PlayerAppearanceDocument> Appearances { get; set; } = new();
+    public long InventoryVersion { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; }
 }

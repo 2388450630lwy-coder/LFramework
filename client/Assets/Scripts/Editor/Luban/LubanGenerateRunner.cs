@@ -27,7 +27,9 @@ namespace Game.Editor.Luban
             string validatorPath = System.IO.Path.Combine(LubanPathSettings.ConfigRoot, "tools", "ValidateBasicTables.cs");
             return "dotnet " + BuildExportArguments(false) + "\n"
                 + "dotnet " + BuildExportArguments(true) + "\n"
-                + $"dotnet run --file \"{validatorPath}\" -- \"{LubanPathSettings.OutputDataDir}\"";
+                + $"dotnet run --file \"{validatorPath}\" -- \"{LubanPathSettings.OutputDataDir}\"\n"
+                + "dotnet " + BuildErrorCodeArguments() + "\n"
+                + "dotnet " + BuildDropdownArguments();
         }
 
         public static async Task<LubanGenerateResult> RunAsync(Action<string> onLog = null)
@@ -88,6 +90,16 @@ namespace Game.Editor.Luban
                         return validation;
                     }
 
+                    var errorCodes = await Task.Run(() => RunProcess("dotnet", BuildErrorCodeArguments(),
+                        LubanPathSettings.ConfigRoot, onLog));
+                    if (!errorCodes.Success)
+                        return errorCodes;
+
+                    var dropdowns = await Task.Run(() => RunProcess("dotnet", BuildDropdownArguments(),
+                        LubanPathSettings.ConfigRoot, onLog));
+                    if (!dropdowns.Success)
+                        return dropdowns;
+
                     if (!LubanGlobalDataCodegen.Generate())
                     {
                         result.Success = false;
@@ -112,6 +124,12 @@ namespace Game.Editor.Luban
             }
         }
 
+        private static string BuildDropdownArguments()
+        {
+            string script = System.IO.Path.Combine(LubanPathSettings.ConfigRoot, "tools", "SyncExcelDropdowns.cs");
+            return $"run --file \"{script}\" -- \"{LubanPathSettings.DatasDir}\"";
+        }
+
         private static string BuildExportArguments(bool isServer)
         {
             string serverRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(LubanPathSettings.ConfigRoot,
@@ -124,6 +142,13 @@ namespace Game.Editor.Luban
             return $"\"{LubanPathSettings.LubanDllPath}\" -t {target} -d json --validationFailAsError "
                 + $"--conf \"{LubanPathSettings.ConfPath}\" -x outputCodeDir=\"{codeDir}\" "
                 + $"-x outputDataDir=\"{dataDir}\"";
+        }
+
+        private static string BuildErrorCodeArguments()
+        {
+            string script = System.IO.Path.Combine(LubanPathSettings.ConfigRoot, "tools", "GenerateErrorCodes.cs");
+            string repositoryRoot = System.IO.Path.GetFullPath(System.IO.Path.Combine(LubanPathSettings.ProjectRoot, ".."));
+            return $"run --file \"{script}\" -- \"{repositoryRoot}\"";
         }
 
         private static LubanGenerateResult RunProcess(string fileName, string arguments, string workingDir,

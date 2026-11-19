@@ -32,12 +32,16 @@ message PlayerProfile
     int32 AvatarId = 5;
     int32 AvatarFrameId = 6;
     repeated PlayerItem Items = 7;
+    int64 ServerTimeUtc = 8;
 }
 
 message PlayerItem
 {
     int32 ItemId = 1;
     int64 Count = 2;
+    int64 ExpiresAtUtc = 3;
+    bool IsAppearanceUnlockPending = 4;
+    int64 AppearanceTicketCount = 5;
 }
 
 message C2G_GetPlayer // IRequest,G2C_GetPlayer
@@ -55,6 +59,22 @@ message C2G_UpdateNickname // IRequest,G2C_UpdateNickname
 }
 
 message G2C_UpdateNickname // IResponse
+{
+    PlayerProfile Player = 1;
+}
+
+message G2C_PlayerSync // IMessage
+{
+    PlayerProfile Player = 1;
+}
+
+message C2G_SetAppearance // IRequest,G2C_SetAppearance
+{
+    int32 ItemType = 1;
+    int32 AppearanceId = 2;
+}
+
+message G2C_SetAppearance // IResponse
 {
     PlayerProfile Player = 1;
 }

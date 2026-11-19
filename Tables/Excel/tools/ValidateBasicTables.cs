@@ -80,8 +80,10 @@ namespace Game.Tools
                     6 => frames.ContainsKey(relationId),
                     _ => relationId == 0,
                 };
-                if (!isValid || (type is 5 or 6 && item.GetProperty("MaxStack").GetInt32() != 1))
-                    errors.Add($"Item.xlsx Id={id}：外观引用、类型或堆叠上限不匹配。");
+                if (!isValid)
+                    errors.Add($"Item.xlsx Id={id}：外观引用或类型不匹配。");
+                if (type is not (5 or 6) && item.GetProperty("DurationSeconds").GetInt32() != 0)
+                    errors.Add($"Item.xlsx Id={id}：只有头像和头像框可以配置有效期。");
             }
 
             using JsonDocument global = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "tbglobaldata.json")));
@@ -122,9 +124,10 @@ namespace Game.Tools
                     entry.GetProperty("Count").GetInt64() == 1
                     && items.TryGetValue(entry.GetProperty("ItemId").GetInt32(), out JsonElement item)
                     && item.GetProperty("ItemType").GetInt32() == definition.Item2
-                    && item.GetProperty("RelationId").GetInt32() == id);
+                    && item.GetProperty("RelationId").GetInt32() == id
+                    && item.GetProperty("DurationSeconds").GetInt32() == 0);
                 if (!hasOwnedAppearance)
-                    errors.Add($"GlobalData.xlsx Key={definition.Item1}：默认奖励必须包含对应外观物品且数量为1。");
+                    errors.Add($"GlobalData.xlsx Key={definition.Item1}：默认奖励必须包含对应的永久外观物品且数量为1。");
             }
             foreach (string key in new[] { "CoinItemId", "DiamondItemId" })
             {

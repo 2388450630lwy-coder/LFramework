@@ -1,4 +1,4 @@
-using Entity.Accounts;
+using ErrorCodes = cfg.ErrorCodes;
 
 namespace Hotfix.Accounts;
 
@@ -11,7 +11,7 @@ public static class AccountValidation
         if (trimmed.Length is < 3 or > 32 || trimmed.Any(character => !char.IsAsciiLetterOrDigit(character)
             && character != '_'))
         {
-            return AccountError.InvalidAccount;
+            return ErrorCodes.ErrorInvalidAccount;
         }
         normalizedAccount = trimmed.ToUpperInvariant();
         return 0;

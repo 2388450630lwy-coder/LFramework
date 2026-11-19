@@ -22,3 +22,5 @@ dotnet "$LUBAN_DLL" \
 dotnet "$LUBAN_DLL" -t server -c cs-dotnet-json -d json --conf "$WORKSPACE/luban.conf" --validationFailAsError -x outputCodeDir="$WORKSPACE/../../Server/Entity/Generate/Tables" -x outputDataDir="$WORKSPACE/../../Server/Config/Tables"
 
 dotnet run --file "$WORKSPACE/tools/ValidateBasicTables.cs" -- "$OUTPUT_DATA"
+dotnet run --file "$WORKSPACE/tools/GenerateErrorCodes.cs" -- "$WORKSPACE/../.."
+dotnet run --file "$WORKSPACE/tools/SyncExcelDropdowns.cs" -- "$WORKSPACE/Data"

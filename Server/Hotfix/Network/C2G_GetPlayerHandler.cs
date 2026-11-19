@@ -3,6 +3,7 @@ using Fantasy;
 using Fantasy.Async;
 using Fantasy.Network;
 using Fantasy.Network.Interface;
+using ErrorCodes = cfg.ErrorCodes;
 
 namespace Hotfix.Network;
 
@@ -18,13 +19,13 @@ public sealed class C2G_GetPlayerHandler : MessageRPC<C2G_GetPlayer, G2C_GetPlay
         long accountId = session.GetComponent<AccountSession>()?.AccountId ?? 0;
         if (accountId == 0)
         {
-            response.ErrorCode = AccountError.LoginRequired;
+            response.ErrorCode = ErrorCodes.ErrorLoginRequired;
             return;
         }
         var account = await AccountRpc.GetRepository(session).FindByIdAsync(accountId);
         if (account == null)
         {
-            response.ErrorCode = AccountError.LoginRequired;
+            response.ErrorCode = ErrorCodes.ErrorLoginRequired;
             return;
         }
         response.Player = AccountRpc.ToProfile(account);

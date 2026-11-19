@@ -33,6 +33,9 @@ namespace Game.GamePlay.Model
 
         internal void Apply(IReadOnlyList<PlayerItem> items)
         {
+            if (items == null || items.Count == 0)
+                return;
+
             _items.Clear();
             foreach (PlayerItem item in items)
                 _items.Add(item.ItemId, item.Count);

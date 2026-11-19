@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using System.Xml.Linq;
 using Fantasy.Platform.Net;
+using Hotfix.Accounts;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
@@ -30,6 +31,9 @@ await using var accountChecks = new AccountFlowChecks();
 
 try
 {
+    string tables = Path.Combine(serverRoot, "Config", "Tables");
+    ItemUseChecks.Run(tables);
+    PlayerInitialData.Initialize(tables);
     foreach (string configuration in new[] { "Debug", "Release" })
     {
         string output = Path.Combine(serverRoot, "Main", "bin", configuration, "net10.0");
@@ -119,6 +123,12 @@ async Task CheckServerAsync(string configuration, string mode)
     foreach (string file in Directory.GetFiles(source))
     {
         File.Copy(file, Path.Combine(output, Path.GetFileName(file)));
+    }
+    string tablesDirectory = Path.Combine(output, "Config", "Tables");
+    Directory.CreateDirectory(tablesDirectory);
+    foreach (string file in Directory.EnumerateFiles(Path.Combine(source, "Config", "Tables"), "*.json"))
+    {
+        File.Copy(file, Path.Combine(tablesDirectory, Path.GetFileName(file)));
     }
 
     var document = XDocument.Load(Path.Combine(output, "Fantasy.config"));

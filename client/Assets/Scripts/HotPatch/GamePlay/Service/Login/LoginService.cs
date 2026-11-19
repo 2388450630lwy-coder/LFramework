@@ -14,8 +14,6 @@ namespace Game.GamePlay.Service
         private readonly CancellationTokenSource _lifetimeCancellation = new();
         private bool _isDisposed;
 
-        public bool IsBusy { get; private set; }
-
         public override void Dispose()
         {
             _isDisposed = true;
@@ -25,10 +23,9 @@ namespace Game.GamePlay.Service
 
         public async UniTask<bool> RegisterAsync(string account)
         {
-            if (_isDisposed || IsBusy || PlayerService.Instance.IsBusy)
+            if (_isDisposed)
                 return false;
 
-            IsBusy = true;
             try
             {
                 var request = new C2G_Register { Account = account };
@@ -47,18 +44,13 @@ namespace Game.GamePlay.Service
             {
                 return false;
             }
-            finally
-            {
-                IsBusy = false;
-            }
         }
 
         public async UniTask<bool> LoginAsync(string account)
         {
-            if (_isDisposed || IsBusy || PlayerService.Instance.IsBusy)
+            if (_isDisposed)
                 return false;
 
-            IsBusy = true;
             try
             {
                 PlayerModel.Instance.Reset();
@@ -94,10 +86,6 @@ namespace Game.GamePlay.Service
                 LoginModel.Instance.ApplyNetworkFailure(account);
                 GameLogger.LogError($"LoginService.LoginAsync timeout. State={LoginModel.Instance.State}, ErrorType={error.GetType().Name}", Logger.Channel.NetWork);
                 return false;
-            }
-            finally
-            {
-                IsBusy = false;
             }
         }
     }

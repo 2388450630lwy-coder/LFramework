@@ -22,6 +22,9 @@ public sealed partial class Item : Luban.BeanBase
         RelationId = _buf.GetProperty("RelationId").GetInt32();
         Quality = (ItemQuality)_buf.GetProperty("Quality").GetInt32();
         MaxStack = _buf.GetProperty("MaxStack").GetInt32();
+        DurationSeconds = _buf.GetProperty("DurationSeconds").GetInt32();
+        AcquireAction = (AcquireAction)_buf.GetProperty("AcquireAction").GetInt32();
+        ItemPermission = (ItemPermission)_buf.GetProperty("ItemPermission").GetInt32();
     }
 
     public static Item DeserializeItem(JsonElement _buf)
@@ -49,6 +52,18 @@ public sealed partial class Item : Luban.BeanBase
     /// 堆叠上限
     /// </summary>
     public readonly int MaxStack;
+    /// <summary>
+    /// 有效秒数（0为永久）
+    /// </summary>
+    public readonly int DurationSeconds;
+    /// <summary>
+    /// 获得时行为
+    /// </summary>
+    public readonly AcquireAction AcquireAction;
+    /// <summary>
+    /// 物品权限（存入背包时适用）
+    /// </summary>
+    public readonly ItemPermission ItemPermission;
    
     public const int __ID__ = 2289459;
     public override int GetTypeId() => __ID__;
@@ -65,6 +80,9 @@ public sealed partial class Item : Luban.BeanBase
         + "RelationId:" + RelationId + ","
         + "Quality:" + Quality + ","
         + "MaxStack:" + MaxStack + ","
+        + "DurationSeconds:" + DurationSeconds + ","
+        + "AcquireAction:" + AcquireAction + ","
+        + "ItemPermission:" + ItemPermission + ","
         + "}";
     }
 }

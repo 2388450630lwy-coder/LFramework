@@ -1,9 +1,9 @@
-using Entity.Accounts;
 using Fantasy;
 using Fantasy.Async;
 using Fantasy.Network;
 using Fantasy.Network.Interface;
 using Hotfix.Accounts;
+using ErrorCodes = cfg.ErrorCodes;
 
 namespace Hotfix.Network;
 
@@ -17,7 +17,7 @@ public sealed class C2G_RegisterHandler : MessageRPC<C2G_Register, G2C_Register>
 #if !DEBUG
     private Task RunAsync(Session session, C2G_Register request, G2C_Register response)
     {
-        response.ErrorCode = AccountError.InvalidCredentials;
+        response.ErrorCode = ErrorCodes.ErrorInvalidCredentials;
         return Task.CompletedTask;
     }
 #else

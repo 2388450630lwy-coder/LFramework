@@ -29,6 +29,9 @@ public sealed partial class Item : Luban.BeanBase
         { if(!_buf["MaxStack"].IsNumber) { throw new SerializationException(); }  MaxStack = _buf["MaxStack"]; }
         { if(!_buf["ShowBag"].IsBoolean) { throw new SerializationException(); }  ShowBag = _buf["ShowBag"]; }
         { if(!_buf["SortOrder"].IsNumber) { throw new SerializationException(); }  SortOrder = _buf["SortOrder"]; }
+        { if(!_buf["DurationSeconds"].IsNumber) { throw new SerializationException(); }  DurationSeconds = _buf["DurationSeconds"]; }
+        { if(!_buf["AcquireAction"].IsNumber) { throw new SerializationException(); }  AcquireAction = (AcquireAction)_buf["AcquireAction"].AsInt; }
+        { if(!_buf["ItemPermission"].IsNumber) { throw new SerializationException(); }  ItemPermission = (ItemPermission)_buf["ItemPermission"].AsInt; }
     }
 
     public static Item DeserializeItem(JSONNode _buf)
@@ -78,6 +81,18 @@ public sealed partial class Item : Luban.BeanBase
     /// 排序
     /// </summary>
     public readonly int SortOrder;
+    /// <summary>
+    /// 有效秒数（0为永久）
+    /// </summary>
+    public readonly int DurationSeconds;
+    /// <summary>
+    /// 获得时行为
+    /// </summary>
+    public readonly AcquireAction AcquireAction;
+    /// <summary>
+    /// 物品权限（存入背包时适用）
+    /// </summary>
+    public readonly ItemPermission ItemPermission;
    
     public const int __ID__ = 2289459;
     public override int GetTypeId() => __ID__;
@@ -101,6 +116,9 @@ public sealed partial class Item : Luban.BeanBase
         + "MaxStack:" + MaxStack + ","
         + "ShowBag:" + ShowBag + ","
         + "SortOrder:" + SortOrder + ","
+        + "DurationSeconds:" + DurationSeconds + ","
+        + "AcquireAction:" + AcquireAction + ","
+        + "ItemPermission:" + ItemPermission + ","
         + "}";
     }
 }
