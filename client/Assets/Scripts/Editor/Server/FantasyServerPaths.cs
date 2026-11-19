@@ -22,10 +22,13 @@ namespace Game.Editor.Server
 
         public static string ExportProtocolBatchFile => Path.Combine(ToolsRoot, "export-protocol.bat");
 
-        public static string StartBatchFile => Path.Combine(ServerRoot, "StartServer.bat");
+        public static string StartScriptFile => Path.Combine(ServerRoot,
+            Application.platform == RuntimePlatform.WindowsEditor ? "StartServer.bat" : "StartServer.sh");
 
-        public static string StopBatchFile => Path.Combine(ServerRoot, "StopServer.bat");
+        public static string StopScriptFile => Path.Combine(ServerRoot,
+            Application.platform == RuntimePlatform.WindowsEditor ? "StopServer.bat" : "StopServer.sh");
 
-        public static string MainExecutable => Path.Combine(ServerRoot, "Main", "bin", "Debug", "net10.0", "Main.exe");
+        public static string MainExecutable => Path.Combine(ServerRoot, "Main", "bin", "Debug", "net10.0",
+            Application.platform == RuntimePlatform.WindowsEditor ? "Main.exe" : "Main");
     }
 }

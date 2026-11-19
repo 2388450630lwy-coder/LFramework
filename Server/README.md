@@ -3,10 +3,14 @@
 ## 本地运行
 
 1. 启动 MongoDB，默认地址为 `127.0.0.1:27017`。
-2. 运行 `Server/StartServer.bat`，启动 TCP Gate，端口为 `20000`。
+2. Windows 运行 `Server/StartServer.bat`，Mac 运行 `bash Server/StartServer.sh`，启动 TCP Gate，端口为 `20000`。
 3. Unity 编辑器进入 Play 模式，在 LoginGUI 中输入账号并点击「进入游戏」。
 4. 账号不存在时自动创建并落库，已存在时读取原存档，无需单独注册。
 5. 断线后需重新登录。玩家 ID 和已保存的昵称在重启服务器后保持不变。
+
+停止服务器：Windows 运行 `Server/StopServer.bat`，Mac 运行 `bash Server/StopServer.sh`。
+Unity「游戏框架/服务器/服务器工具」会自动选择当前平台的脚本；Mac 启动时在终端显示构建和运行日志。
+Mac 脚本使用本机已安装的 .NET SDK 构建，需要安装 .NET 10 SDK。
 
 连接配置统一位于 `Server/Fantasy.config`。本地默认数据库为 `fantasy_main`，集合为 `Accounts`。
 账号和基础玩家存档保存在同一文档，不保存密码或密码派生字段，账号唯一索引为 `NormalizedAccount_Unique`。

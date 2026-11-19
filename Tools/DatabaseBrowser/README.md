@@ -7,7 +7,7 @@ Unity 菜单：`游戏框架/服务器/数据库浏览器`。
 - 点击左侧集合即可查询文档，支持 Filter、Sort、Projection、每页 1–100 条、上一页、下一页和复制 JSON。
 - 查询字段接受 MongoDB JSON / Extended JSON，不执行 JavaScript。默认按照 `_id` 升序分页；自定义排序时建议包含 `_id` 保持顺序稳定。
 - 示例 Filter：`{"Level":{"$gte":10}}`；Sort：`{"Level":-1,"_id":1}`；Projection：`{"PasswordHash":0}`。
-- 所有操作均为读取，不提供数据库写入、删除或任意命令执行。
+- 「一键删档」会在确认后删除当前数据库 `Accounts` 集合中的全部存档，不删除数据库或其他集合，也不执行任意命令。
 
 需要 .NET 10 SDK。Unity 通过标准输入向此独立进程传入请求，URI 不写入命令行或 EditorPrefs。
 窗口左侧可填写 `dotnet` 的绝对路径；首次查询会自动还原 NuGet 包并编译，需能访问 NuGet。

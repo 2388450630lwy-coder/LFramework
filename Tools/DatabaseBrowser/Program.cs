@@ -36,8 +36,18 @@ internal static class Program
             return new { Names = (await cursor.ToListAsync(token)).Order().ToArray() };
         }
 
+        if (request.Operation == "clearAccounts")
+        {
+            if (string.IsNullOrWhiteSpace(request.Database))
+                throw new InvalidOperationException("缺少数据库名。");
+
+            var accounts = database.GetCollection<BsonDocument>("Accounts");
+            DeleteResult deleted = await accounts.DeleteManyAsync(FilterDefinition<BsonDocument>.Empty, token);
+            return new { DeletedCount = deleted.DeletedCount };
+        }
+
         if (request.Operation != "find")
-            throw new InvalidOperationException("不支持的只读操作。");
+            throw new InvalidOperationException("不支持的操作。");
         if (request.Skip < 0 || request.Limit is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(request.Limit), "分页范围应为 1–100。");
 

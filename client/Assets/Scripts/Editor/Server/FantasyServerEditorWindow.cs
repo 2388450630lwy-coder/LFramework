@@ -65,8 +65,8 @@ namespace Game.Editor.Server
                 DrawPathRow("Trunk", FantasyServerPaths.TrunkRoot);
                 DrawPathGroup("Gate 服务器");
                 DrawPathRow("Server", FantasyServerPaths.ServerRoot);
-                DrawPathRow("启动脚本", FantasyServerPaths.StartBatchFile);
-                DrawPathRow("停止脚本", FantasyServerPaths.StopBatchFile);
+                DrawPathRow("启动脚本", FantasyServerPaths.StartScriptFile);
+                DrawPathRow("停止脚本", FantasyServerPaths.StopScriptFile);
                 DrawPathRow("主程序", FantasyServerPaths.MainExecutable);
                 DrawPathGroup("网络协议");
                 DrawPathRow("Tools", FantasyServerPaths.ToolsRoot);
@@ -113,14 +113,27 @@ namespace Game.Editor.Server
 
         private void OnStartGate()
         {
-            FantasyServerOperations.StartGateServer();
-            _session.SetPresentation("已启动 Gate 服务器脚本", FantasyServerPaths.ServerRoot);
+            bool isStarted = FantasyServerOperations.StartGateServer();
+            _session.SetPresentation(isStarted ? "已打开 Gate 服务器启动脚本" : "启动脚本执行失败",
+                FantasyServerPaths.ServerRoot, errorCount: isStarted ? 0 : 1);
         }
 
-        private void OnStopGate()
+        private async void OnStopGate()
         {
-            FantasyServerOperations.StopGateServer();
-            _session.SetPresentation("已执行停止脚本", FantasyServerPaths.ServerRoot);
+            _isBusy = true;
+            _session.SetPresentation("正在停止 Gate 服务器…", FantasyServerPaths.ServerRoot);
+            Repaint();
+            try
+            {
+                bool isStopped = await FantasyServerOperations.StopGateServerAsync();
+                _session.SetPresentation(isStopped ? "Gate 服务器已停止" : "停止失败，详见 Console",
+                    FantasyServerPaths.ServerRoot, errorCount: isStopped ? 0 : 1);
+            }
+            finally
+            {
+                _isBusy = false;
+                Repaint();
+            }
         }
 
         private void OnExportProtocol()

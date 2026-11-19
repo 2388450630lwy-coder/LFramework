@@ -72,5 +72,6 @@ namespace Game.Editor.Database
         public string[] Names = Array.Empty<string>();
         public string[] Documents = Array.Empty<string>();
         public bool HasMore { get; set; }
+        public long DeletedCount { get; set; }
     }
 }

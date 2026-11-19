@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using Game.Logger;
 using UnityEditor;
 using UnityEngine;
@@ -12,12 +13,12 @@ namespace Game.Editor.Server
     {
         public static bool CanStartGateServer()
         {
-            return File.Exists(FantasyServerPaths.StartBatchFile);
+            return File.Exists(FantasyServerPaths.StartScriptFile);
         }
 
         public static bool CanStopGateServer()
         {
-            return File.Exists(FantasyServerPaths.StopBatchFile);
+            return File.Exists(FantasyServerPaths.StopScriptFile);
         }
 
         public static bool CanExportNetworkProtocol()
@@ -25,51 +26,79 @@ namespace Game.Editor.Server
             return File.Exists(FantasyServerPaths.ExportProtocolBatchFile);
         }
 
-        public static void StartGateServer()
+        public static bool StartGateServer()
         {
-            string batchPath = FantasyServerPaths.StartBatchFile;
-            if (!File.Exists(batchPath))
+            string scriptPath = FantasyServerPaths.StartScriptFile;
+            if (!File.Exists(scriptPath))
             {
-                EditorUtility.DisplayDialog("启动服务器", $"未找到启动脚本：\n{batchPath}", "确定");
-                return;
+                EditorUtility.DisplayDialog("启动服务器", $"未找到启动脚本：\n{scriptPath}", "确定");
+                return false;
             }
 
             string serverRoot = FantasyServerPaths.ServerRoot;
             if (!Directory.Exists(serverRoot))
             {
                 EditorUtility.DisplayDialog("启动服务器", $"未找到 Server 目录：\n{serverRoot}", "确定");
-                return;
+                return false;
             }
 
             var startInfo = new ProcessStartInfo
             {
-                FileName = batchPath,
+                FileName = scriptPath,
                 WorkingDirectory = serverRoot,
                 UseShellExecute = true,
             };
 
-            Process.Start(startInfo);
-            GameLogger.Log($"已启动 Gate 服务器脚本: {batchPath}", Channel.NetWork);
+            if (Application.platform == RuntimePlatform.OSXEditor)
+            {
+                startInfo.FileName = "/usr/bin/open";
+                startInfo.Arguments = $"-a Terminal \"{scriptPath}\"";
+                startInfo.UseShellExecute = false;
+            }
+
+            using Process process = Process.Start(startInfo);
+            if (process == null)
+                return false;
+            GameLogger.Log($"已启动 Gate 服务器脚本: {scriptPath}", Channel.NetWork);
+            return true;
         }
 
-        public static void StopGateServer()
+        public static async Task<bool> StopGateServerAsync()
         {
-            string batchPath = FantasyServerPaths.StopBatchFile;
-            if (!File.Exists(batchPath))
+            string scriptPath = FantasyServerPaths.StopScriptFile;
+            if (!File.Exists(scriptPath))
             {
-                EditorUtility.DisplayDialog("停止服务器", $"未找到脚本：\n{batchPath}", "确定");
-                return;
+                EditorUtility.DisplayDialog("停止服务器", $"未找到脚本：\n{scriptPath}", "确定");
+                return false;
             }
 
             var startInfo = new ProcessStartInfo
             {
-                FileName = batchPath,
+                FileName = Application.platform == RuntimePlatform.WindowsEditor ? "cmd.exe" : "/bin/bash",
+                Arguments = Application.platform == RuntimePlatform.WindowsEditor
+                    ? $"/c \"{scriptPath}\"" : $"\"{scriptPath}\"",
                 WorkingDirectory = FantasyServerPaths.ServerRoot,
-                UseShellExecute = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
             };
 
-            Process.Start(startInfo);
-            GameLogger.Log($"已执行停止 Gate 服务器脚本: {batchPath}", Channel.NetWork);
+            using Process process = Process.Start(startInfo);
+            if (process == null)
+                return false;
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
+            await Task.Run(() => process.WaitForExit());
+            string output = await outputTask;
+            string error = await errorTask;
+            if (process.ExitCode != 0)
+            {
+                Debug.LogError($"停止 Gate 服务器失败 (exit {process.ExitCode})\n{output}\n{error}");
+                return false;
+            }
+            GameLogger.Log($"{output}\n{error}", Channel.NetWork);
+            return true;
         }
 
         public static FantasyServerExportResult ExportNetworkProtocol(bool showSuccessDialog)

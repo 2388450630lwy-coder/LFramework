@@ -14,6 +14,7 @@ namespace Game.Editor.Database
     public sealed class MongoBrowserWindow : GameEditorWindow
     {
         private const string WindowTitle = "数据库浏览器";
+        private const string AccountCollection = "Accounts";
         private const int DefaultPageSize = 20;
         private readonly EditorSession _session = new EditorSession();
         private string _connection = "mongodb://127.0.0.1:27017";
@@ -41,6 +42,7 @@ namespace Game.Editor.Database
         private IEditorCommand _queryCommand;
         private IEditorCommand _previousCommand;
         private IEditorCommand _nextCommand;
+        private IEditorCommand _clearSaveCommand;
 
         protected override bool HasLeftPane { get { return true; } }
         protected override Vector2 MinWindowSize { get { return new Vector2(960f, 600f); } }
@@ -83,8 +85,10 @@ namespace Game.Editor.Database
                 () => !IsBusy && _skip > 0);
             _nextCommand = new EditorCommand("下一页", () => LoadPage(_skip + _pageSize),
                 () => !IsBusy && _hasMore);
+            _clearSaveCommand = new EditorCommand("一键删档", OnClearSave,
+                () => !IsBusy && !string.IsNullOrWhiteSpace(_database));
             EditorApplication.update += OnEditorUpdate;
-            _session.SetPresentation("就绪", "只读浏览 · 请连接数据库");
+            _session.SetPresentation("就绪", "请连接数据库");
         }
 
         private void OnDisable()
@@ -107,7 +111,11 @@ namespace Game.Editor.Database
                 EditorToolbar.Command(_queryCommand);
                 EditorToolbar.Command(_previousCommand, 60f);
                 EditorToolbar.Command(_nextCommand, 60f);
-            }, () => EditorToolbar.Label(IsBusy ? "正在读取…" : "只读", 80f));
+            }, () =>
+            {
+                EditorToolbar.Command(_clearSaveCommand, 72f);
+                EditorToolbar.Label(IsBusy ? "正在执行…" : "浏览", 72f);
+            });
         }
 
         protected override void DrawLeftPane()
@@ -234,6 +242,26 @@ namespace Game.Editor.Database
             _documents = Array.Empty<string>();
             _skip = 0;
             _hasMore = false;
+        }
+
+        private void OnClearSave()
+        {
+            bool confirmed = EditorUtility.DisplayDialog("删档",
+                $"将删除数据库 {_database} 中 {AccountCollection} 集合的全部存档，此操作不可恢复。", "删除", "取消");
+            if (!confirmed)
+                return;
+
+            BeginRequest("clearAccounts", result =>
+            {
+                if (_collection == AccountCollection)
+                {
+                    _documents = Array.Empty<string>();
+                    _skip = 0;
+                    _hasMore = false;
+                }
+
+                _session.SetPresentation($"已删除 {result.DeletedCount} 条存档", _database + "." + AccountCollection);
+            });
         }
 
         private void OnQuery()
