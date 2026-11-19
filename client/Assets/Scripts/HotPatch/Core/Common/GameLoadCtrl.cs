@@ -77,8 +77,7 @@ namespace Game.Core
             if (UIManager.Instance == null || !UIManager.Instance.IsReady)
                 return;
 
-            if (UIManager.Instance.IsShowing(UIModuleName.LOADING_MODULE))
-                UIManager.Instance.Close(UIModuleName.LOADING_MODULE);
+            UIManager.Instance.Close(UIModuleName.LOADING_MODULE);
         }
 
         public void Release()

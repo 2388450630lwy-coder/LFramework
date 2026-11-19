@@ -90,6 +90,7 @@ namespace Game.GamePlay.UI
                 {
                     LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
                     UIManager.Instance.Open(UIModuleName.LOBBY_MODULE);
+                    UIManager.Instance.Close(UIModuleName.LOGIN_MODULE);
                 }
 
                 _isSubmitting = false;
