@@ -29,6 +29,9 @@ namespace SuperScrollView
         int mUserIntData2 = 0;
         string mUserStringData1 = null;
         string mUserStringData2 = null;
+        private BaseItem _item;
+
+        public BaseItem Item => _item;
 
         public object UserObjectData
         {
@@ -246,5 +249,71 @@ namespace SuperScrollView
             }
         }
 
+        internal T GetOrCreateItem<T>() where T : BaseItem, new()
+        {
+            return BaseItem.GetOrCreateBinding<T>(ref _item, CachedRectTransform);
+        }
+
+        internal void ReleaseItem()
+        {
+            _item?.Release();
+        }
+
+        internal void CloseItem()
+        {
+            _item?.Close();
+        }
+
+        internal void DisposeItem()
+        {
+            BaseItem.DisposeBinding(ref _item);
+        }
+
+        private void OnDestroy()
+        {
+            DisposeItem();
+        }
+
+        public abstract class BaseItem
+        {
+            protected RectTransform RectTransform { get; private set; }
+
+            internal static T GetOrCreateBinding<T>(ref BaseItem binding, RectTransform rectTransform)
+                where T : BaseItem, new()
+            {
+                if (binding?.GetType() == typeof(T))
+                    return (T)binding;
+
+                DisposeBinding(ref binding);
+                T item = new T { RectTransform = rectTransform };
+                item.OnInit();
+                binding = item;
+                return item;
+            }
+
+            internal static void DisposeBinding(ref BaseItem binding)
+            {
+                BaseItem item = binding;
+                binding = null;
+                item?.OnDispose();
+            }
+
+            internal void Release()
+            {
+                OnRelease();
+            }
+
+            internal void Close()
+            {
+                OnClose();
+            }
+
+            protected abstract void OnInit();
+
+            // Temporary reuse within the update skips this hook. It runs when the item returns inactive to the pool.
+            protected virtual void OnRelease() { }
+            protected virtual void OnClose() { }
+            protected virtual void OnDispose() { }
+        }
     }
 }

@@ -19,7 +19,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            _playerAvatar.Show(PlayerAvatarOpenTarget.PlayerProfile);
             RefreshUI();
         }
 
@@ -78,6 +77,9 @@ namespace Game.GamePlay.UI
         {
             rootGUI.TxtPlayerName.SetText(PlayerModel.Instance.Nickname);
             rootGUI.TxtPlayerLevel.SetText("{0}", PlayerModel.Instance.Level);
+
+            _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfile, 
+                PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
 
         private void RefreshCurrency()

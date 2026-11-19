@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using Game.Core;
 using TMPro;
 using UIComponents;
 using UnityEditor;
@@ -342,10 +343,10 @@ namespace Game.Editor.UI.Gui
 
         private static Type ResolveTextType(Transform transform)
         {
-            if (transform.GetComponent<TMP_Text>() != null)
-                return typeof(TMP_Text);
+            if (transform.GetComponent<LocalizeText>() != null)
+                return typeof(LocalizeText);
 
-            return typeof(Text);
+            return typeof(TMP_Text);
         }
     }
 }

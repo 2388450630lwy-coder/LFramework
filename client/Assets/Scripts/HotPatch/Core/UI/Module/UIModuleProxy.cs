@@ -9,7 +9,6 @@ namespace Game.Core.UI.Module
     {
         private IUIModule _module;
         private bool _hideMainHud;
-        private object _data;
 
         public string Name => _module.Name;
 
@@ -45,12 +44,6 @@ namespace Game.Core.UI.Module
             }
         }
 
-        public void InitData(object data = null)
-        {
-            _data = data;
-            _module.InitData(_data);
-        }
-
         public void Init()
         {
         }
@@ -69,6 +62,11 @@ namespace Game.Core.UI.Module
         public void Show()
         {
             _module.Show();
+        }
+
+        public void Show<TData>(TData data)
+        {
+            _module.Show(data);
         }
 
         public void Start()
@@ -97,7 +95,6 @@ namespace Game.Core.UI.Module
         public void Dispose()
         {
             _module.Dispose();
-            _data = null;
 
 #if UNITY_EDITOR
             var frames = new global::System.Diagnostics.StackTrace(true).GetFrames();

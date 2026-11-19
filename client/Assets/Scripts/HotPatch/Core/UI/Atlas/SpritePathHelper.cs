@@ -21,7 +21,7 @@ namespace Game.Core.UI.Atlas
             if (avatarId == 0)
                 return null;
 
-            return GetAvatarSpritePath(ConfigDataManager.Instance.TbAvatar.Get(avatarId).Icon);
+            return GetAvatarSpritePath(ConfigDataManager.Instance.TbAvatar.GetOrDefault(avatarId)?.Icon);
         }
 
         public static string GetAvatarFrameSpritePath(int avatarFrameId)
@@ -29,7 +29,7 @@ namespace Game.Core.UI.Atlas
             if (avatarFrameId == 0)
                 return null;
 
-            return GetAvatarFrameSpritePath(ConfigDataManager.Instance.TbAvatarFrame.Get(avatarFrameId).Icon);
+            return GetAvatarFrameSpritePath(ConfigDataManager.Instance.TbAvatarFrame.GetOrDefault(avatarFrameId)?.Icon);
         }
 
         private static string FormatSpritePath(string pathFormat, string spriteName)

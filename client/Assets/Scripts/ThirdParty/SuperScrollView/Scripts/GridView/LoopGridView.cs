@@ -386,6 +386,20 @@ namespace SuperScrollView
             return item;
         }
 
+        public LoopGridViewItem GetOrCreateItem<T>(string itemPrefabName)
+            where T : LoopListViewItem2.BaseItem, new()
+        {
+            LoopGridViewItem item = NewListViewItem(itemPrefabName);
+            if (item == null)
+            {
+                Debug.LogError($"LoopGridView.GetOrCreateItem failed, item is null, itemPrefabName: {itemPrefabName}");
+                return null;
+            }
+            
+            item.GetOrCreateItem<T>();
+            return item;
+        }
+
         public void ClearAllShownItems()
         {
             RecycleAllItem();

@@ -52,7 +52,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            _playerAvatar.Show(PlayerAvatarOpenTarget.PlayerProfileSettings);
             RefreshPlayerInfo();
         }
 
@@ -100,6 +99,8 @@ namespace Game.GamePlay.UI
         {
             rootGUI.TxtUserName.SetText(PlayerModel.Instance.Nickname);
             rootGUI.TxtUID.SetText($"Player ID : {PlayerModel.Instance.PlayerId}");
+            _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfileSettings,
+                PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
 
         private sealed class SummaryRenderer : SimpleListView.BaseItemRenderer

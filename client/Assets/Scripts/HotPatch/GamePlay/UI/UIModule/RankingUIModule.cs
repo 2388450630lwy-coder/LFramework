@@ -98,40 +98,68 @@ namespace Game.GamePlay.UI
             list.MovePanelToItemIndex(0, 0f);
         }
 
-private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
+        private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
         {
-            LoopListViewItem2 item = list.NewListViewItem(RankingItemName);
-            RectTransform itemRect = item.CachedRectTransform;
-            var row = (RectTransform)itemRect.GetChild(0);
+            LoopListViewItem2 item = list.GetOrCreateItem<RankingItemView>(RankingItemName);
+            if (item?.Item is not RankingItemView view)
+                return null;
+
             var ranking = Rankings[index];
-
-            row.FindComponent<TMP_Text>("Rank").text = (FirstRank + index).ToString();
-            row.FindComponent<TMP_Text>("MemberName").text = ranking.Name;
-            row.FindComponent<TMP_Text>("StatusBarRectangle02Trophy/Label").text = ranking.Trophies;
-            row.FindComponent<Image>("ClanIcon").sprite = _listSprites.FindComponent<Image>(ranking.Icon).sprite;
-
-            TMP_Text clanLabel = row.FindComponent<TMP_Text>("ClanName");
-            clanLabel.text = ranking.Clan;
-            clanLabel.color = ranking.Clan == NoClan
-                ? new Color32(161, 148, 192, 255)
-                : new Color32(178, 195, 210, 255);
-            foreach (Transform profile in row.Find("ProfileFrame"))
-            {
-                bool isVisible = profile.name == ranking.Profile
-                    || (profile.name == EmptyProfile && ranking.Profile == GreenProfile);
-                profile.gameObject.SetActive(isVisible);
-            }
-
-            float top = index == 0 ? ListTopInset : 0f;
-            float bottom = index == Rankings.Length - 1 ? ListBottomInset : 0f;
-            row.anchoredPosition = new Vector2(0f, -top);
-            itemRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, row.rect.height + top + bottom);
+            Sprite clanIcon = _listSprites.FindComponent<Image>(ranking.Icon).sprite;
+            view.SetData(ranking, index, clanIcon);
             return item;
         }
 
         private void OnClickUnavailable()
         {
             ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
+        }
+
+        private sealed class RankingItemView : LoopListViewItem2.BaseItem
+        {
+            private RectTransform _row;
+            private TMP_Text _rank;
+            private TMP_Text _memberName;
+            private TMP_Text _trophies;
+            private TMP_Text _clanName;
+            private Image _clanIcon;
+            private Transform _profileFrames;
+
+            protected override void OnInit()
+            {
+                _row = (RectTransform)RectTransform.GetChild(0);
+                _rank = _row.FindComponent<TMP_Text>("Rank");
+                _memberName = _row.FindComponent<TMP_Text>("MemberName");
+                _trophies = _row.FindComponent<TMP_Text>("StatusBarRectangle02Trophy/Label");
+                _clanName = _row.FindComponent<TMP_Text>("ClanName");
+                _clanIcon = _row.FindComponent<Image>("ClanIcon");
+                _profileFrames = _row.Find("ProfileFrame");
+            }
+
+            public void SetData((string Name, string Clan, string Trophies, string Profile, string Icon) ranking,
+                int index, Sprite clanIcon)
+            {
+                _rank.text = (FirstRank + index).ToString();
+                _memberName.text = ranking.Name;
+                _trophies.text = ranking.Trophies;
+                _clanIcon.sprite = clanIcon;
+                _clanName.text = ranking.Clan;
+                _clanName.color = ranking.Clan == NoClan
+                    ? new Color32(161, 148, 192, 255)
+                    : new Color32(178, 195, 210, 255);
+
+                foreach (Transform profile in _profileFrames)
+                {
+                    bool isVisible = profile.name == ranking.Profile
+                        || (profile.name == EmptyProfile && ranking.Profile == GreenProfile);
+                    profile.gameObject.SetActive(isVisible);
+                }
+
+                float top = index == 0 ? ListTopInset : 0f;
+                float bottom = index == Rankings.Length - 1 ? ListBottomInset : 0f;
+                _row.anchoredPosition = new Vector2(0f, -top);
+                RectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _row.rect.height + top + bottom);
+            }
         }
     }
 }

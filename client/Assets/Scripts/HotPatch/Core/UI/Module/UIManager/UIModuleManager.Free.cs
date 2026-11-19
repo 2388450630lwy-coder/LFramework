@@ -11,7 +11,17 @@ namespace Game.Core.UI.Module
         /// <summary>
         /// 打开自由浮层（无栈规则，可同时存在多个）。
         /// </summary>
-        public static IUIModule OpenFreeUIModule(string name, object data = null, UILayerType enumValue = UILayerType.Popup)
+        public static IUIModule OpenFreeUIModule(string name, UILayerType enumValue = UILayerType.Popup)
+        {
+            return OpenFreeUIModule(name, enumValue, static module => module.Show());
+        }
+
+        public static IUIModule OpenFreeUIModule<TData>(string name, TData data, UILayerType enumValue = UILayerType.Popup)
+        {
+            return OpenFreeUIModule(name, enumValue, module => module.Show(data));
+        }
+
+        private static IUIModule OpenFreeUIModule(string name, UILayerType enumValue, Action<IUIModule> show)
         {
             RegisterFrameworkEventHandlers();
             if (!TryGetOrCreateFreeUIModule(name, out IUIModule appModule))
@@ -20,9 +30,8 @@ namespace Game.Core.UI.Module
                 return null;
             }
 
-            appModule.InitData(data);
             appModule.SetParent(UILayers.Instance.GetLayer(enumValue), _moduleHideMainHudDict[name]);
-            appModule.Show();
+            show(appModule);
             TryRemoveFromPool(name);
             return appModule;
         }

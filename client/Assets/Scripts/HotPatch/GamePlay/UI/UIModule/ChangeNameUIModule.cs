@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Core.UI.Module;
 
 namespace Game.GamePlay.UI
@@ -22,6 +23,16 @@ namespace Game.GamePlay.UI
 
         protected override void OnDispose()
         {
+        }
+
+        protected override void AddShowEventListener()
+        {
+            rootGUI.BtnClose.SetClick(Hide);
+        }
+
+        protected override void RemoveShowEventListener()
+        {
+            rootGUI.BtnClose.RemoveClick(Hide);
         }
     }
 }

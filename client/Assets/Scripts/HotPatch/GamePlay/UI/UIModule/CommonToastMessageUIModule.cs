@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace Game.GamePlay.UI
 {
-    public sealed class CommonToastMessageUIModule : BaseUIModule<CommonToastMessageGUI>
+    public sealed class CommonToastMessageUIModule : BaseUIModule<CommonToastMessageGUI>, IShowHandler<ToastMessage>
     {
         private const int MaxVisibleItems = 3;
         private const float DisplayOffsetY = 600f;
@@ -32,12 +32,8 @@ namespace Game.GamePlay.UI
         {
         }
 
-        public override void InitData(object data = null)
+        void IShowHandler<ToastMessage>.OnShowData(ToastMessage message)
         {
-            base.InitData(data);
-            if (data is not ToastMessage message)
-                return;
-
             if (_pendingMessages.Count == MaxVisibleItems)
                 _pendingMessages.Dequeue();
 

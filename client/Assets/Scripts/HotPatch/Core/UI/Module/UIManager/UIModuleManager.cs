@@ -127,7 +127,7 @@ namespace Game.Core.UI.Module
             if (_hudHideFlag == 0)
             {
                 foreach (string name in _hudNames)
-                    OpenSceneUIModule(name, null, false);
+                    OpenSceneUIModule(name, false);
             }
         }
 

@@ -70,7 +70,6 @@ namespace Game.GamePlay.Service
                 using G2C_Login response = result.Response;
 
                 PlayerModel.Instance.Apply(response.Player);
-                ItemModel.Instance.Apply(response.Player.Items);
                 LoginModel.Instance.ApplyResponse(account, response.ErrorCode, response.Token);
                 GameLogger.Log($"LoginService login success. Account={account}", Logger.Channel.NetWork);
                 return true;

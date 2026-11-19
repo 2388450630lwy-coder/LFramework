@@ -65,7 +65,7 @@ PopupGUI                       FullScreenGUI
 
 - 普通节点名和绑定标签后的语义名均为大驼峰（PascalCase），如 Main、Root、DetailScroll、RewardItem、`[Button]Close`、`[Text]Progress`。保留约定的 GUI 缩写；避免空格、下划线、短横线、纯数字名或默认名称 Text (TMP)。
 - 需要绑定的节点必须满足 GuiScriptGenerator 及其 GuiPrefabBindingParser 规则：`[真实组件标签]PascalCase语义名`，生成合法且不重名的 C# 字段，绑定路径相对 prefab 根。
-- UGUI 文本统一使用 **TextMeshProUGUI**（TextMeshPro 的 UI 组件），需要绑定时采用 `[Text]Title` 等命名。新建界面不使用 UnityEngine.UI.Text，也不用 3D TextMeshPro 代替 UGUI 文本。复用 TMP 字体、材质及回退字体，核对实际文案的字符覆盖、换行与溢出。
+- UGUI 文本统一使用 **TextMeshProUGUI**（TextMeshPro 的 UI 组件），需要绑定时采用 `[Text]Title` 等命名。节点上有 `Game.Core.LocalizeText` 时生成该类型，否则生成 `TMP_Text`。新建界面不使用 UnityEngine.UI.Text，也不用 3D TextMeshPro 代替 UGUI 文本。复用 TMP 字体、材质及回退字体，核对实际文案的字符覆盖、换行与溢出。
 - 按钮文案、标题、提示和占位文字等固定界面文本挂载 `Game.Core.LocalizeText` 并配置有效 Key。优先复用 `Tables/Excel/Data/Localization.xlsx` 已有条目，新增条目经 Luban 导出。玩家名、时间、计数等动态内容由渲染器填充，LocalizeText 的 Key 可留空以使用其字体切换功能。
 
 ## 构建与绑定
@@ -79,7 +79,7 @@ PopupGUI                       FullScreenGUI
 | 节点示例 | 实际组件 / 字段 |
 | --- | --- |
 | `[Button]Close` | UIComponents.UIButton（继承 Button，按 Button 类型绑定） / BtnClose |
-| `[Text]Progress` | TextMeshProUGUI / TxtProgress |
+| `[Text]Progress` | 有 LocalizeText 时为 Game.Core.LocalizeText，否则为 TMP_Text / TxtProgress |
 | `[Slider]Progress` | Slider / SliderProgress |
 | `[LoopListView2]RewardList` | 当前项目大量列表实现 LoopListView2 / LoopListView2RewardList |
 | `[ImageFitterSprite]Banner` | ImageFitterSprite / ImageFitterSpriteBanner |
@@ -92,7 +92,7 @@ PopupGUI                       FullScreenGUI
 
 - 输出选择、生成路径、层级概要、可选节点取舍和绑定字段。
 - 静态检查新增 GUID 不重复、内部引用存在、外部资源可定位、标签组件和绑定路径匹配；对任务改动运行 git diff --check。
-- 检查按钮挂载 UIButton，文本使用 TextMeshProUGUI。核对固定文案的 LocalizeText Key 及导出内容。
+- 检查按钮挂载 UIButton，文本节点使用 TextMeshProUGUI。`[Text]` 有 LocalizeText 时绑定它，否则绑定 TMP_Text。核对固定文案的 LocalizeText Key 及导出内容。
 - 检查根和 Main 的四边零偏移、全屏 Bg 层级与 Envelope Parent（需要比例适配时）、弹窗 Root 中心锚点、大驼峰节点名、全部文本类型，以及配置驱动重复元素的列表选型与项模板引用。
 - 在 Unity 中检查 Prefab 可打开、脚本与序列化引用完整，并核对布局、遮罩、射线与文本。Play Mode 验证首次打开、重新打开、页签切换、从列表项发起拖动、回收后重新绑定和条目按钮。报告实际通过的检查。
 - 默认不添加公告下载、场景加载、网络请求、模块注册等业务逻辑。

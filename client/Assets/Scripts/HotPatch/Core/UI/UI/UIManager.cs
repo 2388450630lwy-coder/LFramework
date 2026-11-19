@@ -81,15 +81,31 @@ namespace Game.Core
             return UIModuleManager.IsRegistered(moduleKey);
         }
 
-        public void Open(string moduleKey, object data = null)
+        public void Open(string moduleKey, bool isClearActivates = false)
         {
             if (!EnsureOperational(nameof(Open)))
                 return;
 
-            UIModuleManager.Open(moduleKey, data);
+            UIModuleManager.Open(moduleKey, isClearActivates);
         }
 
-        public void OpenAbove(string moduleKey, object data = null, UILayerType? layer = null)
+        public void Open<TData>(string moduleKey, TData data, bool isClearActivates = false)
+        {
+            if (!EnsureOperational(nameof(Open)))
+                return;
+
+            UIModuleManager.Open(moduleKey, data, isClearActivates);
+        }
+
+        public void OpenAbove(string moduleKey, UILayerType? layer = null)
+        {
+            if (!EnsureOperational(nameof(OpenAbove)))
+                return;
+
+            UIModuleManager.OpenAbove(moduleKey, layer);
+        }
+
+        public void OpenAbove<TData>(string moduleKey, TData data, UILayerType? layer = null)
         {
             if (!EnsureOperational(nameof(OpenAbove)))
                 return;
@@ -97,7 +113,15 @@ namespace Game.Core
             UIModuleManager.OpenAbove(moduleKey, data, layer);
         }
 
-        public void OpenScene(string moduleKey, object data = null, bool closeToPool = true)
+        public void OpenScene(string moduleKey, bool closeToPool = true)
+        {
+            if (!EnsureOperational(nameof(OpenScene)))
+                return;
+
+            UIModuleManager.OpenSceneUIModule(moduleKey, closeToPool);
+        }
+
+        public void OpenScene<TData>(string moduleKey, TData data, bool closeToPool = true)
         {
             if (!EnsureOperational(nameof(OpenScene)))
                 return;
@@ -105,7 +129,15 @@ namespace Game.Core
             UIModuleManager.OpenSceneUIModule(moduleKey, data, closeToPool);
         }
 
-        public void OpenFree(string moduleKey, object data = null, UILayerType layer = UILayerType.Popup)
+        public void OpenFree(string moduleKey, UILayerType layer = UILayerType.Popup)
+        {
+            if (!EnsureOperational(nameof(OpenFree)))
+                return;
+
+            UIModuleManager.OpenFreeUIModule(moduleKey, layer);
+        }
+
+        public void OpenFree<TData>(string moduleKey, TData data, UILayerType layer = UILayerType.Popup)
         {
             if (!EnsureOperational(nameof(OpenFree)))
                 return;

@@ -13,10 +13,7 @@ namespace Game.GamePlay.Service
         {
             if (NetWorkManager.Instance.Session == session && LoginModel.Instance.State == LoginState.Succeeded
                 && PlayerModel.Instance.PlayerId == message.Player.PlayerId)
-            {
                 PlayerModel.Instance.Apply(message.Player);
-                ItemModel.Instance.Apply(message.Player.Items);
-            }
             await FTask.CompletedTask;
         }
     }

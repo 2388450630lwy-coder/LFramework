@@ -725,6 +725,26 @@ namespace SuperScrollView
             return item;
         }
 
+        public LoopListViewItem2 GetOrCreateItem<T>(string itemPrefabName)
+            where T : LoopListViewItem2.BaseItem, new()
+        {
+            LoopListViewItem2 item = NewListViewItem(itemPrefabName);
+            if (item == null)
+            {
+                Debug.LogError($"LoopListView2.GetOrCreateItem failed, item is null, itemPrefabName: {itemPrefabName}");
+                return null;
+            }
+
+            item.GetOrCreateItem<T>();
+            return item;
+        }
+
+        // Called by the owning UI when it closes.
+        public void OnClose()
+        {
+            foreach (LoopListViewItem2 item in mItemList)
+                item.CloseItem();
+        }
 
         public LoopListViewItem2 GetItemFromTmpPool(int itemIndex)
         {

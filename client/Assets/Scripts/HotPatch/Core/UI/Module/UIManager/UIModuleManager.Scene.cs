@@ -11,7 +11,17 @@ namespace Game.Core.UI.Module
         /// <summary>
         /// 打开场景界面（无栈规则，可同时存在多个）。
         /// </summary>
-        public static void OpenSceneUIModule(string name, object data = null, bool isCloseToPool = true)
+        public static void OpenSceneUIModule(string name, bool isCloseToPool = true)
+        {
+            OpenSceneUIModule(name, isCloseToPool, static module => module.Show());
+        }
+
+        public static void OpenSceneUIModule<TData>(string name, TData data, bool isCloseToPool = true)
+        {
+            OpenSceneUIModule(name, isCloseToPool, module => module.Show(data));
+        }
+
+        private static void OpenSceneUIModule(string name, bool isCloseToPool, Action<IUIModule> show)
         {
             RegisterFrameworkEventHandlers();
             if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule))
@@ -23,24 +33,20 @@ namespace Game.Core.UI.Module
             if (!appModule.CanShow)
                 return;
 
-            appModule.InitData(data);
             appModule.InitSceneUI();
             appModule.SetParent(UILayers.Instance.GetLayer(_moduleLayerDict[name]), _moduleHideMainHudDict[name]);
             appModule.SetAutoDestroyTime(isCloseToPool ? DefaultAutoDestroyTime : -1);
-            appModule.Show();
+            show(appModule);
             TryRemoveFromPool(appModule.Name);
         }
 
-        public static IUIModule CreateSceneUIModule(string name, object data = null)
+        public static IUIModule CreateSceneUIModule(string name)
         {
             if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule))
             {
                 GameLogger.LogError($"UIModuleManager.CreateSceneUIModule failed, module not registered. Key={name}", Channel.UI);
                 return null;
             }
-
-            if (data != null)
-                appModule.InitData(data);
 
             appModule.InitSceneUI();
             appModule.DoLoad();

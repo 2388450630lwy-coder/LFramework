@@ -20,7 +20,6 @@ namespace Game.Core.UI.Module
         private float _autoDestroyTime;
 
         protected string _moduleName;
-        protected object _data;
         protected bool _isShow;
         protected bool _isFirstShow;
         protected bool _canShow = true;
@@ -42,7 +41,6 @@ namespace Game.Core.UI.Module
         public float AutoDestroyTime => _autoDestroyTime;
         public override bool IsDestroy => _isDestroyed;
         public bool IsLoading => _isLoading;
-        public object Data => _data;
 
 
         public BaseUIModule(string moduleName)
@@ -52,11 +50,6 @@ namespace Game.Core.UI.Module
             _autoDestroyTime = UIModuleManager.DefaultAutoDestroyTime;
         }
 
-
-        public virtual void InitData(object data = null)
-        {
-            _data = data;
-        }
 
         public virtual void InitSceneUI()
         {
@@ -228,6 +221,18 @@ namespace Game.Core.UI.Module
             {
                 DoLoad();
             }
+        }
+
+        public void Show<TData>(TData data)
+        {
+            if (this is not IShowHandler<TData> handler)
+            {
+                GameLogger.LogError($"{GetType()} --> Show failed, no handler for {typeof(TData).Name}.", Channel.UI);
+                return;
+            }
+
+            handler.OnShowData(data);
+            Show();
         }
 
         public override void Hide()

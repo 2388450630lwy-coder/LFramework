@@ -11,7 +11,17 @@ namespace Game.Core.UI.Module
         /// <summary>
         /// 打开栈界面：会先 CloseAll 隐藏当前栈内模块；isClearActivates 为 true 时清空栈并回收进池。
         /// </summary>
-        public static IUIModule Open(string name, object data = null, bool isClearActivates = false)
+        public static IUIModule Open(string name, bool isClearActivates = false)
+        {
+            return Open(name, isClearActivates, static module => module.Show());
+        }
+
+        public static IUIModule Open<TData>(string name, TData data, bool isClearActivates = false)
+        {
+            return Open(name, isClearActivates, module => module.Show(data));
+        }
+
+        private static IUIModule Open(string name, bool isClearActivates, Action<IUIModule> show)
         {
             RegisterFrameworkEventHandlers();
             if (!TryCreateStackModule(name, out IUIModule appModule))
@@ -27,8 +37,7 @@ namespace Game.Core.UI.Module
 
                 AddActivatedModule(appModule);
                 TryRemoveFromPool(appModule.Name);
-                appModule.InitData(data);
-                appModule.Show();
+                show(appModule);
                 return appModule;
             }
 
@@ -41,10 +50,9 @@ namespace Game.Core.UI.Module
             else
                 OpenMainHud();
 
-            appModule.InitData(data);
             appModule.SetParent(UILayers.Instance.GetLayer(_moduleLayerDict[name]), hideMainHud);
             appModule.DoLoad();
-            appModule.Show();
+            show(appModule);
             AddActivatedModule(appModule);
             TryRemoveFromPool(appModule.Name);
 
@@ -54,7 +62,17 @@ namespace Game.Core.UI.Module
         /// <summary>
         /// 在当前栈顶之上打开界面，不关闭当前已显示界面。
         /// </summary>
-        public static IUIModule OpenAbove(string name, object data = null, UILayerType? uiLayerType = null)
+        public static IUIModule OpenAbove(string name, UILayerType? uiLayerType = null)
+        {
+            return OpenAbove(name, uiLayerType, static module => module.Show());
+        }
+
+        public static IUIModule OpenAbove<TData>(string name, TData data, UILayerType? uiLayerType = null)
+        {
+            return OpenAbove(name, uiLayerType, module => module.Show(data));
+        }
+
+        private static IUIModule OpenAbove(string name, UILayerType? uiLayerType, Action<IUIModule> show)
         {
             if (!TryCreateStackModule(name, out IUIModule appModule))
             {
@@ -66,10 +84,9 @@ namespace Game.Core.UI.Module
             if (hideMainHud)
                 CloseMainHud();
 
-            appModule.InitData(data);
             appModule.SetParent(UILayers.Instance.GetLayer(uiLayerType ?? _moduleLayerDict[name]), hideMainHud);
             appModule.DoLoad();
-            appModule.Show();
+            show(appModule);
 
             RemoveActivatedModule(appModule);
             AddActivatedModule(appModule);

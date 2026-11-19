@@ -1,175 +1,148 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace SuperScrollView
 {
-
     public class LoopGridViewItem : MonoBehaviour
     {
-        // indicates the item’s index in the list the mItemIndex can only be from 0 to itemTotalCount -1.
-        int mItemIndex = -1;
-        // the row index, the item is in. starting from 0.
-        int mRow = -1;
-        // the column index, the item is in. starting from 0.
-        int mColumn = -1;
-        //indicates the item’s id. 
-        //This property is set when the item is created or fetched from pool, 
-        //and will no longer change until the item is recycled back to pool.
-        int mItemId = -1;
-        LoopGridView mParentGridView = null;
-        bool mIsInitHandlerCalled = false;
-        string mItemPrefabName;
-        RectTransform mCachedRectTransform;
-        int mItemCreatedCheckFrameCount = 0;
+        private int _itemIndex = -1;
+        private int _row = -1;
+        private int _column = -1;
+        private int _itemId = -1;
+        private LoopGridView _parentGridView;
+        private bool _isInitHandlerCalled;
+        private string _itemPrefabName;
+        private RectTransform _cachedRectTransform;
+        private int _itemCreatedCheckFrameCount;
+        private object _userObjectData;
+        private int _userIntData1;
+        private int _userIntData2;
+        private string _userStringData1;
+        private string _userStringData2;
+        private LoopGridViewItem _prevItem;
+        private LoopGridViewItem _nextItem;
+        private LoopListViewItem2.BaseItem _item;
 
-        object mUserObjectData = null;
-        int mUserIntData1 = 0;
-        int mUserIntData2 = 0;
-        string mUserStringData1 = null;
-        string mUserStringData2 = null;
-
-        LoopGridViewItem mPrevItem;
-        LoopGridViewItem mNextItem;
+        public LoopListViewItem2.BaseItem Item => _item;
 
         public object UserObjectData
         {
-            get { return mUserObjectData; }
-            set { mUserObjectData = value; }
+            get => _userObjectData;
+            set => _userObjectData = value;
         }
+
         public int UserIntData1
         {
-            get { return mUserIntData1; }
-            set { mUserIntData1 = value; }
+            get => _userIntData1;
+            set => _userIntData1 = value;
         }
+
         public int UserIntData2
         {
-            get { return mUserIntData2; }
-            set { mUserIntData2 = value; }
+            get => _userIntData2;
+            set => _userIntData2 = value;
         }
+
         public string UserStringData1
         {
-            get { return mUserStringData1; }
-            set { mUserStringData1 = value; }
+            get => _userStringData1;
+            set => _userStringData1 = value;
         }
+
         public string UserStringData2
         {
-            get { return mUserStringData2; }
-            set { mUserStringData2 = value; }
+            get => _userStringData2;
+            set => _userStringData2 = value;
         }
 
         public int ItemCreatedCheckFrameCount
         {
-            get { return mItemCreatedCheckFrameCount; }
-            set { mItemCreatedCheckFrameCount = value; }
+            get => _itemCreatedCheckFrameCount;
+            set => _itemCreatedCheckFrameCount = value;
         }
-
 
         public RectTransform CachedRectTransform
         {
             get
             {
-                if (mCachedRectTransform == null)
-                {
-                    mCachedRectTransform = gameObject.GetComponent<RectTransform>();
-                }
-                return mCachedRectTransform;
+                if (_cachedRectTransform == null)
+                    _cachedRectTransform = gameObject.GetComponent<RectTransform>();
+
+                return _cachedRectTransform;
             }
         }
 
         public string ItemPrefabName
         {
-            get
-            {
-                return mItemPrefabName;
-            }
-            set
-            {
-                mItemPrefabName = value;
-            }
+            get => _itemPrefabName;
+            set => _itemPrefabName = value;
         }
 
         public int Row
         {
-            get
-            {
-                return mRow;
-            }
-            set
-            {
-                mRow = value;
-            }
+            get => _row;
+            set => _row = value;
         }
+
         public int Column
         {
-            get
-            {
-                return mColumn;
-            }
-            set
-            {
-                mColumn = value;
-            }
+            get => _column;
+            set => _column = value;
         }
 
         public int ItemIndex
         {
-            get
-            {
-                return mItemIndex;
-            }
-            set
-            {
-                mItemIndex = value;
-            }
-        }
-        public int ItemId
-        {
-            get
-            {
-                return mItemId;
-            }
-            set
-            {
-                mItemId = value;
-            }
+            get => _itemIndex;
+            set => _itemIndex = value;
         }
 
+        public int ItemId
+        {
+            get => _itemId;
+            set => _itemId = value;
+        }
 
         public bool IsInitHandlerCalled
         {
-            get
-            {
-                return mIsInitHandlerCalled;
-            }
-            set
-            {
-                mIsInitHandlerCalled = value;
-            }
+            get => _isInitHandlerCalled;
+            set => _isInitHandlerCalled = value;
         }
 
         public LoopGridView ParentGridView
         {
-            get
-            {
-                return mParentGridView;
-            }
-            set
-            {
-                mParentGridView = value;
-            }
+            get => _parentGridView;
+            set => _parentGridView = value;
         }
 
         public LoopGridViewItem PrevItem
         {
-            get { return mPrevItem; }
-            set { mPrevItem = value; }
-        }
-        public LoopGridViewItem NextItem
-        {
-            get { return mNextItem; }
-            set { mNextItem = value; }
+            get => _prevItem;
+            set => _prevItem = value;
         }
 
+        public LoopGridViewItem NextItem
+        {
+            get => _nextItem;
+            set => _nextItem = value;
+        }
+
+        private void OnDestroy()
+        {
+            DisposeItem();
+        }
+
+        internal T GetOrCreateItem<T>() where T : LoopListViewItem2.BaseItem, new()
+        {
+            return LoopListViewItem2.BaseItem.GetOrCreateBinding<T>(ref _item, CachedRectTransform);
+        }
+
+        internal void ReleaseItem()
+        {
+            _item?.Release();
+        }
+
+        internal void DisposeItem()
+        {
+            LoopListViewItem2.BaseItem.DisposeBinding(ref _item);
+        }
     }
 }

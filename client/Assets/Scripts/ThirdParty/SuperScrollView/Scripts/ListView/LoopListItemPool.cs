@@ -102,7 +102,9 @@ namespace SuperScrollView
             int count = mPooledItemList.Count;
             for (int i = 0; i < count; ++i)
             {
-                GameObject.DestroyImmediate(mPooledItemList[i].gameObject);
+                LoopListViewItem2 item = mPooledItemList[i];
+                item.DisposeItem();
+                GameObject.DestroyImmediate(item.gameObject);
             }
             mPooledItemList.Clear();
         }
@@ -123,6 +125,7 @@ namespace SuperScrollView
         public void RecycleItemReal(LoopListViewItem2 item)
         {
             item.gameObject.SetActive(false);
+            item.ReleaseItem();
             mPooledItemList.Add(item);
         }
         public void RecycleItem(LoopListViewItem2 item)

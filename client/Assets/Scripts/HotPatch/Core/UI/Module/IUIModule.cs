@@ -10,10 +10,10 @@ namespace Game.Core.UI.Module
         bool CanShow { get; }
         bool HideMainHud { get; }
         float AutoDestroyTime { get; }
-        void InitData(object data = null);
         void InitSceneUI();
         void SetParent(Transform p, bool hideMainHud = false);
         void Show();
+        void Show<TData>(TData data);
         void Hide();
         void HideImmediately();
         void SetAutoDestroyTime(float time);

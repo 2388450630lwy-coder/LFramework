@@ -6,20 +6,9 @@ using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public abstract class SubUIModule<T, TValue> : SubUIModule<T> where T : BaseGUI, new()
+    public interface IShowHandler<TData>
     {
-        protected TValue ShowData { get; private set; }
-
-        public void Show(TValue data)
-        {
-            ShowData = data;
-            base.Show();
-        }
-
-        protected void ClearShowData()
-        {
-            ShowData = default;
-        }
+        void OnShowData(TData data);
     }
 
     public abstract class SubUIModule<T> : BaseGUILogic<T>, ISubUIModule where T : BaseGUI, new()
@@ -37,7 +26,6 @@ namespace Game.Core.UI.Module
         protected bool _isLoading;
         protected Transform _parent;
         protected bool _isInited;
-        protected object _data;
 
         public override bool IsShow => _isParentShow && _isSelfShow;
 
@@ -46,6 +34,8 @@ namespace Game.Core.UI.Module
         protected bool IsParentShow => _isParentShow;
 
         protected bool IsSelfShow => _isSelfShow;
+
+        
 
         public void Setup(ISubEventHandler eventHandler, Transform root, bool isParentShow, bool isSelfShow = true)
         {
@@ -72,12 +62,6 @@ namespace Game.Core.UI.Module
             OnInit();
             AddInitEventListener();
             OnPostInit();
-        }
-
-        public void InitData(object data)
-        {
-            _data = data;
-            OnInitData();
         }
 
         public void OnParentActive(bool active)
@@ -107,6 +91,21 @@ namespace Game.Core.UI.Module
             SetViewActive(true);
             OnSelfShow();
             RefreshActive();
+        }
+
+        public void Show<TData>(TData data)
+        {
+            if (this is not IShowHandler<TData> handler)
+            {
+                GameLogger.LogError($"{GetType()} --> Show failed, no handler for {typeof(TData).Name}.", Channel.UI);
+                return;
+            }
+
+            handler.OnShowData(data);
+            if (IsShow)
+                OnShow();
+            else
+                Show();
         }
 
         public override void Hide()
@@ -153,8 +152,6 @@ namespace Game.Core.UI.Module
         protected abstract void OnInit();
 
         protected abstract void OnDispose();
-
-        protected virtual void OnInitData() { }
 
         protected virtual void AddInitEventListener() { }
 

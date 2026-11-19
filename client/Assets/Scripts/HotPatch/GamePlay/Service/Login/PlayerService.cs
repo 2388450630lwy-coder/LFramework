@@ -1,4 +1,5 @@
 using System;
+using cfg;
 using Cysharp.Threading.Tasks;
 using Fantasy;
 using Fantasy.Network.Interface;
@@ -21,6 +22,12 @@ namespace Game.GamePlay.Service
                 response => response.Player);
         }
 
+        public UniTask<bool> SetAppearanceAsync(ItemType itemType, int appearanceId)
+        {
+            var request = new C2G_SetAppearance { ItemType = (int)itemType, AppearanceId = appearanceId };
+            return CallAsync<C2G_SetAppearance, G2C_SetAppearance>(request, response => response.Player);
+        }
+
         private async UniTask<bool> CallAsync<TRequest, TResponse>(TRequest request, Func<TResponse, PlayerProfile> getProfile)
             where TRequest : IRequest
             where TResponse : class, IResponse, IDisposable
@@ -35,9 +42,7 @@ namespace Game.GamePlay.Service
                     return false;
 
                 using TResponse response = result.Response;
-                PlayerProfile profile = getProfile(response);
-                PlayerModel.Instance.Apply(profile);
-                ItemModel.Instance.Apply(profile.Items);
+                PlayerModel.Instance.Apply(getProfile(response));
                 return true;
             }
             catch (OperationCanceledException)

@@ -1,5 +1,8 @@
+using cfg;
+using Cysharp.Threading.Tasks;
 using Fantasy;
 using Game.Core;
+using Game.GamePlay.Service;
 
 namespace Game.GamePlay.Model
 {
@@ -23,6 +26,19 @@ namespace Game.GamePlay.Model
             ClearData();
         }
 
+        public UniTask<bool> LoadAsync()
+        {
+            return PlayerService.Instance.LoadAsync();
+        }
+
+        public UniTask<bool> SetAppearanceAsync(ItemType itemType, int appearanceId)
+        {
+            if (!HasPlayer || !ItemModel.Instance.HasAppearance(itemType, appearanceId))
+                return UniTask.FromResult(false);
+
+            return PlayerService.Instance.SetAppearanceAsync(itemType, appearanceId);
+        }
+
         internal void Apply(PlayerProfile profile)
         {
             if (profile == null)
@@ -34,6 +50,7 @@ namespace Game.GamePlay.Model
             Experience = profile.Experience;
             AvatarId = profile.AvatarId;
             AvatarFrameId = profile.AvatarFrameId;
+            ItemModel.Instance.Apply(profile.Items, profile.ServerTimeUtc);
             EventManager.Instance.BroadcastEvent(new PlayerDataChangedEvent());
         }
 
