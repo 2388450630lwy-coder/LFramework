@@ -2,6 +2,7 @@ using System;
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
+using Game.GamePlay.Model;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,12 +28,16 @@ namespace Game.GamePlay.UI
             ("ui.profile.victories", "358", "ItemIconGearSword"),
         };
 
+        private PlayerAvatarSubUIModule _playerAvatar;
+
         public PlayerProfileUIModule(string moduleName) : base(moduleName)
         {
         }
 
         protected override void OnInit()
         {
+            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView statSummary = rootGUI.SimpleListViewStatSummary;
             statSummary.SetRenderer<SummaryRenderer>();
@@ -47,34 +52,54 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
+            _playerAvatar.Show(PlayerAvatarOpenTarget.PlayerProfileSettings);
+            RefreshPlayerInfo();
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
-            rootGUI.BtnChangeName.SetClick(OnClickUnavailable);
+            rootGUI.BtnChangeName.SetClick(OnClickChangeName);
             rootGUI.BtnClose.SetClick(Hide);
+            rootGUI.BtnUidCopy.SetClick(OnClickUidCopy);
+            RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnChangeName.RemoveClick(OnClickUnavailable);
+            rootGUI.BtnChangeName.RemoveClick(OnClickChangeName);
+            rootGUI.BtnUidCopy.RemoveClick(OnClickUidCopy);
             rootGUI.BtnClose.RemoveClick(Hide);
+            UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
-        private void OnClickUnavailable()
+        private void OnClickChangeName()
         {
-            ToastHelper.InfoKey("ui.common.feature_unavailable");
+            UIManager.Instance.OpenAbove(UIModuleName.CHANGE_NAME_MODULE);
+        }
+
+        private void OnClickUidCopy()
+        {
+            GUIUtility.systemCopyBuffer = PlayerModel.Instance.PlayerId.ToString();
+            ToastHelper.InfoKey(LocalizationKey.UiCommonCopiedToClipboard);
+        }
+
+        private void OnPlayerDataChanged(PlayerDataChangedEvent change)
+        {
+            RefreshPlayerInfo();
+        }
+
+        private void RefreshPlayerInfo()
+        {
+            rootGUI.TxtUserName.SetText(PlayerModel.Instance.Nickname);
+            rootGUI.TxtUID.SetText($"Player ID : {PlayerModel.Instance.PlayerId}");
         }
 
         private sealed class SummaryRenderer : SimpleListView.BaseItemRenderer

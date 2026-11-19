@@ -5,7 +5,13 @@ using Game.GamePlay.Model;
 
 namespace Game.GamePlay.UI
 {
-    public class PlayerAvatarSubUIModule : SubUIModule<PlayerAvatarGUI>
+    public enum PlayerAvatarOpenTarget
+    {
+        PlayerProfile,
+        PlayerProfileSettings,
+    }
+
+    public class PlayerAvatarSubUIModule : SubUIModule<PlayerAvatarGUI, PlayerAvatarOpenTarget>
     {
         protected override void OnInit()
         {
@@ -29,7 +35,9 @@ namespace Game.GamePlay.UI
 
         private void OnClickPlayerAvatar()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.PLAYER_PROFILE_MODULE);
+            string moduleName = ShowData == PlayerAvatarOpenTarget.PlayerProfileSettings
+                ? UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE : UIModuleName.PLAYER_PROFILE_MODULE;
+            UIManager.Instance.OpenAbove(moduleName);
         }
 
         protected override void OnShow()

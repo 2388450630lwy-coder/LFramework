@@ -15,20 +15,17 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnBack.SetClick(Hide);
             rootGUI.BtnNextStage.SetClick(OnClickUnavailable);
@@ -36,7 +33,7 @@ namespace Game.GamePlay.UI
             rootGUI.BtnStart.SetClick(OnClickUnavailable);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnBack.RemoveClick(Hide);
             rootGUI.BtnNextStage.RemoveClick(OnClickUnavailable);
@@ -46,7 +43,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickUnavailable()
         {
-            ToastHelper.InfoKey("ui.common.feature_unavailable");
+            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

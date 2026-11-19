@@ -90,26 +90,24 @@ namespace Game.Core.UI.Module
 
         public override void Dispose()
         {
-            UnregisterAllEvents();
-            if (_isInited)
+            try
             {
-                try
+                if (_isInited)
                 {
-                    OnDispose();
-                }
-                catch (Exception e)
-                {
-                    GameLogger.LogError(e.ToString(), Channel.UI);
+                    RemoveInitEventListener();
+                    RemoveShowEventListener();
                 }
 
-                try
+                UnregisterAllEvents();
+                if (_isInited)
                 {
+                    OnDispose();
                     DisposeSubModule();
                 }
-                catch (Exception e)
-                {
-                    GameLogger.LogError(e.ToString(), Channel.UI);
-                }
+            }
+            catch (Exception e)
+            {
+                GameLogger.LogError($"{GetType()} --> Dispose error. ex:{e}", Channel.UI);
             }
 
             Recycle();
@@ -201,6 +199,7 @@ namespace Game.Core.UI.Module
                 return;
 
             OnInit();
+            AddInitEventListener();
             rootGUI.BtnPopupBack.SetClick(OnClickPopopBack);
             _isInited = true;
             _isFirstShow = true;
@@ -272,6 +271,7 @@ namespace Game.Core.UI.Module
             rootGUI.Transform.SetActive(true);
             rootGUI.Transform.SetAsLastSibling();
 
+            AddShowEventListener();
             OnShow();
             RefreshSubModuleActive();
             _isFirstShow = false;
@@ -325,20 +325,13 @@ namespace Game.Core.UI.Module
         {
             try
             {
+                RemoveShowEventListener();
                 OnHide();
-            }
-            catch (Exception ex)
-            {
-                GameLogger.LogError($"{GetType()} --> OnHide error. ex:{ex}", Channel.UI);
-            }
-
-            try
-            {
                 RefreshSubModuleActive();
             }
             catch (Exception ex)
             {
-                GameLogger.LogError($"{GetType()} --> RefreshSubModuleActive error. ex:{ex}", Channel.UI);
+                GameLogger.LogError($"{GetType()} --> RunHideLifecycle error. ex:{ex}", Channel.UI);
             }
 
             if (playExitAnim)
@@ -434,7 +427,15 @@ namespace Game.Core.UI.Module
 
         protected abstract void OnInit();
 
+        protected virtual void AddInitEventListener() { }
+
+        protected virtual void RemoveInitEventListener() { }
+
         protected abstract void OnShow();
+
+        protected virtual void AddShowEventListener() { }
+
+        protected virtual void RemoveShowEventListener() { }
 
         protected abstract void OnHide();
 

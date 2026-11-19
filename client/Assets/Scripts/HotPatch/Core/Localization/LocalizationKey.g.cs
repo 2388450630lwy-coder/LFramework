@@ -67,5 +67,9 @@ namespace Game.Core
         public const string TaskWeeklySpendName = "task.weeklySpend.name";
         /// <summary>ui.bag.item_count</summary>
         public const string UiBagItemCount = "ui.bag.item_count";
+        /// <summary>ui.common.copied_to_clipboard</summary>
+        public const string UiCommonCopiedToClipboard = "ui.common.copied_to_clipboard";
+        /// <summary>ui.common.feature_unavailable</summary>
+        public const string UiCommonFeatureUnavailable = "ui.common.feature_unavailable";
     }
 }

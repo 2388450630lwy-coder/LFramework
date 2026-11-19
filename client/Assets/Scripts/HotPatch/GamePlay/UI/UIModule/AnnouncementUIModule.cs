@@ -34,30 +34,45 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.BtnClose.SetClick(OnClickClose);
             rootGUI.SimpleListViewTabClass.SetListRenderer<AnnouncementRowRenderer>();
-            rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
             rootGUI.SimpleListViewTabList.SetListRenderer<AnnouncementRowRenderer>();
+        }
+
+        protected override void AddInitEventListener()
+        {
+            rootGUI.BtnClose.SetClick(OnClickClose);
+            rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
             rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
+        }
+
+        protected override void RemoveInitEventListener()
+        {
+            rootGUI.BtnClose.SetClick(null);
+            rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
+            rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
         }
 
         protected override void OnShow()
         {
-            RegisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
             RefreshLists(shouldPreserveSelection: false);
+        }
+
+        protected override void AddShowEventListener()
+        {
+            RegisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
+        }
+
+        protected override void RemoveShowEventListener()
+        {
+            UnregisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
         }
 
         protected override void OnHide()
         {
-            UnregisterAllEvents();
         }
 
         protected override void OnDispose()
         {
-            UnregisterAllEvents();
-            rootGUI.BtnClose.SetClick(null);
-            rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
         }
 
         private void OnAnnouncementDataChanged(AnnouncementDataChangedEvent evt)

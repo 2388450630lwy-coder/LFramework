@@ -21,13 +21,22 @@ namespace Game.GamePlay.UI
             var isTestMode = Application.isEditor;
             rootGUI.ObjDirectLogin.SetActive(isTestMode);
             rootGUI.ObjChannelLogin.SetActive(!isTestMode);
+        }
+
+        protected override void AddInitEventListener()
+        {
             rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
             rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
         }
 
+        protected override void RemoveInitEventListener()
+        {
+            rootGUI.BtnEnterGame.SetClick(null);
+            rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
+        }
+
         protected override void OnShow()
         {
-            RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
             string account = LoginModel.Instance.Account;
             if (string.IsNullOrEmpty(account))
                 account = LocalDataPrefs.Global.GetString(LastAccountPrefsKey);
@@ -35,16 +44,22 @@ namespace Game.GamePlay.UI
             RefreshUI();
         }
 
+        protected override void AddShowEventListener()
+        {
+            RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
+        }
+
+        protected override void RemoveShowEventListener()
+        {
+            UnregisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
+        }
+
         protected override void OnHide()
         {
-            UnregisterAllEvents();
         }
 
         protected override void OnDispose()
         {
-            UnregisterAllEvents();
-            rootGUI.BtnEnterGame.SetClick(null);
-            rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
         }
 
         public async UniTask<bool> RegisterAsync(string account)

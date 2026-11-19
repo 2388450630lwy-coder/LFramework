@@ -30,28 +30,33 @@ namespace Game.GamePlay.UI
         protected override void OnInit()
         {
             rootGUI.SimpleListViewTabs.SetListRenderer<AchievementTabRenderer>();
+        }
+
+        protected override void AddInitEventListener()
+        {
             rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
+        }
+
+        protected override void RemoveInitEventListener()
+        {
+            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
 
         protected override void OnShow()
         {
-            AddEventListeners();
             RefreshTabs();
             RefreshList(true);
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
-            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnAddCoin.SetClick(OnClickUnavailable);
             rootGUI.BtnAddEnergy.SetClick(OnClickUnavailable);
@@ -61,7 +66,7 @@ namespace Game.GamePlay.UI
             rootGUI.BtnBack.SetClick(Hide);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnAddCoin.RemoveClick(OnClickUnavailable);
             rootGUI.BtnAddEnergy.RemoveClick(OnClickUnavailable);
@@ -125,7 +130,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickUnavailable()
         {
-            ToastHelper.InfoKey("ui.common.feature_unavailable");
+            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
 
         private sealed class AchievementTabRenderer : SimpleListView.BaseItemRenderer

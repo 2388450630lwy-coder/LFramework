@@ -10,6 +10,8 @@ namespace Game.Core.UI.Module
             Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<PlayerProfileUIModule>(UIModuleName.PLAYER_PROFILE_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<PlayerProfileSettingsUIModule>(UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<ChangeNameUIModule>(UIModuleName.CHANGE_NAME_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<SettingUIModule>(UIModuleName.SETTING_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<LanguageUIModule>(UIModuleName.LANGUAGE_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<AcheivementUIModule>(UIModuleName.ACHIEVEMENT_MODULE, hideMainHud: false, UILayerType.Middle);

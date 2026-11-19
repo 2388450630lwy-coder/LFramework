@@ -6,22 +6,24 @@ namespace Game.GamePlay.UI
 {
     public class LobbyUIModule : BaseUIModule<LobbyGUI>
     {
+        private PlayerAvatarSubUIModule _playerAvatar;
+
         public LobbyUIModule(string moduleName) : base(moduleName)
         {
         }
 
         protected override void OnInit()
         {
-            AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
         }
 
         protected override void OnShow()
         {
-            AddEventListeners();
+            _playerAvatar.Show(PlayerAvatarOpenTarget.PlayerProfile);
             RefreshUI();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnCampaign.SetClick(OnClickCampaign);
             rootGUI.BtnChatMessage.SetClick(OnClickChatMessage);
@@ -37,7 +39,7 @@ namespace Game.GamePlay.UI
             RegisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnCampaign.RemoveClick(OnClickCampaign);
             rootGUI.BtnChatMessage.RemoveClick(OnClickChatMessage);
@@ -90,7 +92,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()

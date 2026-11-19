@@ -15,32 +15,29 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
             RefreshLanguageLabel();
-            RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
-            UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void OnDispose()
         {
-            rootGUI.BtnLanguage.RemoveClick(OnClickLanguage);
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnLanguage.SetClick(OnClickLanguage);
             rootGUI.BtnClose.SetClick(Hide);
+            RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnLanguage.RemoveClick(OnClickLanguage);
             rootGUI.BtnClose.RemoveClick(Hide);
+            UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         private void OnClickLanguage()

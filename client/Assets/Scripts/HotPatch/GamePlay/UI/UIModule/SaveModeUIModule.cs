@@ -15,25 +15,22 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnExit.SetClick(Hide);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnExit.RemoveClick(Hide);
         }

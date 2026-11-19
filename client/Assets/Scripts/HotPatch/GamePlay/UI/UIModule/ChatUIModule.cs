@@ -58,22 +58,19 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
             RefreshTabs();
             ResetMessageList();
         }
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnBack.SetClick(Hide);
             rootGUI.BtnSend.SetClick(OnClickUnavailable);
@@ -82,7 +79,7 @@ namespace Game.GamePlay.UI
             rootGUI.InputInputMessage.onSubmit.AddListener(OnSubmitMessage);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnBack.RemoveClick(Hide);
             rootGUI.BtnSend.RemoveClick(OnClickUnavailable);
@@ -151,7 +148,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickUnavailable()
         {
-            ToastHelper.InfoKey("ui.common.feature_unavailable");
+            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
 
         private sealed class ChatTabRenderer : SimpleListView.BaseItemRenderer

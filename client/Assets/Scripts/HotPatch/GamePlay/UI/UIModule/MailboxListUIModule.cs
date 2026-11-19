@@ -59,7 +59,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            AddEventListeners();
             rootGUI.UITabControlTabs.RefreshTabs(false);
             rootGUI.UITabControlTabs.SelectTab(NoticeTabIndex, isCall: false);
             ResetScrollViews();
@@ -67,15 +66,13 @@ namespace Game.GamePlay.UI
 
         protected override void OnHide()
         {
-            RemoveEventListeners();
         }
 
         protected override void OnDispose()
         {
-            RemoveEventListeners();
         }
 
-        private void AddEventListeners()
+        protected override void AddShowEventListener()
         {
             rootGUI.BtnClaimAll.SetClick(OnClickUnavailable);
             rootGUI.BtnClose.SetClick(Hide);
@@ -84,7 +81,7 @@ namespace Game.GamePlay.UI
             rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
-        private void RemoveEventListeners()
+        protected override void RemoveShowEventListener()
         {
             rootGUI.BtnClaimAll.RemoveClick(OnClickUnavailable);
             rootGUI.BtnClose.RemoveClick(Hide);
@@ -144,7 +141,7 @@ private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
 
         private void OnClickUnavailable()
         {
-            ToastHelper.InfoKey("ui.common.feature_unavailable");
+            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

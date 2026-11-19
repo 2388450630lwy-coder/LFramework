@@ -18,12 +18,20 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
+        }
+
+        protected override void AddShowEventListener()
+        {
             RegisterEvent<GameLoadProgressEvent>(OnGameLoadProgress);
+        }
+
+        protected override void RemoveShowEventListener()
+        {
+            UnregisterEvent<GameLoadProgressEvent>(OnGameLoadProgress);
         }
 
         protected override void OnHide()
         {
-            UnregisterAllEvents();
             _progress = 0f;
         }
 
