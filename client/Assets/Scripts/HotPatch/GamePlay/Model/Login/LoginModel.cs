@@ -42,6 +42,11 @@ namespace Game.GamePlay.Model
             return await LoginService.Instance.RegisterAsync(account);
         }
 
+        public void Logout()
+        {
+            NetWorkManager.Instance.Disconnect();
+        }
+
         internal void Reset()
         {
             SetState(LoginState.Idle, string.Empty, null);

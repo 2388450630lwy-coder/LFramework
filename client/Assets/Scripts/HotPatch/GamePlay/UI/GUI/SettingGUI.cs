@@ -12,6 +12,7 @@ namespace Game.GamePlay.UI
         public Button BtnAccountChannel;
         public Button BtnClose;
         public Button BtnLanguage;
+        public Button BtnLogout;
         public Button BtnSupport;
         public Slider SliderSliderHandle01;
         public Slider SliderSliderHandle012;
@@ -27,6 +28,7 @@ namespace Game.GamePlay.UI
             BtnAccountChannel = Transform.FindComponent<Button>("Main/Root/ButtonsGridGroup/[Button]AccountChannel");
             BtnClose = Transform.FindComponent<Button>("Main/Root/[Button]Close");
             BtnLanguage = Transform.FindComponent<Button>("Main/Root/ContentVerticalGroup/Language/[Button]Language");
+            BtnLogout = Transform.FindComponent<Button>("Main/Root/ButtonsGridGroup/[Button]Logout");
             BtnSupport = Transform.FindComponent<Button>("Main/Root/ButtonsGridGroup/[Button]Support");
             SliderSliderHandle01 = Transform.FindComponent<Slider>("Main/Root/ContentVerticalGroup/Music/[Slider]SliderHandle01");
             SliderSliderHandle012 = Transform.FindComponent<Slider>("Main/Root/ContentVerticalGroup/SFX/[Slider]SliderHandle01");

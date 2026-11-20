@@ -51,6 +51,12 @@ namespace UIComponents
         private bool _longPressHandled;
         private float _pressedTime;
 
+        protected override void Reset()
+        {
+            base.Reset();
+            transition = Transition.None;
+        }
+
         protected override void Awake()
         {
             base.Awake();

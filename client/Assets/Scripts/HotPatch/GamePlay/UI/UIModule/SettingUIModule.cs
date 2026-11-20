@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Core.UI.Module;
+using Game.GamePlay.Model;
 
 namespace Game.GamePlay.UI
 {
@@ -30,6 +31,7 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnLanguage.SetClick(OnClickLanguage);
             rootGUI.BtnClose.SetClick(Hide);
+            rootGUI.BtnLogout.SetClick(OnClickSwitchAccount);
             RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
@@ -37,12 +39,20 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnLanguage.RemoveClick(OnClickLanguage);
             rootGUI.BtnClose.RemoveClick(Hide);
+            rootGUI.BtnLogout.RemoveClick(OnClickSwitchAccount);
             UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         private void OnClickLanguage()
         {
             UIManager.Instance.OpenAbove(UIModuleName.LANGUAGE_MODULE);
+        }
+
+        private void OnClickSwitchAccount()
+        {
+            UIManager.Instance.CloseAll();
+            LoginModel.Instance.Logout();
+            UIManager.Instance.Open(UIModuleName.LOGIN_MODULE);
         }
 
         private void OnLanguageChanged(LanguageChangedEvent change)

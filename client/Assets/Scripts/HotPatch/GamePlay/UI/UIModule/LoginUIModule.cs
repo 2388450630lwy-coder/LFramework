@@ -86,6 +86,7 @@ namespace Game.GamePlay.UI
             RefreshUI();
             LoginModel.Instance.LoginAsync(account).ContinueWith(isSuccess =>
             {
+                _isSubmitting = false;
                 if (isSuccess)
                 {
                     LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
@@ -94,7 +95,6 @@ namespace Game.GamePlay.UI
                     return;
                 }
 
-                _isSubmitting = false;
                 if (IsShow && !IsDestroy)
                     RefreshUI();
             }).Forget();
