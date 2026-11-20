@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Game.GamePlay.UI
 {
-    public class PopupChestInfoUIModule : BaseUIModule<PopupChestInfoGUI>
+    public class PopupChestInfoUIModule : BaseUIModule<PopupChestInfoGUI>, IResourceBarOwner
     {
         private static readonly (string RarityKey, string Amount, string Icon, Color32 Color)[] CardRewards =
         {
@@ -21,8 +21,11 @@ namespace Game.GamePlay.UI
         {
         }
 
+        public ResourceBarRequest ResourceBar { get; private set; }
+
         protected override void OnInit()
         {
+            ResourceBar = ResourceBarRequest.ShowWallet();
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView cardRewards = rootGUI.SimpleListViewCardRewards;
             cardRewards.SetRenderer<CardRewardRenderer>();

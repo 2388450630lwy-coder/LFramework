@@ -5,6 +5,8 @@ namespace Game.Core.UI.Module
     public interface IUIModule : IModule
     {
         string Name { get; }
+        Transform Root { get; }
+        bool IsModal { get; }
         bool IsLoaded { get; }
         bool IsShow { get; }
         bool CanShow { get; }

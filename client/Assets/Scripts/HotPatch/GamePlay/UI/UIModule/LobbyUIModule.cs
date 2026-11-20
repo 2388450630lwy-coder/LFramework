@@ -4,9 +4,11 @@ using Game.GamePlay.Model;
 
 namespace Game.GamePlay.UI
 {
-    public class LobbyUIModule : BaseUIModule<LobbyGUI>
+    public class LobbyUIModule : BaseUIModule<LobbyGUI>, IResourceBarOwner
     {
         private PlayerAvatarSubUIModule _playerAvatar;
+
+        public ResourceBarRequest ResourceBar { get; private set; }
 
         public LobbyUIModule(string moduleName) : base(moduleName)
         {
@@ -14,6 +16,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
+            ResourceBar = ResourceBarRequest.ShowWallet();
             _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
         }
 
@@ -35,7 +38,6 @@ namespace Game.GamePlay.UI
             rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
             rootGUI.BtnTask.SetClick(OnClickTask);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
-            RegisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
         protected override void RemoveShowEventListener()
@@ -51,17 +53,11 @@ namespace Game.GamePlay.UI
             rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
             rootGUI.BtnTask.RemoveClick(OnClickTask);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
-            UnregisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
         private void OnPlayerDataChanged(PlayerDataChangedEvent change)
         {
             RefreshPlayerInfo();
-        }
-
-        private void OnItemDataChanged(ItemDataChangedEvent change)
-        {
-            RefreshCurrency();
         }
 
         private void RefreshUI()
@@ -70,7 +66,6 @@ namespace Game.GamePlay.UI
                 return;
 
             RefreshPlayerInfo();
-            RefreshCurrency();
         }
 
         private void RefreshPlayerInfo()
@@ -81,16 +76,6 @@ namespace Game.GamePlay.UI
             _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfile, 
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
-
-        private void RefreshCurrency()
-        {
-            var coinCount = ItemModel.Instance.GetItemCount(GlobalData.CoinItemId);
-            var diamondCount = ItemModel.Instance.GetItemCount(GlobalData.DiamondItemId);
-            rootGUI.TxtCoinCount.SetText("{0}", coinCount);
-            rootGUI.TxtDiamondCount.SetText("{0}", diamondCount);
-        }
-
-
 
         protected override void OnHide()
         {

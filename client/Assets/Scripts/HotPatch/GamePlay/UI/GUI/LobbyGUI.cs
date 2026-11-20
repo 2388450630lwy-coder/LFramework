@@ -26,8 +26,6 @@ namespace Game.GamePlay.UI
         public Transform TransPlayerAvatar;
         public TMP_Text TxtCharacterName;
         public TMP_Text TxtChatMessage;
-        public TMP_Text TxtCoinCount;
-        public TMP_Text TxtDiamondCount;
         public TMP_Text TxtPlayerLevel;
         public TMP_Text TxtPlayerName;
         public TMP_Text TxtTrophyCount;
@@ -56,8 +54,6 @@ namespace Game.GamePlay.UI
             TransPlayerAvatar = Transform.Find("Main/PlayerInfo/[*][Button]PlayerAvatar");
             TxtCharacterName = Transform.FindComponent<TMP_Text>("Main/LevelInfo/Character/[Text]CharacterName");
             TxtChatMessage = Transform.FindComponent<TMP_Text>("Main/[Button]ChatMessage/[Text]ChatMessage");
-            TxtCoinCount = Transform.FindComponent<TMP_Text>("Main/ResourceBar/ResourceBarCoin/[Text]CoinCount");
-            TxtDiamondCount = Transform.FindComponent<TMP_Text>("Main/ResourceBar/ResourceBarGemDiamond/[Text]DiamondCount");
             TxtPlayerLevel = Transform.FindComponent<TMP_Text>("Main/PlayerInfo/PlayerLevelRoot/[Text]PlayerLevel");
             TxtPlayerName = Transform.FindComponent<TMP_Text>("Main/PlayerInfo/[Text]PlayerName");
             TxtTrophyCount = Transform.FindComponent<TMP_Text>("Main/PlayerInfo/TrophyRoot/[Text]TrophyCount");

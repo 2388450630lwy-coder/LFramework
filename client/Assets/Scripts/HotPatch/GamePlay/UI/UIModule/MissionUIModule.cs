@@ -83,10 +83,6 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnAddCoin.SetClick(OnClickUnavailable);
-            rootGUI.BtnAddEnergy.SetClick(OnClickUnavailable);
-            rootGUI.BtnAddGemDiamond.SetClick(OnClickUnavailable);
-            rootGUI.BtnAddGemTriangle.SetClick(OnClickUnavailable);
             rootGUI.BtnBack.SetClick(Hide);
             rootGUI.BtnInfo.SetClick(OnClickUnavailable);
             rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
@@ -94,10 +90,6 @@ namespace Game.GamePlay.UI
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnAddCoin.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnAddEnergy.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnAddGemDiamond.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnAddGemTriangle.RemoveClick(OnClickUnavailable);
             rootGUI.BtnBack.RemoveClick(Hide);
             rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
             rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);

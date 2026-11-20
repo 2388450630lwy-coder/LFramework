@@ -12,6 +12,7 @@ namespace Game.Core.UI.Atlas
         private readonly Dictionary<string, UIAssetHandle> _handles = new();
 
         private Image _image;
+        private int _loadVersion;
 
         private void Awake()
         {
@@ -20,9 +21,13 @@ namespace Game.Core.UI.Atlas
 
         public void DoLoad(string texturePath, Action<bool> callBack)
         {
+            int loadVersion = ++_loadVersion;
             string location = SpriteAtlasUtils.SpriteRootPath + texturePath;
             UIAssetLoader.LoadSprite(location, (sprite, handle) =>
             {
+                if (!IsCurrentLoad(loadVersion, handle, callBack))
+                    return;
+
                 if (sprite == null || handle == null)
                 {
                     callBack?.Invoke(false);
@@ -38,8 +43,12 @@ namespace Game.Core.UI.Atlas
 
         public void DoLoad(string atlasName, string spriteName, Action<bool> callBack)
         {
+            int loadVersion = ++_loadVersion;
             UIAssetLoader.LoadAtlas(atlasName, (atlas, handle) =>
             {
+                if (!IsCurrentLoad(loadVersion, handle, callBack))
+                    return;
+
                 if (atlas == null || handle == null)
                 {
                     callBack?.Invoke(false);
@@ -71,6 +80,7 @@ namespace Game.Core.UI.Atlas
                 return;
             }
 
+            _loadVersion++;
             foreach (UIAssetHandle item in _handles.Values)
                 UIAssetLoader.Release(item);
             _handles.Clear();
@@ -81,6 +91,16 @@ namespace Game.Core.UI.Atlas
         private void OnDestroy()
         {
             UnLoad();
+        }
+
+        private bool IsCurrentLoad(int loadVersion, UIAssetHandle handle, Action<bool> callBack)
+        {
+            if (loadVersion == _loadVersion && this != null)
+                return true;
+
+            UIAssetLoader.Release(handle);
+            callBack?.Invoke(false);
+            return false;
         }
 
         private void TrackHandle(string key, UIAssetHandle handle)

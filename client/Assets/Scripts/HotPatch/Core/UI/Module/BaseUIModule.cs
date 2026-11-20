@@ -34,6 +34,8 @@ namespace Game.Core.UI.Module
 
 
         public string Name => _moduleName;
+        public Transform Root => _rootGUI?.Transform;
+        public virtual bool IsModal => _rootGUI?.BtnPopupBack != null && _rootGUI.BtnPopupBack.isActiveAndEnabled;
         public bool IsLoaded => _isLoaded;
         public override bool IsShow => _isShow;
         public virtual bool CanShow => _canShow;
@@ -83,6 +85,10 @@ namespace Game.Core.UI.Module
 
         public override void Dispose()
         {
+            _isDestroyed = true;
+            if (_isShow)
+                RefreshPresentation();
+
             try
             {
                 if (_isInited)
@@ -108,7 +114,6 @@ namespace Game.Core.UI.Module
             _isLoading = false;
             _isPlayingExitAnim = false;
             _isInited = false;
-            _isDestroyed = true;
             _rootGUI = null;
         }
 
@@ -244,6 +249,7 @@ namespace Game.Core.UI.Module
                 return;
 
             _isShow = false;
+            RefreshPresentation();
             if (_isInited)
                 RunHideLifecycle(playExitAnim: true);
             else
@@ -261,6 +267,7 @@ namespace Game.Core.UI.Module
                 return;
 
             _isShow = false;
+            RefreshPresentation();
             StopExitAnim();
             if (_isInited)
                 RunHideLifecycle(playExitAnim: false);
@@ -287,6 +294,7 @@ namespace Game.Core.UI.Module
                 PlayEnterAnim();
             }
 
+            RefreshPresentation();
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
 
@@ -427,7 +435,14 @@ namespace Game.Core.UI.Module
 
         protected virtual void OnReShow()
         {
+            rootGUI.Transform.SetAsLastSibling();
+            RefreshPresentation();
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
+        }
+
+        protected void RefreshPresentation()
+        {
+            UIModuleManager.NotifyPresentationChanged();
         }
 
         protected abstract void OnInit();

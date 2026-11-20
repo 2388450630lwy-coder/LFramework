@@ -30,6 +30,7 @@ namespace Game.Core.UI.Module
         private static readonly List<string> OpenCoverVisibleScratch = new List<string>();
 
         public static event Action CloseAllEvent;
+        internal static event Action PresentationChanged;
 
         public static IReadOnlyList<IUIModule> ActivatedModuleList => _activatedModuleList;
 
@@ -68,6 +69,7 @@ namespace Game.Core.UI.Module
             _openCoverVisibleByModule?.Clear();
             _hudHideFlag = 0;
             UnregisterFrameworkEventHandlers();
+            PresentationChanged = null;
             SuppressedHideCallbacks.Clear();
         }
 

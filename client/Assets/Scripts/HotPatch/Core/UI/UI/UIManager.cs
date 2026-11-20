@@ -2,6 +2,7 @@ using System;
 using Game.Logger;
 using Game.Core.UI.Atlas;
 using Game.Core.UI.Module;
+using Game.GamePlay.UI;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -12,6 +13,7 @@ namespace Game.Core
         private const string UiRootInstanceName = "UIRoot";
 
         private GameObject _uiRootInstance;
+        private ResourceComponent _resourceComponent;
         private bool _isReady;
 
         public bool IsReady
@@ -42,6 +44,7 @@ namespace Game.Core
             UILayers.Instance.BindUiRoot(_uiRootInstance);
             UIModuleManager.Setup();
             UIModuleRegistry.RegisterAll();
+            _resourceComponent = new ResourceComponent();
             _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
             _isReady = true;
             onComplete?.Invoke();
@@ -53,6 +56,8 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
+            _resourceComponent?.Dispose();
+            _resourceComponent = null;
             UIModuleManager.ClearPools();
             UIModuleManager.Dispose();
             UILayers.Instance.Unbind();
