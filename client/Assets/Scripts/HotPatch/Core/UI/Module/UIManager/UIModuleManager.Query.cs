@@ -16,11 +16,6 @@ namespace Game.Core.UI.Module
                 yield return module;
         }
 
-        internal static void NotifyPresentationChanged()
-        {
-            PresentationChanged?.Invoke();
-        }
-
         public static bool TryGet(string name, out IUIModule module)
         {
             return _sceneUIModuleDict.TryGetValue(name, out module) || _moduleDict.TryGetValue(name, out module);

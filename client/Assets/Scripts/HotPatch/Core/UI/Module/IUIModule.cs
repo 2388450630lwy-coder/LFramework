@@ -1,17 +1,20 @@
+using Game.Core.UI.Events;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public interface IUIModule : IModule
+    public interface IUIModule : IModuleEventSource
     {
         string Name { get; }
-        Transform Root { get; }
-        bool IsModal { get; }
         bool IsLoaded { get; }
         bool IsShow { get; }
         bool CanShow { get; }
         bool HideMainHud { get; }
         float AutoDestroyTime { get; }
+        bool IsDestroy { get; }
+        void DoLoad();
+        void Init();
+        void Dispose();
         void InitSceneUI();
         void SetParent(Transform p, bool hideMainHud = false);
         void Show();
@@ -19,6 +22,5 @@ namespace Game.Core.UI.Module
         void Hide();
         void HideImmediately();
         void SetAutoDestroyTime(float time);
-        bool IsDestroy { get; }
     }
 }

@@ -10,8 +10,8 @@ namespace Game.Core.UI.View
         private RectTransform _rectTransform;
         public Transform Transform => _transform;
         public GameObject GameObject => _transform != null ? _transform.gameObject : null;
-
-        public Button BtnPopupBack;
+        public Button BtnPopupBack { get; private set; }
+        public Transform Main { get; private set; }
 
         public RectTransform RectTransform
         {
@@ -35,6 +35,7 @@ namespace Game.Core.UI.View
                 return;
 
             BtnPopupBack = Transform.FindComponent<Button>("PopupBack");
+            Main = Transform.Find("Main");
             _init = true;
             FindComponents();
         }

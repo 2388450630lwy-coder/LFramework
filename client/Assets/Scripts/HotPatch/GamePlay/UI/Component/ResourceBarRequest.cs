@@ -12,44 +12,36 @@ namespace Game.GamePlay.UI
     public readonly struct ResourceBarEntry
     {
         public int ItemId { get; }
-        public bool HasAddButton { get; }
 
-        public ResourceBarEntry(int itemId, bool hasAddButton = false)
+        public ResourceBarEntry(int itemId)
         {
-            ItemId = itemId;
-            HasAddButton = hasAddButton;
-        }
-    }
-
-    public readonly struct ResourceBarAddClickedEvent
-    {
-        public string ModuleName { get; }
-        public int ItemId { get; }
-
-        public ResourceBarAddClickedEvent(string moduleName, int itemId)
-        {
-            ModuleName = moduleName;
             ItemId = itemId;
         }
     }
 
-    // A null request on a popup preserves the bar underneath its mask.
     public sealed class ResourceBarRequest
     {
         public static ResourceBarRequest Hidden { get; } = new ResourceBarRequest(null);
 
+        public Transform Root { get; }
         public Transform Anchor { get; }
         public IReadOnlyList<ResourceBarEntry> Entries { get; }
 
-        public ResourceBarRequest(Transform anchor, params ResourceBarEntry[] entries)
+        public ResourceBarRequest(Transform moduleRoot, params ResourceBarEntry[] entries)
+            : this(moduleRoot, null, entries)
         {
+        }
+
+        public ResourceBarRequest(Transform moduleRoot, Transform anchor, params ResourceBarEntry[] entries)
+        {
+            Root = moduleRoot;
             Anchor = anchor;
             Entries = entries;
         }
 
-        public static ResourceBarRequest ShowWallet(Transform anchor = null)
+        public static ResourceBarRequest ShowWallet(Transform moduleRoot)
         {
-            return new ResourceBarRequest(anchor,
+            return new ResourceBarRequest(moduleRoot,
                 new ResourceBarEntry(GlobalData.CoinItemId),
                 new ResourceBarEntry(GlobalData.DiamondItemId));
         }

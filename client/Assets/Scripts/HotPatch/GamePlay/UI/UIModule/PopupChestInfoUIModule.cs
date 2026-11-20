@@ -25,7 +25,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            ResourceBar = ResourceBarRequest.ShowWallet();
+            ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main);
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView cardRewards = rootGUI.SimpleListViewCardRewards;
             cardRewards.SetListDataSource<CardRewardRenderer,

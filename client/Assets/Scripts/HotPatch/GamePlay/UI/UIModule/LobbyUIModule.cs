@@ -16,7 +16,7 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            ResourceBar = ResourceBarRequest.ShowWallet();
+            ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main);
             _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
         }
 

@@ -12,10 +12,6 @@ namespace Game.Core.UI.Module
 
         public string Name => _module.Name;
 
-        public Transform Root => _module.Root;
-
-        public bool IsModal => _module.IsModal;
-
         public bool IsLoaded => _module.IsLoaded;
 
         public bool IsShow => _module.IsShow;
@@ -71,14 +67,6 @@ namespace Game.Core.UI.Module
         public void Show<TData>(TData data)
         {
             _module.Show(data);
-        }
-
-        public void Start()
-        {
-        }
-
-        public void Stop()
-        {
         }
 
         public void Hide()
