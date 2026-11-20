@@ -28,9 +28,10 @@ namespace Game.GamePlay.UI
             ResourceBar = ResourceBarRequest.ShowWallet();
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView cardRewards = rootGUI.SimpleListViewCardRewards;
-            cardRewards.SetRenderer<CardRewardRenderer>();
-            cardRewards.DataSource = Array.ConvertAll(CardRewards, reward =>
-                (reward.RarityKey, reward.Amount, reward.Color, sprites.FindComponent<Image>(reward.Icon).sprite));
+            cardRewards.SetListDataSource<CardRewardRenderer,
+                (string RarityKey, string Amount, Color32 Color, Sprite Icon)>(
+                Array.ConvertAll(CardRewards, reward =>
+                    (reward.RarityKey, reward.Amount, reward.Color, sprites.FindComponent<Image>(reward.Icon).sprite)));
         }
 
         protected override void OnShow()
@@ -57,7 +58,8 @@ namespace Game.GamePlay.UI
             rootGUI.BtnConfirm.RemoveClick(Hide);
         }
 
-        private sealed class CardRewardRenderer : SimpleListView.BaseItemRenderer
+        private sealed class CardRewardRenderer
+            : SimpleListView.ItemRenderer<(string RarityKey, string Amount, Color32 Color, Sprite Icon)>
         {
             private LocalizeText _rarity;
             private TMP_Text _rarityLabel;
@@ -72,13 +74,12 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("IconCard");
             }
 
-            public override void Render(object data, int index)
+            public override void Render((string RarityKey, string Amount, Color32 Color, Sprite Icon) data, int index)
             {
-                var (rarityKey, amount, color, icon) = ((string, string, Color32, Sprite))data;
-                _rarity.SetKey(rarityKey);
-                _rarityLabel.color = color;
-                _amount.text = amount;
-                _icon.sprite = icon;
+                _rarity.SetKey(data.RarityKey);
+                _rarityLabel.color = data.Color;
+                _amount.text = data.Amount;
+                _icon.sprite = data.Icon;
             }
         }
     }

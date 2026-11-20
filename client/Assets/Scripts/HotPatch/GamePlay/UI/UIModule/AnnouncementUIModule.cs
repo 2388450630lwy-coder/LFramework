@@ -34,8 +34,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.SimpleListViewTabClass.SetListRenderer<AnnouncementRowRenderer>();
-            rootGUI.SimpleListViewTabList.SetListRenderer<AnnouncementRowRenderer>();
         }
 
         protected override void AddInitEventListener()
@@ -89,18 +87,22 @@ namespace Game.GamePlay.UI
             RefreshLists(shouldPreserveSelection: true);
         }
 
-        private void OnTabSelectChanged(int index, SimpleListView.BaseItemRenderer renderer)
+        private void OnTabSelectChanged(int index)
         {
-            if (renderer?.Data is not AnnouncementTabData tab || tab.Id == _selectedTabId)
+            var tabRenderer = rootGUI.SimpleListViewTabClass.GetItemRenderer<AnnouncementTabData>(index);
+            AnnouncementTabData tab = tabRenderer.ItemData;
+            if (tab.Id == _selectedTabId)
                 return;
 
             _selectedTabId = tab.Id;
             RefreshItemList(shouldPreserveSelection: false);
         }
 
-        private void OnItemSelectChanged(int index, SimpleListView.BaseItemRenderer renderer)
+        private void OnItemSelectChanged(int index)
         {
-            if (renderer?.Data is not AnnouncementItemViewData item || item.Id == _selectedItemId)
+            var itemRenderer = rootGUI.SimpleListViewTabList.GetItemRenderer<AnnouncementItemViewData>(index);
+            AnnouncementItemViewData item = itemRenderer.ItemData;
+            if (item.Id == _selectedItemId)
                 return;
 
             _selectedItemId = item.Id;
@@ -116,11 +118,13 @@ namespace Game.GamePlay.UI
         {
             IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
             rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs.Count > 1);
-            rootGUI.SimpleListViewTabClass.SetListDataSource(new List<AnnouncementTabData>(tabs));
+            rootGUI.SimpleListViewTabClass.SetListDataSource<AnnouncementTabRenderer, AnnouncementTabData>(tabs);
             if (tabs.Count == 0)
             {
                 _selectedTabId = default;
-                rootGUI.SimpleListViewTabList.SetListDataSource(Array.Empty<AnnouncementItemViewData>());
+                SimpleListView itemList = rootGUI.SimpleListViewTabList;
+                AnnouncementItemViewData[] emptyItems = Array.Empty<AnnouncementItemViewData>();
+                itemList.SetListDataSource<AnnouncementItemRenderer, AnnouncementItemViewData>(emptyItems);
                 ClearDetail();
                 return;
             }
@@ -146,7 +150,7 @@ namespace Game.GamePlay.UI
         private void RefreshItemList(bool shouldPreserveSelection)
         {
             IReadOnlyList<AnnouncementItemViewData> items = AnnouncementModel.Instance.GetItems(_selectedTabId);
-            rootGUI.SimpleListViewTabList.SetListDataSource(new List<AnnouncementItemViewData>(items));
+            rootGUI.SimpleListViewTabList.SetListDataSource<AnnouncementItemRenderer, AnnouncementItemViewData>(items);
             if (items.Count == 0)
             {
                 ClearDetail();
@@ -199,12 +203,14 @@ namespace Game.GamePlay.UI
 
         private void RefreshReadState(string itemId)
         {
-            foreach (SimpleListView.BaseItemRenderer renderer in rootGUI.SimpleListViewTabList.ItemRenderers)
+            SimpleListView itemList = rootGUI.SimpleListViewTabList;
+            for (int index = 0; index < itemList.ItemCount; index++)
             {
-                if (renderer.Data is not AnnouncementItemViewData item || item.Id != itemId)
+                var itemRenderer = itemList.GetItemRenderer<AnnouncementItemViewData>(index);
+                if (itemRenderer.ItemData is not AnnouncementItemViewData item || item.Id != itemId)
                     continue;
 
-                renderer.Render(item, renderer.Index);
+                itemRenderer.Render(item, itemRenderer.Index);
                 return;
             }
         }
@@ -216,11 +222,15 @@ namespace Game.GamePlay.UI
             rootGUI.ImageFitterSpriteBanner.ApplySprite(null);
         }
 
-        private sealed class AnnouncementRowRenderer : SimpleListView.BaseItemRenderer
+        private abstract class AnnouncementRowRenderer<T> : SimpleListView.ItemRenderer<T>
         {
             private TextMeshProUGUI _title;
             private GameObject _redDot;
             private GameObject _selection;
+
+            protected TextMeshProUGUI Title => _title;
+
+            protected GameObject RedDot => _redDot;
 
             protected override void OnInit()
             {
@@ -236,23 +246,25 @@ namespace Game.GamePlay.UI
                 _selection.SetSelfActive(isSelected);
                 _title.color = isSelected ? new Color(1f, 0.94f, 0.76f) : new Color(0.8f, 0.78f, 0.88f);
             }
+        }
 
-            public override void Render(object data, int index)
+        private sealed class AnnouncementTabRenderer : AnnouncementRowRenderer<AnnouncementTabData>
+        {
+            public override void Render(AnnouncementTabData data, int index)
             {
-                if (data is AnnouncementTabData tab)
-                {
-                    _title.SetText(tab.Title);
-                    if (_redDot != null)
-                        _redDot.SetSelfActive(false);
-                    return;
-                }
+                Title.SetText(data.Title);
+                if (RedDot != null)
+                    RedDot.SetSelfActive(false);
+            }
+        }
 
-                if (data is AnnouncementItemViewData item)
-                {
-                    _title.SetText(item.Title);
-                    if (_redDot != null)
-                        _redDot.SetSelfActive(item.ShowRedDot);
-                }
+        private sealed class AnnouncementItemRenderer : AnnouncementRowRenderer<AnnouncementItemViewData>
+        {
+            public override void Render(AnnouncementItemViewData data, int index)
+            {
+                Title.SetText(data.Title);
+                if (RedDot != null)
+                    RedDot.SetSelfActive(data.ShowRedDot);
             }
         }
     }

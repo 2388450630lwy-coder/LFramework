@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Game.Logger;
 using UnityEngine;
@@ -22,10 +21,10 @@ namespace Game.Core.UI.SimpleListView
         private GameObject _itemPrefab;
 
         [HideInInspector]
-        public UnityEvent<int, BaseItemRenderer> OnSelectChanged;
+        public UnityEvent<int> OnSelectChanged;
 
         [HideInInspector]
-        public UnityEvent<BaseItemRenderer> OnSelectRendererItemChanged;
+        public UnityEvent<int> OnSelectRendererItemChanged;
 
         [HideInInspector]
         public UnityEvent OnRefreshListFinished;
@@ -38,22 +37,28 @@ namespace Game.Core.UI.SimpleListView
         private RectTransform _contentRect;
         private Vector2 _itemSize;
         private bool _isInitialized;
-        private List<BaseItemRenderer> _itemRenderers;
-        private Type _itemRendererType;
-        private IList _dataSource;
+        private List<IItemRenderer> _rendererList;
+        private Action _renderTypedItems;
         private int _selectIndex = InvalidSelectIndex;
-        private BaseItemRenderer _selectItemRenderer;
 
-        public List<BaseItemRenderer> ItemRenderers => _itemRenderers;
-
-        public IList DataSource
+        public void SetDataSource<TRenderer, T>(IReadOnlyList<T> data) where TRenderer : ItemRenderer<T>, new()
         {
-            get => _dataSource;
-            set
+            if (data == null)
             {
-                _dataSource = value;
+                _renderTypedItems = null;
                 Refresh();
+                return;
             }
+
+            _renderTypedItems = () => RenderItems<TRenderer, T>(data);
+            Refresh();
+        }
+
+        public int ItemCount => _rendererList == null ? 0 : _rendererList.Count;
+
+        public ItemRenderer<T> GetItemRenderer<T>(int index)
+        {
+            return (ItemRenderer<T>)_rendererList[index];
         }
 
         public int SelectIndex
@@ -61,9 +66,9 @@ namespace Game.Core.UI.SimpleListView
             get => _selectIndex;
             set
             {
-                SetSelectIndex(value);
-                if (_selectItemRenderer != null)
-                    OnSelectChanged?.Invoke(_selectIndex, _selectItemRenderer);
+                IItemRenderer selected = SetSelectIndex(value);
+                if (selected != null)
+                    OnSelectChanged?.Invoke(selected.Index);
             }
         }
 
@@ -80,27 +85,21 @@ namespace Game.Core.UI.SimpleListView
 
         private void OnDisable()
         {
-            if (_itemRenderers == null)
+            if (_rendererList == null)
                 return;
 
-            foreach (BaseItemRenderer itemRenderer in _itemRenderers)
-                itemRenderer.Hide();
+            foreach (IItemRenderer renderer in _rendererList)
+                renderer.Hide();
         }
 
         private void OnDestroy()
         {
             DisposeItemRenderers();
-            _itemRenderers = null;
-            _dataSource = null;
+            _rendererList = null;
+            _renderTypedItems = null;
             OnSelectChanged?.RemoveAllListeners();
             OnSelectRendererItemChanged?.RemoveAllListeners();
             OnRefreshListFinished?.RemoveAllListeners();
-        }
-
-        public void SetRenderer<T>() where T : BaseItemRenderer
-        {
-            _itemRendererType = typeof(T);
-            Refresh();
         }
 
         public void Clear()
@@ -110,7 +109,7 @@ namespace Game.Core.UI.SimpleListView
                 _contentParent.DestroyChildrenExcept(_itemPrefab.transform);
 
             _selectIndex = InvalidSelectIndex;
-            _dataSource = null;
+            _renderTypedItems = null;
         }
 
         public void Refresh()
@@ -121,17 +120,13 @@ namespace Game.Core.UI.SimpleListView
             if (_itemPrefab == null)
                 return;
 
-            if (_dataSource == null)
+            if (_renderTypedItems == null)
             {
                 Clear();
                 return;
             }
 
-            if (_itemRendererType == null)
-                SetRenderer<BaseItemRenderer>();
-
-            SyncItemRenderers();
-            RenderItems();
+            _renderTypedItems();
             SelectIndexWithoutNotification(_selectIndex);
             OnRefreshListFinished?.Invoke();
         }
@@ -141,12 +136,12 @@ namespace Game.Core.UI.SimpleListView
             SetSelectIndex(index);
         }
 
-        public void ItemRendererChanged(BaseItemRenderer itemRenderer)
+        public void ItemRendererChanged<T>(ItemRenderer<T> itemRenderer)
         {
-            if (itemRenderer != _selectItemRenderer)
+            if (!ReferenceEquals(itemRenderer, ResolveSelected()))
                 return;
 
-            OnSelectRendererItemChanged?.Invoke(itemRenderer);
+            OnSelectRendererItemChanged?.Invoke(itemRenderer.Index);
         }
 
         private void Init()
@@ -159,65 +154,60 @@ namespace Game.Core.UI.SimpleListView
                 _contentParent = transform;
 
             _itemPrefab.SetActive(false);
-            _itemRenderers = new List<BaseItemRenderer>();
         }
 
         private void DisposeItemRenderers()
         {
-            if (_itemRenderers == null)
+            if (_rendererList == null)
                 return;
 
-            foreach (BaseItemRenderer itemRenderer in _itemRenderers)
-                itemRenderer.Dispose();
+            foreach (IItemRenderer renderer in _rendererList)
+                renderer.Dispose();
 
-            _itemRenderers.Clear();
+            _rendererList.Clear();
         }
 
-        private void RenderItems()
+        private void RenderItems<TRenderer, T>(IReadOnlyList<T> data) where TRenderer : ItemRenderer<T>, new()
         {
-            for (int index = 0; index < _dataSource.Count; index++)
-            {
-                BaseItemRenderer itemRenderer = _itemRenderers[index];
-                itemRenderer?.PreRender(_dataSource[index], index);
-            }
+            int dataCount = data.Count;
+            SyncRenderers<TRenderer, T>(dataCount);
+
+            for (int index = 0; index < dataCount; index++)
+                ((ItemRenderer<T>)_rendererList[index]).RenderItem(data[index], index);
         }
 
-        private void SyncItemRenderers()
+        private void SyncRenderers<TRenderer, T>(int dataCount) where TRenderer : ItemRenderer<T>, new()
         {
-            if (_dataSource == null || _itemRenderers == null)
-                return;
+            _rendererList ??= new();
 
-            int dataCount = _dataSource.Count;
-            if (dataCount > _itemRenderers.Count)
-                CreateItemRenderers(dataCount);
-            else if (dataCount < _itemRenderers.Count)
-                RemoveExtraItemRenderers(dataCount);
+            if (dataCount > _rendererList.Count)
+                CreateRenderers<TRenderer, T>(dataCount);
+            else if (dataCount < _rendererList.Count)
+                RemoveRenderers(dataCount);
 
             if (CanScroll)
                 RecalculateContentSize(dataCount);
         }
 
-        private void CreateItemRenderers(int dataCount)
+        private void CreateRenderers<TRenderer, T>(int dataCount) where TRenderer : ItemRenderer<T>, new()
         {
-            for (int index = _itemRenderers.Count; index < dataCount; index++)
+            for (int index = _rendererList.Count; index < dataCount; index++)
             {
                 GameObject item = Instantiate(_itemPrefab, _contentParent);
                 item.SetActive(true);
-                if (Activator.CreateInstance(_itemRendererType) is not BaseItemRenderer itemRenderer)
-                    continue;
-
+                ItemRenderer<T> itemRenderer = new TRenderer();
                 item.name = $"{_itemPrefab.name}_{index + 1}";
                 itemRenderer.Init(item.transform, this);
-                _itemRenderers.Add(itemRenderer);
+                _rendererList.Add(itemRenderer);
             }
         }
 
-        private void RemoveExtraItemRenderers(int dataCount)
+        private void RemoveRenderers(int dataCount)
         {
-            for (int index = _itemRenderers.Count - 1; index >= dataCount; index--)
+            for (int index = _rendererList.Count - 1; index >= dataCount; index--)
             {
-                _itemRenderers[index].Dispose();
-                _itemRenderers.RemoveAt(index);
+                _rendererList[index].Dispose();
+                _rendererList.RemoveAt(index);
             }
         }
 
@@ -245,74 +235,66 @@ namespace Game.Core.UI.SimpleListView
         {
             HorizontalLayoutGroup horizontalLayout = _contentParent.GetComponent<HorizontalLayoutGroup>();
             if (horizontalLayout != null)
-            {
-                _contentRect.sizeDelta = new Vector2((_itemSize.x + horizontalLayout.spacing) * dataCount,
-                    _contentRect.sizeDelta.y);
-            }
+                _contentRect.sizeDelta = new((_itemSize.x + horizontalLayout.spacing) * dataCount, _contentRect.sizeDelta.y);
 
             GridLayoutGroup gridLayout = _contentParent.GetComponent<GridLayoutGroup>();
             if (gridLayout != null)
-            {
-                _contentRect.sizeDelta = new Vector2((_itemSize.x + gridLayout.spacing.x) * dataCount,
-                    _contentRect.sizeDelta.y);
-            }
+                _contentRect.sizeDelta = new((_itemSize.x + gridLayout.spacing.x) * dataCount, _contentRect.sizeDelta.y);
         }
 
         private void ApplyVerticalContentSize(int dataCount)
         {
             VerticalLayoutGroup verticalLayout = _contentParent.GetComponent<VerticalLayoutGroup>();
             if (verticalLayout != null)
-            {
-                _contentRect.sizeDelta = new Vector2(_contentRect.sizeDelta.x,
-                    (_itemSize.y + verticalLayout.spacing) * dataCount);
-            }
+                _contentRect.sizeDelta = new(_contentRect.sizeDelta.x, (_itemSize.y + verticalLayout.spacing) * dataCount);
 
             GridLayoutGroup gridLayout = _contentParent.GetComponent<GridLayoutGroup>();
             if (gridLayout != null)
-            {
-                _contentRect.sizeDelta = new Vector2(_contentRect.sizeDelta.x,
-                    (_itemSize.y + gridLayout.spacing.y) * dataCount);
-            }
+                _contentRect.sizeDelta = new(_contentRect.sizeDelta.x, (_itemSize.y + gridLayout.spacing.y) * dataCount);
         }
 
-        private void SetSelectIndex(int index)
+        private IItemRenderer SetSelectIndex(int index)
         {
             _selectIndex = index;
-            BaseItemRenderer selectedRenderer = ResolveSelectedRenderer();
-            ApplySelection(selectedRenderer);
-            _selectItemRenderer = selectedRenderer;
-        }
-
-        private BaseItemRenderer ResolveSelectedRenderer()
-        {
-            if (_selectIndex < 0 || _itemRenderers == null || _itemRenderers.Count == 0)
+            IItemRenderer selected = ResolveSelected();
+            if (_rendererList == null)
                 return null;
 
-            if (_selectIndex >= _itemRenderers.Count)
-                return _itemRenderers[_itemRenderers.Count - 1];
+            foreach (IItemRenderer renderer in _rendererList)
+                renderer.SelectChanged(renderer == selected);
 
-            return _itemRenderers[_selectIndex];
+            return selected;
         }
 
-        private void ApplySelection(BaseItemRenderer selectedRenderer)
+        private IItemRenderer ResolveSelected()
         {
-            if (_itemRenderers == null)
-                return;
+            if (_selectIndex < 0 || _rendererList == null || _rendererList.Count == 0)
+                return null;
 
-            foreach (BaseItemRenderer itemRenderer in _itemRenderers)
-                itemRenderer.SelectChanged(selectedRenderer == itemRenderer);
+            if (_selectIndex >= _rendererList.Count)
+                return _rendererList[_rendererList.Count - 1];
+
+            return _rendererList[_selectIndex];
         }
 
-        public abstract class BaseItemRenderer
+        private interface IItemRenderer
+        {
+            int Index { get; }
+            void Hide();
+            void Dispose();
+            void SelectChanged(bool isSelected);
+        }
+
+        public abstract class ItemRenderer<T> : IItemRenderer
         {
             private int _index;
-            private SimpleListView _listView;
-            private object _data;
-            protected Transform _transform;
-            protected bool _isSelected;
             public int Index => _index;
+            private SimpleListView _listView;
+            private T _itemData;
+            public T ItemData => _itemData;
+            protected Transform _transform;
             public Transform Transform => _transform;
-            public object Data => _data;
+            protected bool _isSelected;
 
             public void Init(Transform itemTransform, SimpleListView listView)
             {
@@ -321,9 +303,9 @@ namespace Game.Core.UI.SimpleListView
                 OnInit();
             }
 
-            public void PreRender(object data, int index)
+            internal void RenderItem(T data, int index)
             {
-                _data = data;
+                _itemData = data;
                 _index = index;
                 Reset();
                 Render(data, index);
@@ -347,15 +329,14 @@ namespace Game.Core.UI.SimpleListView
             {
                 Reset();
                 if (_transform != null)
-                    UnityEngine.Object.Destroy(_transform.gameObject);
+                    Destroy(_transform.gameObject);
 
                 _transform = null;
                 _listView = null;
-                _data = null;
             }
 
             protected abstract void OnInit();
-            public abstract void Render(object data, int index);
+            public abstract void Render(T data, int index);
             protected virtual void OnSelectedChanged(bool isSelected) {}
             public virtual void Hide() {}
             protected virtual void Reset() {}

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
@@ -29,7 +28,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.SimpleListViewTabs.SetListRenderer<AchievementTabRenderer>();
         }
 
         protected override void AddInitEventListener()
@@ -70,11 +68,11 @@ namespace Game.GamePlay.UI
 
         private void RefreshTabs()
         {
-            rootGUI.SimpleListViewTabs.SetListDataSource(new List<string>(AchievementNameKeys));
+            rootGUI.SimpleListViewTabs.SetListDataSource<AchievementTabRenderer, string>(AchievementNameKeys);
             rootGUI.SimpleListViewTabs.SelectIndexWithoutNotification(0);
         }
 
-        private void OnTabSelected(int index, SimpleListView.BaseItemRenderer renderer)
+        private void OnTabSelected(int index)
         {
             RefreshList(true);
         }
@@ -125,7 +123,7 @@ namespace Game.GamePlay.UI
             ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
 
-        private sealed class AchievementTabRenderer : SimpleListView.BaseItemRenderer
+        private sealed class AchievementTabRenderer : SimpleListView.ItemRenderer<string>
         {
             private UITab _tab;
             private LocalizeText _selectedLabel;
@@ -139,13 +137,10 @@ namespace Game.GamePlay.UI
                 _tab.AddClickListener(OnClick);
             }
 
-            public override void Render(object data, int index)
+            public override void Render(string data, int index)
             {
-                if (data is not string key)
-                    return;
-
-                _selectedLabel.SetKey(key);
-                _normalLabel.SetKey(key);
+                _selectedLabel.SetKey(data);
+                _normalLabel.SetKey(data);
             }
 
             protected override void OnSelectedChanged(bool isSelected)

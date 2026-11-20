@@ -126,7 +126,6 @@ namespace Game.GamePlay.UI
             _view.anchoredPosition = new Vector2(60f, -97f);
             _canvasGroup = instance.AddComponent<CanvasGroup>();
             _listView = instance.GetComponent<SimpleListView>();
-            _listView.SetRenderer<ResourceBarItemRenderer>();
             Refresh();
         }
 
@@ -137,7 +136,7 @@ namespace Game.GamePlay.UI
             _hasAddButton = false;
             if (request == null)
             {
-                _listView.DataSource = null;
+                _listView.SetListDataSource<ResourceBarItemRenderer, (ResourceBarEntry Entry, string OwnerName)>(null);
                 return;
             }
 
@@ -149,7 +148,7 @@ namespace Game.GamePlay.UI
                 _hasAddButton |= entry.HasAddButton;
             }
 
-            _listView.DataSource = rows;
+            _listView.SetListDataSource<ResourceBarItemRenderer, (ResourceBarEntry Entry, string OwnerName)>(rows);
         }
     }
 }

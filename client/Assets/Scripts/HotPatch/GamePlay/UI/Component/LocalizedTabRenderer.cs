@@ -3,7 +3,7 @@ using Game.Core.UI.SimpleListView;
 
 namespace Game.GamePlay.UI
 {
-    internal sealed class LocalizedTabRenderer : SimpleListView.BaseItemRenderer
+    internal sealed class LocalizedTabRenderer : SimpleListView.ItemRenderer<string>
     {
         private LocalizeText _selectedLabel;
         private LocalizeText _normalLabel;
@@ -14,11 +14,10 @@ namespace Game.GamePlay.UI
             _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
         }
 
-        public override void Render(object data, int index)
+        public override void Render(string data, int index)
         {
-            string key = (string)data;
-            _selectedLabel.SetKey(key);
-            _normalLabel.SetKey(key);
+            _selectedLabel.SetKey(data);
+            _normalLabel.SetKey(data);
         }
     }
 }

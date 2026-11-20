@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using Game.Core.UI.SimpleListView;
 using Game.GamePlay.UI.Component;
@@ -12,14 +11,6 @@ namespace Game.Core
     public static class UIComponentExtension
     {
         #region TMP_Text / Text
-
-        public static void SetText(this TMP_Text tmpText, string text)
-        {
-            if (tmpText == null)
-                return;
-
-            tmpText.text = text ?? string.Empty;
-        }
 
         public static void SetRichText(this TMP_Text tmpText, bool richText)
         {
@@ -430,30 +421,23 @@ namespace Game.Core
 
         #region SimpleListView
 
-        public static void SetListRenderer<T>(this SimpleListView listView) where T : SimpleListView.BaseItemRenderer
+        public static void SetListDataSource<TRenderer, T>(this SimpleListView listView, IReadOnlyList<T> data)
+            where TRenderer : SimpleListView.ItemRenderer<T>, new()
         {
             if (listView == null)
                 return;
 
-            listView.SetRenderer<T>();
+            listView.SetDataSource<TRenderer, T>(data);
         }
 
         public static void SetSelectChangedListener(this SimpleListView listView,
-            UnityAction<int, SimpleListView.BaseItemRenderer> handler)
+            UnityAction<int> handler)
         {
             if (listView == null)
                 return;
 
             listView.OnSelectChanged.RemoveListener(handler);
             listView.OnSelectChanged.AddListener(handler);
-        }
-
-        public static void SetListDataSource(this SimpleListView listView, IList dataSource)
-        {
-            if (listView == null)
-                return;
-
-            listView.DataSource = dataSource;
         }
 
         public static void SetListSelectIndex(this SimpleListView listView, int index)

@@ -40,14 +40,14 @@ namespace Game.GamePlay.UI
 
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView statSummary = rootGUI.SimpleListViewStatSummary;
-            statSummary.SetRenderer<SummaryRenderer>();
-            statSummary.DataSource = Array.ConvertAll(Summary, stat =>
-                (stat.Value, stat.Color, sprites.FindComponent<Image>(stat.Icon).sprite));
+            statSummary.SetListDataSource<SummaryRenderer, (string Value, Color32 Color, Sprite Icon)>(
+                Array.ConvertAll(Summary, stat =>
+                    (stat.Value, stat.Color, sprites.FindComponent<Image>(stat.Icon).sprite)));
 
             SimpleListView playerStats = rootGUI.SimpleListViewPlayerStats;
-            playerStats.SetRenderer<StatRenderer>();
-            playerStats.DataSource = Array.ConvertAll(Stats, stat =>
-                (stat.Key, stat.Value, sprites.FindComponent<Image>(stat.Icon).sprite));
+            playerStats.SetListDataSource<StatRenderer, (string Key, string Value, Sprite Icon)>(
+                Array.ConvertAll(Stats, stat =>
+                    (stat.Key, stat.Value, sprites.FindComponent<Image>(stat.Icon).sprite)));
         }
 
         protected override void OnShow()
@@ -103,7 +103,7 @@ namespace Game.GamePlay.UI
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
 
-        private sealed class SummaryRenderer : SimpleListView.BaseItemRenderer
+        private sealed class SummaryRenderer : SimpleListView.ItemRenderer<(string Value, Color32 Color, Sprite Icon)>
         {
             private TMP_Text _value;
             private Image _icon;
@@ -114,16 +114,15 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render(object data, int index)
+            public override void Render((string Value, Color32 Color, Sprite Icon) data, int index)
             {
-                var (value, color, icon) = ((string, Color32, Sprite))data;
-                _value.text = value;
-                _value.color = color;
-                _icon.sprite = icon;
+                _value.text = data.Value;
+                _value.color = data.Color;
+                _icon.sprite = data.Icon;
             }
         }
 
-        private sealed class StatRenderer : SimpleListView.BaseItemRenderer
+        private sealed class StatRenderer : SimpleListView.ItemRenderer<(string Key, string Value, Sprite Icon)>
         {
             private LocalizeText _title;
             private TMP_Text _value;
@@ -136,12 +135,11 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render(object data, int index)
+            public override void Render((string Key, string Value, Sprite Icon) data, int index)
             {
-                var (key, value, icon) = ((string, string, Sprite))data;
-                _title.SetKey(key);
-                _value.text = value;
-                _icon.sprite = icon;
+                _title.SetKey(data.Key);
+                _value.text = data.Value;
+                _icon.sprite = data.Icon;
             }
         }
     }

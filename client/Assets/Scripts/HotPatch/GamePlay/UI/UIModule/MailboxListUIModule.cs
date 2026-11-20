@@ -53,8 +53,7 @@ namespace Game.GamePlay.UI
             rootGUI.ObjEmptyState.SetActive(Messages.Length == 0);
 
             SimpleListView tabs = rootGUI.SimpleListViewTabs;
-            tabs.SetRenderer<LocalizedTabRenderer>();
-            tabs.DataSource = TabKeys;
+            tabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
         }
 
         protected override void OnShow()

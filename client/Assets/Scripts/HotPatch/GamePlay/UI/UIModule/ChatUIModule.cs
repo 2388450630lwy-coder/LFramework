@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
@@ -52,7 +51,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.SimpleListViewTabs.SetListRenderer<ChatTabRenderer>();
             rootGUI.LoopListView2MessageList.InitListView(SampleMessages.Length, OnGetMessageItem);
         }
 
@@ -90,7 +88,7 @@ namespace Game.GamePlay.UI
 
         private void RefreshTabs()
         {
-            rootGUI.SimpleListViewTabs.SetListDataSource(new List<string>(ChatTabKeys));
+            rootGUI.SimpleListViewTabs.SetListDataSource<ChatTabRenderer, string>(ChatTabKeys);
             rootGUI.UITabControlTabs.RefreshTabs(false);
             rootGUI.UITabControlTabs.SelectTab(0, isCall: false);
         }
@@ -151,7 +149,7 @@ namespace Game.GamePlay.UI
             ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
 
-        private sealed class ChatTabRenderer : SimpleListView.BaseItemRenderer
+        private sealed class ChatTabRenderer : SimpleListView.ItemRenderer<string>
         {
             private LocalizeText _selectedLabel;
             private LocalizeText _normalLabel;
@@ -162,13 +160,10 @@ namespace Game.GamePlay.UI
                 _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
             }
 
-            public override void Render(object data, int index)
+            public override void Render(string data, int index)
             {
-                if (data is not string key)
-                    return;
-
-                _selectedLabel.SetKey(key);
-                _normalLabel.SetKey(key);
+                _selectedLabel.SetKey(data);
+                _normalLabel.SetKey(data);
             }
         }
     }

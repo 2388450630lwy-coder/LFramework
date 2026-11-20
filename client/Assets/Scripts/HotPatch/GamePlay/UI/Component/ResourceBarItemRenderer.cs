@@ -7,7 +7,8 @@ using UnityEngine.UI;
 
 namespace Game.GamePlay.UI
 {
-    internal sealed class ResourceBarItemRenderer : SimpleListView.BaseItemRenderer
+    internal sealed class ResourceBarItemRenderer
+        : SimpleListView.ItemRenderer<(ResourceBarEntry Entry, string OwnerName)>
     {
         private Image _imgIcon;
         private TMP_Text _txtCount;
@@ -29,9 +30,9 @@ namespace Game.GamePlay.UI
             base.Dispose();
         }
 
-        public override void Render(object data, int index)
+        public override void Render((ResourceBarEntry Entry, string OwnerName) data, int index)
         {
-            var (entry, _) = ((ResourceBarEntry, string))data;
+            ResourceBarEntry entry = data.Entry;
             string iconPath = ConfigDataManager.Instance.TbItem.GetOrDefault(entry.ItemId)?.Icon;
             if (!string.IsNullOrEmpty(iconPath))
                 _imgIcon.SetSprite(iconPath, OnIconLoaded);
@@ -59,14 +60,13 @@ namespace Game.GamePlay.UI
 
         private void OnItemDataChanged(ItemDataChangedEvent evt)
         {
-            var (entry, _) = ((ResourceBarEntry, string))Data;
-            RefreshCount(entry.ItemId);
+            RefreshCount(ItemData.Entry.ItemId);
         }
 
         private void OnAddClicked()
         {
-            var (entry, ownerName) = ((ResourceBarEntry, string))Data;
-            EventManager.Instance.BroadcastEvent(new ResourceBarAddClickedEvent(ownerName, entry.ItemId));
+            var click = new ResourceBarAddClickedEvent(ItemData.OwnerName, ItemData.Entry.ItemId);
+            EventManager.Instance.BroadcastEvent(click);
         }
 
         private void RefreshCount(int itemId)

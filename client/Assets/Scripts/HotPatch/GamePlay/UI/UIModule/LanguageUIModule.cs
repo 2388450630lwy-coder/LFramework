@@ -16,7 +16,6 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            rootGUI.SimpleListViewItemGroup.SetListRenderer<LanguageItemRenderer>();
         }
 
         protected override void AddInitEventListener()
@@ -54,12 +53,10 @@ namespace Game.GamePlay.UI
         {
         }
 
-        private void OnLanguageSelectChanged(int index, SimpleListView.BaseItemRenderer renderer)
+        private void OnLanguageSelectChanged(int index)
         {
-            if (renderer?.Data is not GameLanguage language)
-                return;
-
-            LocalizationManager.Instance.SetLanguage(language);
+            var languageRenderer = rootGUI.SimpleListViewItemGroup.GetItemRenderer<GameLanguage>(index);
+            LocalizationManager.Instance.SetLanguage(languageRenderer.ItemData);
         }
 
         private void OnLanguageChanged(LanguageChangedEvent change)
@@ -70,7 +67,7 @@ namespace Game.GamePlay.UI
         private void RefreshList(GameLanguage current)
         {
             IReadOnlyList<GameLanguage> languages = LocalizationManager.Instance.SupportedLanguages;
-            rootGUI.SimpleListViewItemGroup.SetListDataSource(new List<GameLanguage>(languages));
+            rootGUI.SimpleListViewItemGroup.SetListDataSource<LanguageItemRenderer, GameLanguage>(languages);
 
             int selectedIndex = 0;
             for (int index = 0; index < languages.Count; index++)
@@ -85,7 +82,7 @@ namespace Game.GamePlay.UI
             rootGUI.SimpleListViewItemGroup.SelectIndexWithoutNotification(selectedIndex);
         }
 
-        private sealed class LanguageItemRenderer : SimpleListView.BaseItemRenderer
+        private sealed class LanguageItemRenderer : SimpleListView.ItemRenderer<GameLanguage>
         {
             private GameObject _selected;
             private GameObject _normal;
@@ -102,7 +99,7 @@ namespace Game.GamePlay.UI
                 Transform.FindComponent<Button>("Normal").SetClick(OnClick);
             }
 
-            public override void Render(object data, int index)
+            public override void Render(GameLanguage data, int index)
             {
                 ApplyDisplay();
             }
@@ -121,9 +118,7 @@ namespace Game.GamePlay.UI
 
             private void ApplyDisplay()
             {
-                if (Data is not GameLanguage language)
-                    return;
-
+                GameLanguage language = ItemData;
                 string displayName = language.GetDisplayName();
                 if (LocalizationManager.Instance.TryGetLanguageFont(language, out TMP_FontAsset fontAsset))
                 {

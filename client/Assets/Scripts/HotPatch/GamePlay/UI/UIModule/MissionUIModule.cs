@@ -59,11 +59,9 @@ namespace Game.GamePlay.UI
             _listSprites = rootGUI.Transform.Find("Main/ListSprites");
             LoopListView2 list = rootGUI.LoopListView2MissionList;
             list.InitListView(Missions.Length, OnGetItem);
-            rootGUI.ObjEmptyState.SetActive(Missions.Length == 0);
 
-            SimpleListView tabs = rootGUI.SimpleListViewTabs;
-            tabs.SetRenderer<LocalizedTabRenderer>();
-            tabs.DataSource = TabKeys;
+            rootGUI.ObjEmptyState.SetActive(Missions.Length == 0);
+            rootGUI.SimpleListViewTabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
         }
 
         protected override void OnShow()

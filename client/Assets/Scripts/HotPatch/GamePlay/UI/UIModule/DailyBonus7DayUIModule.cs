@@ -48,14 +48,15 @@ namespace Game.GamePlay.UI
         {
             Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
             SimpleListView dailyRewards = rootGUI.SimpleListViewDailyRewards;
-            dailyRewards.SetRenderer<DayRewardRenderer>();
-            dailyRewards.DataSource = Array.ConvertAll(DailyRewards, reward =>
-                (reward.DayKey, reward.Amount, reward.State, sprites.FindComponent<Image>(reward.Icon).sprite));
+            dailyRewards.SetListDataSource<DayRewardRenderer,
+                (string DayKey, string Amount, RewardState State, Sprite Icon)>(
+                Array.ConvertAll(DailyRewards, reward =>
+                    (reward.DayKey, reward.Amount, reward.State, sprites.FindComponent<Image>(reward.Icon).sprite)));
 
             SimpleListView milestones = rootGUI.SimpleListViewMilestoneRewards;
-            milestones.SetRenderer<MilestoneRenderer>();
-            milestones.DataSource = Array.ConvertAll(MilestoneRewards, reward =>
-                (reward.Amount, reward.IsClaimed, sprites.FindComponent<Image>(reward.Icon).sprite));
+            milestones.SetListDataSource<MilestoneRenderer, (string Amount, bool IsClaimed, Sprite Icon)>(
+                Array.ConvertAll(MilestoneRewards, reward =>
+                    (reward.Amount, reward.IsClaimed, sprites.FindComponent<Image>(reward.Icon).sprite)));
         }
 
         protected override void OnShow()
@@ -80,7 +81,8 @@ namespace Game.GamePlay.UI
             rootGUI.BtnContinue.RemoveClick(Hide);
         }
 
-        private sealed class DayRewardRenderer : SimpleListView.BaseItemRenderer
+        private sealed class DayRewardRenderer
+            : SimpleListView.ItemRenderer<(string DayKey, string Amount, RewardState State, Sprite Icon)>
         {
             private LocalizeText _dayLabel;
 
@@ -89,20 +91,20 @@ namespace Game.GamePlay.UI
                 _dayLabel = Transform.FindComponent<LocalizeText>("DayLabel");
             }
 
-            public override void Render(object data, int index)
+            public override void Render((string DayKey, string Amount, RewardState State, Sprite Icon) data, int index)
             {
-                var (dayKey, amount, state, icon) = ((string, string, RewardState, Sprite))data;
-                _dayLabel.SetKey(dayKey);
-                Transform reward = Transform.Find(state.ToString());
-                Transform.Find("Claimed").gameObject.SetActive(state == RewardState.Claimed);
-                Transform.Find("Current").gameObject.SetActive(state == RewardState.Current);
-                Transform.Find("Upcoming").gameObject.SetActive(state == RewardState.Upcoming);
-                reward.FindComponent<TMP_Text>("Text").text = amount;
-                reward.FindComponent<Image>("Icon").sprite = icon;
+                _dayLabel.SetKey(data.DayKey);
+                Transform reward = Transform.Find(data.State.ToString());
+                Transform.Find("Claimed").gameObject.SetActive(data.State == RewardState.Claimed);
+                Transform.Find("Current").gameObject.SetActive(data.State == RewardState.Current);
+                Transform.Find("Upcoming").gameObject.SetActive(data.State == RewardState.Upcoming);
+                reward.FindComponent<TMP_Text>("Text").text = data.Amount;
+                reward.FindComponent<Image>("Icon").sprite = data.Icon;
             }
         }
 
-        private sealed class MilestoneRenderer : SimpleListView.BaseItemRenderer
+        private sealed class MilestoneRenderer
+            : SimpleListView.ItemRenderer<(string Amount, bool IsClaimed, Sprite Icon)>
         {
             private TMP_Text _amount;
             private Image _icon;
@@ -113,13 +115,12 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render(object data, int index)
+            public override void Render((string Amount, bool IsClaimed, Sprite Icon) data, int index)
             {
-                var (amount, isClaimed, icon) = ((string, bool, Sprite))data;
-                _amount.text = amount;
-                _icon.sprite = icon;
-                Transform.Find("Dimmed").gameObject.SetActive(isClaimed);
-                Transform.Find("IconCheck").gameObject.SetActive(isClaimed);
+                _amount.text = data.Amount;
+                _icon.sprite = data.Icon;
+                Transform.Find("Dimmed").gameObject.SetActive(data.IsClaimed);
+                Transform.Find("IconCheck").gameObject.SetActive(data.IsClaimed);
             }
         }
     }
