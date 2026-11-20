@@ -23,27 +23,27 @@ namespace Game.GamePlay.UI
     {
         public static ResourceBarRequest Hidden { get; } = new ResourceBarRequest(null);
 
-        public Transform Root { get; }
         public Transform Anchor { get; }
         public IReadOnlyList<ResourceBarEntry> Entries { get; }
 
-        public ResourceBarRequest(Transform moduleRoot, params ResourceBarEntry[] entries)
-            : this(moduleRoot, null, entries)
+        public ResourceBarRequest(Transform anchor, params ResourceBarEntry[] entries)
         {
-        }
-
-        public ResourceBarRequest(Transform moduleRoot, Transform anchor, params ResourceBarEntry[] entries)
-        {
-            Root = moduleRoot;
             Anchor = anchor;
             Entries = entries;
         }
 
-        public static ResourceBarRequest ShowWallet(Transform moduleRoot)
+        public static ResourceBarRequest ShowWallet(Transform anchor, params ResourceBarEntry[] entries)
         {
-            return new ResourceBarRequest(moduleRoot,
-                new ResourceBarEntry(GlobalData.CoinItemId),
-                new ResourceBarEntry(GlobalData.DiamondItemId));
+            if (entries == null || entries.Length == 0)
+            {
+                entries = new[]
+                {
+                    new ResourceBarEntry(GlobalData.CoinItemId),
+                    new ResourceBarEntry(GlobalData.DiamondItemId),
+                };
+            }
+
+            return new ResourceBarRequest(anchor, entries);
         }
     }
 }

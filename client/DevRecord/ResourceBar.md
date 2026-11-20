@@ -8,7 +8,7 @@
 | `ResourceComponent` | 管理一个共享实例，根据可见界面的申请、绘制顺序和模态遮罩决定父节点、显示内容和交互。 |
 | `ResourceBarItemRenderer` | 渲染图标、余额和加号。条目复用或回收时解除旧的余额订阅。 |
 | `SimpleListView` | 根据资源请求创建、复用和移除条目。 |
-| `BaseUIModule` | 显示、再次显示和隐藏时发出界面事件，资源栏据此重算。普通栈、场景 UI 和自由 UI 都参与计算。 |
+| `BaseUIModule` | 显示、再次显示和隐藏时发出界面事件，资源栏据此重算。只按当前已激活的界面计算。 |
 
 购买、领奖和强化由各自的业务模块处理，确认后的余额统一进入 Model。业务逻辑读取实际余额判断能否操作。
 
@@ -32,14 +32,14 @@
 
 | 请求或场景 | 行为 |
 | --- | --- |
-| `ResourceBarRequest.ShowWallet(moduleRoot)` | 显示金币和钻石，挂到该模块的 `Main`，没有 `Main` 时挂到模块根节点。大厅和宝箱详情使用此配置。 |
-| `new ResourceBarRequest(moduleRoot, anchor, entries)` | 将指定条目挂在界面内已有的节点。`anchor` 为空时仍使用 `Main` 或模块根节点。 |
-| `new ResourceBarRequest(moduleRoot)` | 当该模块的请求顺序最高时隐藏共享栏。 |
+| `ResourceBarRequest.ShowWallet(anchor, entries)` | 在指定挂载点显示传入的条目。不传条目时显示金币和钻石。大厅和宝箱详情传入 `Main`，缺少 `Main` 时传入模块根节点。 |
+| `new ResourceBarRequest(anchor, entries)` | 将指定条目挂在界面内已有的节点。 |
+| `new ResourceBarRequest(anchor)` | 当该挂载点的请求顺序最高时隐藏共享栏。 |
 | 模态弹窗未声明请求 | 共享栏保留在下层界面，遮罩覆盖它并使它不可交互。绘制在该弹窗上层的申请仍可正常显示。 |
 | 非模态界面未声明请求 | 共享栏按其余可见界面的申请继续显示。 |
 | 所有申请均关闭 | 隐藏共享实例并移到 `UIPoolLayer`。 |
 
-多个界面申请时，以 `UIRoot` 下的实际层级顺序和同层兄弟节点顺序选取最上层申请。关闭、隐藏或回收模块时，先解除该模块对共享栏的占用，再恢复剩余界面的状态。
+多个界面申请时，把两个挂载点向上对齐到同一父节点，再按兄弟序号选取最上层申请。关闭、隐藏或回收模块时，先解除该模块对共享栏的占用，再恢复剩余界面的状态。
 
 顶部栏的加号可按条目启用，点击时发送带模块名和资源 ID 的 `ResourceBarAddClickedEvent`。充值或获取入口由业务模块处理。
 

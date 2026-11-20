@@ -61,32 +61,20 @@ namespace Game.GamePlay.UI
 
         private void Refresh()
         {
-            Transform uiRoot = UILayers.Instance.RootUiLayer;
-            if (uiRoot == null)
-                return;
-
             ResourceBarRequest request = null;
-            (int, int) ownerOrder = (-1, -1);
-
-            foreach (IUIModule module in UIModuleManager.GetModules())
+            foreach (IUIModule module in UIModuleManager.ActivatedModuleList)
             {
-                if (module.IsDestroy || !module.IsShow || !module.IsLoaded)
+                if (module.IsDestroy || !module.IsShow)
                     continue;
 
-                ResourceBarRequest current = ((module is UIModuleProxy proxy ? proxy.Module : module) as IResourceBarOwner)?.ResourceBar;
-                Transform root = current?.Root;
-                if (root == null || !root.gameObject.activeInHierarchy || !root.IsChildOf(uiRoot))
+                IUIModule implementation = module is UIModuleProxy proxy ? proxy.Module : module;
+                ResourceBarRequest current = (implementation as IResourceBarOwner)?.ResourceBar;
+                Transform anchor = current?.Anchor;
+                if (anchor == null || !anchor.gameObject.activeInHierarchy)
                     continue;
 
-                Transform layer = root.parent;
-                var order = layer == uiRoot ? (root.GetSiblingIndex(), 0)
-                    : (layer.GetSiblingIndex(), root.GetSiblingIndex());
-
-                if (order.CompareTo(ownerOrder) <= 0)
-                    continue;
-
-                request = current;
-                ownerOrder = order;
+                if (request == null || IsAbove(anchor, request.Anchor))
+                    request = current;
             }
 
             Apply(request);
@@ -101,12 +89,32 @@ namespace Game.GamePlay.UI
                 return;
             }
 
-            var anchor = isVisible ? request.Root: UILayers.Instance.GetLayer(UILayerType.UIPool);
+            Transform anchor = isVisible ? request.Anchor : UILayers.Instance.GetLayer(UILayerType.UIPool);
             if (_rootView.parent != anchor)
                 _rootView.SetParent(anchor, false);
 
             _rootView.gameObject.SetActive(isVisible);
             _listView.SetListDataSource<ResourceBarItemRenderer, ResourceBarEntry>(request?.Entries);
+        }
+
+        private bool IsAbove(Transform anchor, Transform other)
+        {
+            if (anchor == other)
+                return false;
+
+            if (anchor.IsChildOf(other))
+                return true;
+
+            if (other.IsChildOf(anchor))
+                return false;
+
+            while (anchor.parent != null && !other.IsChildOf(anchor.parent))
+                anchor = anchor.parent;
+
+            while (other.parent != null && !anchor.IsChildOf(other.parent))
+                other = other.parent;
+
+            return anchor.GetSiblingIndex() > other.GetSiblingIndex();
         }
     }
 }

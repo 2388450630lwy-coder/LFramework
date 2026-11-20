@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using Game.Core;
 using Game.Logger;
-using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
@@ -52,9 +49,9 @@ namespace Game.Core.UI.Module
 
             appModule.SetParent(UILayers.Instance.GetLayer(_moduleLayerDict[name]), hideMainHud);
             appModule.DoLoad();
-            show(appModule);
             AddActivatedModule(appModule);
             TryRemoveFromPool(appModule.Name);
+            show(appModule);
 
             return appModule;
         }
@@ -86,11 +83,11 @@ namespace Game.Core.UI.Module
 
             appModule.SetParent(UILayers.Instance.GetLayer(uiLayerType ?? _moduleLayerDict[name]), hideMainHud);
             appModule.DoLoad();
-            show(appModule);
 
             RemoveActivatedModule(appModule);
             AddActivatedModule(appModule);
             TryRemoveFromPool(appModule.Name);
+            show(appModule);
             return appModule;
         }
 

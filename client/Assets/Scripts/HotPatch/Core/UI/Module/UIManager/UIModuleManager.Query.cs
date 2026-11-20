@@ -4,18 +4,6 @@ namespace Game.Core.UI.Module
 {
     public static partial class UIModuleManager
     {
-        internal static IEnumerable<IUIModule> GetModules()
-        {
-            foreach (IUIModule module in _moduleDict.Values)
-                yield return module;
-
-            foreach (IUIModule module in _sceneUIModuleDict.Values)
-                yield return module;
-
-            foreach (IUIModule module in _freeUIModuleDict.Values)
-                yield return module;
-        }
-
         public static bool TryGet(string name, out IUIModule module)
         {
             return _sceneUIModuleDict.TryGetValue(name, out module) || _moduleDict.TryGetValue(name, out module);
