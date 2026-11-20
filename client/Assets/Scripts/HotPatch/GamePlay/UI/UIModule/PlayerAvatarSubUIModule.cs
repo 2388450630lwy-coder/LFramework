@@ -69,8 +69,9 @@ namespace Game.GamePlay.UI
             if (rootGUI == null)
                 return;
 
-            SetIcon(rootGUI.ImgPlayerAvatar, SpritePathHelper.GetAvatarSpritePath(_showData.AvatarId));
-            SetIcon(rootGUI.ImgPlayerAvatarFrame, SpritePathHelper.GetAvatarFrameSpritePath(_showData.AvatarFrameId));
+            var config = ConfigDataManager.Instance;
+            SetIcon(rootGUI.ImgPlayerAvatar, config.TbAvatar.GetOrDefault(_showData.AvatarId)?.Icon);
+            SetIcon(rootGUI.ImgPlayerAvatarFrame, config.TbAvatarFrame.GetOrDefault(_showData.AvatarFrameId)?.Icon);
         }
 
         private static void SetIcon(Image image, string path)

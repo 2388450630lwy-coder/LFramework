@@ -8,8 +8,6 @@ namespace Game.Core
 {
     public static partial class GlobalData
     {
-        public static string AvatarFrameIconPathFormat = string.Empty;
-        public static string AvatarIconPathFormat = string.Empty;
         public static int CoinItemId;
         public static int DefaultPlayerAvatarFrameId;
         public static int DefaultPlayerAvatarId;
@@ -23,10 +21,6 @@ namespace Game.Core
 
         internal static void Initialize(TbGlobalData table)
         {
-            string parsedAvatarFrameIconPathFormat = ReadValue<string>(table,
-                "AvatarFrameIconPathFormat", "string", value => value);
-            string parsedAvatarIconPathFormat = ReadValue<string>(table,
-                "AvatarIconPathFormat", "string", value => value);
             int parsedCoinItemId = ReadValue<int>(table,
                 "CoinItemId", "int", value => int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture));
             int parsedDefaultPlayerAvatarFrameId = ReadValue<int>(table,
@@ -48,8 +42,6 @@ namespace Game.Core
             bool isParsedShouldApplyExpensiveQualityChanges = ReadValue<bool>(table,
                 "ShouldApplyExpensiveQualityChanges", "bool", bool.Parse);
 
-            AvatarFrameIconPathFormat = parsedAvatarFrameIconPathFormat;
-            AvatarIconPathFormat = parsedAvatarIconPathFormat;
             CoinItemId = parsedCoinItemId;
             DefaultPlayerAvatarFrameId = parsedDefaultPlayerAvatarFrameId;
             DefaultPlayerAvatarId = parsedDefaultPlayerAvatarId;
@@ -64,8 +56,6 @@ namespace Game.Core
 
         internal static void Reset()
         {
-            AvatarFrameIconPathFormat = string.Empty;
-            AvatarIconPathFormat = string.Empty;
             CoinItemId = default;
             DefaultPlayerAvatarFrameId = default;
             DefaultPlayerAvatarId = default;

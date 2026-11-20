@@ -9,22 +9,22 @@ namespace Game.GamePlay.UI
 {
     internal sealed class ResourceBarItemRenderer : SimpleListView.BaseItemRenderer
     {
-        private Image _icon;
-        private TMP_Text _balance;
-        private Button _addButton;
+        private Image _imgIcon;
+        private TMP_Text _txtCount;
+        private Button _btnAdd;
 
         protected override void OnInit()
         {
-            _icon = Transform.FindComponent<Image>("Icon");
-            _balance = Transform.FindComponent<TMP_Text>("Text (TMP)");
-            _addButton = Transform.FindComponent<Button>("Button_Add");
-            _addButton.onClick.AddListener(OnAddClicked);
+            _imgIcon = Transform.FindComponent<Image>("Icon");
+            _txtCount = Transform.FindComponent<TMP_Text>("Count");
+            _btnAdd = Transform.FindComponent<Button>("Button_Add");
+            _btnAdd.onClick.AddListener(OnAddClicked);
         }
 
         public override void Dispose()
         {
-            if (_addButton != null)
-                _addButton.onClick.RemoveListener(OnAddClicked);
+            if (_btnAdd != null)
+                _btnAdd.onClick.RemoveListener(OnAddClicked);
 
             base.Dispose();
         }
@@ -34,33 +34,33 @@ namespace Game.GamePlay.UI
             var (entry, _) = ((ResourceBarEntry, string))data;
             string iconPath = ConfigDataManager.Instance.TbItem.GetOrDefault(entry.ItemId)?.Icon;
             if (!string.IsNullOrEmpty(iconPath))
-                _icon.SetSprite(iconPath, OnIconLoaded);
+                _imgIcon.SetSprite(iconPath, OnIconLoaded);
 
-            _addButton.gameObject.SetActive(entry.HasAddButton);
+            _btnAdd.gameObject.SetActive(entry.HasAddButton);
             EventManager.Instance.RegisterEvent<ItemDataChangedEvent>(this, OnItemDataChanged);
-            RefreshBalance(entry.ItemId);
+            RefreshCount(entry.ItemId);
         }
 
         protected override void Reset()
         {
             EventManager.Instance?.UnregisterEvent(this);
-            if (_icon == null)
+            if (_imgIcon == null)
                 return;
 
-            _icon.enabled = false;
-            _icon.UnLoadSprite();
+            _imgIcon.enabled = false;
+            _imgIcon.UnLoadSprite();
         }
 
         private void OnIconLoaded(bool isLoaded)
         {
-            if (isLoaded && _icon != null)
-                _icon.enabled = true;
+            if (isLoaded && _imgIcon != null)
+                _imgIcon.enabled = true;
         }
 
         private void OnItemDataChanged(ItemDataChangedEvent evt)
         {
             var (entry, _) = ((ResourceBarEntry, string))Data;
-            RefreshBalance(entry.ItemId);
+            RefreshCount(entry.ItemId);
         }
 
         private void OnAddClicked()
@@ -69,9 +69,9 @@ namespace Game.GamePlay.UI
             EventManager.Instance.BroadcastEvent(new ResourceBarAddClickedEvent(ownerName, entry.ItemId));
         }
 
-        private void RefreshBalance(int itemId)
+        private void RefreshCount(int itemId)
         {
-            _balance.text = ItemModel.Instance.GetItemCount(itemId).ToString();
+            _txtCount.text = ItemModel.Instance.GetItemCount(itemId).ToString();
         }
     }
 }

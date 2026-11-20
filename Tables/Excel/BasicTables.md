@@ -13,7 +13,7 @@ Excel 源表位于 `Data/`，生成代码和 JSON 通过 Luban 维护。字段�
 | Activity | 固定时间段活动 | 1001 收集庆典，默认不启用 |
 | ActivityTask | 活动与任务的关联 | 1001 关联任务 5001、5002 |
 
-Avatar、AvatarFrame 各自从 1001 开始，字段为 Id、Comment、Icon。Comment 不导出，Icon 仅客户端导出，资源地址使用采集器的目录_文件名格式。Item 统一使用 int 字段 RelationId：Avatar=5 关联 Avatar.Id，AvatarFrame=6 关联 AvatarFrame.Id，两类 MaxStack 限制待使用券的数量；当前其他物品没有关联记录，填0。关联表由 ItemType 决定，由业务校验检查对应记录，不生成分类型的关联字段。
+Avatar、AvatarFrame 各自从 1001 开始，字段为 Id、Comment、Icon。Comment 不导出，Icon 仅客户端导出，Icon 填写完整的图集精灵路径，格式为图集名/精灵名。Item 统一使用 int 字段 RelationId：Avatar=5 关联 Avatar.Id，AvatarFrame=6 关联 AvatarFrame.Id，两类 MaxStack 限制待使用券的数量；当前其他物品没有关联记录，填0。关联表由 ItemType 决定，由业务校验检查对应记录，不生成分类型的关联字段。
 
 整数记录 ID 按每张表内的种类划分千位段，段内从 1001、2001 等顺序分配，不使用整千号，跨表允许重复。Item：货币1001起、头像与头像框共享2001起、消耗品3001起、材料4001起、任务物品5001起。Task：Main1001、Side2001、Daily3001、Weekly4001、Activity5001起；TaskObjective：Login1001、GainItem2001、ConsumeItem3001、CompleteTask4001起。Activity、ActivityTask、Reward 各自1001起。GpuProfile 按 Adreno/Mali/Apple/NVIDIA/AMD/Intel 分别从1001至6001起。
 

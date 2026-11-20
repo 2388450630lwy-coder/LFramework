@@ -229,13 +229,14 @@ namespace Game.GamePlay.UI
                 if (_item != item)
                 {
                     _item = item;
+                    var config = ConfigDataManager.Instance;
                     bool isAvatar = item.ItemType == ItemType.Avatar;
                     _avatar.enabled = isAvatar;
                     if (isAvatar)
-                        _avatar.SetSprite(SpritePathHelper.GetAvatarSpritePath(item.RelationId));
+                        _avatar.SetSprite(config.TbAvatar.GetOrDefault(item.RelationId)?.Icon);
 
                     int frameId = isAvatar ? GlobalData.DefaultPlayerAvatarFrameId : item.RelationId;
-                    _frame.SetSprite(SpritePathHelper.GetAvatarFrameSpritePath(frameId));
+                    _frame.SetSprite(config.TbAvatarFrame.GetOrDefault(frameId)?.Icon);
                 }
 
                 _iconLock.SetActive(!isUnlocked);
