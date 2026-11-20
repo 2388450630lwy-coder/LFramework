@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Game.Logger;
 using Game.Core.UI.Internal;
 using UnityEngine;
@@ -9,10 +8,10 @@ namespace Game.Core.UI.Atlas
 {
     public class SpriteController : MonoBehaviour
     {
-        private readonly Dictionary<string, UIAssetHandle> _handles = new();
-
         private Image _image;
-        private int _loadVersion;
+        private UIAssetHandle _handle;
+        private string _atlasName;
+        private string _spriteName;
 
         private void Awake()
         {
@@ -21,32 +20,25 @@ namespace Game.Core.UI.Atlas
 
         public void DoLoad(string texturePath, Action<bool> callBack)
         {
-            int loadVersion = ++_loadVersion;
+            _atlasName = null;
+            _spriteName = texturePath;
             string location = SpriteAtlasUtils.SpriteRootPath + texturePath;
             UIAssetLoader.LoadSprite(location, (sprite, handle) =>
             {
-                if (!IsCurrentLoad(loadVersion, handle, callBack))
+                if (!IsCurrentLoad(null, texturePath, handle, callBack))
                     return;
 
-                if (sprite == null || handle == null)
-                {
-                    callBack?.Invoke(false);
-                    return;
-                }
-
-                TrackHandle(texturePath, handle);
-                if (_image != null)
-                    _image.sprite = sprite;
-                callBack?.Invoke(true);
+                Apply(sprite, handle, callBack);
             });
         }
 
         public void DoLoad(string atlasName, string spriteName, Action<bool> callBack)
         {
-            int loadVersion = ++_loadVersion;
+            _atlasName = atlasName;
+            _spriteName = spriteName;
             UIAssetLoader.LoadAtlas(atlasName, (atlas, handle) =>
             {
-                if (!IsCurrentLoad(loadVersion, handle, callBack))
+                if (!IsCurrentLoad(atlasName, spriteName, handle, callBack))
                     return;
 
                 if (atlas == null || handle == null)
@@ -64,26 +56,20 @@ namespace Game.Core.UI.Atlas
                     return;
                 }
 
-                TrackHandle(atlasName + "/" + spriteName, handle);
-                if (_image != null)
-                    _image.sprite = sprite;
-                callBack?.Invoke(true);
+                Apply(sprite, handle, callBack);
             });
         }
 
-        public void UnLoad(string key = null)
+        public void UnLoad()
         {
-            if (!string.IsNullOrEmpty(key) && _handles.TryGetValue(key, out UIAssetHandle handle))
+            _atlasName = null;
+            _spriteName = null;
+            if (_handle != null)
             {
-                UIAssetLoader.Release(handle);
-                _handles.Remove(key);
-                return;
+                UIAssetLoader.Release(_handle);
+                _handle = null;
             }
 
-            _loadVersion++;
-            foreach (UIAssetHandle item in _handles.Values)
-                UIAssetLoader.Release(item);
-            _handles.Clear();
             if (_image != null)
                 _image.sprite = null;
         }
@@ -93,9 +79,9 @@ namespace Game.Core.UI.Atlas
             UnLoad();
         }
 
-        private bool IsCurrentLoad(int loadVersion, UIAssetHandle handle, Action<bool> callBack)
+        private bool IsCurrentLoad(string atlasName, string spriteName, UIAssetHandle handle, Action<bool> callBack)
         {
-            if (loadVersion == _loadVersion && this != null)
+            if (atlasName == _atlasName && spriteName == _spriteName && this != null)
                 return true;
 
             UIAssetLoader.Release(handle);
@@ -103,11 +89,21 @@ namespace Game.Core.UI.Atlas
             return false;
         }
 
-        private void TrackHandle(string key, UIAssetHandle handle)
+        private void Apply(Sprite sprite, UIAssetHandle handle, Action<bool> callBack)
         {
-            if (_handles.TryGetValue(key, out UIAssetHandle old))
-                UIAssetLoader.Release(old);
-            _handles[key] = handle;
+            if (sprite == null || handle == null)
+            {
+                callBack?.Invoke(false);
+                return;
+            }
+
+            if (_handle != null)
+                UIAssetLoader.Release(_handle);
+
+            _handle = handle;
+            if (_image != null)
+                _image.sprite = sprite;
+            callBack?.Invoke(true);
         }
     }
 }
