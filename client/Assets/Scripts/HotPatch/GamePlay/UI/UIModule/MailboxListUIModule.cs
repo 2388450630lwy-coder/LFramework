@@ -76,7 +76,6 @@ namespace Game.GamePlay.UI
             rootGUI.BtnClaimAll.SetClick(OnClickUnavailable);
             rootGUI.BtnClose.SetClick(Hide);
             rootGUI.BtnDeleteRead.SetClick(OnClickUnavailable);
-            rootGUI.BtnInfo.SetClick(OnClickUnavailable);
             rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
@@ -85,7 +84,6 @@ namespace Game.GamePlay.UI
             rootGUI.BtnClaimAll.RemoveClick(OnClickUnavailable);
             rootGUI.BtnClose.RemoveClick(Hide);
             rootGUI.BtnDeleteRead.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
             rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
@@ -101,14 +99,13 @@ namespace Game.GamePlay.UI
             list.MovePanelToItemIndex(0, 0f);
         }
 
-private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
+        private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
         {
             LoopListViewItem2 item = list.NewListViewItem(MailItemName);
             RectTransform itemRect = item.CachedRectTransform;
-            var row = (RectTransform)itemRect.GetChild(0);
-            Button watchClaim = row.FindComponent<Button>("WatchClaim");
-            Button claim = row.FindComponent<Button>("Claim");
-            Button claimed = row.FindComponent<Button>("Claimed");
+            Button watchClaim = itemRect.FindComponent<Button>("WatchClaim");
+            Button claim = itemRect.FindComponent<Button>("Claim");
+            Button claimed = itemRect.FindComponent<Button>("Claimed");
             if (!item.IsInitHandlerCalled)
             {
                 watchClaim.SetClick(OnClickUnavailable);
@@ -119,22 +116,22 @@ private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
 
             var message = Messages[index];
             bool isClaimed = message.State == ClaimState.Claimed;
-            row.FindComponent<TMP_Text>("TextDescription").text = message.Subject;
-            row.FindComponent<TMP_Text>("TextTime").text = message.Time;
-            row.FindComponent<TMP_Text>("Reward/Label").text = message.Amount;
+            itemRect.FindComponent<TMP_Text>("TextDescription").text = message.Subject;
+            itemRect.FindComponent<TMP_Text>("TextTime").text = message.Time;
+            itemRect.FindComponent<TMP_Text>("Reward/Label").text = message.Amount;
             string rewardFrame = isClaimed ? "ItemFrameSquare01Yellow" : "ItemFrameSquare01Navy";
-            row.FindComponent<Image>("Reward").sprite = _listSprites.FindComponent<Image>(rewardFrame).sprite;
-            row.FindComponent<Image>("Reward/Icon").sprite = _listSprites.FindComponent<Image>(message.Icon).sprite;
+            itemRect.FindComponent<Image>("Reward").sprite = _listSprites.FindComponent<Image>(rewardFrame).sprite;
+            itemRect.FindComponent<Image>("Reward/Icon").sprite = _listSprites.FindComponent<Image>(message.Icon).sprite;
 
             watchClaim.gameObject.SetActive(message.State == ClaimState.WatchClaim);
             claim.gameObject.SetActive(message.State == ClaimState.Claim);
             claimed.gameObject.SetActive(isClaimed);
-            row.Find("Dim").gameObject.SetActive(isClaimed);
+            itemRect.Find("Dim").gameObject.SetActive(isClaimed);
 
             float top = index == 0 ? ListTopInset : 0f;
             float bottom = index == Messages.Length - 1 ? ListBottomInset : 0f;
-            row.anchoredPosition = new Vector2(0f, -top);
-            itemRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, row.rect.height + top + bottom);
+            itemRect.anchoredPosition = new Vector2(0f, -top);
+            itemRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, itemRect.rect.height + top + bottom);
             return item;
         }
 

@@ -108,7 +108,7 @@ namespace Game.Core.Internal
             if (registered.RefCount > 0)
                 return true;
 
-            registered.AssetHandle?.Release();
+            registered.ReleaseAsset();
             _entries.Remove(key);
             return true;
         }
@@ -131,7 +131,7 @@ namespace Game.Core.Internal
         public void ReleaseAll()
         {
             foreach (ResourceEntry entry in _entries.Values)
-                entry.AssetHandle?.Release();
+                entry.ReleaseAsset();
 
             _entries.Clear();
         }

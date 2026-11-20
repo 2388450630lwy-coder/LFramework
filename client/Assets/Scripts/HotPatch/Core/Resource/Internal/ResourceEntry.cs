@@ -10,6 +10,8 @@ namespace Game.Core.Internal
         public AssetHandle AssetHandle { get; }
         public int RefCount { get; set; }
 
+        private bool _isReleased;
+
         public ResourceEntry(string packageName, string location, AssetHandle assetHandle)
         {
             PackageName = packageName;
@@ -18,8 +20,17 @@ namespace Game.Core.Internal
             RefCount = 1;
         }
 
-        public bool IsAlive => AssetHandle != null && AssetHandle.Status == EOperationStatus.Succeed;
+        public bool IsAlive => !_isReleased && AssetHandle != null && AssetHandle.Status == EOperationStatus.Succeed;
 
-        public Object Asset => AssetHandle?.AssetObject;
+        public Object Asset => _isReleased ? null : AssetHandle?.AssetObject;
+
+        public void ReleaseAsset()
+        {
+            if (_isReleased)
+                return;
+
+            _isReleased = true;
+            AssetHandle?.Release();
+        }
     }
 }
