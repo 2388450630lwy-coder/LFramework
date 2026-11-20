@@ -19,11 +19,11 @@ namespace Patch
 	        await UniTask.Delay(TimeSpan.FromSeconds(1f));
 	        InitialCtrl.SetLoadTitle(PatchBootstrapL10n.Get(PatchLocalizationKey.StartGameLoadingSceneTitle));
 
-	        await LoadGameScene();
-	        InitialCtrl.Dispose();
+	        if (await LoadGameScene())
+	            InitialCtrl.Dispose();
 	    }
 
-	    private async UniTask LoadGameScene()
+	    private async UniTask<bool> LoadGameScene()
 	    {
 	        PatchResourcesConfig resourcesConfig = PatchSettingsUtils.PatchSettings.PatchResourcesConfig;
 	        string sceneName = resourcesConfig.GameSceneName;
@@ -36,7 +36,7 @@ namespace Patch
 	        {
 	            Debug.LogError($"找不到名为 {packageName} 的资源包");
 	            OnLoadGameSceneFailed(PatchBootstrapL10n.Get(PatchLocalizationKey.StartGamePackageNotFound, packageName));
-	            return;
+	            return false;
 	        }
 
 	        YooAssets.SetDefaultPackage(package);
@@ -48,7 +48,7 @@ namespace Patch
 	            Debug.LogError($"无法激活场景加载: {sceneName}");
 	            OnLoadGameSceneFailed(PatchBootstrapL10n.Get(PatchLocalizationKey.StartGameSceneSuspendFailed, sceneName));
 	            handle.Release();
-	            return;
+	            return false;
 	        }
 
 	        await handle.ToUniTask();
@@ -59,10 +59,11 @@ namespace Patch
 	            OnLoadGameSceneFailed(PatchBootstrapL10n.Get(
 	                PatchLocalizationKey.StartGameSceneLoadFailed, sceneName, handle.LastError));
 	            handle.Release();
-	            return;
+	            return false;
 	        }
 
 	        Debug.Log($"场景加载完成: {sceneName}");
+	        return true;
 	    }
 
 	    private void OnLoadGameSceneFailed(string message)

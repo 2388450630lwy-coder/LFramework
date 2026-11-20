@@ -20,7 +20,8 @@ namespace Game.Editor.Server
 
         public static string NetworkProtocolRoot => Path.Combine(ToolsRoot, "NetworkProtocol");
 
-        public static string ExportProtocolBatchFile => Path.Combine(ToolsRoot, "export-protocol.bat");
+        public static string ExportProtocolScriptFile => Path.Combine(ToolsRoot,
+            Application.platform == RuntimePlatform.WindowsEditor ? "export-protocol.bat" : "export-protocol.sh");
 
         public static string StartScriptFile => Path.Combine(ServerRoot,
             Application.platform == RuntimePlatform.WindowsEditor ? "StartServer.bat" : "StartServer.sh");

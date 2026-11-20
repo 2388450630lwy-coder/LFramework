@@ -71,12 +71,12 @@ namespace Game.Editor.Server
                 DrawPathGroup("网络协议");
                 DrawPathRow("Tools", FantasyServerPaths.ToolsRoot);
                 DrawPathRow("协议目录", FantasyServerPaths.NetworkProtocolRoot);
-                DrawPathRow("导出脚本", FantasyServerPaths.ExportProtocolBatchFile);
+                DrawPathRow("导出脚本", FantasyServerPaths.ExportProtocolScriptFile);
 
                 if (!FantasyServerOperations.CanExportNetworkProtocol())
                 {
                     EditorGUILayout.HelpBox(
-                        $"未找到导出脚本：{FantasyServerPaths.ExportProtocolBatchFile}",
+                        $"未找到导出脚本：{FantasyServerPaths.ExportProtocolScriptFile}",
                         MessageType.Warning);
                 }
             }
@@ -136,7 +136,7 @@ namespace Game.Editor.Server
             }
         }
 
-        private void OnExportProtocol()
+        private async void OnExportProtocol()
         {
             if (_isBusy)
                 return;
@@ -147,9 +147,8 @@ namespace Game.Editor.Server
 
             try
             {
-                EditorUtility.DisplayProgressBar("导出网络协议", "正在运行 export-protocol.bat…", 0.5f);
                 FantasyServerExportResult result =
-                    FantasyServerOperations.ExportNetworkProtocol(showSuccessDialog: true);
+                    await FantasyServerOperations.ExportNetworkProtocolAsync(showSuccessDialog: true);
                 _exportLog = result.LogText;
                 string status = result.Success ? "协议导出成功" : $"协议导出失败 (exit {result.ExitCode})";
                 _session.SetPresentation(status, FantasyServerPaths.ToolsRoot, errorCount: result.Success ? 0 : 1);
@@ -157,7 +156,6 @@ namespace Game.Editor.Server
             finally
             {
                 _isBusy = false;
-                EditorUtility.ClearProgressBar();
                 Repaint();
             }
         }

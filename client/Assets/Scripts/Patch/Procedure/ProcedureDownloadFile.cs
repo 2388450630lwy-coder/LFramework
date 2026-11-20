@@ -7,9 +7,8 @@ namespace Patch
 {
 	public class ProcedureDownloadFile : ProcedureBase
 	{
-	    private float _lastUpdateDownloadedSize;
+	    private long _lastUpdateDownloadedSize;
 	    private float _lastUpdateTime;
-	    private long _completedDownloadBytes;
 	    private long _totalDownloadBytes;
 
 	    /// <summary>
@@ -20,7 +19,7 @@ namespace Patch
 	        float interval = currentTime - _lastUpdateTime;
 	        if (interval <= 0) return 0;
 
-	        float sizeDiff = currentBytes - _lastUpdateDownloadedSize;
+	        long sizeDiff = currentBytes - _lastUpdateDownloadedSize;
 	        return sizeDiff / interval;
 	    }
 
@@ -34,7 +33,6 @@ namespace Patch
 
 	    private async UniTaskVoid BeginDownload()
 	    {
-	        _completedDownloadBytes = 0;
 	        _totalDownloadBytes = 0;
 	        _lastUpdateDownloadedSize = 0;
 	        _lastUpdateTime = Time.realtimeSinceStartup;
@@ -47,7 +45,7 @@ namespace Patch
 	        {
 	            var downloader = downloaders[i];
 	            downloader.DownloadErrorCallback += OnDownloadErrorCallBack;
-	            downloader.DownloadUpdateCallback = data => OnDownloadProcessCallback(data, i);
+	            downloader.DownloadUpdateCallback = _ => OnDownloadProcessCallback(i);
 
 	            downloader.BeginDownload();
 	            await downloader;
@@ -58,8 +56,6 @@ namespace Patch
 
 	            if (downloader.Status != EOperationStatus.Succeed)
 	                return;
-
-	            _completedDownloadBytes += downloader.TotalDownloadBytes;
 	        }
 
 	        ProcedureProcess.ChangeProcedure<ProcedureDownloadOver>(ProcedureName.ProcedureDownloadOver);
@@ -78,7 +74,7 @@ namespace Patch
 	        if (_totalDownloadBytes <= 0)
 	            return 1f;
 
-	        return (float)(_completedDownloadBytes + currentBytes) / _totalDownloadBytes;
+	        return (float)currentBytes / _totalDownloadBytes;
 	    }
 
 	    private void OnDownloadErrorCallBack(DownloadErrorData data)
@@ -93,11 +89,11 @@ namespace Patch
 	            () => { ProcedureProcess.QuitApplication(); });
 	    }
 
-	    private void OnDownloadProcessCallback(DownloadUpdateData data, int packageIndex)
+	    private void OnDownloadProcessCallback(int packageIndex)
 	    {
 	        // 每帧只计算一次，避免重复遍历和副作用
 	        float now = Time.realtimeSinceStartup;
-	        long currentBytes = _completedDownloadBytes + GetCurrentDownloaderBytes();
+	        long currentBytes = GetCurrentDownloaderBytes();
 	        float progress = GetTotalProgress(currentBytes);
 	        float speed = CalculateDownloadSpeed(now, currentBytes);
 

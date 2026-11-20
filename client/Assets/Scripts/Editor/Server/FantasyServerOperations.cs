@@ -23,7 +23,7 @@ namespace Game.Editor.Server
 
         public static bool CanExportNetworkProtocol()
         {
-            return File.Exists(FantasyServerPaths.ExportProtocolBatchFile);
+            return File.Exists(FantasyServerPaths.ExportProtocolScriptFile);
         }
 
         public static bool StartGateServer()
@@ -101,14 +101,14 @@ namespace Game.Editor.Server
             return true;
         }
 
-        public static FantasyServerExportResult ExportNetworkProtocol(bool showSuccessDialog)
+        public static async Task<FantasyServerExportResult> ExportNetworkProtocolAsync(bool showSuccessDialog)
         {
-            string batchPath = FantasyServerPaths.ExportProtocolBatchFile;
+            string scriptPath = FantasyServerPaths.ExportProtocolScriptFile;
             string toolsRoot = FantasyServerPaths.ToolsRoot;
 
-            if (!File.Exists(batchPath))
+            if (!File.Exists(scriptPath))
             {
-                EditorUtility.DisplayDialog("导出网络协议", $"未找到脚本：\n{batchPath}", "确定");
+                EditorUtility.DisplayDialog("导出网络协议", $"未找到脚本：\n{scriptPath}", "确定");
                 return new FantasyServerExportResult(false, string.Empty, -1);
             }
 
@@ -118,7 +118,7 @@ namespace Game.Editor.Server
                 return new FantasyServerExportResult(false, string.Empty, -1);
             }
 
-            FantasyServerExportResult result = RunExportProtocolBatch(batchPath, toolsRoot);
+            FantasyServerExportResult result = await RunExportProtocolAsync(scriptPath, toolsRoot);
             if (result.ExitCode < 0)
                 return result;
 
@@ -136,13 +136,14 @@ namespace Game.Editor.Server
             return result;
         }
 
-        private static FantasyServerExportResult RunExportProtocolBatch(string batchPath, string toolsRoot)
+        private static async Task<FantasyServerExportResult> RunExportProtocolAsync(string scriptPath, string toolsRoot)
         {
             var outputBuilder = new StringBuilder();
+            bool isWindows = Application.platform == RuntimePlatform.WindowsEditor;
             var startInfo = new ProcessStartInfo
             {
-                FileName = "cmd.exe",
-                Arguments = $"/c \"{batchPath}\"",
+                FileName = isWindows ? "cmd.exe" : "/bin/bash",
+                Arguments = isWindows ? $"/c \"{scriptPath}\"" : $"\"{scriptPath}\"",
                 WorkingDirectory = toolsRoot,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
@@ -155,13 +156,15 @@ namespace Game.Editor.Server
             using Process process = Process.Start(startInfo);
             if (process == null)
             {
-                EditorUtility.DisplayDialog("导出网络协议", "无法启动 export-protocol.bat。", "确定");
+                EditorUtility.DisplayDialog("导出网络协议", "无法启动协议导出脚本。", "确定");
                 return new FantasyServerExportResult(false, string.Empty, -1);
             }
 
-            string stdout = process.StandardOutput.ReadToEnd();
-            string stderr = process.StandardError.ReadToEnd();
-            process.WaitForExit();
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
+            await Task.Run(() => process.WaitForExit());
+            string stdout = await outputTask;
+            string stderr = await errorTask;
 
             if (!string.IsNullOrWhiteSpace(stdout))
                 outputBuilder.AppendLine(stdout.TrimEnd());

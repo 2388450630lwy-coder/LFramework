@@ -23,6 +23,15 @@ if (args is ["--drop-test-database", string databaseName])
     return;
 }
 
+if (args.Length != 1)
+{
+    Console.Error.WriteLine("Usage: Server.Checks <server-root>");
+    Environment.ExitCode = 1;
+    return;
+}
+
+string mainExecutable = OperatingSystem.IsWindows() ? "Main.exe" : "Main";
+string checkExecutable = OperatingSystem.IsWindows() ? "Server.Checks.exe" : "Server.Checks";
 string serverRoot = Path.GetFullPath(args[0]);
 string testRoot = Path.Combine(Path.GetTempPath(), $"Fantasy.Server.Checks.{Guid.NewGuid():N}");
 Directory.CreateDirectory(testRoot);
@@ -43,7 +52,8 @@ try
 
     CheckLogging(ProcessMode.Develop);
     CheckLogging(ProcessMode.Release);
-    File.Copy(Path.Combine(serverRoot, "StopServer.ps1"), Path.Combine(testRoot, "StopServer.ps1"));
+    if (OperatingSystem.IsWindows())
+        File.Copy(Path.Combine(serverRoot, "StopServer.ps1"), Path.Combine(testRoot, "StopServer.ps1"));
     await CheckServerAsync("Debug", "Develop");
     await CheckServerAsync("Release", "Release");
     await CheckUnavailableDatabaseAsync();
@@ -147,7 +157,7 @@ async Task CheckServerAsync(string configuration, string mode)
     outerListener.Stop();
     innerListener.Stop();
 
-    using Process server = StartProcess(Path.Combine(output, "Main.exe"), "--m", mode, "--pid", "1");
+    using Process server = StartProcess(Path.Combine(output, mainExecutable), "--m", mode, "--pid", "1");
     Task<string> stdout = server.StandardOutput.ReadToEndAsync();
     Task<string> stderr = server.StandardError.ReadToEndAsync();
     try
@@ -213,7 +223,7 @@ async Task CheckFailedStartupAsync()
 {
     string output = Path.Combine(testRoot, "Main", "bin", "Release", "net10.0");
     File.WriteAllText(Path.Combine(output, "Fantasy.config"), "<invalid />");
-    using Process server = StartProcess(Path.Combine(output, "Main.exe"), "--m", "Release", "--pid", "1");
+    using Process server = StartProcess(Path.Combine(output, mainExecutable), "--m", "Release", "--pid", "1");
     Task<string> stdout = server.StandardOutput.ReadToEndAsync();
     Task<string> stderr = server.StandardError.ReadToEndAsync();
     await server.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
@@ -239,7 +249,7 @@ async Task CheckUnavailableDatabaseAsync()
     config.Descendants().Single(element => element.Name.LocalName == "database").SetAttributeValue("dbConnection",
         $"mongodb://127.0.0.1:{unusedPort}/?serverSelectionTimeoutMS=300&connectTimeoutMS=300");
     config.Save(configPath);
-    using Process server = StartProcess(Path.Combine(output, "Main.exe"), "--m", "Release", "--pid", "1");
+    using Process server = StartProcess(Path.Combine(output, mainExecutable), "--m", "Release", "--pid", "1");
     Task<string> stdout = server.StandardOutput.ReadToEndAsync();
     Task<string> stderr = server.StandardError.ReadToEndAsync();
     try
@@ -285,9 +295,9 @@ async Task CheckForcedStopAsync()
     {
         File.Copy(file, Path.Combine(output, Path.GetFileName(file)), true);
     }
-    File.Copy(Path.Combine(AppContext.BaseDirectory, "Server.Checks.exe"), Path.Combine(output, "Main.exe"), true);
+    File.Copy(Path.Combine(AppContext.BaseDirectory, checkExecutable), Path.Combine(output, mainExecutable), true);
 
-    using Process server = StartProcess(Path.Combine(output, "Main.exe"), "--hold");
+    using Process server = StartProcess(Path.Combine(output, mainExecutable), "--hold");
     string marker = Path.Combine(output, "Main.pid.json");
     try
     {
@@ -300,7 +310,8 @@ async Task CheckForcedStopAsync()
             StartTimeUtcTicks = server.StartTime.ToUniversalTime().Ticks
         }));
         await RunStopAsync("Release", timeoutSeconds: 1, isFailureExpected: true);
-        Check(server.HasExited && !File.Exists(marker), "Timeout fallback stops only the verified process");
+        await server.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        Check(!File.Exists(marker), "Timeout fallback stops only the verified process");
         Console.WriteLine("PASS: start-time identity check and forced-stop fallback");
     }
     finally
@@ -315,9 +326,11 @@ async Task CheckForcedStopAsync()
 
 async Task<int> RunStopAsync(string configuration, int timeoutSeconds = 15, bool isFailureExpected = false)
 {
-    using Process stop = StartProcess("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-        Path.Combine(testRoot, "StopServer.ps1"), "-Configuration", configuration, "-TimeoutSeconds",
-        timeoutSeconds.ToString());
+    using Process stop = OperatingSystem.IsWindows()
+        ? StartProcess("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            Path.Combine(testRoot, "StopServer.ps1"), "-Configuration", configuration, "-TimeoutSeconds",
+            timeoutSeconds.ToString())
+        : StartProcess("dotnet", Path.Combine(testRoot, "Main", "bin", configuration, "net10.0", "Main.dll"), "--stop");
     Task<string> stdout = stop.StandardOutput.ReadToEndAsync();
     Task<string> stderr = stop.StandardError.ReadToEndAsync();
     await stop.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20));
