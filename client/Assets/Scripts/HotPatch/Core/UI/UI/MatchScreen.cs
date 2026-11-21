@@ -85,34 +85,41 @@ namespace Game.Core.UI.View
             _appliedMode = mode;
 
             // 依赖：适配控件与父节点宽高对齐，且父节点与屏幕对齐。
+            if (_screenWidth <= 0f || _screenHeight <= 0f)
+                return;
+
             Rect safeArea = Screen.safeArea;
-            float safeScreenWidth = safeArea.x + safeArea.width;
-            float deltaX = _screenWidth - safeScreenWidth;
-            if (deltaX <= 0 && safeArea.x <= 0)
+            float offsetLeft = safeArea.x * _screenScale;
+            float offsetRight = (_screenWidth - safeArea.xMax) * _screenScale;
+            float offsetBottom = 0f;
+            // float offsetBottom = safeArea.y * _screenScale;
+            float offsetTop = (_screenHeight - safeArea.yMax) * _screenScale;
+            if (offsetLeft <= 0f && offsetRight <= 0f && offsetBottom <= 0f && offsetTop <= 0f)
                 return;
 
 #if !UNITY_EDITOR && UNITY_STANDALONE_WIN
             return;
 #endif
 
-            float offsetHorizontal = Mathf.Max(safeArea.x, deltaX) * _screenScale;
-
             if (_appliedMode == StretchMode.FullScreen)
             {
                 _rectTransform.anchorMin = Vector2.zero;
                 _rectTransform.anchorMax = Vector2.one;
-                _rectTransform.SetHorizontal(offsetHorizontal);
+                _rectTransform.SetLeft(offsetLeft);
+                _rectTransform.SetRight(offsetRight);
+                _rectTransform.SetBottom(offsetBottom);
+                _rectTransform.SetTop(offsetTop);
             }
             else if (_appliedMode == StretchMode.VerticalLeft)
             {
                 Vector2 pos = _localPosition;
-                pos.x += offsetHorizontal;
+                pos.x += offsetLeft;
                 _rectTransform.anchoredPosition = pos;
             }
             else if (_appliedMode == StretchMode.VerticalRight)
             {
                 Vector2 pos = _localPosition;
-                pos.x -= offsetHorizontal;
+                pos.x -= offsetRight;
                 _rectTransform.anchoredPosition = pos;
             }
 

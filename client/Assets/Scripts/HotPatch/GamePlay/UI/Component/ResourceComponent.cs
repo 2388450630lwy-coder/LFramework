@@ -36,7 +36,7 @@ namespace Game.GamePlay.UI
 
             _rootView = (RectTransform)instance.transform;
             _rootView.anchorMin = _rootView.anchorMax = _rootView.pivot = new Vector2(0f, 1f);
-            _rootView.anchoredPosition = new Vector2(60f, -97f);
+            _rootView.anchoredPosition = new Vector2(60f, -40f);
             _listView = instance.GetComponent<SimpleListView>();
             Refresh();
         }
