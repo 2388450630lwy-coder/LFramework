@@ -12,20 +12,23 @@ namespace Game.GamePlay.UI
         private const string PrefabAddress = "ResourceBar";
         private RectTransform _rootView;
         private SimpleListView _listView;
+        private bool _isLoading;
         private bool _isDisposed;
 
         public ResourceComponent()
         {
             EventManager.Instance.RegisterEvent<UIModuleShownEvent>(this, OnModuleShown);
             EventManager.Instance.RegisterEvent<UIModuleHiddenEvent>(this, OnModuleHidden);
+            _isLoading = true;
             UIAssetLoader.LoadPrefab(PrefabAddress, OnPrefabLoaded);
         }
         private void OnPrefabLoaded(GameObject instance)
         {
+            _isLoading = false;
             if (instance == null)
                 return;
 
-            if (_isDisposed)
+            if (_isDisposed || _rootView != null)
             {
                 UIAssetLoader.ReleaseInstance(instance);
                 return;
@@ -85,6 +88,10 @@ namespace Game.GamePlay.UI
             bool isVisible = request != null && request.Entries.Count > 0;
             if (_rootView == null)
             {
+                if (_isLoading)
+                    return;
+
+                _isLoading = true;
                 UIAssetLoader.LoadPrefab(PrefabAddress, OnPrefabLoaded);
                 return;
             }

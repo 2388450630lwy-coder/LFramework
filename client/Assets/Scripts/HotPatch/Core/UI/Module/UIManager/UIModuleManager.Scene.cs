@@ -75,7 +75,9 @@ namespace Game.Core.UI.Module
 
         public static T GetSceneUIModule<T>() where T : class, IUIModule
         {
-            _moduleTypeNameDict.TryGetValue(typeof(T), out string moduleName);
+            if (!_moduleTypeNameDict.TryGetValue(typeof(T), out string moduleName))
+                return null;
+
             _sceneUIModuleDict.TryGetValue(moduleName, out IUIModule appModule);
             return appModule as T;
         }

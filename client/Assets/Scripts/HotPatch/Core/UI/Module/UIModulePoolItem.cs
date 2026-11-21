@@ -11,7 +11,7 @@ namespace Game.Core.UI.Module
         public static UIModulePoolItem Get(string moduleName, Action<UIModulePoolItem> onReached, float delaySeconds)
         {
             var item = new UIModulePoolItem { ModuleName = moduleName };
-            if (ResourceManager.Instance != null)
+            if (TimerManager.Instance != null)
             {
                 TimerManager.Instance.AddDelay(delaySeconds, () => onReached?.Invoke(item), item);
             }

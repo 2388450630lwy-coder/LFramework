@@ -25,7 +25,6 @@ namespace Game.Core.UI.Module
         public bool HideMainHud => _hideMainHud;
 
         private string _debugName;
-        private string _debugLog;
 
         public UIModuleProxy(IUIModule module)
         {
@@ -87,15 +86,6 @@ namespace Game.Core.UI.Module
         public void Dispose()
         {
             _module.Dispose();
-
-#if UNITY_EDITOR
-            var frames = new global::System.Diagnostics.StackTrace(true).GetFrames();
-            _debugLog = string.Empty;
-            foreach (var frame in frames)
-            {
-                _debugLog += $"Func: {frame.GetMethod()}   {frame.GetFileName()}    {frame.GetFileLineNumber()} \n";
-            }
-#endif
         }
 
         public bool HasEventListener<TEvent>()
@@ -113,8 +103,6 @@ namespace Game.Core.UI.Module
             if (_module == null)
             {
                 GameLogger.LogError($"UIModuleProxy.UnregisterEvent failed, inner module is null. ModuleKey={_debugName}", Channel.UI);
-                if (!string.IsNullOrEmpty(_debugLog))
-                    GameLogger.LogError(_debugLog, Channel.UI);
                 return;
             }
 
