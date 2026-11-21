@@ -68,7 +68,9 @@ namespace Game.Core.UI.Module
 
         public static T GetFreeUIModule<T>() where T : class, IUIModule
         {
-            _moduleTypeNameDict.TryGetValue(typeof(T), out string moduleName);
+            if (!_moduleTypeNameDict.TryGetValue(typeof(T), out string moduleName))
+                return null;
+
             _freeUIModuleDict.TryGetValue(moduleName, out IUIModule appModule);
             return appModule as T;
         }

@@ -213,6 +213,12 @@ namespace Game.Core.UI.Module
         private void OnLoadModule(GameObject content)
         {
             _isLoading = false;
+            if (_isDestroyed)
+            {
+                UIAssetLoader.ReleaseInstance(content);
+                return;
+            }
+
             if (content == null)
             {
                 GameLogger.LogError($"SubUIModule load failed. Path={_subGUIPath}", Channel.UI);

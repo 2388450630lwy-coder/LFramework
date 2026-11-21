@@ -32,7 +32,16 @@ namespace Game.Core.UI.Internal
                 return;
             }
 
-            GameObject instance = await ResourceManager.Instance.InstantiateAsync(location);
+            GameObject instance = null;
+            try
+            {
+                instance = await ResourceManager.Instance.InstantiateAsync(location);
+            }
+            catch (Exception e)
+            {
+                GameLogger.LogError($"UIAssetLoader.LoadPrefab failed. Location={location}, Error={e}", Game.Logger.Channel.UI);
+            }
+
             onComplete?.Invoke(instance);
         }
 
@@ -54,6 +63,7 @@ namespace Game.Core.UI.Internal
             if (!handle.IsValid || handle.Asset is not Sprite sprite)
             {
                 GameLogger.LogError($"UIAssetLoader.LoadSprite failed. Location={location}", Game.Logger.Channel.UI);
+                Release(new UIAssetHandle { ResHandle = handle });
                 onComplete?.Invoke(null, null);
                 return;
             }
@@ -79,6 +89,7 @@ namespace Game.Core.UI.Internal
             if (!handle.IsValid || handle.Asset is not SpriteAtlas atlas)
             {
                 GameLogger.LogError($"UIAssetLoader.LoadAtlas failed. Location={location}", Game.Logger.Channel.UI);
+                Release(new UIAssetHandle { ResHandle = handle });
                 onComplete?.Invoke(null, null);
                 return;
             }

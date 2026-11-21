@@ -48,26 +48,18 @@ namespace Game.Core
             _canvas = rootRect.GetComponent<Canvas>();
             _canvasScaler = rootRect.GetComponent<CanvasScaler>();
 
+            RectTransform middleLayer = FindLayer("MiddleLayer", null);
             _layers = new Dictionary<UILayerType, RectTransform>
             {
                 [UILayerType.Root] = _rootUiLayer,
-                [UILayerType.Base] = FindLayer("BaseLayer"),
-                [UILayerType.Middle] = FindLayer("MiddleLayer"),
-                [UILayerType.Popup] = FindLayer("PopupLayer"),
-                [UILayerType.Top] = FindLayer("TopLayer"),
-                [UILayerType.Guide] = FindLayer("GuideLayer"),
-                [UILayerType.Loading] = FindLayer("LoadingLayer"),
-                [UILayerType.UIPool] = FindLayer("UIPoolLayer"),
+                [UILayerType.Base] = FindLayer("BaseLayer", middleLayer),
+                [UILayerType.Middle] = middleLayer,
+                [UILayerType.Popup] = FindLayer("PopupLayer", middleLayer),
+                [UILayerType.Top] = FindLayer("TopLayer", middleLayer),
+                [UILayerType.Guide] = FindLayer("GuideLayer", middleLayer),
+                [UILayerType.Loading] = FindLayer("LoadingLayer", middleLayer),
+                [UILayerType.UIPool] = FindLayer("UIPoolLayer", middleLayer),
             };
-
-            foreach (KeyValuePair<UILayerType, RectTransform> pair in _layers)
-            {
-                if (pair.Key == UILayerType.Root || pair.Value != null)
-                    continue;
-
-                GameLogger.LogWarning($"UILayers missing node for {pair.Key}, fallback to MiddleLayer.", Channel.UI);
-                _layers[pair.Key] = _layers[UILayerType.Middle];
-            }
         }
 
         public RectTransform GetLayer(UILayerType layerType)
@@ -95,10 +87,13 @@ namespace Game.Core
             _canvasScaler = null;
         }
 
-        private RectTransform FindLayer(string childName)
+        private RectTransform FindLayer(string childName, RectTransform fallback)
         {
-            Transform child = _rootUiLayer.Find(childName);
-            return child as RectTransform;
+            if (_rootUiLayer.Find(childName) is RectTransform layer)
+                return layer;
+
+            GameLogger.LogWarning($"UILayers missing node {childName}, fallback to MiddleLayer.", Channel.UI);
+            return fallback;
         }
     }
 }

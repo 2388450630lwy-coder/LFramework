@@ -30,7 +30,11 @@ namespace Game.Core.UI.Module
             if (RemoveActivatedModule(appModule))
             {
                 RememberOpenCoverVisible(appModule.Name);
-                CloseAll(isClearActivates, false);
+                CloseAll(isClearActivates, isClearActivates);
+                if (_moduleHideMainHudDict[name])
+                    CloseMainHud();
+                else
+                    OpenMainHud();
 
                 AddActivatedModule(appModule);
                 TryRemoveFromPool(appModule.Name);
@@ -39,7 +43,7 @@ namespace Game.Core.UI.Module
             }
 
             RememberOpenCoverVisible(appModule.Name);
-            CloseAll(isClearActivates, false);
+            CloseAll(isClearActivates, isClearActivates);
 
             bool hideMainHud = _moduleHideMainHudDict[name];
             if (hideMainHud)
@@ -71,6 +75,7 @@ namespace Game.Core.UI.Module
 
         private static IUIModule OpenAbove(string name, UILayerType? uiLayerType, Action<IUIModule> show)
         {
+            RegisterFrameworkEventHandlers();
             if (!TryCreateStackModule(name, out IUIModule appModule))
             {
                 GameLogger.LogError($"UIModuleManager.OpenAbove failed, module not registered. Key={name}", Channel.UI);
@@ -107,8 +112,7 @@ namespace Game.Core.UI.Module
                 return;
             }
 
-            RemoveActivatedModule(moduleToClose);
-            if (moduleToClose.IsDestroy)
+            if (!RemoveActivatedModule(moduleToClose) || moduleToClose.IsDestroy)
                 return;
 
             SuppressHideCallback(moduleName);

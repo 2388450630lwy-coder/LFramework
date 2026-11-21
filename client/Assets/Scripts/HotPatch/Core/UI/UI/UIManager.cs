@@ -86,36 +86,36 @@ namespace Game.Core
             return UIModuleManager.IsRegistered(moduleKey);
         }
 
-        public void Open(string moduleKey, bool isClearActivates = false)
+        public IUIModule Open(string moduleKey, bool isClearActivates = false)
         {
             if (!EnsureOperational(nameof(Open)))
-                return;
+                return null;
 
-            UIModuleManager.Open(moduleKey, isClearActivates);
+            return UIModuleManager.Open(moduleKey, isClearActivates);
         }
 
-        public void Open<TData>(string moduleKey, TData data, bool isClearActivates = false)
+        public IUIModule Open<TData>(string moduleKey, TData data, bool isClearActivates = false)
         {
             if (!EnsureOperational(nameof(Open)))
-                return;
+                return null;
 
-            UIModuleManager.Open(moduleKey, data, isClearActivates);
+            return UIModuleManager.Open(moduleKey, data, isClearActivates);
         }
 
-        public void OpenAbove(string moduleKey, UILayerType? layer = null)
+        public IUIModule OpenAbove(string moduleKey, UILayerType? layer = null)
         {
             if (!EnsureOperational(nameof(OpenAbove)))
-                return;
+                return null;
 
-            UIModuleManager.OpenAbove(moduleKey, layer);
+            return UIModuleManager.OpenAbove(moduleKey, layer);
         }
 
-        public void OpenAbove<TData>(string moduleKey, TData data, UILayerType? layer = null)
+        public IUIModule OpenAbove<TData>(string moduleKey, TData data, UILayerType? layer = null)
         {
             if (!EnsureOperational(nameof(OpenAbove)))
-                return;
+                return null;
 
-            UIModuleManager.OpenAbove(moduleKey, data, layer);
+            return UIModuleManager.OpenAbove(moduleKey, data, layer);
         }
 
         public void OpenScene(string moduleKey, bool closeToPool = true)
@@ -134,20 +134,20 @@ namespace Game.Core
             UIModuleManager.OpenSceneUIModule(moduleKey, data, closeToPool);
         }
 
-        public void OpenFree(string moduleKey, UILayerType layer = UILayerType.Popup)
+        public IUIModule OpenFree(string moduleKey, UILayerType layer = UILayerType.Popup)
         {
             if (!EnsureOperational(nameof(OpenFree)))
-                return;
+                return null;
 
-            UIModuleManager.OpenFreeUIModule(moduleKey, layer);
+            return UIModuleManager.OpenFreeUIModule(moduleKey, layer);
         }
 
-        public void OpenFree<TData>(string moduleKey, TData data, UILayerType layer = UILayerType.Popup)
+        public IUIModule OpenFree<TData>(string moduleKey, TData data, UILayerType layer = UILayerType.Popup)
         {
             if (!EnsureOperational(nameof(OpenFree)))
-                return;
+                return null;
 
-            UIModuleManager.OpenFreeUIModule(moduleKey, data, layer);
+            return UIModuleManager.OpenFreeUIModule(moduleKey, data, layer);
         }
 
         public void Close(string moduleKey)
@@ -166,9 +166,35 @@ namespace Game.Core
             UIModuleManager.CloseAll();
         }
 
+        public void CloseScene(string moduleKey)
+        {
+            if (!EnsureOperational(nameof(CloseScene)))
+                return;
+
+            UIModuleManager.CloseSceneUIModule(moduleKey);
+        }
+
+        public void CloseFree(string moduleKey)
+        {
+            if (!EnsureOperational(nameof(CloseFree)))
+                return;
+
+            UIModuleManager.CloseFreeUIModule(moduleKey);
+        }
+
         public bool IsShowing(string moduleKey)
         {
             return UIModuleManager.IsOpen(moduleKey);
+        }
+
+        public bool IsSceneShowing(string moduleKey)
+        {
+            return UIModuleManager.IsOpenSceneUIModule(moduleKey);
+        }
+
+        public bool IsFreeShowing(string moduleKey)
+        {
+            return UIModuleManager.IsOpenFreeUIModule(moduleKey);
         }
 
         public Transform GetLayer(UILayerType layer)

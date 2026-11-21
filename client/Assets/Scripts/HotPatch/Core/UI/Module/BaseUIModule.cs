@@ -27,7 +27,7 @@ namespace Game.Core.UI.Module
         protected bool _isDestroyed;
         protected bool _isLoaded;
         protected bool _isLoading;
-        protected DateTime _loadingStartTime;
+        protected float _loadingStartTime;
         protected Transform _parent;
         protected bool _isInited;
         protected bool _hideMainHud;
@@ -60,11 +60,6 @@ namespace Game.Core.UI.Module
             _hideMainHud = hideMainHud;
             if (_isLoaded)
                 rootGUI.Transform.SetParent(_parent, false);
-        }
-
-        public void SetParent(Transform parent)
-        {
-            SetParent(parent, _hideMainHud);
         }
 
         public void SetAutoDestroyTime(float time)
@@ -115,21 +110,27 @@ namespace Game.Core.UI.Module
                 return;
 
             _isLoading = true;
-            _loadingStartTime = DateTime.Now;
+            _loadingStartTime = Time.realtimeSinceStartup;
             UIAssetLoader.LoadPrefab(_path, OnLoadModule);
         }
 
         private void OnLoadModule(GameObject content)
         {
             _isLoading = false;
+            if (_isDestroyed)
+            {
+                UIAssetLoader.ReleaseInstance(content);
+                return;
+            }
+
             if (content == null)
             {
                 GameLogger.LogError($"BaseUIModule load failed. Module={_moduleName}, Path={_path}", Channel.UI);
                 return;
             }
 
-            TimeSpan loadDuration = DateTime.Now - _loadingStartTime;
-            GameLogger.Log($"UIModule [{_moduleName}] loaded in {Math.Round(loadDuration.TotalMilliseconds)}ms", Channel.UI);
+            float loadDuration = Time.realtimeSinceStartup - _loadingStartTime;
+            GameLogger.Log($"UIModule [{_moduleName}] loaded in {Math.Round(loadDuration * 1000)}ms", Channel.UI);
 
             _isLoaded = true;
             _loadedInstance = content;
@@ -205,8 +206,7 @@ namespace Game.Core.UI.Module
             _isShow = true;
             if (_isLoaded)
             {
-                Init();
-                ShowGUI();
+                TryInitAndShowAfterLoad();
             }
             else
             {
@@ -291,6 +291,9 @@ namespace Game.Core.UI.Module
             {
                 GameLogger.LogError(e.ToString(), Channel.UI);
             }
+
+            if (!_isInited)
+                return;
 
             try
             {

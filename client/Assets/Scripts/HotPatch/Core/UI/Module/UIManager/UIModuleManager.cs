@@ -23,7 +23,7 @@ namespace Game.Core.UI.Module
         private static Dictionary<string, IUIModule> _freeUIModuleDict;
         private static List<IUIModule> _activatedModuleList;
         private static HashSet<string> _activatedModuleNames;
-        private static string[] _hudNames;
+        private static string[] _hudNames = Array.Empty<string>();
         private static int _hudHideFlag;
         private static readonly Dictionary<string, UIModulePoolItem> _uiModulePoolItems = new();
         private static Dictionary<string, List<string>> _openCoverVisibleByModule;
@@ -64,6 +64,10 @@ namespace Game.Core.UI.Module
             DisposeModuleDictionary(_sceneUIModuleDict);
             DisposeModuleDictionary(_freeUIModuleDict);
 
+            foreach (UIModulePoolItem poolItem in _uiModulePoolItems.Values)
+                UIModulePoolItem.Release(poolItem);
+
+            _uiModulePoolItems.Clear();
             ClearActivatedModules();
             _openCoverVisibleByModule?.Clear();
             _hudHideFlag = 0;
