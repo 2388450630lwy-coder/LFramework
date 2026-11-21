@@ -430,8 +430,7 @@ namespace Game.Core
             listView.SetDataSource<TRenderer, T>(data);
         }
 
-        public static void SetSelectChangedListener(this SimpleListView listView,
-            UnityAction<int> handler)
+        public static void SetSelectChangedListener(this SimpleListView listView, UnityAction<int> handler)
         {
             if (listView == null)
                 return;

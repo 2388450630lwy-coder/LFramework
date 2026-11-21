@@ -16,7 +16,7 @@ namespace Game.Core.UI.Module
         void Init();
         void Dispose();
         void InitSceneUI();
-        void SetParent(Transform p, bool hideMainHud = false);
+        void SetParent(Transform parent, bool hideMainHud = false);
         void Show();
         void Show<TData>(TData data);
         void Hide();

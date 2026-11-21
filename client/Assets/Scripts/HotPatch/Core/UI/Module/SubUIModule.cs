@@ -1,7 +1,7 @@
 using Game.Core;
-using Game.Logger;
 using Game.Core.UI.Internal;
 using Game.Core.UI.View;
+using Game.Logger;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
@@ -20,6 +20,7 @@ namespace Game.Core.UI.Module
         private bool? _previousIsShow;
         private bool _isDynamicLoad;
         private GameObject _loadedInstance;
+
         protected string _subGUIName;
         protected string _subGUIPath;
         protected bool _isLoaded;
@@ -28,14 +29,9 @@ namespace Game.Core.UI.Module
         protected bool _isInited;
 
         public override bool IsShow => _isParentShow && _isSelfShow;
-
         public override bool IsDestroy => _isDestroyed;
-
         protected bool IsParentShow => _isParentShow;
-
         protected bool IsSelfShow => _isSelfShow;
-
-        
 
         public void Setup(ISubEventHandler eventHandler, Transform root, bool isParentShow, bool isSelfShow = true)
         {
@@ -180,9 +176,9 @@ namespace Game.Core.UI.Module
             return true;
         }
 
-        protected void NotifyEvent(int eventID, params object[] args)
+        protected void NotifyEvent(int eventId, params object[] args)
         {
-            _eventHandler?.OnSubEventTrigger(eventID, args);
+            _eventHandler?.OnSubEventTrigger(eventId, args);
         }
 
         private void ResetForSetup(ISubEventHandler eventHandler, bool isParentShow, bool isSelfShow, bool isDynamicLoad)

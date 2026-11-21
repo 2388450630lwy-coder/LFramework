@@ -57,41 +57,4 @@ namespace Game.Core
             ModuleKey = moduleKey;
         }
     }
-
-    /// <summary>模块销毁（如对象池超时），由 UIModuleManager 路由处理。</summary>
-    public readonly struct UIModuleDestroyEvent
-    {
-        public string ModuleKey { get; }
-
-        public UIModuleDestroyEvent(string moduleKey)
-        {
-            ModuleKey = moduleKey;
-        }
-    }
-
-    /// <summary>预留：全屏栈变化（当前未接入）。</summary>
-    public readonly struct UIFullScreenStackChangedEvent
-    {
-        public bool HasFullScreen { get; }
-        public bool RequestsTodHidden { get; }
-
-        public UIFullScreenStackChangedEvent(bool hasFullScreen, bool requestsTodHidden)
-        {
-            HasFullScreen = hasFullScreen;
-            RequestsTodHidden = requestsTodHidden;
-        }
-    }
-
-    /// <summary>预留：全屏 UI 导致的 TOD/环境遮罩变化。</summary>
-    public readonly struct UITodOverlayChangedEvent
-    {
-        public bool IsHidden { get; }
-        public string SourceModuleKey { get; }
-
-        public UITodOverlayChangedEvent(bool isHidden, string sourceModuleKey)
-        {
-            IsHidden = isHidden;
-            SourceModuleKey = sourceModuleKey;
-        }
-    }
 }

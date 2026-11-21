@@ -4,6 +4,8 @@ using Game.Core;
 using Game.Logger;
 using UnityEngine;
 using UnityEngine.U2D;
+using Channel = Game.Logger.Channel;
+using Object = UnityEngine.Object;
 
 namespace Game.Core.UI.Internal
 {
@@ -11,7 +13,7 @@ namespace Game.Core.UI.Internal
     {
         public ResHandle ResHandle { get; internal set; }
 
-        public UnityEngine.Object Asset => ResHandle.IsValid ? ResHandle.Asset : null;
+        public Object Asset => ResHandle.IsValid ? ResHandle.Asset : null;
 
         public bool IsValid => ResHandle.IsValid;
     }
@@ -27,7 +29,7 @@ namespace Game.Core.UI.Internal
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadPrefab failed, ResourceManager unavailable. Location={location}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadPrefab failed, ResourceManager unavailable. Location={location}", Channel.UI);
                 onComplete?.Invoke(null);
                 return;
             }
@@ -37,9 +39,9 @@ namespace Game.Core.UI.Internal
             {
                 instance = await ResourceManager.Instance.InstantiateAsync(location);
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadPrefab failed. Location={location}, Error={e}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadPrefab failed. Location={location}, Error={exception}", Channel.UI);
             }
 
             onComplete?.Invoke(instance);
@@ -54,7 +56,7 @@ namespace Game.Core.UI.Internal
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadSprite failed, ResourceManager unavailable. Location={location}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadSprite failed, ResourceManager unavailable. Location={location}", Channel.UI);
                 onComplete?.Invoke(null, null);
                 return;
             }
@@ -62,7 +64,7 @@ namespace Game.Core.UI.Internal
             ResHandle handle = await ResourceManager.Instance.LoadAssetAsync<Sprite>(location);
             if (!handle.IsValid || handle.Asset is not Sprite sprite)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadSprite failed. Location={location}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadSprite failed. Location={location}", Channel.UI);
                 Release(new UIAssetHandle { ResHandle = handle });
                 onComplete?.Invoke(null, null);
                 return;
@@ -80,7 +82,7 @@ namespace Game.Core.UI.Internal
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed, ResourceManager unavailable. Location={location}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed, ResourceManager unavailable. Location={location}", Channel.UI);
                 onComplete?.Invoke(null, null);
                 return;
             }
@@ -88,7 +90,7 @@ namespace Game.Core.UI.Internal
             ResHandle handle = await ResourceManager.Instance.LoadAssetAsync<SpriteAtlas>(location);
             if (!handle.IsValid || handle.Asset is not SpriteAtlas atlas)
             {
-                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed. Location={location}", Game.Logger.Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed. Location={location}", Channel.UI);
                 Release(new UIAssetHandle { ResHandle = handle });
                 onComplete?.Invoke(null, null);
                 return;
@@ -113,7 +115,7 @@ namespace Game.Core.UI.Internal
             if (ResourceManager.Instance != null)
                 ResourceManager.Instance.ReleaseInstance(instance);
             else
-                UnityEngine.Object.Destroy(instance);
+                Object.Destroy(instance);
         }
     }
 }

@@ -1,9 +1,9 @@
 using System;
-using UIComponents.UIAnim;
 using Game.Core;
-using Game.Logger;
 using Game.Core.UI.Internal;
 using Game.Core.UI.View;
+using Game.Logger;
+using UIComponents.UIAnim;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
@@ -41,14 +41,12 @@ namespace Game.Core.UI.Module
         public override bool IsDestroy => _isDestroyed;
         public bool IsLoading => _isLoading;
 
-
-        public BaseUIModule(string moduleName)
+        protected BaseUIModule(string moduleName)
         {
             _moduleName = moduleName;
             _path = BasicResPath.GetUIPath(moduleName);
             _autoDestroyTime = UIModuleManager.DefaultAutoDestroyTime;
         }
-
 
         public virtual void InitSceneUI()
         {
@@ -84,18 +82,16 @@ namespace Game.Core.UI.Module
                     DisposeSubModule();
                 }
             }
-            catch (Exception e)
+            finally
             {
-                GameLogger.LogError($"{GetType()} --> Dispose error. ex:{e}", Channel.UI);
+                _isLoaded = false;
+                _isLoading = false;
+                _isPlayingExitAnim = false;
+                _isInited = false;
+                _isDestroyed = true;
+                _rootGUI = null;
+                Recycle();
             }
-
-            Recycle();
-            _isLoaded = false;
-            _isLoading = false;
-            _isPlayingExitAnim = false;
-            _isInited = false;
-            _isDestroyed = true;
-            _rootGUI = null;
         }
 
         public virtual void DoLoad()
@@ -114,70 +110,6 @@ namespace Game.Core.UI.Module
             UIAssetLoader.LoadPrefab(_path, OnLoadModule);
         }
 
-        private void OnLoadModule(GameObject content)
-        {
-            _isLoading = false;
-            if (_isDestroyed)
-            {
-                UIAssetLoader.ReleaseInstance(content);
-                return;
-            }
-
-            if (content == null)
-            {
-                GameLogger.LogError($"BaseUIModule load failed. Module={_moduleName}, Path={_path}", Channel.UI);
-                return;
-            }
-
-            float loadDuration = Time.realtimeSinceStartup - _loadingStartTime;
-            GameLogger.Log($"UIModule [{_moduleName}] loaded in {Math.Round(loadDuration * 1000)}ms", Channel.UI);
-
-            _isLoaded = true;
-            _loadedInstance = content;
-            Transform moduleTransform = content.transform;
-
-            int slashIdx = _moduleName.LastIndexOf('/');
-            moduleTransform.name = slashIdx < 0 ? _moduleName : _moduleName.Substring(slashIdx + 1);
-            moduleTransform.localScale = Vector3.one;
-
-            try
-            {
-                SetGUI(moduleTransform);
-            }
-            catch (Exception e)
-            {
-                GameLogger.LogError(e.ToString(), Channel.UI);
-            }
-
-            LoadMatchScreen(moduleTransform);
-            CacheAnimationTriggers(moduleTransform);
-            NotifyLoadComplete();
-
-            if (_isShow)
-                TryInitAndShowAfterLoad();
-            else
-            {
-                rootGUI.Transform.SetParent(_parent, false);
-                rootGUI.Transform.SetActive(false);
-            }
-        }
-
-        private void NotifyLoadComplete()
-        {
-            BroadcastEvent(new UIGuiLoadedEvent(_moduleName));
-        }
-
-        private void Recycle()
-        {
-            if (_loadedInstance == null)
-                return;
-
-            UIAssetLoader.ReleaseInstance(_loadedInstance);
-            _loadedInstance = null;
-            _isLoaded = false;
-        }
-
-
         public override void Init()
         {
             if (_isInited)
@@ -185,14 +117,9 @@ namespace Game.Core.UI.Module
 
             OnInit();
             AddInitEventListener();
-            rootGUI.BtnPopupBack.SetClick(OnClickPopopBack);
+            rootGUI.BtnPopupBack.SetClick(OnClickPopupBack);
             _isInited = true;
             _isFirstShow = true;
-        }
-
-        private void OnClickPopopBack()
-        {
-            Hide();
         }
 
         public override void Show()
@@ -205,13 +132,9 @@ namespace Game.Core.UI.Module
 
             _isShow = true;
             if (_isLoaded)
-            {
-                TryInitAndShowAfterLoad();
-            }
+                ApplyLoadedGUI();
             else
-            {
                 DoLoad();
-            }
         }
 
         public void Show<TData>(TData data)
@@ -281,27 +204,105 @@ namespace Game.Core.UI.Module
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
 
-        private void TryInitAndShowAfterLoad()
+        protected virtual void OnReShow()
+        {
+            rootGUI.Transform.SetAsLastSibling();
+            BroadcastEvent(new UIModuleShownEvent(_moduleName));
+        }
+
+        protected abstract void OnInit();
+
+        protected virtual void AddInitEventListener() { }
+
+        protected virtual void RemoveInitEventListener() { }
+
+        protected abstract void OnShow();
+
+        protected virtual void AddShowEventListener() { }
+
+        protected virtual void RemoveShowEventListener() { }
+
+        protected abstract void OnHide();
+
+        protected abstract void OnDispose();
+
+        private void OnClickPopupBack()
+        {
+            Hide();
+        }
+
+        private void OnLoadModule(GameObject content)
+        {
+            _isLoading = false;
+            if (_isDestroyed)
+            {
+                UIAssetLoader.ReleaseInstance(content);
+                return;
+            }
+
+            if (content == null)
+            {
+                GameLogger.LogError($"BaseUIModule load failed. Module={_moduleName}, Path={_path}", Channel.UI);
+                return;
+            }
+
+            float loadDuration = Time.realtimeSinceStartup - _loadingStartTime;
+            GameLogger.Log($"UIModule [{_moduleName}] loaded in {Math.Round(loadDuration * 1000)}ms", Channel.UI);
+
+            ApplyLoadedGUI(content);
+        }
+
+        private void NotifyLoadComplete()
+        {
+            BroadcastEvent(new UIGuiLoadedEvent(_moduleName));
+        }
+
+        private void Recycle()
+        {
+            GameObject instance = _loadedInstance;
+            _loadedInstance = null;
+            UIAssetLoader.ReleaseInstance(instance);
+        }
+
+        private void ApplyLoadedGUI(GameObject content = null)
         {
             try
             {
-                Init();
-            }
-            catch (Exception e)
-            {
-                GameLogger.LogError(e.ToString(), Channel.UI);
-            }
+                if (content != null)
+                {
+                    _loadedInstance = content;
+                    Transform moduleTransform = content.transform;
 
-            if (!_isInited)
-                return;
+                    int slashIndex = _moduleName.LastIndexOf('/');
+                    moduleTransform.name = slashIndex < 0 ? _moduleName : _moduleName.Substring(slashIndex + 1);
+                    moduleTransform.localScale = Vector3.one;
 
-            try
-            {
-                ShowGUI();
+                    SetGUI(moduleTransform);
+                    LoadMatchScreen(moduleTransform);
+                    CacheAnimationTriggers(moduleTransform);
+                    _isLoaded = true;
+                    NotifyLoadComplete();
+                }
+
+                if (_isShow)
+                {
+                    Init();
+                    ShowGUI();
+                }
+                else
+                {
+                    rootGUI.Transform.SetParent(_parent, false);
+                    rootGUI.Transform.SetActive(false);
+                }
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
-                GameLogger.LogError(e.ToString(), Channel.UI);
+                GameLogger.LogError($"BaseUIModule.ApplyLoadedGUI failed. Module={_moduleName}, Error={exception}", Channel.UI);
+                if (!_isLoaded)
+                {
+                    _rootGUI = null;
+                    Recycle();
+                }
             }
         }
 
@@ -327,22 +328,18 @@ namespace Game.Core.UI.Module
                 RemoveShowEventListener();
                 OnHide();
                 RefreshSubModuleActive();
+
+                if (playExitAnim)
+                    CheckPlayExitAnim();
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                GameLogger.LogError($"{GetType()} --> RunHideLifecycle error. ex:{ex}", Channel.UI);
+                GameLogger.LogError($"BaseUIModule.RunHideLifecycle failed. Module={_moduleName}, Error={exception}", Channel.UI);
+                _isPlayingExitAnim = false;
             }
 
-            if (playExitAnim)
-            {
-                CheckPlayExitAnim();
-                if (!_isPlayingExitAnim)
-                    SetDeactive();
-            }
-            else
-            {
+            if (!playExitAnim || !_isPlayingExitAnim)
                 SetDeactive();
-            }
 
             BroadcastEvent(new UIModuleHiddenEvent(_moduleName));
         }
@@ -376,10 +373,8 @@ namespace Game.Core.UI.Module
         private void OnExitAnimFinished()
         {
             _disableAnimPlayingCount--;
-            if (_disableAnimPlayingCount > 0)
-                return;
-
-            SetDeactive();
+            if (_disableAnimPlayingCount <= 0)
+                SetDeactive();
         }
 
         private void SetDeactive()
@@ -417,28 +412,5 @@ namespace Game.Core.UI.Module
                     animTrigger.PlayEnableAnims();
             }
         }
-
-
-        protected virtual void OnReShow()
-        {
-            rootGUI.Transform.SetAsLastSibling();
-            BroadcastEvent(new UIModuleShownEvent(_moduleName));
-        }
-
-        protected abstract void OnInit();
-
-        protected virtual void AddInitEventListener() { }
-
-        protected virtual void RemoveInitEventListener() { }
-
-        protected abstract void OnShow();
-
-        protected virtual void AddShowEventListener() { }
-
-        protected virtual void RemoveShowEventListener() { }
-
-        protected abstract void OnHide();
-
-        protected abstract void OnDispose();
     }
 }

@@ -8,22 +8,19 @@ namespace Game.Core.UI.Atlas
 {
     public static class SpriteAtlasUtils
     {
-        public static string AtlasRootPath = "Atlas/";
-
-        public static string SpriteRootPath = "Texture/";
-
+        public const string AtlasRootPath = "Atlas/";
+        public const string SpriteRootPath = "Texture/";
         private const string AtlasInfoFile = "AtlasInfo";
 
         private static Dictionary<string, string> _atlasDic;
-
-        private static bool _atlasInfoLoaded;
+        private static bool _isAtlasInfoLoaded;
 
         public static void EnsureAtlasInfoLoaded()
         {
-            if (_atlasInfoLoaded)
+            if (_isAtlasInfoLoaded)
                 return;
 
-            _atlasInfoLoaded = true;
+            _isAtlasInfoLoaded = true;
             _atlasDic = new Dictionary<string, string>();
 
             if (ResourceManager.Instance == null)
@@ -52,32 +49,32 @@ namespace Game.Core.UI.Atlas
             ResourceManager.Instance.ReleaseInstance(infoObj);
         }
 
-        public static void SetSprite(this Image img, string path, Action<bool> callBack = null)
+        public static void SetSprite(this Image img, string path, Action<bool> onComplete = null)
         {
             EnsureAtlasInfoLoaded();
             if (img == null)
             {
-                callBack?.Invoke(false);
+                onComplete?.Invoke(false);
                 return;
             }
 
             if (string.IsNullOrEmpty(path))
             {
                 UnLoadSprite(img);
-                callBack?.Invoke(false);
+                onComplete?.Invoke(false);
                 return;
             }
 
+            SpriteController controller = img.gameObject.GetOrAddComponent<SpriteController>();
             if (_atlasDic != null && _atlasDic.TryGetValue(path, out string atlasName))
             {
-                string spriteName = path.Split('/')[^1];
-                SpriteController controller = img.gameObject.GetOrAddComponent<SpriteController>();
-                controller.DoLoad(atlasName, spriteName, callBack);
+                int slashIndex = path.LastIndexOf('/');
+                string spriteName = slashIndex < 0 ? path : path.Substring(slashIndex + 1);
+                controller.DoLoad(atlasName, spriteName, onComplete);
             }
             else
             {
-                SpriteController controller = img.gameObject.GetOrAddComponent<SpriteController>();
-                controller.DoLoad(path, callBack);
+                controller.DoLoad(path, onComplete);
             }
         }
 

@@ -5,21 +5,17 @@ namespace Game.Core.UI.Module
 {
     public static partial class UIModuleManager
     {
-        private static readonly object FrameworkEventOwner = typeof(UIModuleManager);
-        private static readonly HashSet<string> SuppressedHideCallbacks = new();
+        private static readonly object _frameworkEventOwner = typeof(UIModuleManager);
+        private static readonly HashSet<string> _suppressedHideCallbacks = new();
 
         private static bool _frameworkHandlersRegistered;
 
         private static void RegisterFrameworkEventHandlers()
         {
-            if (_frameworkHandlersRegistered)
+            if (_frameworkHandlersRegistered || EventManager.Instance == null)
                 return;
 
-            if (EventManager.Instance == null)
-                return;
-
-            EventManager.Instance.RegisterEvent<UIModuleHideEvent>(FrameworkEventOwner, OnUIModuleHideRouted);
-            EventManager.Instance.RegisterEvent<UIModuleDestroyEvent>(FrameworkEventOwner, OnUIModuleDestroyRouted);
+            EventManager.Instance.RegisterEvent<UIModuleHideEvent>(_frameworkEventOwner, OnUIModuleHideRouted);
             _frameworkHandlersRegistered = true;
         }
 
@@ -28,77 +24,41 @@ namespace Game.Core.UI.Module
             if (!_frameworkHandlersRegistered)
                 return;
 
-            EventManager.Instance?.UnregisterEvent(FrameworkEventOwner);
-
+            EventManager.Instance?.UnregisterEvent(_frameworkEventOwner);
             _frameworkHandlersRegistered = false;
         }
 
         private static void SuppressHideCallback(string moduleKey)
         {
             if (!string.IsNullOrEmpty(moduleKey))
-                SuppressedHideCallbacks.Add(moduleKey);
+                _suppressedHideCallbacks.Add(moduleKey);
         }
 
         private static void UnsuppressHideCallback(string moduleKey)
         {
             if (!string.IsNullOrEmpty(moduleKey))
-                SuppressedHideCallbacks.Remove(moduleKey);
+                _suppressedHideCallbacks.Remove(moduleKey);
         }
 
         private static void OnUIModuleHideRouted(UIModuleHideEvent evt)
         {
-            if (SuppressedHideCallbacks.Contains(evt.ModuleKey))
+            if (_suppressedHideCallbacks.Contains(evt.ModuleKey))
                 return;
 
-            if (_moduleDict.ContainsKey(evt.ModuleKey))
-                HandleStackModuleHide(evt);
-            else if (_sceneUIModuleDict.ContainsKey(evt.ModuleKey))
-                HandleSceneModuleHide(evt);
-            else if (_freeUIModuleDict.ContainsKey(evt.ModuleKey))
-                HandleFreeModuleHide(evt);
-        }
-
-        private static void HandleStackModuleHide(UIModuleHideEvent evt)
-        {
-            if (!_moduleDict.TryGetValue(evt.ModuleKey, out IUIModule hideModule))
-                return;
-
-            bool closingHideMainHud = hideModule.HideMainHud;
-            RemoveActivatedModule(hideModule);
-            TryAddToPool(hideModule);
-            ApplyMainHudAfterStackChange(evt.ModuleKey, closingHideMainHud);
-        }
-
-        private static void HandleSceneModuleHide(UIModuleHideEvent evt)
-        {
-            if (!_sceneUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule hideModule))
-                return;
-
-            TryAddToPool(hideModule);
-        }
-
-        private static void HandleFreeModuleHide(UIModuleHideEvent evt)
-        {
-            if (!_freeUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule hideModule))
-                return;
-
-            TryAddToPool(hideModule);
-        }
-
-        private static void OnUIModuleDestroyRouted(UIModuleDestroyEvent evt)
-        {
-            string moduleKey = evt.ModuleKey;
-            if (_moduleDict.Remove(moduleKey, out IUIModule stackModule))
+            if (_moduleDict.TryGetValue(evt.ModuleKey, out IUIModule stackModule))
             {
-                if (!stackModule.IsDestroy)
-                    stackModule.Dispose();
-                return;
+                bool closingHideMainHud = stackModule.HideMainHud;
+                RemoveActivatedModule(stackModule);
+                TryAddToPool(stackModule);
+                ApplyMainHudAfterStackChange(evt.ModuleKey, closingHideMainHud);
             }
-
-            if (_freeUIModuleDict.Remove(moduleKey, out IUIModule freeModule))
+            else if (_sceneUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule sceneModule))
             {
-                if (!freeModule.IsDestroy)
-                    freeModule.Dispose();
+                TryAddToPool(sceneModule);
+            }
+            else if (_freeUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule freeModule))
+            {
+                TryAddToPool(freeModule);
             }
         }
     }

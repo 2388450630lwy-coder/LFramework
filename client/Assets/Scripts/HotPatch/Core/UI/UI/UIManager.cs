@@ -16,14 +16,15 @@ namespace Game.Core
         private ResourceComponent _resourceComponent;
         private bool _isReady;
 
-        public bool IsReady
-        {
-            get { return _isReady; }
-        }
+        public bool IsReady => _isReady;
 
         protected override void OnInit()
         {
             Load(null);
+        }
+
+        protected override void OnUpdate()
+        {
         }
 
         public void Load(Action onComplete)
@@ -48,10 +49,6 @@ namespace Game.Core
             _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
             _isReady = true;
             onComplete?.Invoke();
-        }
-
-        protected override void OnUpdate()
-        {
         }
 
         protected override void OnRelease()

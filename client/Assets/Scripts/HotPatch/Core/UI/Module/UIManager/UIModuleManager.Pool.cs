@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Game.Core;
 using Game.Logger;
@@ -8,6 +7,17 @@ namespace Game.Core.UI.Module
 {
     public static partial class UIModuleManager
     {
+        public static void ClearPools()
+        {
+            foreach (KeyValuePair<string, UIModulePoolItem> pair in _uiModulePoolItems)
+            {
+                OnPoolModuleDestroy(pair.Value.ModuleName);
+                UIModulePoolItem.Release(pair.Value);
+            }
+
+            _uiModulePoolItems.Clear();
+        }
+
         private static void MoveModuleToPoolLayer(IUIModule module)
         {
             if (module == null || module.IsDestroy)
@@ -19,10 +29,10 @@ namespace Game.Core.UI.Module
 
         private static UIModulePoolItem TryAddToPool(IUIModule uiModule)
         {
-            if (uiModule.AutoDestroyTime < 0)
+            if (uiModule.AutoDestroyTime < 0f)
                 return null;
 
-            if (uiModule.AutoDestroyTime == 0)
+            if (uiModule.AutoDestroyTime == 0f)
             {
                 OnPoolModuleDestroy(uiModule.Name);
                 return null;
@@ -30,11 +40,8 @@ namespace Game.Core.UI.Module
 
             MoveModuleToPoolLayer(uiModule);
 
-            if (_uiModulePoolItems.TryGetValue(uiModule.Name, out UIModulePoolItem existingItem))
-            {
+            if (_uiModulePoolItems.Remove(uiModule.Name, out UIModulePoolItem existingItem))
                 UIModulePoolItem.Release(existingItem);
-                _uiModulePoolItems.Remove(uiModule.Name);
-            }
 
             UIModulePoolItem modulePoolItem = UIModulePoolItem.Get(uiModule.Name, OnPoolItemReached, uiModule.AutoDestroyTime);
             _uiModulePoolItems.Add(uiModule.Name, modulePoolItem);
@@ -43,11 +50,11 @@ namespace Game.Core.UI.Module
 
         private static bool TryRemoveFromPool(string moduleName)
         {
-            bool isRemove = _uiModulePoolItems.Remove(moduleName, out UIModulePoolItem poolItem);
-            if (isRemove)
+            bool isRemoved = _uiModulePoolItems.Remove(moduleName, out UIModulePoolItem poolItem);
+            if (isRemoved)
                 UIModulePoolItem.Release(poolItem);
 
-            return isRemove;
+            return isRemoved;
         }
 
         private static void OnPoolItemReached(UIModulePoolItem poolItem)
@@ -56,7 +63,7 @@ namespace Game.Core.UI.Module
             if (_uiModulePoolItems.Remove(moduleName, out poolItem))
                 UIModulePoolItem.Release(poolItem);
 
-            if (IsInActivatedModuleList(moduleName))
+            if (!string.IsNullOrEmpty(moduleName) && _activatedModuleNames.Contains(moduleName))
             {
                 GameLogger.LogError($"UIModuleManager pool destroy skipped, module still active. Key={moduleName}", Channel.UI);
                 return;
@@ -67,43 +74,13 @@ namespace Game.Core.UI.Module
 
         private static void OnPoolModuleDestroy(string moduleName)
         {
-            if (_moduleDict.TryGetValue(moduleName, out IUIModule stackModule))
+            if (_moduleDict.Remove(moduleName, out IUIModule module)
+                || _freeUIModuleDict.Remove(moduleName, out module)
+                || _sceneUIModuleDict.Remove(moduleName, out module))
             {
-                stackModule.BroadcastEvent(new UIModuleDestroyEvent(moduleName));
-                return;
+                if (!module.IsDestroy)
+                    DisposeModule(moduleName, module);
             }
-
-            if (_freeUIModuleDict.TryGetValue(moduleName, out IUIModule freeModule))
-            {
-                freeModule.BroadcastEvent(new UIModuleDestroyEvent(moduleName));
-                return;
-            }
-
-            if (!_sceneUIModuleDict.Remove(moduleName, out IUIModule sceneModule))
-                return;
-
-            try
-            {
-                if (!sceneModule.IsDestroy)
-                    sceneModule.Dispose();
-            }
-            catch (Exception e)
-            {
-                GameLogger.LogError(
-                    $"UIModuleManager.OnPoolModuleDestroy scene module failed. Key={moduleName}, Error={e}",
-                    Channel.UI);
-            }
-        }
-
-        public static void ClearPools()
-        {
-            foreach (KeyValuePair<string, UIModulePoolItem> pair in _uiModulePoolItems)
-            {
-                OnPoolModuleDestroy(pair.Value.ModuleName);
-                UIModulePoolItem.Release(pair.Value);
-            }
-
-            _uiModulePoolItems.Clear();
         }
     }
 }

@@ -288,13 +288,15 @@ namespace Game.Core.UI.SimpleListView
         public abstract class ItemRenderer<T> : IItemRenderer
         {
             private int _index;
-            public int Index => _index;
             private SimpleListView _listView;
             private T _itemData;
-            public T ItemData => _itemData;
+
             protected Transform _transform;
-            public Transform Transform => _transform;
             protected bool _isSelected;
+
+            public int Index => _index;
+            public T ItemData => _itemData;
+            public Transform Transform => _transform;
 
             public void Init(Transform itemTransform, SimpleListView listView)
             {

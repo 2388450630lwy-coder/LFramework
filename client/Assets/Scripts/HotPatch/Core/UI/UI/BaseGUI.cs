@@ -5,23 +5,14 @@ namespace Game.Core.UI.View
 {
     public abstract class BaseGUI
     {
-        private bool _init;
+        private bool _isInited;
         private Transform _transform;
-        private RectTransform _rectTransform;
+
         public Transform Transform => _transform;
         public GameObject GameObject => _transform != null ? _transform.gameObject : null;
+        public RectTransform RectTransform => _transform as RectTransform;
         public Button BtnPopupBack { get; private set; }
         public Transform Main { get; private set; }
-
-        public RectTransform RectTransform
-        {
-            get
-            {
-                if (_rectTransform == null && _transform != null)
-                    _rectTransform = _transform as RectTransform;
-                return _rectTransform;
-            }
-        }
 
         public void Bind(Transform root)
         {
@@ -31,12 +22,12 @@ namespace Game.Core.UI.View
 
         public virtual void Awake()
         {
-            if (_init || _transform == null)
+            if (_isInited || _transform == null)
                 return;
 
             BtnPopupBack = Transform.FindComponent<Button>("PopupBack");
             Main = Transform.Find("Main");
-            _init = true;
+            _isInited = true;
             FindComponents();
         }
 

@@ -45,7 +45,7 @@
 
 ## 约定
 
-- 栈模块经 `UIModuleProxy` 包装；`HideMainHud` 在 `IUIModule` 上可读。
+- `IUIModule` 直接暴露 `HideMainHud`；模块注册元数据由 `UIModuleManager` 统一维护。
 - 关闭并进池时 `UIModuleManager` 会将模块挂到 `UILayerType.UIPool`；再次 Open 时按注册层 `SetParent`。
 - UI 生命周期与框架事件统一经 `EventManager` 收发（见 `UIModuleFrameworkEvents`）。
 - 日志通道：`Game.Logger.Channel.UI`。

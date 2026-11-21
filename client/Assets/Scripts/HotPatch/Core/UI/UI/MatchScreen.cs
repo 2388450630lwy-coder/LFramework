@@ -49,14 +49,14 @@ namespace Game.Core.UI.View
 
         private void Update()
         {
-            bool modeChanged = Mode != _appliedMode;
-            bool screenChanged = Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight
+            bool hasModeChanged = Mode != _appliedMode;
+            bool hasScreenChanged = Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight
                 || Screen.safeArea != _lastSafeArea;
 
-            if (!modeChanged && !screenChanged)
+            if (!hasModeChanged && !hasScreenChanged)
                 return;
 
-            if (screenChanged)
+            if (hasScreenChanged)
             {
                 InitScreen();
                 SyncScreenSnapshot();

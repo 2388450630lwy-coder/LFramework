@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using Game.Core;
 using Game.Logger;
-using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
@@ -11,29 +8,14 @@ namespace Game.Core.UI.Module
         /// <summary>
         /// 打开自由浮层（无栈规则，可同时存在多个）。
         /// </summary>
-        public static IUIModule OpenFreeUIModule(string name, UILayerType enumValue = UILayerType.Popup)
+        public static IUIModule OpenFreeUIModule(string name, UILayerType layerType = UILayerType.Popup)
         {
-            return OpenFreeUIModule(name, enumValue, static module => module.Show());
+            return OpenFreeUIModule(name, layerType, static module => module.Show());
         }
 
-        public static IUIModule OpenFreeUIModule<TData>(string name, TData data, UILayerType enumValue = UILayerType.Popup)
+        public static IUIModule OpenFreeUIModule<TData>(string name, TData data, UILayerType layerType = UILayerType.Popup)
         {
-            return OpenFreeUIModule(name, enumValue, module => module.Show(data));
-        }
-
-        private static IUIModule OpenFreeUIModule(string name, UILayerType enumValue, Action<IUIModule> show)
-        {
-            RegisterFrameworkEventHandlers();
-            if (!TryGetOrCreateFreeUIModule(name, out IUIModule appModule))
-            {
-                GameLogger.LogError($"UIModuleManager.OpenFreeUIModule failed, module not registered. Key={name}", Channel.UI);
-                return null;
-            }
-
-            appModule.SetParent(UILayers.Instance.GetLayer(enumValue), _moduleHideMainHudDict[name]);
-            show(appModule);
-            TryRemoveFromPool(name);
-            return appModule;
+            return OpenFreeUIModule(name, layerType, module => module.Show(data));
         }
 
         public static void CloseFreeUIModule(string name)
@@ -55,10 +37,7 @@ namespace Game.Core.UI.Module
 
         public static bool IsOpenFreeUIModule(string name)
         {
-            if (_freeUIModuleDict.TryGetValue(name, out IUIModule appModule))
-                return appModule.IsShow;
-
-            return false;
+            return _freeUIModuleDict.TryGetValue(name, out IUIModule appModule) && appModule.IsShow;
         }
 
         public static bool IsFreeUIModule(string name)
@@ -75,19 +54,32 @@ namespace Game.Core.UI.Module
             return appModule as T;
         }
 
-        private static bool TryGetOrCreateFreeUIModule(string name, out IUIModule appModule)
+        private static IUIModule OpenFreeUIModule(string name, UILayerType layerType, Action<IUIModule> show)
         {
-            if (_freeUIModuleDict.TryGetValue(name, out appModule))
-                return true;
-
-            if (!_moduleTypeDict.TryGetValue(name, out Type moduleType))
+            RegisterFrameworkEventHandlers();
+            if (!TryGetOrCreateFreeUIModule(name, out IUIModule appModule, out ModuleRegistration registration))
             {
-                appModule = null;
-                return false;
+                GameLogger.LogError($"UIModuleManager.OpenFreeUIModule failed, module not registered. Key={name}", Channel.UI);
+                return null;
             }
 
-            appModule = Activator.CreateInstance(moduleType, name) as IUIModule;
-            _freeUIModuleDict.Add(name, appModule);
+            appModule.SetParent(UILayers.Instance.GetLayer(layerType), registration.HideMainHud);
+            show(appModule);
+            TryRemoveFromPool(name);
+            return appModule;
+        }
+
+        private static bool TryGetOrCreateFreeUIModule(string name, out IUIModule appModule, out ModuleRegistration registration)
+        {
+            appModule = null;
+            if (!_moduleRegistrations.TryGetValue(name, out registration))
+                return false;
+
+            if (_freeUIModuleDict.TryGetValue(name, out appModule) && appModule != null && !appModule.IsDestroy)
+                return true;
+
+            appModule = Activator.CreateInstance(registration.ModuleType, name) as IUIModule;
+            _freeUIModuleDict[name] = appModule;
             return true;
         }
     }

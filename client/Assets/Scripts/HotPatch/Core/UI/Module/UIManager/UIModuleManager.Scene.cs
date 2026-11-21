@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using Game.Core;
 using Game.Logger;
-using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
@@ -21,28 +18,9 @@ namespace Game.Core.UI.Module
             OpenSceneUIModule(name, isCloseToPool, module => module.Show(data));
         }
 
-        private static void OpenSceneUIModule(string name, bool isCloseToPool, Action<IUIModule> show)
-        {
-            RegisterFrameworkEventHandlers();
-            if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule))
-            {
-                GameLogger.LogError($"UIModuleManager.OpenSceneUIModule failed, module not registered. Key={name}", Channel.UI);
-                return;
-            }
-
-            if (!appModule.CanShow)
-                return;
-
-            appModule.InitSceneUI();
-            appModule.SetParent(UILayers.Instance.GetLayer(_moduleLayerDict[name]), _moduleHideMainHudDict[name]);
-            appModule.SetAutoDestroyTime(isCloseToPool ? DefaultAutoDestroyTime : -1);
-            show(appModule);
-            TryRemoveFromPool(appModule.Name);
-        }
-
         public static IUIModule CreateSceneUIModule(string name)
         {
-            if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule))
+            if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule, out ModuleRegistration registration))
             {
                 GameLogger.LogError($"UIModuleManager.CreateSceneUIModule failed, module not registered. Key={name}", Channel.UI);
                 return null;
@@ -50,8 +28,8 @@ namespace Game.Core.UI.Module
 
             appModule.InitSceneUI();
             appModule.DoLoad();
-            appModule.SetParent(UILayers.Instance.GetLayer(_moduleLayerDict[name]), _moduleHideMainHudDict[name]);
-            appModule.SetAutoDestroyTime(-1);
+            appModule.SetParent(UILayers.Instance.GetLayer(registration.Layer), registration.HideMainHud);
+            appModule.SetAutoDestroyTime(-1f);
             return appModule;
         }
 
@@ -63,8 +41,8 @@ namespace Game.Core.UI.Module
 
         public static void CloseAllSceneUI()
         {
-            foreach (KeyValuePair<string, IUIModule> kv in _sceneUIModuleDict)
-                kv.Value.Hide();
+            foreach (IUIModule module in _sceneUIModuleDict.Values)
+                module.Hide();
         }
 
         public static IUIModule GetSceneUIModule(string name)
@@ -102,27 +80,40 @@ namespace Game.Core.UI.Module
 
         public static bool IsOpenSceneUIModule(string name)
         {
-            if (_sceneUIModuleDict.TryGetValue(name, out IUIModule appModule))
-                return appModule.IsShow;
-
-            return false;
+            return _sceneUIModuleDict.TryGetValue(name, out IUIModule appModule) && appModule.IsShow;
         }
 
-        private static bool TryGetOrCreateSceneUIModule(string name, out IUIModule appModule)
+        private static void OpenSceneUIModule(string name, bool isCloseToPool, Action<IUIModule> show)
         {
-            if (_sceneUIModuleDict.TryGetValue(name, out appModule))
-                return true;
-
-            if (!_moduleTypeDict.TryGetValue(name, out Type moduleType))
+            RegisterFrameworkEventHandlers();
+            if (!TryGetOrCreateSceneUIModule(name, out IUIModule appModule, out ModuleRegistration registration))
             {
-                appModule = null;
-                return false;
+                GameLogger.LogError($"UIModuleManager.OpenSceneUIModule failed, module not registered. Key={name}", Channel.UI);
+                return;
             }
 
-            appModule = Activator.CreateInstance(moduleType, name) as IUIModule;
-            _sceneUIModuleDict.Add(name, appModule);
-            return true;
+            if (!appModule.CanShow)
+                return;
+
+            appModule.InitSceneUI();
+            appModule.SetParent(UILayers.Instance.GetLayer(registration.Layer), registration.HideMainHud);
+            appModule.SetAutoDestroyTime(isCloseToPool ? DefaultAutoDestroyTime : -1f);
+            show(appModule);
+            TryRemoveFromPool(appModule.Name);
         }
 
+        private static bool TryGetOrCreateSceneUIModule(string name, out IUIModule appModule, out ModuleRegistration registration)
+        {
+            appModule = null;
+            if (!_moduleRegistrations.TryGetValue(name, out registration))
+                return false;
+
+            if (_sceneUIModuleDict.TryGetValue(name, out appModule) && appModule != null && !appModule.IsDestroy)
+                return true;
+
+            appModule = Activator.CreateInstance(registration.ModuleType, name) as IUIModule;
+            _sceneUIModuleDict[name] = appModule;
+            return true;
+        }
     }
 }

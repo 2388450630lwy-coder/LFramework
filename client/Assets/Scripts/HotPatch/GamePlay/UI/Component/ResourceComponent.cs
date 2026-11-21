@@ -70,8 +70,7 @@ namespace Game.GamePlay.UI
                 if (module.IsDestroy || !module.IsShow)
                     continue;
 
-                IUIModule implementation = module is UIModuleProxy proxy ? proxy.Module : module;
-                ResourceBarRequest current = (implementation as IResourceBarOwner)?.ResourceBar;
+                ResourceBarRequest current = (module as IResourceBarOwner)?.ResourceBar;
                 Transform anchor = current?.Anchor;
                 if (anchor == null || !anchor.gameObject.activeInHierarchy)
                     continue;

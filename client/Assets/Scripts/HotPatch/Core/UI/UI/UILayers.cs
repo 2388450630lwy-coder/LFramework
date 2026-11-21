@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Game.Logger;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace Game.Core
 {
@@ -10,21 +9,20 @@ namespace Game.Core
     {
         private static UILayers _instance;
 
+        private RectTransform _rootUiLayer;
+        private Canvas _canvas;
+        private Dictionary<UILayerType, RectTransform> _layers;
+
         public static UILayers Instance => _instance ??= new UILayers();
+
+        public RectTransform RootUiLayer => _rootUiLayer;
+
+        public Canvas Canvas => _canvas;
 
         internal static void ResetInstance()
         {
             _instance = null;
         }
-
-        private RectTransform _rootUiLayer;
-        private Canvas _canvas;
-        private CanvasScaler _canvasScaler;
-        private Dictionary<UILayerType, RectTransform> _layers;
-
-        public RectTransform RootUiLayer => _rootUiLayer;
-
-        public Canvas Canvas => _canvas;
 
         public void BindUiRoot(GameObject uiRootInstance)
         {
@@ -46,7 +44,6 @@ namespace Game.Core
 
             _rootUiLayer = rootRect;
             _canvas = rootRect.GetComponent<Canvas>();
-            _canvasScaler = rootRect.GetComponent<CanvasScaler>();
 
             RectTransform middleLayer = FindLayer("MiddleLayer", null);
             _layers = new Dictionary<UILayerType, RectTransform>
@@ -84,7 +81,6 @@ namespace Game.Core
             _layers = null;
             _rootUiLayer = null;
             _canvas = null;
-            _canvasScaler = null;
         }
 
         private RectTransform FindLayer(string childName, RectTransform fallback)

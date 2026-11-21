@@ -75,7 +75,7 @@ namespace Game.Core.UI.View
             rootGUI.Transform.SetActiveByScale(value);
         }
 
-        public virtual void OnSubEventTrigger(int eventID, params object[] args)
+        public virtual void OnSubEventTrigger(int eventId, params object[] args)
         {
         }
 
@@ -86,7 +86,6 @@ namespace Game.Core.UI.View
                 return;
 
             MatchScreen matchScreen = main.GetOrAddComponent<MatchScreen>();
-
             matchScreen.Mode = StretchMode.FullScreen;
             matchScreen.ConvertScreen(StretchMode.FullScreen);
         }
