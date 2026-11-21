@@ -48,6 +48,24 @@ namespace Patch
                 "Error",
                 "오류"),
             new Entry(
+                PatchLocalizationKey.HotfixConfirmButton,
+                "重试",
+                "重試",
+                "Retry",
+                "재시도"),
+            new Entry(
+                PatchLocalizationKey.HotfixDownloadButton, 
+                "下载", 
+                "下載", 
+                "Download", 
+                "다운로드"),
+            new Entry(
+                PatchLocalizationKey.HotfixViewButton,
+                "退出",
+                "退出",
+                "Exit",
+                "종료"),
+            new Entry(
                 PatchLocalizationKey.InitPackageRetryMessage,
                 "初始化失败！点击确认重试\n{0}",
                 "初始化失敗！點擊確認重試\n{0}",
@@ -191,6 +209,18 @@ namespace Patch
                 "載入程式失敗！點擊確認重試\n{0}",
                 "Failed to load assemblies. Tap OK to retry.\n{0}",
                 "프로그램 로드에 실패했습니다. 확인을 눌러 다시 시도하세요.\n{0}"),
+            new Entry(
+                PatchLocalizationKey.LoadAssemblyAotMetaFailed,
+                "加载 AOT 元数据失败：{0}",
+                "載入 AOT 元資料失敗：{0}",
+                "Failed to load AOT metadata: {0}",
+                "AOT 메타데이터 로드 실패: {0}"),
+            new Entry(
+                PatchLocalizationKey.LoadAssemblyHotUpdateFailed,
+                "加载热更程序集失败：{0}",
+                "載入熱更程式集失敗：{0}",
+                "Failed to load hot update assembly: {0}",
+                "핫 업데이트 어셈블리 로드 실패: {0}"),
             new Entry(
                 PatchLocalizationKey.StartGameLoadingTitle,
                 "正在加载游戏...",

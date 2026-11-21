@@ -9,6 +9,8 @@ public class InitialHotfixCtrl
     private const string UiHotfixName = "HotfixConfirmGUI";
     private const string ExitBtnPath = "Main/Panel/BtnGroup/ExitBtn";
     private const string ConfirmBtnPath = "Main/Panel/BtnGroup/ConfirmBtn";
+    private const string ExitTextPath = ExitBtnPath + "/Text";
+    private const string ConfirmTextPath = ConfirmBtnPath + "/Text";
     private const string CloseBtnPath = "Main/Panel/CloseBtn";
     private const string MessagePath = "Main/Panel/Message";
     private const string TitlePath = "Main/Panel/Title";
@@ -17,6 +19,8 @@ public class InitialHotfixCtrl
     private Button _exitBtn;
     private Button _closeBtn;
     private Button _confirmBtn;
+    private TMP_Text _exitTxt;
+    private TMP_Text _confirmTxt;
     private TMP_Text _messageTxt;
     private TMP_Text _titleTxt;
     private AssetUnload _assetUnload;
@@ -39,6 +43,8 @@ public class InitialHotfixCtrl
         _exitBtn = _rootObj.transform.Find(ExitBtnPath)?.GetComponent<Button>();
         _confirmBtn = _rootObj.transform.Find(ConfirmBtnPath)?.GetComponent<Button>();
         _closeBtn = _rootObj.transform.Find(CloseBtnPath)?.GetComponent<Button>();
+        _exitTxt = _rootObj.transform.Find(ExitTextPath)?.GetComponent<TMP_Text>();
+        _confirmTxt = _rootObj.transform.Find(ConfirmTextPath)?.GetComponent<TMP_Text>();
         _messageTxt = _rootObj.transform.Find(MessagePath)?.GetComponent<TMP_Text>();
         _titleTxt = _rootObj.transform.Find(TitlePath)?.GetComponent<TMP_Text>();
         AddListeners();
@@ -46,9 +52,10 @@ public class InitialHotfixCtrl
         PatchBootstrapL10n.ApplyFonts(_messageTxt);
     }
 
-    public void ShowMessageBox(string title, string message, Action onConfirm = null, Action onCancel = null, Action onClose = null)
+    public void ShowMessageBox(string title, string message, Action onConfirm = null,
+        Action onCancel = null, Action onClose = null, string confirmButtonKey = PatchLocalizationKey.HotfixConfirmButton)
     {
-        SetMessageBoxText(title, message);
+        SetMessageBoxText(title, message, confirmButtonKey);
 
         _confirmAction = onConfirm;
         _exitAction = onCancel;
@@ -93,32 +100,32 @@ public class InitialHotfixCtrl
 
     private void OnClickExitBtn()
     {
+        Action action = _exitAction;
+        ClearPendingActions();
         HideMessageBox();
-        InvokeAndClear(_exitAction);
+        action?.Invoke();
     }
 
     private void OnClickConfirmBtn()
     {
+        Action action = _confirmAction;
+        ClearPendingActions();
         HideMessageBox();
-        InvokeAndClear(_confirmAction);
+        action?.Invoke();
     }
 
     private void OnClickCloseBtn()
     {
+        Action action = _closeAction;
+        ClearPendingActions();
         HideMessageBox();
-        InvokeAndClear(_closeAction);
+        action?.Invoke();
     }
 
     private void HideMessageBox()
     {
         if (_rootObj != null)
             _rootObj.SetActive(false);
-    }
-
-    private void InvokeAndClear(Action action)
-    {
-        action?.Invoke();
-        action = null;
     }
 
     private void AddListeners()
@@ -148,12 +155,18 @@ public class InitialHotfixCtrl
         _confirmAction = null;
     }
 
-    private void SetMessageBoxText(string title, string message)
+    private void SetMessageBoxText(string title, string message, string confirmButtonKey)
     {
         if (_titleTxt != null)
             _titleTxt.text = title;
 
         if (_messageTxt != null)
             _messageTxt.text = message;
+
+        if (_confirmTxt != null)
+            _confirmTxt.text = PatchBootstrapL10n.Get(confirmButtonKey);
+
+        if (_exitTxt != null)
+            _exitTxt.text = PatchBootstrapL10n.Get(PatchLocalizationKey.HotfixViewButton);
     }
 }

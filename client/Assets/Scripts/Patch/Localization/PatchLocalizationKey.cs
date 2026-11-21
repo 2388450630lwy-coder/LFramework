@@ -8,6 +8,9 @@ namespace Patch
         public const string InitPackageFailedTitle = "patch.init_package_failed_title";
         public const string InitPackageRetryTitle = "patch.init_package_retry_title";
         public const string CommonErrorTitle = "patch.common_error_title";
+        public const string HotfixConfirmButton = "patch.hotfix_confirm_button";
+        public const string HotfixDownloadButton = "patch.hotfix_download_button";
+        public const string HotfixViewButton = "patch.hotfix_view_button";
         public const string InitPackageRetryMessage = "patch.init_package_retry_message";
         public const string InitPackageNoPackages = "patch.init_package_no_packages";
         public const string InitPackageUnsupportedServerMode = "patch.init_package_unsupported_server_mode";
@@ -39,6 +42,8 @@ namespace Patch
 
         public const string LoadAssemblyFailedTitle = "patch.load_assembly_failed_title";
         public const string LoadAssemblyRetryMessage = "patch.load_assembly_retry_message";
+        public const string LoadAssemblyAotMetaFailed = "patch.load_assembly_aot_meta_failed";
+        public const string LoadAssemblyHotUpdateFailed = "patch.load_assembly_hot_update_failed";
 
         public const string StartGameLoadingTitle = "patch.start_game_loading_title";
         public const string StartGameLoadingSceneTitle = "patch.start_game_loading_scene_title";

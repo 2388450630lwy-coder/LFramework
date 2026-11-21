@@ -10,7 +10,9 @@ public class InitialLoadCtrl
     private const string ProgressTitlePath = "Main/Progress/ProgressTitle";
     private const string ProgressTextPath = "Main/Progress/ProgressText";
     private const float ProgressCompleteThreshold = 0.95f;
+    private const float ProgressSnapEpsilon = 0.001f;
     private const float ProgressLerpFactor = 0.1f;
+    private const string ZeroProgressText = "0%";
     private const string CompleteProgressText = "100%";
 
     private GameObject _rootObj;
@@ -43,22 +45,26 @@ public class InitialLoadCtrl
 
     public void Update()
     {
-        if (_slider == null || _text == null)
+        if (_slider == null || _text == null || !_isChange)
             return;
 
-        if (_origProgress >= ProgressCompleteThreshold)
+        _origProgress = Mathf.Lerp(_origProgress, _targetProgress, ProgressLerpFactor);
+        if (_targetProgress >= 1f && _origProgress >= ProgressCompleteThreshold)
         {
-            ResetLoading();
-            _slider.value = 1f;
-            _text.SetText(CompleteProgressText);
+            _origProgress = 1f;
+            _isChange = false;
+        }
+        else if (Mathf.Abs(_targetProgress - _origProgress) <= ProgressSnapEpsilon)
+        {
+            _origProgress = _targetProgress;
+            _isChange = false;
         }
 
-        if (!_isChange || _targetProgress <= _origProgress)
-            return;
-
-        _slider.value = Mathf.Lerp(_origProgress, _targetProgress, ProgressLerpFactor);
-        _origProgress = _slider.value;
-        _text.SetText("{0:2}%", _slider.value * 100f);
+        _slider.value = _origProgress;
+        if (_origProgress >= 1f)
+            _text.SetText(CompleteProgressText);
+        else
+            _text.SetText("{0:2}%", _origProgress * 100f);
     }
 
     public void ResetLoading()
@@ -69,12 +75,23 @@ public class InitialLoadCtrl
 
         if (_slider != null)
             _slider.value = 0f;
+
+        if (_text != null)
+            _text.SetText(ZeroProgressText);
     }
 
     public void SetProgress(float progress)
     {
+        float clampedProgress = Mathf.Clamp01(progress);
+        if (clampedProgress < _origProgress)
+        {
+            _origProgress = clampedProgress;
+            if (_slider != null)
+                _slider.value = clampedProgress;
+        }
+
+        _targetProgress = clampedProgress;
         _isChange = true;
-        _targetProgress = progress;
     }
 
     public void SetLoadTitle(string text)

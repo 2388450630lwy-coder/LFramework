@@ -55,7 +55,8 @@ namespace Patch
 	            PatchBootstrapL10n.Get(PatchLocalizationKey.CommonNoticeTitle),
 	            PatchBootstrapL10n.Get(PatchLocalizationKey.CreateDownloaderPatchPrompt, totalDownloadCount, totalSizeMb),
 	            () => { StartDownFile(); },
-	            () => { ProcedureProcess.QuitApplication(); });
+	            () => { ProcedureProcess.QuitApplication(); },
+	            confirmButtonKey: PatchLocalizationKey.HotfixDownloadButton);
 	    }
 
 	    private void StartDownFile()

@@ -1,125 +1,176 @@
-using Cysharp.Threading.Tasks;
 using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using YooAsset;
 
 namespace Patch
 {
-	public class ProcedureDownloadFile : ProcedureBase
-	{
-	    private long _lastUpdateDownloadedSize;
-	    private float _lastUpdateTime;
-	    private long _totalDownloadBytes;
+    public class ProcedureDownloadFile : ProcedureBase
+    {
+        private const float SpeedSampleInterval = 0.2f;
 
-	    /// <summary>
-	    /// 计算当前下载速度（无副作用，纯计算）。
-	    /// </summary>
-	    private float CalculateDownloadSpeed(float currentTime, long currentBytes)
-	    {
-	        float interval = currentTime - _lastUpdateTime;
-	        if (interval <= 0) return 0;
+        private long _lastUpdateDownloadedSize;
+        private float _lastUpdateTime;
+        private long _totalDownloadBytes;
+        private float _currentSpeed;
+        private bool _hasDownloadError;
 
-	        long sizeDiff = currentBytes - _lastUpdateDownloadedSize;
-	        return sizeDiff / interval;
-	    }
+        protected override void OnExecute()
+        {
+            string loadTitle = PatchBootstrapL10n.Get(PatchLocalizationKey.DownloadFileLoadTitle);
+            Debug.Log(loadTitle);
+            InitialCtrl.SetLoadTitle(loadTitle);
+            InitialCtrl.SetProgress(0f);
+            BeginDownload().Forget();
+        }
 
-	    protected override void OnExecute()
-	    {
-	        string loadTitle = PatchBootstrapL10n.Get(PatchLocalizationKey.DownloadFileLoadTitle);
-	        Debug.Log(loadTitle);
-	        InitialCtrl.SetLoadTitle(loadTitle);
-	        BeginDownload().Forget();
-	    }
+        protected override void OnExit()
+        {
+            UnsubscribeAllDownloaders();
+        }
 
-	    private async UniTaskVoid BeginDownload()
-	    {
-	        _totalDownloadBytes = 0;
-	        _lastUpdateDownloadedSize = 0;
-	        _lastUpdateTime = Time.realtimeSinceStartup;
+        private float UpdateDownloadSpeed(float currentTime, long currentBytes)
+        {
+            float interval = currentTime - _lastUpdateTime;
+            if (interval >= SpeedSampleInterval)
+            {
+                long sizeDiff = currentBytes - _lastUpdateDownloadedSize;
+                _currentSpeed = sizeDiff > 0 ? sizeDiff / interval : 0f;
+                _lastUpdateTime = currentTime;
+                _lastUpdateDownloadedSize = currentBytes;
+            }
 
-	        var downloaders = ProcedureSession.ResourceDownloaderOperations;
-	        foreach (var downloader in downloaders)
-	            _totalDownloadBytes += downloader.TotalDownloadBytes;
+            return _currentSpeed;
+        }
 
-	        for (int i = 0; i < downloaders.Count; i++)
-	        {
-	            var downloader = downloaders[i];
-	            downloader.DownloadErrorCallback += OnDownloadErrorCallBack;
-	            downloader.DownloadUpdateCallback = _ => OnDownloadProcessCallback(i);
+        private async UniTaskVoid BeginDownload()
+        {
+            _totalDownloadBytes = 0;
+            _lastUpdateDownloadedSize = 0;
+            _currentSpeed = 0f;
+            _hasDownloadError = false;
+            _lastUpdateTime = Time.realtimeSinceStartup;
 
-	            downloader.BeginDownload();
-	            await downloader;
+            var downloaders = ProcedureSession.ResourceDownloaderOperations.ToArray();
+            foreach (var downloader in downloaders)
+                _totalDownloadBytes += downloader.TotalDownloadBytes;
 
-	            // 下载完成后取消事件订阅，防止重复注册
-	            downloader.DownloadErrorCallback -= OnDownloadErrorCallBack;
-	            downloader.DownloadUpdateCallback = null;
+            for (int i = 0; i < downloaders.Length; i++)
+            {
+                if (_hasDownloadError)
+                    return;
 
-	            if (downloader.Status != EOperationStatus.Succeed)
-	                return;
-	        }
+                int packageIndex = i;
+                var downloader = downloaders[i];
+                downloader.DownloadErrorCallback += OnDownloadErrorCallBack;
+                downloader.DownloadUpdateCallback = _ => OnDownloadProcessCallback(packageIndex);
 
-	        ProcedureProcess.ChangeProcedure<ProcedureDownloadOver>(ProcedureName.ProcedureDownloadOver);
-	    }
+                downloader.BeginDownload();
+                await downloader;
 
-	    private long GetCurrentDownloaderBytes()
-	    {
-	        long bytes = 0;
-	        foreach (var downloader in ProcedureSession.ResourceDownloaderOperations)
-	            bytes += downloader.CurrentDownloadBytes;
-	        return bytes;
-	    }
+                downloader.DownloadErrorCallback -= OnDownloadErrorCallBack;
+                downloader.DownloadUpdateCallback = null;
 
-	    private float GetTotalProgress(long currentBytes)
-	    {
-	        if (_totalDownloadBytes <= 0)
-	            return 1f;
+                if (_hasDownloadError)
+                    return;
 
-	        return (float)currentBytes / _totalDownloadBytes;
-	    }
+                if (downloader.Status != EOperationStatus.Succeed)
+                {
+                    ShowDownloadErrorMessageBox(downloader.Error);
+                    return;
+                }
+            }
 
-	    private void OnDownloadErrorCallBack(DownloadErrorData data)
-	    {
-	        InitialCtrl.ShowMessageBox(
-	            PatchBootstrapL10n.Get(PatchLocalizationKey.CommonErrorTitle),
-	            PatchBootstrapL10n.Get(PatchLocalizationKey.DownloadFileFailedMessage, data.FileName),
-	            () =>
-	            {
-	                ProcedureProcess.ChangeProcedure<ProcedureCreateDownloader>(ProcedureName.ProcedureCreateDownloader);
-	            },
-	            () => { ProcedureProcess.QuitApplication(); });
-	    }
+            InitialCtrl.SetProgress(1f);
+            ProcedureProcess.ChangeProcedure<ProcedureDownloadOver>(ProcedureName.ProcedureDownloadOver);
+        }
 
-	    private void OnDownloadProcessCallback(int packageIndex)
-	    {
-	        // 每帧只计算一次，避免重复遍历和副作用
-	        float now = Time.realtimeSinceStartup;
-	        long currentBytes = GetCurrentDownloaderBytes();
-	        float progress = GetTotalProgress(currentBytes);
-	        float speed = CalculateDownloadSpeed(now, currentBytes);
+        private void UnsubscribeAllDownloaders()
+        {
+            foreach (var downloader in ProcedureSession.ResourceDownloaderOperations)
+            {
+                if (downloader == null)
+                    continue;
 
-	        // 更新状态（仅在此处更新）
-	        _lastUpdateTime = now;
-	        _lastUpdateDownloadedSize = currentBytes;
+                downloader.DownloadErrorCallback -= OnDownloadErrorCallBack;
+                downloader.DownloadUpdateCallback = null;
+            }
+        }
 
-	        int packageCount = ProcedureSession.ResourceDownloaderOperations.Count;
-	        string descriptionText = PatchBootstrapL10n.Get(
-	            PatchLocalizationKey.DownloadFileProgressTitle,
-	            packageIndex + 1,
-	            packageCount,
-	            Utility.File.GetByteLengthString(currentBytes),
-	            Utility.File.GetByteLengthString(_totalDownloadBytes),
-	            Utility.File.GetByteLengthString((long)speed));
+        private void CancelAllDownloaders()
+        {
+            foreach (var downloader in ProcedureSession.ResourceDownloaderOperations)
+            {
+                if (downloader == null)
+                    continue;
 
-	        InitialCtrl.SetLoadTitle(descriptionText);
-	        InitialCtrl.SetProgress(progress);
+                downloader.DownloadErrorCallback -= OnDownloadErrorCallBack;
+                downloader.DownloadUpdateCallback = null;
+                downloader.CancelDownload();
+            }
+        }
 
-	        int needTime = 0;
-	        if (speed > 0)
-	            needTime = (int)((_totalDownloadBytes - currentBytes) / speed);
+        private long GetCurrentDownloaderBytes()
+        {
+            long bytes = 0;
+            foreach (var downloader in ProcedureSession.ResourceDownloaderOperations)
+                bytes += downloader.CurrentDownloadBytes;
+            return bytes;
+        }
 
-	        TimeSpan ts = new TimeSpan(0, 0, needTime);
-	        string timeStr = ts.ToString(@"mm\:ss");
-	        Debug.Log($"剩余时间 {timeStr}({Utility.File.GetByteLengthString((long)speed)}/s)");
-	    }
-	}
+        private float GetTotalProgress(long currentBytes)
+        {
+            if (_totalDownloadBytes <= 0)
+                return 1f;
+
+            return (float)currentBytes / _totalDownloadBytes;
+        }
+
+        private void OnDownloadErrorCallBack(DownloadErrorData data)
+        {
+            ShowDownloadErrorMessageBox(data.FileName);
+        }
+
+        private void ShowDownloadErrorMessageBox(string errorInfo)
+        {
+            if (_hasDownloadError)
+                return;
+
+            _hasDownloadError = true;
+            CancelAllDownloaders();
+
+            InitialCtrl.ShowMessageBox(
+                PatchBootstrapL10n.Get(PatchLocalizationKey.CommonErrorTitle),
+                PatchBootstrapL10n.Get(PatchLocalizationKey.DownloadFileFailedMessage, errorInfo),
+                () =>
+                {
+                    ProcedureProcess.ChangeProcedure<ProcedureCreateDownloader>(
+                        ProcedureName.ProcedureCreateDownloader);
+                },
+                () => { ProcedureProcess.QuitApplication(); });
+        }
+
+        private void OnDownloadProcessCallback(int packageIndex)
+        {
+            if (_hasDownloadError)
+                return;
+
+            float now = Time.realtimeSinceStartup;
+            long currentBytes = GetCurrentDownloaderBytes();
+            float progress = GetTotalProgress(currentBytes);
+            float speed = UpdateDownloadSpeed(now, currentBytes);
+
+            int packageCount = ProcedureSession.ResourceDownloaderOperations.Count;
+            string descriptionText = PatchBootstrapL10n.Get(
+                PatchLocalizationKey.DownloadFileProgressTitle,
+                packageIndex + 1,
+                packageCount,
+                Utility.File.GetByteLengthString(currentBytes),
+                Utility.File.GetByteLengthString(_totalDownloadBytes),
+                Utility.File.GetByteLengthString((long)speed));
+
+            InitialCtrl.SetLoadTitle(descriptionText);
+            InitialCtrl.SetProgress(progress);
+        }
+    }
 }

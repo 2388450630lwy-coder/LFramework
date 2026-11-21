@@ -33,9 +33,9 @@ public static class InitialCtrl
     }
 
     public static void ShowMessageBox(string title, string message, Action onConfirm = null,
-        Action onCancel = null, Action onClose = null)
+        Action onCancel = null, Action onClose = null, string confirmButtonKey = PatchLocalizationKey.HotfixConfirmButton)
     {
-        _InitialHotfixCtrl?.ShowMessageBox(title, message, onConfirm, onCancel, onClose);
+        _InitialHotfixCtrl?.ShowMessageBox(title, message, onConfirm, onCancel, onClose, confirmButtonKey);
     }
 
     public static void OnUpdate()
