@@ -129,35 +129,35 @@ public static partial class Utility
         {
             if (byteLength < 1024L) // 2 ^ 10
             {
-                return $"{byteLength} Bytes";
+                return $"{byteLength} Bytes/s";
             }
 
             if (byteLength < 1048576L) // 2 ^ 20
             {
-                return $"{(byteLength / 1024f).ToString("F2")} KB";
+                return $"{(byteLength / 1024f).ToString("F2")} KB/s";
             }
 
             if (byteLength < 1073741824L) // 2 ^ 30
             {
-                return $"{(byteLength / 1048576f).ToString("F2")} MB";
+                return $"{(byteLength / 1048576f).ToString("F2")} MB/s";
             }
 
             if (byteLength < 1099511627776L) // 2 ^ 40
             {
-                return $"{(byteLength / 1073741824f).ToString("F2")} GB";
+                return $"{(byteLength / 1073741824f).ToString("F2")} GB/s";
             }
 
             if (byteLength < 1125899906842624L) // 2 ^ 50
             {
-                return $"{(byteLength / 1099511627776f).ToString("F2")} TB";
+                return $"{(byteLength / 1099511627776f).ToString("F2")} TB/s";
             }
 
             if (byteLength < 1152921504606846976L) // 2 ^ 60
             {
-                return $"{(byteLength / 1125899906842624f).ToString("F2")} PB";
+                return $"{(byteLength / 1125899906842624f).ToString("F2")} PB/s";
             }
 
-            return $"{(byteLength / 1152921504606846976f).ToString("F2")} EB";
+            return $"{(byteLength / 1152921504606846976f).ToString("F2")} EB/s";
         }
 
         public static string BinToUtf8(byte[] total)

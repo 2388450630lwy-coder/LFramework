@@ -51,11 +51,13 @@ namespace UIComponents
         private bool _longPressHandled;
         private float _pressedTime;
 
+#if UNITY_EDITOR
         protected override void Reset()
         {
             base.Reset();
             transition = Transition.None;
         }
+#endif
 
         protected override void Awake()
         {
