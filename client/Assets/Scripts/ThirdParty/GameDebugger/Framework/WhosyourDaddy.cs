@@ -14,8 +14,16 @@ namespace Debugger
 
         // _scaleFactor 在 OnGUI 中每帧根据实际分辨率动态计算，不再硬编码
         private float _scaleFactor = 1f;
-        //默认调试器漂浮框大小（设计空间坐标）
-        private Rect _defaultIconRect = new(10f, 10f, 120f, 60f);
+        //默认调试器漂浮框大小（设计空间坐标），贴在右上角
+        private Rect DefaultIconRect
+        {
+            get
+            {
+                float scaleFactor = Mathf.Min(Screen.width / DesignWidth, Screen.height / DesignHeight);
+                float totalScale = scaleFactor * _defaultWindowScale;
+                return new Rect(Screen.width / totalScale - 150f, 10f, 120f, 60f);
+            }
+        }
         //默认调试器窗口大小（设计空间坐标），横屏/竖屏自适应
         private Rect DefaultWindowRect => Screen.width < Screen.height
             ? new Rect(10f, 10f, 500f, 700f)
@@ -84,7 +92,7 @@ namespace Debugger
 
         private void UpdateWindowsRect()
         {
-            _iconRect = _defaultIconRect;
+            _iconRect = DefaultIconRect;
             _windowRect = DefaultWindowRect;
             _windowScale = _defaultWindowScale;
         }
@@ -189,7 +197,7 @@ namespace Debugger
 
         public void ResetLayout()
         {
-            _iconRect  = _defaultIconRect;
+            _iconRect = DefaultIconRect;
             _windowRect = DefaultWindowRect;
             _windowScale = _defaultWindowScale;
         }
