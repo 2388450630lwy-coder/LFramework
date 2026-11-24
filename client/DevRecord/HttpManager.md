@@ -17,7 +17,7 @@ HotPatch 运行时通用 HTTP 管理器，基于 `UnityWebRequest + UniTask`，�
 |------|------|
 | Patch + YooAsset | 热更资源包下载 |
 | **HttpManager（L0）** | REST API：公告、登录网关、CDN 配置、埋点等 |
-| NetWorkManager（L3，待建设） | WebSocket/TCP/Protobuf 游戏协议 |
+| NetWorkManager（L3，已实现） | Gate 长连接与登录 RPC，见 [NetWorkManager.md](NetWorkManager.md) |
 
 ## 关键路径
 
