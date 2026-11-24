@@ -141,7 +141,7 @@ namespace Game.Core
         {
             if (!handle.IsValid || handle.Asset is not GameObject prefab)
             {
-                GameLogger.LogError($"ResourceManager.Instantiate failed, asset is not a valid GameObject. Location={handle?.Location}");
+                GameLogger.LogError($"ResourceManager.Instantiate failed, asset is not a valid GameObject. Location={handle.Location}");
                 return null;
             }
 

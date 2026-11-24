@@ -1,4 +1,5 @@
 using System;
+using Game.Core;
 using Game.Core.UI.Internal;
 using Game.Logger;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Game.Core.UI.Atlas
     public class SpriteController : MonoBehaviour
     {
         private Image _image;
-        private UIAssetHandle _handle;
+        private ResHandle _handle;
         private string _atlasName;
         private string _spriteName;
 
@@ -46,7 +47,7 @@ namespace Game.Core.UI.Atlas
                 if (!IsCurrentLoad(atlasName, spriteName, handle, onComplete))
                     return;
 
-                if (atlas == null || handle == null)
+                if (atlas == null || !handle.IsValid)
                 {
                     onComplete?.Invoke(false);
                     return;
@@ -69,17 +70,17 @@ namespace Game.Core.UI.Atlas
         {
             _atlasName = null;
             _spriteName = null;
-            if (_handle != null)
+            if (_handle.IsValid)
             {
                 UIAssetLoader.Release(_handle);
-                _handle = null;
+                _handle = ResHandle.Invalid;
             }
 
             if (_image != null)
                 _image.sprite = null;
         }
 
-        private bool IsCurrentLoad(string atlasName, string spriteName, UIAssetHandle handle, Action<bool> onComplete)
+        private bool IsCurrentLoad(string atlasName, string spriteName, ResHandle handle, Action<bool> onComplete)
         {
             if (atlasName == _atlasName && spriteName == _spriteName && this != null)
                 return true;
@@ -89,15 +90,15 @@ namespace Game.Core.UI.Atlas
             return false;
         }
 
-        private void Apply(Sprite sprite, UIAssetHandle handle, Action<bool> onComplete)
+        private void Apply(Sprite sprite, ResHandle handle, Action<bool> onComplete)
         {
-            if (sprite == null || handle == null)
+            if (sprite == null || !handle.IsValid)
             {
                 onComplete?.Invoke(false);
                 return;
             }
 
-            if (_handle != null)
+            if (_handle.IsValid)
                 UIAssetLoader.Release(_handle);
 
             _handle = handle;

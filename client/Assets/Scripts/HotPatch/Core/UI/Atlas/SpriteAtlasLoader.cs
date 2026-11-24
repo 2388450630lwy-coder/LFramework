@@ -8,7 +8,7 @@ namespace Game.Core.UI.Atlas
 {
     public class SpriteAtlasLoader : MonoBehaviour
     {
-        private readonly Dictionary<string, UIAssetHandle> _atlasHandles = new();
+        private readonly Dictionary<string, ResHandle> _atlasHandles = new();
 
         private void Awake()
         {
@@ -19,14 +19,14 @@ namespace Game.Core.UI.Atlas
         {
             SpriteAtlasManager.atlasRequested -= OnAtlasRequested;
 
-            foreach (UIAssetHandle handle in _atlasHandles.Values)
+            foreach (ResHandle handle in _atlasHandles.Values)
                 UIAssetLoader.Release(handle);
             _atlasHandles.Clear();
         }
 
         private void OnAtlasRequested(string tag, Action<SpriteAtlas> action)
         {
-            if (_atlasHandles.TryGetValue(tag, out UIAssetHandle cached) && cached.IsValid && cached.Asset is SpriteAtlas atlas)
+            if (_atlasHandles.TryGetValue(tag, out ResHandle cached) && cached.IsValid && cached.Asset is SpriteAtlas atlas)
             {
                 action?.Invoke(atlas);
                 return;
@@ -34,7 +34,7 @@ namespace Game.Core.UI.Atlas
 
             UIAssetLoader.LoadAtlas(tag, (loadedAtlas, handle) =>
             {
-                if (loadedAtlas == null || handle == null)
+                if (loadedAtlas == null || !handle.IsValid)
                 {
                     action?.Invoke(null);
                     return;

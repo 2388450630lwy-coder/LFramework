@@ -130,16 +130,16 @@ namespace Game.Core.Internal
 
         private void ReleasePrefabHandle()
         {
-            if (_prefabHandle == null || !_prefabHandle.IsValid)
+            if (!_prefabHandle.IsValid)
             {
-                _prefabHandle = null;
+                _prefabHandle = ResHandle.Invalid;
                 _prefab = null;
                 return;
             }
 
             ResourceManager.Instance?.Release(_prefabHandle);
 
-            _prefabHandle = null;
+            _prefabHandle = ResHandle.Invalid;
             _prefab = null;
         }
 

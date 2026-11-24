@@ -89,7 +89,7 @@ namespace Game.Core.Internal
 
         public bool TryRelease(ResHandle handle)
         {
-            if (handle == null || !handle.IsValid)
+            if (!handle.IsValid)
             {
                 GameLogger.LogWarning("ResourceRegistry.TryRelease ignored, handle is invalid.");
                 return false;

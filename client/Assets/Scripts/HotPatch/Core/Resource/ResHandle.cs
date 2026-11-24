@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    public sealed class ResHandle
+    public readonly struct ResHandle
     {
         private readonly Internal.ResourceEntry _entry;
 
@@ -11,7 +11,7 @@ namespace Game.Core
             _entry = entry;
         }
 
-        internal static ResHandle Invalid => new ResHandle(null);
+        internal static ResHandle Invalid => default;
 
         internal Internal.ResourceEntry Entry => _entry;
 
