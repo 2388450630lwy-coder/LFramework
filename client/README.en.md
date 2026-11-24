@@ -1,162 +1,600 @@
-# Unity Game Client Project
+# Client Technical Guide
 
-## Project Introduction
+Unity 6 game client. The player build's Patch layer uses YooAsset and HybridCLR to prepare assets and hotfix code, then enters HotPatch. HotPatch starts managers through GameCore in a fixed order. UI features use Model / View / Service. Gameplay that keeps changing the scene every frame adds a Controller and ECS.
 
-This project is a Unity-based game client framework that integrates HybridCLR hot updates, Luban data configuration, YooAsset resource management, and other features, providing a complete solution for game development.
+Engine: **Unity 6000.4.2f1** (migrated from 2022.3). Scripting runtime: **.NET Standard 2.1**.
 
-## Tech Stack
+## Stack
 
-- **Unity 2022.3+** - Game Engine
-- **HybridCLR** - Hot update solution, supports full AOT and Hot Update interoperability
-- **YooAsset** - Resource management system, supports multiple loading modes
-- **Luban** - Data configuration tool, supports Excel editing and code generation
-- **GameLogger** - Lightweight logging system, supports channels and priority
-- **GameDebugger** - Runtime debugging tool, provides various debug windows
+| Piece | Version / path | Role |
+|-------|----------------|------|
+| HybridCLR | `com.code-philosophy.hybridclr` | Loads hotfix assemblies under IL2CPP. Patch stays AOT. HotPatch ships in the hotfix DLL |
+| YooAsset | `com.tuyoogame.yooasset` 2.3.18 | Collects, builds, and loads AssetBundles. Three packages: Res, Table, DLL |
+| Luban | `Tables/Tools/Luban/Luban.dll` | Turns Excel into C# and JSON. Requires .NET SDK 8+ and `dotnet` on PATH |
+| UniTask | package | Async HTTP, downloads, scenes, and asset loads |
+| Fantasy | Gate connection | TCP to the Gate and login RPC. Generated protocol lives in `HotPatch/Network/Generate`. Do not edit it by hand |
+| GameLogger | `Assets/Scripts/ThirdParty/GameLogger` | Channel-filtered logging |
+| GameDebugger | `Assets/Scripts/ThirdParty/GameDebugger` | Runtime overlay and editor debug window |
 
-## Core Modules
-
-### HybridCLR Hot Update Module
-
-HybridCLR is the core hot update solution for this project, providing complete AOT and Hot Update interoperability capabilities:
-
-- Supports seamless switching between Editor environment and Physical Device environment
-- Automatically handles AOT generic dependencies
-- Deeply integrated with YooAsset, assemblies loaded as AssetBundles
-- Supports incremental compilation, fast compile speed
-
-### YooAsset Resource Management
-
-YooAsset provides a unified resource loading interface, supporting:
-
-- **Editor Simulate Mode**: Test hot update code without building
-- **Offline Mode**: Local resource loading
-- **Online Mode**: CDN resource updates
-- **Three Package Types**: Res Package, Table Package, DLL Package
-
-### Luban Data Configuration
-
-Luban provides a complete data configuration solution:
-
-- Excel editor supports cell editing, undo, redo, search
-- One-click generation of C# code and data files
-- Strict type validation and error hints
-- Supports Bean, Enum, and Table data structures
-
-### Event System
-
-EventManager provides two event modes:
-
-- **Strong-typed Events**: Compile-time safe, supports any type
-- **Integer Events**: High performance, suitable for high-frequency scenarios
-- Supports Middleware extensions
-- Complete registration and broadcast logging
-
-### Debug System
-
-GameDebugger provides various runtime debugging capabilities:
-
-- **Console Window**: Log viewing and filtering
-- **GM Window**: Game Master commands
-- **Hierarchy Window**: Scene object tree
-- **Memory Window**: Memory usage analysis
-- **FPS Counter**: Performance monitoring
-
-## Project Structure
+## Layout
 
 ```
-Assets/
-├── Scripts/
-│   ├── HotPatch/          # Hot update code
-│   │   ├── Core/          # Core framework (GameCenter, EventManager, etc.)
-│   │   ├── Tables/        # Luban generated table code
-│   │   └── GamePlay/      # Gameplay logic
-│   ├── Patch/             # Startup and hot update flow
-│   │   ├── Component/     # Common components
-│   │   ├── InitialCtrl/   # Initialization UI control
-│   │   ├── Procedure/     # Flow state machine
-│   │   └── Settings/      # Configuration resources
-│   ├── Editor/            # Editor tools
-│   │   ├── Luban/         # Luban configuration editor
-│   │   └── Event/         # Event debug window
-│   └── ThirdParty/        # Third-party libraries
-│       ├── GameLogger/    # Logging system
-│       └── GameDebugger/  # Debugging tools
-├── GameRes/               # Game resources
-│   ├── Art/               # Art resources (Sound effects, VFX, UI, etc.)
-│   ├── DLL/               # AOT assemblies
-│   └── Table/             # Table data
-└── Resources/             # Unity resources
+client/
+├── Assets/
+│   ├── Scripts/
+│   │   ├── Patch/                 # AOT hotfix flow. A DLL-only update cannot replace this
+│   │   │   ├── Procedure/         # Launch → StartGame state machine
+│   │   │   ├── Settings/          # PatchSettings, CDN, assembly lists
+│   │   │   └── InitialCtrl/       # Boot progress bar and hotfix dialog
+│   │   ├── HotPatch/
+│   │   │   ├── Core/              # GameCore and managers
+│   │   │   ├── GamePlay/          # Model, Service, UIModule, GUI
+│   │   │   ├── Network/Generate/  # Exported network protocol
+│   │   │   └── Tables/            # Luban-generated table code
+│   │   ├── Editor/                # Luban, event, FSM graph, log windows
+│   │   └── ThirdParty/            # GameLogger, GameDebugger, UI widgets
+│   ├── GameRes/
+│   │   ├── Art/                   # Res package sources
+│   │   ├── Table/                 # Luban JSON, collected by the Table package
+│   │   └── DLL/                   # Hotfix and AOT metadata .bytes, collected by the DLL package
+│   ├── Resources/PatchSettings/   # PatchSettings and the YooAsset collector
+│   └── HybridCLRGenerate/         # link.xml and AOT generic references, generated by the HybridCLR plugin
+├── Packages/manifest.json
+├── yoo/                           # YooAsset runtime cache, local output
+└── Bundles/                       # Local build / Simulate output
 
-../Tables/                 # Sibling of client: Luban sources and tools
-├── Excel/                 # Excel data configuration
-├── Tools/                 # Luban toolchain
-└── README.md              # Configuration documentation
+../Tables/                         # Sibling of client, not a Unity asset folder
+├── Excel/Data/                    # Game xlsx, __tables__, __beans__, __enums__
+├── Excel/luban.conf
+├── Excel/gen.bat                  # Command-line export. Does not run Unity post-processing
+└── Tools/Luban/Luban.dll
 ```
 
-## Quick Start
+Protocol sources live one level above the repo, in `Tools/NetworkProtocol`. Use **游戏框架/服务器/一键导出网络协议**, or run `Tools/export-protocol.bat`.
 
-### Environment Requirements
+## Assembly boundary
 
-- Unity 2022.3 or higher
-- .NET Standard 2.1
-- HybridCLR Plugin (Install via Package Manager)
+| Assembly | Path | Hotfix |
+|----------|------|--------|
+| Patch | `Assets/Scripts/Patch/Patch.asmdef` | No. Procedure, settings reads, and HybridCLR loading require a new player build |
+| HotPatch | `Assets/Scripts/HotPatch`. The current main hotfix assembly is `Assembly-CSharp.dll` | Yes |
+| GameDebugger | `GameDebugger.asmdef` / `GameDebugger.Editor.asmdef` | Depends on `PatchHybridConfig` |
 
-### Configuration Steps
+`PatchHybridConfig` on PatchSettings lists:
 
-1. Open project, import HybridCLR plugin
-2. Configure `PatchSettings` resources (PatchResourcesConfig, PatchHybridConfig)
-3. Edit Luban tables and generate code
-4. Select run mode (Editor Simulate / Offline / Online)
-5. Build and test
+- `HotUpdateAssemblies`: DLLs passed to `Assembly.Load`
+- `AOTMetaAssemblies`: metadata supplements on device
+- `LogicMainDllName`: main logic assembly name
 
-### Development Flow
+DLL bytes load from the **DLL** package. The address is the assembly name plus `.bytes`.
 
-1. **Table Development**: Edit Excel using `游戏框架/Luban/配表编辑器` menu
-2. **Hot Update Development**: Write code in `Assets/Scripts/HotPatch` directory
-3. **Debug Run**: Open each data directory using `游戏框架/打开目录` menu
-4. **Hot Update Build**: Build resources via `HybridCLR/Build/BuildAssets` menu
+## Boot through entering the game
 
-## Development Standards
+The entry scene is Launcher. `ProcedureProcess` drives Patch. The progress bar is `InitialCtrl` (`UI_HotfixLoading`) for the whole boot.
 
-### Code Style
+| Order | Procedure | Behavior |
+|-------|-----------|----------|
+| 1 | Launch | Sets `targetFrameRate = 60`, then Splash |
+| 2 | Splash | `InitialCtrl.Initialize()`. Splash animation is a placeholder and continues immediately |
+| 3 | InitPackage | `YooAssets.Initialize()`, then initializes Res, Table, and DLL from `ResPackageNames`. Failure opens a dialog that can retry |
+| 4 | UpdateVersion | Requests the remote version of each package |
+| 5 | UpdateManifest | Updates the manifest |
+| 6 | CreateDownloader | Creates the YooAsset downloader |
+| 7 | DownloadFile | Downloads changed files |
+| 8 | DownloadOver | Download finished |
+| 9 | ClearCache | Clears unused cache |
+| 10 | LoadAssembly | Loads hotfix DLLs |
+| 11 | StartGame | Loads `GameApp` from the Res package, then `InitialCtrl.Dispose()` |
 
-- Follow C# coding standards (see `.cursor/skills/csharp-code-style.mdc`)
-- Use PascalCase for naming classes and methods
-- Use `_camelCase` prefix for private fields
-- Use `Async` suffix for async methods
+`ProcedureProcess.ChangeProcedure<T>` exits the current node, executes the next one, and calls `InitialCtrl.ResetLoading()`. A switch fills the progress bar; each node writes its own title and progress after that.
 
-### Event Registration
+`PatchSettings` is `Resources/PatchSettings/PatchSettings`. Create it from **Patch → PatchSettings**.
 
-- Prefer strong-typed events
-- Remember to unregister events at appropriate times
-- Avoid frequent registration/unregistration in Update
+`PatchServerTypeEnum`:
 
-### Logging Standards
+| Value | Mode | Behavior |
+|-------|------|----------|
+| Editor | EditorSimulateMode | Local SimulateBuild, no CDN |
+| Intranet / Extranet / Formal | HostPlayMode | Builtin package plus cache, CDN for the diff |
+| None | Unset | Do not run with this |
 
-- Use `GameLogger.Log()` instead of `Debug.Log()`
-- Specify appropriate Channel and Priority
-- Production environment should only output necessary logs
+CDN path: `{cdn}/{packageName}/{Platform}/{fileName}`. Platform examples: `Windows64`, `Android`, `IOS`, `MacOS`. `PatchResourcesConfig` stores four URL sets: Editor, Inner, Extra, Formal. Default package names are `Res`, `Table`, `DLL`. The first scene name is `GameApp`. StartGame sets `ResPackageNames[0]` as the YooAsset default package, so the first name must be Res.
 
-## Frequently Asked Questions
+LoadAssembly:
 
-### HybridCLR Build Failure
+- In the editor, or when HybridCLR is disabled: take the main logic assembly from the already loaded domain.
+- On device with HybridCLR enabled: call `RuntimeApi.LoadMetadataForAOTAssembly` (SuperSet) for each AOT metadata DLL, then `Assembly.Load` the hotfix bytes.
 
-Ensure the HybridCLR plugin is installed and configured correctly in `Project Settings > HybridCLR Settings`.
+The hotfix failure dialog buttons are **Retry** and **Exit**. Those strings live in Patch's own table, not in `LocalizationManager`.
 
-### Table Import Error
+Patch only gets the three packages ready, loads DLLs, and enters GameApp. `GameInit` creates `GameCenter` after the HotPatch scene is up.
 
-Check if the Excel format complies with Luban specifications, use `游戏框架/Luban/配表编辑器` menu to open the editor and view error messages.
+## GameCore
 
-### Resource Loading Failure
+Source: `Assets/Scripts/HotPatch/Core/Common`.
 
-Check if the URL configured in `PatchServerTypeEnum` is correct according to the resource configuration, and confirm the target server is reachable.
+```
+GameInit (MonoBehaviour)
+    └─ GameCenter
+           ├─ GameContext → SingleTool → managers
+           │     Init follows GameManagerName order
+           │     Release is reverse
+           └─ GameLoadCtrl → WorkQueue
+                 Runs launch tasks across frames
+                 Then GameContext.OnLaunchOver()
+```
 
-## Related Documents
+Each frame updates `GameContext` first (every manager `OnUpdate`), then advances the WorkQueue. On quit, the load controller releases first, then managers release in reverse. Init / Update / Release of one manager are try-caught, so one failure does not stop the others. Registering the same enum index twice logs a warning and overwrites.
 
-- [Luban Configuration Documentation](../Tables/README.md)
-- [Development Records](DevRecord/DevRecord.md)
-- [Framework Documentation](DevRecord/FrameWork.md)
+`GameSingleObject<T>.Instance` logs an error before Init or after Release. Use `TryGetInstance` when the lifetime is uncertain.
 
-## License
+Default launch tasks in `GameCenter.BuildLoadTasks`, in this order:
 
-This project follows relevant open-source licenses.
+```csharp
+queue.AddTask(UIManager.Instance.Load, "LoadUi");
+queue.AddTask(ConfigDataManager.Instance.Load, "LoadConfig");
+queue.AddTask(QualityManager.Instance.Load, "LoadQuality");
+queue.AddTask(LocalizationManager.Instance.Load, "LoadLocalization");
+queue.AddTask(AnnouncementManager.Instance.Load, "LoadAnnouncement");
+queue.AddTask(InputManager.Instance.Load, "LoadInput");
+```
+
+Pass a custom `Action<WorkQueue>` into the `GameCenter` constructor to replace this list. Do not call `AddTask` after `StartLoad`. A sync task finishes in one `DoWork`. An async task receives an `Action` and must invoke it when finished. A thrown task is logged and skipped so the queue cannot stall. Progress is `completedCount / totalCount`, reported as `(progress, taskName)` on the Patch progress bar until `InitialCtrl.Dispose()` in StartGame.
+
+After the queue, `GameLoadCtrl` calls `AnnouncementManager.TryOpenLaunchAnnouncementAboveIfReady()`. A missing or failed announcement does not block startup.
+
+### Registration order
+
+`GameManagerName` order is Init order. Insert a new manager in the right layer and call `AddGameManager<T>` from `GameContext.RegisterGameManagers`.
+
+| Layer | Registered | Enum reserved, not registered |
+|-------|------------|-------------------------------|
+| L0 foundation | Event, Fsm, ObjectPool, Timer, Http, Download, Resource | |
+| L1 runtime | Quality, Input | Camera, Shader |
+| L2 data | Config, Localization | SDK |
+| L3 presentation | Scenes, UI, NetWork | Audio |
+| L4 gameplay | Controller, Announcement, RedDot | Notification |
+
+A manager that uses events calls `RegisterEvent` in `OnInit` and `UnregisterEvent(this)` in `OnRelease`. EventManager inits first and clears last.
+
+## L0 foundation
+
+### EventManager
+
+`Assets/Scripts/HotPatch/Core/Event`. Modules talk through events instead of holding each other.
+
+Two channels:
+
+- Typed `TEvent` for gameplay and UI: `RegisterEvent` / `RegisterEventOnce` / `BroadcastEvent`, with optional owner and priority.
+- Integer `GameEventId` for L0 / L1, with `GameEventArgs`.
+
+Broadcasts pass through middleware. Editor and development builds log broadcasts and warn on zero subscribers. Unsubscribe one handler, or call `UnregisterEvent(owner)` to drop every subscription of that object. Do not register and unregister inside Update.
+
+### FsmManager
+
+`Core/Fsm`. Use it for flow and entity AI. Patch Procedure is a separate AOT state machine.
+
+- `CreateFsm`, unique by owner type plus name. Call `DestroyFsm` when the flow ends or the owner is destroyed.
+- State lifetime: `OnInit` / `OnEnter` / `OnUpdate` / `OnLeave` / `OnDestroy`.
+- The normal path is `ChangeState<T>()`. `AddTransition` auto-switches on a condition, at most once per frame.
+- `CompositeFsmState` nests up to depth 8.
+- Blackboard: `SetData` / `GetData` / `TryGetData`. Pause / Resume is supported. The manager ticks every frame.
+
+**游戏框架/状态机/状态图编辑器** lays out hierarchy and simple conditions in GraphView. Complex behavior stays in handwritten state classes.
+
+### ObjectPoolManager
+
+`Core/ObjectPool`. Several pools, keyed by name.
+
+- C# objects: `CreateClassPool`, `Get`, `Release`. Optional `IPoolable` (`OnGet` / `OnRelease`).
+- GameObjects: the first `GetGameObject` lazily creates the pool from a location loaded through ResourceManager. `ReleaseGameObject` returns the instance. Root `ObjectPoolRoot` survives scene loads.
+- When idle count exceeds `Capacity`, further releases Destroy the object and log a warning.
+
+Do not pool large per-frame allocations, or objects whose lifetime belongs to a manager.
+
+### TimerManager
+
+`Core/Timer`. Advanced from `OnUpdate`, not coroutines.
+
+- `AddDelay`, optionally ignoring `timeScale`.
+- `AddLoop`. `repeatCount < 0` repeats forever.
+- `AddFrameDelay`.
+- `Remove(timerId)`, `RemoveByOwner(owner)`, `RemoveAll`. Release clears everything.
+
+UI delayed destroy uses an owner. Destroying the module cancels by that owner.
+
+### HttpManager
+
+`Core/Http`. Runtime REST on `UnityWebRequest` and UniTask. Hotfix package downloads do not use it.
+
+- Async: `GetAsync` / `PostAsync` / `PostJsonAsync` / `PutAsync` / `DeleteAsync`, returning `HttpResponse`.
+- Callbacks: `Get` / `Post` / `PostJson`, returning `HttpRequestHandle`. Cancel with `Cancel(requestId)`.
+- Default cap is 6 in flight. The rest queue and `OnUpdate` pumps them. `SetMaxConcurrentRequests` changes the cap.
+- `SetBaseUrl`, `SetDefaultHeader` / `RemoveDefaultHeader`.
+- Release calls `CancelAll`. `ActiveRequestCount` / `PendingRequestCount` are observable.
+
+Read `Body` and the failure payload when `HttpResponse.IsSuccess` is false. Do not construct `UnityWebRequest` in gameplay code.
+
+### DownloadManager
+
+`Core/Download`. A file-download queue, also on `UnityWebRequest`. YooAsset hotfix downloads do not use it.
+
+- `DownloadFileAsync` returns `UniTask<DownloadResult>`.
+- `DownloadFile` uses a callback and returns `DownloadHandle`.
+- Default cap is 3 (`DefaultMaxConcurrentDownloads`). `SetMaxConcurrentDownloads` changes it.
+- `Cancel` / `CancelAll`. Release cancels everything.
+
+### ResourceManager
+
+`Core/Resource`. HotPatch facade for the **Res** package. It does not initialize YooAsset. Patch must already have initialized the package. Tables use the Table package and do not go through this class.
+
+```csharp
+ResHandle LoadAssetSync<T>(string location, string packageName = "Res");
+UniTask<ResHandle> LoadAssetAsync<T>(string location, string packageName = "Res", CancellationToken ct = default);
+GameObject InstantiateSync(string location, Transform parent = null, string packageName = "Res");
+UniTask<GameObject> InstantiateAsync(string location, Transform parent = null, string packageName = "Res", CancellationToken ct = default);
+void Release(ResHandle handle);
+void ReleaseInstance(GameObject instance);
+UniTask PreloadAsync(IReadOnlyList<string> locations, string packageName = "Res", CancellationToken ct = default);
+```
+
+One location uses a refcount. `Release` returns the asset to YooAsset only at zero. `ResourceInstanceTracker` tracks instances. Manager Release destroys those instances and releases handles. After release, do not read `AssetHandle.Status`. The entry marks itself released and treats later reads as dead, which avoids the YooAsset "operation handle is released" warning for atlases during shutdown.
+
+`IsLoaded`, `GetRefCount`, and `GetLoadedSnapshot` are for debugging. The editor window and GameDebugger both have a resource panel.
+
+## L1 runtime
+
+### QualityManager
+
+`Core/Quality`. Six `QualityTier` values (0–5), each bound to its own URP asset: `Settings/URP/URP_Asset_Tier0` through `Tier5`. Tier0–2 use `URP_Renderer_Mobile`. Tier3–5 use `URP_Renderer_PC`. A tier change only calls `QualitySettings.SetQualityLevel`. It does not clone or mutate the ScriptableObject.
+
+- `OnInit` (phase A): PlayerPrefs, then built-in CPU / memory / GPU rules, so a tier exists before tables load.
+- After config load (phase B, `ConfigLoadedEvent`): Luban tier table and GPU allow-list. Auto mode recalculates.
+- Changes broadcast `QualityChangedEvent`.
+
+Common API: `CurrentTier`, `IsAutoQuality`, `DetectRecommendedTier`, `SetAutoQuality`, `SetQuality`, `SetTargetFrameRate`. `SetRenderScale` is currently ignored. Render scale is bound on the tier's URP asset. The debug panel is GameDebugger Information / Other / Quality.
+
+Related tables: `GlobalData.xlsx` (including the default frame rate), `QualityTier.xlsx`, `GpuProfile.xlsx`.
+
+### InputManager
+
+`Core/Input`. Unity Input System. Launch task name: `LoadInput`.
+
+- Read: `GetVector2`, `GetAxis1D`, `IsPressed`, `WasPressedThisFrame`, `WasReleasedThisFrame`, `GetHoldDuration`, `GetSnapshot`.
+- Context stack: `PushContext` / `PopContext` / `ReplaceTopContext`. Priority picks who receives input.
+- Blockers: `PushBlocker` / `PopBlocker`, plus `SetGlobalInputEnabled`.
+- Devices: keyboard-mouse, gamepad, mobile. `SetMobileControlUIVisible` toggles the virtual stick.
+- Callbacks: `RegisterAction` / `UnregisterAction`. `MatchInputSequence` matches a key sequence.
+
+Push a context and blocker when a mode starts, and pop both when it exits.
+
+## L2 data
+
+### ConfigDataManager
+
+`Core/Config`. Launch task `LoadConfig` synchronously loads JSON from the **Table** package and builds `cfg.Tables`. On success `IsLoaded` becomes true and it broadcasts `ConfigLoadedEvent` plus `GameEventId.ConfigLoadComplete`. Release clears the tables and releases YooAsset handles.
+
+```csharp
+void Load(Action onComplete);   // Calls back immediately when already loaded
+bool IsLoaded { get; }
+// Generated in ConfigDataManager.g.cs, for example:
+TbItem TbItem { get; }
+TbReward TbReward { get; }
+```
+
+Read tables only after `IsLoaded`, for example `ConfigDataManager.Instance.TbItem.Get(1001)`. Global statics are fields on `Game.Core.GlobalData`, such as `GlobalData.QualityDefaultTargetFps`. Load assigns them. Release resets them. They are not const, and they are not runtime game state.
+
+Export command, shared by the editor and `Tables/Excel/gen.bat`:
+
+```text
+dotnet Tables/Tools/Luban/Luban.dll
+  -t client
+  -c cs-simple-json
+  -d json
+  --conf Tables/Excel/luban.conf
+  -x outputCodeDir=Assets/Scripts/HotPatch/Tables
+  -x outputDataDir=Assets/GameRes/Table
+```
+
+A successful editor export also runs `LubanConfigCodegen` (`ConfigDataManager.g.cs`) and `LubanGlobalDataCodegen` (`GlobalData.g.cs`). `gen.bat` runs Luban only. Changing a GlobalData Value can ship as JSON alone. Adding, renaming, or retyping a key must go through the editor export and a recompile.
+
+Excel rows follow Luban: `##var`, `##type`, `##group`, `##comment`, then data rows. Register the table in `Tables/Excel/Data/__tables__.xlsx` with client group `c`. New beans and enums go in `__beans__.xlsx` / `__enums__.xlsx`. JSON file names are lowercase, such as `tbitem.json`. The Table package addresses by file name.
+
+Current tables:
+
+| Table | Source | JSON | Code |
+|-------|--------|------|------|
+| Items | `Data/item.xlsx` | `tbitem.json` | `TbItem` |
+| Rewards | `Data/reward.xlsx` | `tbreward.json` | `TbReward` |
+| Global statics | `Data/GlobalData.xlsx` | `tbglobaldata.json` | `GlobalData` |
+| Localization | `Data/localization.xlsx` | matching tb | `TbLocalization` |
+| Quality / GPU | `QualityTier.xlsx`, `GpuProfile.xlsx` | matching tb | Quality detection |
+
+Each GlobalData row is `Key / Type / Value / Desc`. Keys are PascalCase with no underscore, and become public static field names. Types: `int`, `long`, `float`, `bool`, `string`. Bool values are `true` / `false`. Long values parse from text to Int64 and do not pass through double.
+
+Menus under **游戏框架/Luban**:
+
+| Menu | Role |
+|------|------|
+| 配表编辑器 | View, edit, validate, and export inside Unity |
+| 一键打表 | Open the editor and export immediately |
+| 打开 Data 目录 | `Tables/Excel/Data` |
+| 打开输出代码目录 | `HotPatch/Tables` |
+| 打开输出数据目录 | `Assets/GameRes/Table` |
+
+Shortcuts: Ctrl+S save, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+F search, F3 / Shift+F3 next and previous. Edit, save, validate, export, then Play and watch `ConfigLoadedEvent`.
+
+### LocalizationManager
+
+`Core/Localization`. Launch task `LoadLocalization` only restores the saved language. Lookups read `TbLocalization` after `ConfigLoadedEvent`. There is no second cache.
+
+Wide-table columns: `id`, `key`, `desc`, `zh_cn`, `zh_tw`, `en`, `export_code`. One key per row.
+
+| Column | `GameLanguage` |
+|--------|----------------|
+| zh_cn | ZhCN, the default |
+| zh_tw | ZhTW |
+| en | En |
+
+Keys with `export_code = true` generate `LocalizationKey.g.cs` for C#. `false` is only for `LocalizeText` on prefabs.
+
+```csharp
+LocalizationManager.Instance.Get("ui.common.confirm");
+LocalizationManager.Instance.Get(LocalizationKey.UiBagItemCount, 3);
+LocalizationManager.Instance.SetLanguage(GameLanguage.ZhTW);
+LocalizationManager.Instance.ContainsKey("ui.login.title");
+```
+
+Fallback: current language, then zh_cn, then the key plus `LogWarning`. The same warning path applies when `IsReady` is false or formatting fails. `LocalizeText` on TMP / Text refreshes after `SetLanguage`.
+
+## L3 presentation
+
+### ScenesManager
+
+`Core/Scene`. Loads scenes from the YooAsset default package Res. Only one load or unload runs at a time.
+
+- `LoadAdditiveAsync` loads additively.
+- `UnloadAsync` unloads.
+- `SwitchAdditiveAsync` unloads, then loads.
+- `IsLoaded`, `IsBusy`, `TryGetRuntimeInfo`, `TrySetActiveScene`.
+- `OnRelease` unloads every registered scene synchronously.
+
+Patch StartGame loads the first scene `GameApp`. That load does not go through this manager.
+
+### UIManager
+
+Gameplay opens and closes UI only through `Game.Core.UIManager`. Implementation is `Core/UI`. `BasicResPath.GetUIPath` points at `Prefabs/UI/` in the Res package. When `IsReady` is false because UIRoot failed to load, Open refuses and logs.
+
+```csharp
+Open / OpenAbove / OpenScene / OpenFree / Close / CloseAll
+RegisterModule
+```
+
+`UIModuleRegistry.RegisterAll` registers modules. `UIModuleManager` owns layer and main-HUD metadata.
+
+Canvas layers (`UILayerType`), bottom to top:
+
+| Layer | Use |
+|-------|-----|
+| Root | UIRoot |
+| Base | Main screen base |
+| Middle | Full-screen features |
+| Popup | Popups |
+| Top | Top toasts |
+| Guide | Guide |
+| Loading | Loading mask |
+| UIPool | Parked modules. Does not raycast |
+
+Four open modes:
+
+- `Open`: stack module, inserted into `ActivatedModuleList`.
+- `OpenAbove`: stacked above the current UI. Show runs before the module is added to the activated list, so a scan in that same frame can miss it.
+- `OpenScene`: scene UI, not on the activated stack.
+- `OpenFree`: free UI, not on the activated stack.
+
+`AutoDestroyTime == 0` destroys immediately and skips the pool. A positive value reparents to `UIPool` and schedules destroy. Open again before the timer fires cancels destroy and `SetParent`s back to the registered layer. The pool timeout only treats a module as active when its name is still in the activated list.
+
+`BaseGUI` is the view base. `RectTransform` is a cast of the root. Logic modules are `BaseUIModule<T>`. Lifetime goes through `EventManager`, defined in `UIModuleFrameworkEvents` (`UIModuleShownEvent`, `UIModuleHiddenEvent`). Log channel: `Channel.UI`.
+
+The shared resource bar scans only shown stack modules in `ActivatedModuleList`, picks the visually top one, and displays that module's currencies. `ShowWallet(anchor, entries)` with an empty list uses coin and diamond. Scene UI and free UI are not scanned.
+
+Atlases go through `SpriteController` in `Core/UI/Atlas`. A request stores the current atlas name and sprite name. A stale callback releases its own handle. `UnLoad()` clears the current sprite.
+
+Third-party widgets: `Assets/Scripts/ThirdParty/UIComponents` (UI, UIAnim, UIExtensions).
+
+### NetWorkManager
+
+`Core/Network`. Fantasy Gate connection, sharing protocol with the trunk Server.
+
+- After the hotfix assembly is ready, Init calls `Entry.Initialize()` and `Scene.Create(MainThread)`.
+- Default Gate: `127.0.0.1:20000` (`NetworkGateSettings`, matching `Server/Entity/Fantasy.config`).
+- API: `ConnectGateAsync`, `LoginAsync(account, password)`. The login screen calls `LoginUIModule.LoginAsync`.
+
+Edit `Tools/NetworkProtocol/Outer/OuterMessage.proto`, then run **游戏框架/服务器/一键导出网络协议**. Generated code is `HotPatch/Network/Generate/NetworkProtocol`. Do not hand-edit it. Recompile the server. Device builds also need a new hotfix DLL.
+
+Local Gate: **游戏框架/服务器/一键启动 Gate 服务器**. If port 20000 is taken, stop the Gate first. Do not start a second process.
+
+HTTP announcements, config, and short requests use HttpManager. Post-login Gate messages use NetWorkManager.
+
+## L4 gameplay
+
+### How to split code
+
+System screens (bag, settings, mail, shop browse) use MVS: Model stores data, View displays and forwards clicks, Service sends protocol. If closing the UI releases input, stops scene edits, and stops per-frame updates, do not add a Controller.
+
+Gameplay modes (build, place, in-level continuous control) use MVSC plus scene ECS. The test is whether input, scene mutation, or per-frame work continues after the UI closes.
+
+| Layer | Does | Does not |
+|-------|------|----------|
+| Helper | Table parsing, DTO conversion, error-code mapping | Gameplay branches, opening UI, per-frame Update |
+| Model | Business data, cross-screen state, pure rules | Bind a Transform, Open UI, write an Entity |
+| View (GUI / UIModule) | Binding, animation, click forwarding | HTTP, ECS, complex branches |
+| Service | Request and push entry | Open UI, write Components. Only a Model calls a Service |
+| Controller | Enter / Exit, orchestrate Model, Service, UI, and system groups | Per-frame entity logic that belongs in a System |
+| Entity / Component | Scene object and its data | |
+| System | Drive Entity / Component only | Reference UIManager, send HTTP, Open UI |
+
+Three limits: a System does not touch UI; a Service does not touch an Entity or World; world changes go through a Command executed by a System. Data that must persist or feed UI lives on the Model. After the server confirms: Service → Helper → update Model → System refreshes Components.
+
+`ControllerManager` (`Core/Controller`) is the container:
+
+- `GetModel<T>()`. Registered: `LoginModel`, `PlayerModel`, `ItemModel`, `AnnouncementModel`.
+- `GetService<T>()`. Registered: `LoginService`, `PlayerService`, `AnnouncementService`.
+- `RegisterCtrl`, `GetCtrl`, `TryEnter`, `Exit`, `ExitAll`. `TryEnter` does nothing while `IsReady` is false.
+- `OnUpdate` forwards only to entered controllers.
+
+A new mode registers Model and Service in `RegisterModels` / `RegisterServices`. The scene controller calls `RegisterCtrl` and `TryEnter` on enter, and `Exit` on leave. The controller starts and stops system groups. Do not put the scene loop inside a UIModule.
+
+### AnnouncementManager
+
+`Core/Announcement`. Body text lives on `AnnouncementModel`, not on the manager.
+
+`Load` (task name `LoadAnnouncement`) calls `AnnouncementModel.PrepareForLaunchAsync`. Cancel or failure still completes the queue callback. After the launch queue, `TryOpenLaunchAnnouncementAboveIfReady` uses `OpenAbove` when the cache is ready to show.
+
+### RedDotManager
+
+`Core/RedDot`. Parent counts roll up from children. `OnInit` calls `RedDotPathsRegistration.RegisterAll`. Static paths are in `Core/RedDot/Generated/RedDotPathRegistration.cs`.
+
+- Static: `RegisterNode`, `SetRedDot`, `GetRedDot`, `GetSelfRedDot`, `GetState`.
+- Dynamic leaf: `RegisterDynamicNode(parentHash, childId)`, addressed by parent path plus child id.
+- Listen: `AddListener` / `RemoveListener`, callback `RedDotState`.
+- Clear: `ClearNode`, `ClearNodeRecursive`, `RemoveDynamicLeafNode`.
+
+The tree is `RedDotTrie`. Counts live in `RedDotDataStore`.
+
+## Three asset packages
+
+The collector is `Assets/Resources/PatchSettings/AssetBundleCollectorSetting.asset`. Package names must match `PatchResourcesConfig.ResPackageNames`.
+
+| Package | Collects | Packing | Reader |
+|---------|----------|---------|--------|
+| Res | Effect, Font, Material, Prefabs, Scene, Shader, UIRaw, and the rest of `Assets/GameRes/Art` | Mostly by directory. Scenes by file name | ResourceManager, ScenesManager, UI, StartGame |
+| Table | `Assets/GameRes/Table` | By directory, address by file name | ConfigDataManager reads `{name}.json` |
+| DLL | `Assets/GameRes/DLL` | One bundle per `.bytes` | ProcedureLoadAssembly |
+
+YooAsset's default folder name is `yoo`, which is the `yoo/` directory in the project. Simulate output example:
+
+```text
+Bundles/StandaloneWindows64/Res/Simulate/
+Bundles/StandaloneWindows64/Table/Simulate/
+Bundles/StandaloneWindows64/DLL/Simulate/
+```
+
+Day to day: set ServerType to Editor, edit `GameRes`, and press Play. If Table JSON or DLL bytes changed but the game still reads old data, Simulate Build that package again. **YooAsset → AssetBundle Collector** shows the rules. **YooAsset → AssetBundle Builder** builds bundles.
+
+On device: build the three packages for the target platform, upload them to the matching CDN, and set ServerType to Intranet, Extranet, or Formal.
+
+## Producing hotfix DLLs
+
+**HybridCLR → Build → BuildAssets And Copy To AssemblyTextAssetPath** (`BuildDLLCommand.BuildAndCopyDlls`):
+
+1. Compile hotfix DLLs for the active build target.
+2. Copy stripped AOT metadata to `.bytes`.
+3. Copy hotfix DLLs to `.bytes` under `Assets/GameRes/DLL`.
+4. Refresh the AssetDatabase.
+
+AOT supplement DLLs come from the IL2CPP strip output of a full player build. The first time, or when the copy step says the file does not exist, build a player once, run the menu above, then build the DLL package.
+
+`Assets/HybridCLRGenerate/link.xml` and `AOTGenericReferences.cs` are generated by the HybridCLR plugin. Do not edit them casually.
+
+A hotfix ship: change HotPatch → regenerate link / AOT generics when needed → BuildAssets And Copy → build the YooAsset packages that changed → upload to CDN → on device, walk UpdateVersion through entering the game. A HotPatch C# edit does not reach devices until the DLL package is published. A Patch C# edit requires a new player build.
+
+## Editor windows
+
+Custom tools use the shared IMGUI shell in `Game.Editor.Common`. Menu root: **游戏框架/<module>/<window>**. Do not add a new `Window/` or `Tools/` root. The window title is a short Chinese name matching the last menu segment.
+
+The skeleton is fixed:
+
+```
+Toolbar: primary actions on the left, secondary actions on the right
+Left: list, optional
+Center: table / inspector / canvas
+Right: properties, optional
+Bottom: status, unsaved, errors
+```
+
+Do not paint a custom toolbar color. Windows already on this shell:
+
+| Window | Center | Menu |
+|--------|--------|------|
+| Tables | Grid plus log | 游戏框架/Luban/配表编辑器 |
+| Events | Subscriptions / broadcasts | 游戏框架/事件/事件管理器 |
+| Object pools | Pool list / history | 游戏框架/对象池/对象池管理器 |
+| State graph | GraphView, properties on the right | 游戏框架/状态机/状态图编辑器 |
+| Log | Channel toggles | 游戏框架/日志/日志窗口 |
+| Debugger | Same window tree as runtime | 游戏框架/调试器, shortcut Ctrl+G |
+
+**游戏框架/打开目录** opens common project folders.
+
+## Logging
+
+Use `Game.Logger.Logger`. Do not call `Debug.Log` directly.
+
+```csharp
+Logger.Log(message, Channel.UI);
+Logger.LogWarning(message, Channel.Resource);
+Logger.LogError(message, Channel.NetWork);
+Logger.LogFatalError(message, Channel.Default);
+```
+
+`message` is formatted with `string.Format`. Placeholder count must match the arguments. Channels are `[Flags]`: `Default`, `Patch`, `Resource`, `NetWork`, `UI`, `Localisation`, `Audio`. A new channel uses a power of two and an entry in `channelToColour`. A missing color falls back to white and logs an error.
+
+Priority: Info → `Debug.Log`, Warning → `LogWarning`, Error → `LogError`. FatalError shows an editor dialog and may `Debug.Break()`, then still writes `LogError`. `Logger.OnLog` fires after the channel filter accepts the line and Debug has been written. Shipping builds keep only the channels they need.
+
+For a recoverable config or data error, `LogError` with type, method, and ids, then return null, false, 0, or an empty collection. Do not throw on that path. Throw only for a startup invariant that must abort.
+
+## Debugger
+
+Runtime entry is `WhosyourDaddy`. The floating icon defaults to the top-right and shows FPS. The backtick key opens the full window. Coordinates are in GUI design space: 1920×1080, or 1080×1920 in portrait, scaled by the window scale. The editor window does not depend on the runtime singleton.
+
+Window tree:
+
+```
+Console
+GM
+Hierarchy
+Information/System, Environment, Screen, Graphics, Input, Other (includes Quality)
+Profiler/Summary, Memory (texture, mesh, material, shader, and others)
+Other/Settings, Operations
+```
+
+A new panel subclasses `DebuggerWindowBase` and registers a path in `DebuggerManager.Register.cs`. A `/` in the path creates a group.
+
+The GM window is a skeleton. Send only logs a line and does not parse a command. `GameMasterCtrl` lists F1–F12 and does not poll them. Do not treat the current GM buttons as wired gameplay commands.
+
+## Code conventions
+
+Types, methods, properties, events, and public fields use PascalCase. Locals and parameters use camelCase. Private fields use `_camelCase`. Interfaces use an `I` prefix. Booleans start with `is`, `has`, `can`, or `should`. Callbacks are `OnXxx`. Async methods use the `Async` suffix and return `UniTask` or `Task`. `async void` is only for event handlers. `TryGetXxx` returns bool and passes the value through `out`.
+
+Allman braces, four-space indent. Keep a line near 120 characters. Do not break a single-expression assignment after `=`, or a single-argument call after `(`, when the line still fits. One responsibility per method. Split when nesting passes three levels. Null checks come before the main path. Allocate with release, subscribe with unsubscribe. Use `using` for `IDisposable`. Do not add try-catch casually. Manager lifetime exceptions are already isolated in the framework base.
+
+Comments explain a non-obvious reason, not what the next line does. Delete commented-out code. Logs include the operation and the relevant ids. Do not branch on log output.
+
+Member order: constants, static fields, instance fields, properties, constructors, lifecycle, public methods, event wiring, private core methods, helpers.
+
+## Day-to-day run
+
+1. Open `client` with Unity 6000.4.2f1.
+2. HybridCLR comes from Package Manager. Check `Project Settings > HybridCLR Settings`.
+3. Set ServerType on `Resources/PatchSettings/PatchSettings`. Editor development uses Editor.
+4. Edit tables in **游戏框架/Luban/配表编辑器**, export, then Play.
+5. Enter from Launcher. The editor does not download remote bundles. After assets or DLLs change, Simulate Build may be required.
+6. Hotfix logic goes in `Assets/Scripts/HotPatch`. Changes under Patch need a new player build.
+
+To reach an intranet Gate, make sure nothing is left on port 20000, start it from **游戏框架/服务器/一键启动 Gate 服务器**, then log in.
+
+## Troubleshooting
+
+**HybridCLR cannot find AOT DLLs while copying.** Stripped metadata appears only after a player build. Build the player, then run BuildAssets And Copy.
+
+**Table export fails.** Read the log at the bottom of the table editor and jump to the bad cell. Confirm `Tables/Tools/Luban/Luban.dll` exists, `dotnet` runs, and the table is registered in `__tables__.xlsx`. A failed editor export must not leave a half-written `GlobalData.g.cs` or `ConfigDataManager.g.cs`.
+
+**Play Mode still shows old tables.** The Table package is serving the previous Simulate output. Rebuild the Table package, or clear that Simulate folder and Play again.
+
+**Device download fails.** Check that `PatchServerType` points at a CDN that actually has the bundles. The path is `{cdn}/{package}/{platform}/{file}`. Editor mode never calls that URL.
+
+**A C# change is missing on device.** HotPatch needs BuildAssets And Copy and a published DLL package. Patch changes exist only in the player build.
+
+**Shutdown logs "Operation handle is released" for a sprite atlas.** Something reads YooAsset status after the handle was released. The resource entry must treat itself as dead after release and must not touch `AssetHandle.Status`.
+
+**Gate will not connect.** Only one server process should own the port. Host and port still match `NetworkGateSettings`. After a protocol export, recompile both the server and the client.
