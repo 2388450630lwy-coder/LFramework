@@ -1,28 +1,28 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using Game.Core.Internal;
 using Game.Logger;
 
 namespace Game.Core
 {
-    public sealed class EventManager : GameSingleObject<EventManager>
+    public sealed partial class EventManager : GameSingleObject<EventManager>
     {
         private const int MaxBroadcastDepth = 8;
         private const int MaxDeferredBroadcastCount = 256;
 
-        private TypedEventBus _typedBus;
-        private IntEventBus _intBus;
-        private readonly EventDebugRecorder _debugRecorder = new();
+        private static readonly Dictionary<int, string> _intEventNames = new();
+        private static readonly Action<EventListenerEntry, Exception> _onHandlerError = OnHandlerError;
+
+        private TypedEventBus _typedEventBus;
+        private IntEventBus _intEventBus;
         private readonly List<IEventMiddleware> _middlewares = new();
         private readonly Queue<Action> _deferredBroadcasts = new();
-        private readonly List<EventListenerEntry> _onceEntries = new();
         private readonly Dictionary<object, int> _broadcastDepthMap = new();
 
         protected override void OnInit()
         {
-            _typedBus = new TypedEventBus(_debugRecorder);
-            _intBus = new IntEventBus(_debugRecorder);
+            _typedEventBus = new TypedEventBus();
+            _intEventBus = new IntEventBus();
             RegisterDefaultMiddlewares();
         }
 
@@ -34,26 +34,14 @@ namespace Game.Core
         protected override void OnRelease()
         {
             _deferredBroadcasts.Clear();
-            _onceEntries.Clear();
             _broadcastDepthMap.Clear();
             _middlewares.Clear();
 
-            _typedBus?.Clear();
-            _intBus?.Clear();
-            _debugRecorder.Clear();
+            _typedEventBus?.Clear();
+            _intEventBus?.Clear();
 
-            _typedBus = null;
-            _intBus = null;
-        }
-
-        public IReadOnlyList<EventSubscriptionInfo> GetSubscriptionSnapshot()
-        {
-            return _debugRecorder.Subscriptions;
-        }
-
-        public IReadOnlyList<EventBroadcastRecord> GetBroadcastHistory()
-        {
-            return _debugRecorder.BroadcastHistory;
+            _typedEventBus = null;
+            _intEventBus = null;
         }
 
         public void AddMiddleware(IEventMiddleware middleware)
@@ -79,17 +67,17 @@ namespace Game.Core
 
         public void RegisterEvent<TEvent>(Action<TEvent> handler, int priority = 0)
         {
-            _typedBus.Register(handler, null, priority, false);
+            _typedEventBus.Register(handler, null, priority, false);
         }
 
         public void RegisterEvent<TEvent>(object owner, Action<TEvent> handler, int priority = 0)
         {
-            _typedBus.Register(handler, owner, priority, false);
+            _typedEventBus.Register(handler, owner, priority, false);
         }
 
         public void RegisterEventOnce<TEvent>(Action<TEvent> handler, int priority = 0)
         {
-            _typedBus.Register(handler, null, priority, true);
+            _typedEventBus.Register(handler, null, priority, true);
         }
 
         #endregion
@@ -98,18 +86,18 @@ namespace Game.Core
 
         public void UnregisterEvent<TEvent>(Action<TEvent> handler)
         {
-            _typedBus.Unregister(handler);
+            _typedEventBus.Unregister(handler);
         }
 
         public void UnregisterEvent(object owner)
         {
-            _typedBus.UnregisterOwner(owner);
-            _intBus.UnregisterOwner(owner);
+            _typedEventBus.UnregisterOwner(owner);
+            _intEventBus.UnregisterOwner(owner);
         }
 
         public bool HasEventListener<TEvent>(object owner)
         {
-            return _typedBus.HasOwnerSubscription<TEvent>(owner);
+            return _typedEventBus.HasOwnerSubscription<TEvent>(owner);
         }
 
         #endregion
@@ -119,19 +107,19 @@ namespace Game.Core
         public void BroadcastEvent<TEvent>(TEvent eventData)
         {
             string eventName = typeof(TEvent).Name;
-            int subscriberCount = _typedBus.GetSubscriberCount<TEvent>();
+            int subscriberCount = _typedEventBus.GetSubscriberCount<TEvent>();
 
             if (!BeginBroadcast(eventName, subscriberCount))
                 return;
 
-            var stopwatch = Stopwatch.StartNew();
-
             try
             {
                 InvokeBeforeMiddleware(eventName, subscriberCount);
-                int invokeCount = _typedBus.Broadcast(eventData, OnHandlerError, _onceEntries);
-                _typedBus.RemoveOnceEntries<TEvent>(_onceEntries);
-                _debugRecorder.RecordBroadcast(eventName, invokeCount, stopwatch.Elapsed.TotalMilliseconds);
+#if UNITY_EDITOR
+                RecordBroadcast(eventName, _typedEventBus.Broadcast(eventData, _onHandlerError));
+#else
+                _typedEventBus.Broadcast(eventData, _onHandlerError);
+#endif
                 InvokeAfterMiddleware(eventName, subscriberCount);
             }
             finally
@@ -158,32 +146,32 @@ namespace Game.Core
 
         public void RegisterEvent(GameEventId eventId, Action handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, null, priority, false);
+            _intEventBus.Register((int)eventId, handler, null, priority, false);
         }
 
         public void RegisterEvent(GameEventId eventId, Action<GameEventArgs> handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, null, priority, false);
+            _intEventBus.Register((int)eventId, handler, null, priority, false);
         }
 
         public void RegisterEvent(object owner, GameEventId eventId, Action handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, owner, priority, false);
+            _intEventBus.Register((int)eventId, handler, owner, priority, false);
         }
 
         public void RegisterEvent(object owner, GameEventId eventId, Action<GameEventArgs> handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, owner, priority, false);
+            _intEventBus.Register((int)eventId, handler, owner, priority, false);
         }
 
         public void RegisterEventOnce(GameEventId eventId, Action handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, null, priority, true);
+            _intEventBus.Register((int)eventId, handler, null, priority, true);
         }
 
         public void RegisterEventOnce(GameEventId eventId, Action<GameEventArgs> handler, int priority = 0)
         {
-            _intBus.Register((int)eventId, handler, null, priority, true);
+            _intEventBus.Register((int)eventId, handler, null, priority, true);
         }
 
         #endregion
@@ -192,12 +180,12 @@ namespace Game.Core
 
         public void UnregisterEvent(GameEventId eventId, Action handler)
         {
-            _intBus.Unregister((int)eventId, handler);
+            _intEventBus.Unregister((int)eventId, handler);
         }
 
         public void UnregisterEvent(GameEventId eventId, Action<GameEventArgs> handler)
         {
-            _intBus.Unregister((int)eventId, handler);
+            _intEventBus.Unregister((int)eventId, handler);
         }
 
         #endregion
@@ -218,20 +206,20 @@ namespace Game.Core
 
         private void BroadcastEventInternal(int eventId, GameEventArgs args)
         {
-            string eventName = eventId.ToString();
-            int subscriberCount = _intBus.GetSubscriberCount(eventId);
+            string eventName = GetIntEventName(eventId);
+            int subscriberCount = _intEventBus.GetSubscriberCount(eventId);
 
             if (!BeginBroadcast(eventName, subscriberCount))
                 return;
 
-            var stopwatch = Stopwatch.StartNew();
-
             try
             {
                 InvokeBeforeMiddleware(eventName, subscriberCount);
-                int invokeCount = _intBus.Broadcast(eventId, args, OnHandlerError, _onceEntries);
-                _intBus.RemoveOnceEntries(eventId, _onceEntries);
-                _debugRecorder.RecordBroadcast(eventName, invokeCount, stopwatch.Elapsed.TotalMilliseconds);
+#if UNITY_EDITOR
+                RecordBroadcast(eventName, _intEventBus.Broadcast(eventId, args, _onHandlerError));
+#else
+                _intEventBus.Broadcast(eventId, args, _onHandlerError);
+#endif
                 InvokeAfterMiddleware(eventName, subscriberCount);
             }
             finally
@@ -301,7 +289,17 @@ namespace Game.Core
                 _middlewares[i].OnAfterBroadcast(in context);
         }
 
-        private void OnHandlerError(EventListenerEntry entry, Exception exception)
+        private static string GetIntEventName(int eventId)
+        {
+            if (_intEventNames.TryGetValue(eventId, out string eventName))
+                return eventName;
+
+            eventName = eventId.ToString();
+            _intEventNames[eventId] = eventName;
+            return eventName;
+        }
+
+        private static void OnHandlerError(EventListenerEntry entry, Exception exception)
         {
             string handlerName = entry.Handler?.Method.Name ?? "Unknown";
             GameLogger.LogError($"BroadcastEvent handler error. Handler={handlerName}, Error={exception}");
