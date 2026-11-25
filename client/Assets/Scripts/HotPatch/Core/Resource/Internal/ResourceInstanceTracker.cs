@@ -7,20 +7,18 @@ namespace Game.Core.Internal
     {
         private readonly Dictionary<EntityId, InstanceInfo> _instances = new();
 
-        public void Track(GameObject instance, string packageName, string location)
+        public void Track(GameObject instance, ResHandle handle)
         {
             if (instance == null)
                 return;
 
-            _instances[instance.GetEntityId()] = new InstanceInfo(instance, packageName, location);
+            _instances[instance.GetEntityId()] = new InstanceInfo(instance, handle);
         }
 
-        public void Untrack(GameObject instance)
+        public ResHandle Untrack(GameObject instance)
         {
-            if (instance == null)
-                return;
-
-            _instances.Remove(instance.GetEntityId());
+            _instances.Remove(instance.GetEntityId(), out InstanceInfo info);
+            return info.Handle;
         }
 
         public int GetInstanceCount(string packageName, string location)
@@ -31,7 +29,7 @@ namespace Game.Core.Internal
                 if (info.Instance == null)
                     continue;
 
-                if (info.PackageName == packageName && info.Location == location)
+                if (info.Handle.PackageName == packageName && info.Handle.Location == location)
                     count++;
             }
 
@@ -49,17 +47,15 @@ namespace Game.Core.Internal
             _instances.Clear();
         }
 
-        private sealed class InstanceInfo
+        private readonly struct InstanceInfo
         {
-            public GameObject Instance;
-            public string PackageName;
-            public string Location;
+            public GameObject Instance { get; }
+            public ResHandle Handle { get; }
 
-            public InstanceInfo(GameObject instance, string packageName, string location)
+            public InstanceInfo(GameObject instance, ResHandle handle)
             {
                 Instance = instance;
-                PackageName = packageName;
-                Location = location;
+                Handle = handle;
             }
         }
     }

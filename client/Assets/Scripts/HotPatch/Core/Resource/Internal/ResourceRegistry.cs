@@ -11,6 +11,7 @@ namespace Game.Core.Internal
     {
         private readonly Dictionary<string, ResourceEntry> _entries = new();
         private readonly ResourcePackageAccessor _packageAccessor = new();
+        private bool _isReleased;
 
         public int EntryCount => _entries.Count;
 
@@ -66,6 +67,12 @@ namespace Game.Core.Internal
 
             AssetHandle handle = package.LoadAssetAsync<T>(location);
             await handle.ToUniTask(cancellationToken: cancellationToken);
+
+            if (_isReleased)
+            {
+                handle.Release();
+                return ResHandle.Invalid;
+            }
 
             if (handle.Status != EOperationStatus.Succeed)
             {
@@ -130,6 +137,7 @@ namespace Game.Core.Internal
 
         public void ReleaseAll()
         {
+            _isReleased = true;
             foreach (ResourceEntry entry in _entries.Values)
                 entry.ReleaseAsset();
 

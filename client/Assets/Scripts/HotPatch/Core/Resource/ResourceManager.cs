@@ -93,8 +93,10 @@ namespace Game.Core
                 return;
             }
 
-            _instanceTracker?.Untrack(instance);
+            ResHandle handle = _instanceTracker?.Untrack(instance) ?? ResHandle.Invalid;
             UnityEngine.Object.Destroy(instance);
+            if (handle.IsValid)
+                Release(handle);
         }
 
         public async UniTask PreloadAsync(IReadOnlyList<string> locations, string packageName = DefaultPackageName,
@@ -142,11 +144,14 @@ namespace Game.Core
             if (!handle.IsValid || handle.Asset is not GameObject prefab)
             {
                 GameLogger.LogError($"ResourceManager.Instantiate failed, asset is not a valid GameObject. Location={handle.Location}");
+                if (handle.IsValid)
+                    Release(handle);
+
                 return null;
             }
 
             GameObject instance = UnityEngine.Object.Instantiate(prefab, parent);
-            _instanceTracker.Track(instance, handle.PackageName, handle.Location);
+            _instanceTracker.Track(instance, handle);
             return instance;
         }
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using Game.Core.UI.Internal;
 using Game.Core.UI.Module;
@@ -99,8 +100,31 @@ namespace Game.GamePlay.UI
             if (_rootView.parent != anchor)
                 _rootView.SetParent(anchor, false);
 
-            _rootView.gameObject.SetActive(isVisible);
-            _listView.SetListDataSource<ResourceBarItemRenderer, ResourceBarEntry>(request?.Entries);
+            if (_rootView.gameObject.activeSelf != isVisible)
+                _rootView.gameObject.SetActive(isVisible);
+
+            IReadOnlyList<ResourceBarEntry> entries = isVisible ? request.Entries : null;
+            if (HasSameEntries(entries))
+                return;
+
+            _listView.SetListDataSource<ResourceBarItemRenderer, ResourceBarEntry>(entries);
+        }
+
+        private bool HasSameEntries(IReadOnlyList<ResourceBarEntry> entries)
+        {
+            int itemCount = entries?.Count ?? 0;
+            int shownCount = _listView != null ? _listView.ItemCount : 0;
+            if (itemCount != shownCount)
+                return false;
+
+            for (int index = 0; index < itemCount; index++)
+            {
+                int shownItemId = _listView.GetItemRenderer<ResourceBarEntry>(index).ItemData.ItemId;
+                if (entries[index].ItemId != shownItemId)
+                    return false;
+            }
+
+            return true;
         }
 
         private bool IsAbove(Transform anchor, Transform other)

@@ -78,6 +78,12 @@ namespace Game.GamePlay.UI
             if (_isSubmitting || !rootGUI.ObjDirectLogin.activeSelf || LoginModel.Instance.State == LoginState.LoggingIn)
                 return;
 
+            if (LoginModel.Instance.State == LoginState.Succeeded)
+            {
+                UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
+                return;
+            }
+
             string account = rootGUI.InputAccount.text.Trim();
             if (string.IsNullOrEmpty(account))
                 return;
@@ -87,16 +93,14 @@ namespace Game.GamePlay.UI
             LoginModel.Instance.LoginAsync(account).ContinueWith(isSuccess =>
             {
                 _isSubmitting = false;
+                if (IsShow && !IsDestroy)
+                    RefreshUI();
+
                 if (isSuccess)
                 {
                     LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
-                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE);
-                    UIManager.Instance.Close(UIModuleName.LOGIN_MODULE);
-                    return;
+                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
                 }
-
-                if (IsShow && !IsDestroy)
-                    RefreshUI();
             }).Forget();
         }
 
@@ -104,6 +108,7 @@ namespace Game.GamePlay.UI
         {
             OnClickEnterGame();
         }
+
 
         private void RefreshUI()
         {

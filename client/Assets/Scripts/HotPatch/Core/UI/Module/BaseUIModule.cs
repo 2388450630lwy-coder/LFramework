@@ -84,6 +84,7 @@ namespace Game.Core.UI.Module
             }
             finally
             {
+                _isShow = false;
                 _isLoaded = false;
                 _isLoading = false;
                 _isPlayingExitAnim = false;
@@ -243,6 +244,7 @@ namespace Game.Core.UI.Module
             if (content == null)
             {
                 GameLogger.LogError($"BaseUIModule load failed. Module={_moduleName}, Path={_path}", Channel.UI);
+                HideImmediately();
                 return;
             }
 
@@ -303,6 +305,8 @@ namespace Game.Core.UI.Module
                     _rootGUI = null;
                     Recycle();
                 }
+
+                HideImmediately();
             }
         }
 

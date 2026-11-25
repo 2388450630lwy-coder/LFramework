@@ -50,9 +50,8 @@ namespace Game.GamePlay.UI
 
         private void OnClickSwitchAccount()
         {
-            UIManager.Instance.CloseAll();
             LoginModel.Instance.Logout();
-            UIManager.Instance.Open(UIModuleName.LOGIN_MODULE);
+            UIManager.Instance.Open(UIModuleName.LOGIN_MODULE, isClearActivates: true);
         }
 
         private void OnLanguageChanged(LanguageChangedEvent change)

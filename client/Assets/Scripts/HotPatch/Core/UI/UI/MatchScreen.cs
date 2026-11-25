@@ -16,20 +16,21 @@ namespace Game.Core.UI.View
     [ExecuteInEditMode]
     public class MatchScreen : MonoBehaviour
     {
-        private const float DefaultAspectRatio = 1.77778f;
-
         private static float _screenScale;
         private static float _screenWidth;
         private static float _screenHeight;
 
         private RectTransform _rectTransform;
-        private Vector2 _localPosition;
+        private Vector2 _anchorMin;
+        private Vector2 _anchorMax;
+        private Vector2 _offsetMin;
+        private Vector2 _offsetMax;
+        private Vector2 _anchoredPosition;
         private StretchMode _appliedMode = StretchMode.None;
+        private bool _hasAppliedInset;
         private int _lastScreenWidth;
         private int _lastScreenHeight;
         private Rect _lastSafeArea;
-
-        public float AspectRatio = DefaultAspectRatio;
 
         public StretchMode Mode = StretchMode.None;
 
@@ -37,30 +38,25 @@ namespace Game.Core.UI.View
 
         private void Awake()
         {
-            InitScreen();
-            CacheRectTransform();
-            SyncScreenSnapshot();
+            CacheLayout();
+            RefreshScreen();
         }
 
         private void OnEnable()
         {
+            RefreshScreen();
             ConvertScreen(Mode);
         }
 
         private void Update()
         {
-            bool hasModeChanged = Mode != _appliedMode;
             bool hasScreenChanged = Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight
                 || Screen.safeArea != _lastSafeArea;
-
-            if (!hasModeChanged && !hasScreenChanged)
+            if (Mode == _appliedMode && !hasScreenChanged)
                 return;
 
             if (hasScreenChanged)
-            {
-                InitScreen();
-                SyncScreenSnapshot();
-            }
+                RefreshScreen();
 
             ConvertScreen(Mode);
         }
@@ -73,14 +69,15 @@ namespace Game.Core.UI.View
 
             _screenWidth = Screen.width;
             _screenHeight = Screen.height;
-            _screenScale = uiRootRect.rect.width / _screenWidth;
+            _screenScale = _screenWidth > 0f ? uiRootRect.rect.width / _screenWidth : 0f;
         }
 
         public void ConvertScreen(StretchMode mode)
         {
             if (_rectTransform == null)
-                CacheRectTransform();
+                CacheLayout();
 
+            StretchMode previousMode = _appliedMode;
             Mode = mode;
             _appliedMode = mode;
 
@@ -88,55 +85,87 @@ namespace Game.Core.UI.View
             if (_screenWidth <= 0f || _screenHeight <= 0f)
                 return;
 
-            Rect safeArea = Screen.safeArea;
-            float offsetLeft = safeArea.x * _screenScale;
-            float offsetRight = (_screenWidth - safeArea.xMax) * _screenScale;
-            float offsetBottom = 0f;
-            // float offsetBottom = safeArea.y * _screenScale;
-            float offsetTop = (_screenHeight - safeArea.yMax) * _screenScale;
-            if (offsetLeft <= 0f && offsetRight <= 0f && offsetBottom <= 0f && offsetTop <= 0f)
-                return;
-
 #if !UNITY_EDITOR && UNITY_STANDALONE_WIN
             return;
 #endif
 
-            if (_appliedMode == StretchMode.FullScreen)
+            Rect safeArea = Screen.safeArea;
+            float offsetLeft = safeArea.x * _screenScale;
+            float offsetRight = (_screenWidth - safeArea.xMax) * _screenScale;
+            float offsetTop = (_screenHeight - safeArea.yMax) * _screenScale;
+            bool hasInset = mode switch
             {
-                _rectTransform.anchorMin = Vector2.zero;
-                _rectTransform.anchorMax = Vector2.one;
-                _rectTransform.SetLeft(offsetLeft);
-                _rectTransform.SetRight(offsetRight);
-                _rectTransform.SetBottom(offsetBottom);
-                _rectTransform.SetTop(offsetTop);
-            }
-            else if (_appliedMode == StretchMode.VerticalLeft)
-            {
-                Vector2 pos = _localPosition;
-                pos.x += offsetLeft;
-                _rectTransform.anchoredPosition = pos;
-            }
-            else if (_appliedMode == StretchMode.VerticalRight)
-            {
-                Vector2 pos = _localPosition;
-                pos.x -= offsetRight;
-                _rectTransform.anchoredPosition = pos;
-            }
+                StretchMode.FullScreen => offsetLeft > 0f || offsetRight > 0f || offsetTop > 0f,
+                StretchMode.VerticalLeft => offsetLeft > 0f,
+                StretchMode.VerticalRight => offsetRight > 0f,
+                _ => false,
+            };
+            if (_hasAppliedInset && (!hasInset || previousMode != mode))
+                RestoreLayout(previousMode);
+            else if (!_hasAppliedInset && !hasInset)
+                return;
+
+            _hasAppliedInset = hasInset;
+            if (hasInset)
+                ApplyInset(mode, offsetLeft, offsetRight, offsetTop);
 
             OnConvertScreen?.Invoke();
         }
 
-        private void CacheRectTransform()
+        private void RefreshScreen()
         {
-            _rectTransform = GetComponent<RectTransform>();
-            _localPosition = _rectTransform.anchoredPosition;
-        }
-
-        private void SyncScreenSnapshot()
-        {
+            InitScreen();
             _lastScreenWidth = Screen.width;
             _lastScreenHeight = Screen.height;
             _lastSafeArea = Screen.safeArea;
+        }
+
+        private void ApplyInset(StretchMode mode, float offsetLeft, float offsetRight, float offsetTop)
+        {
+            switch (mode)
+            {
+                case StretchMode.FullScreen:
+                    _rectTransform.anchorMin = Vector2.zero;
+                    _rectTransform.anchorMax = Vector2.one;
+                    _rectTransform.SetLeft(offsetLeft);
+                    _rectTransform.SetRight(offsetRight);
+                    _rectTransform.SetBottom(0f);
+                    _rectTransform.SetTop(offsetTop);
+                    break;
+                case StretchMode.VerticalLeft:
+                    _rectTransform.anchoredPosition = new Vector2(_anchoredPosition.x + offsetLeft, _anchoredPosition.y);
+                    break;
+                case StretchMode.VerticalRight:
+                    _rectTransform.anchoredPosition = new Vector2(_anchoredPosition.x - offsetRight, _anchoredPosition.y);
+                    break;
+            }
+        }
+
+        private void RestoreLayout(StretchMode mode)
+        {
+            switch (mode)
+            {
+                case StretchMode.FullScreen:
+                    _rectTransform.anchorMin = _anchorMin;
+                    _rectTransform.anchorMax = _anchorMax;
+                    _rectTransform.offsetMin = _offsetMin;
+                    _rectTransform.offsetMax = _offsetMax;
+                    break;
+                case StretchMode.VerticalLeft:
+                case StretchMode.VerticalRight:
+                    _rectTransform.anchoredPosition = _anchoredPosition;
+                    break;
+            }
+        }
+
+        private void CacheLayout()
+        {
+            _rectTransform = GetComponent<RectTransform>();
+            _anchorMin = _rectTransform.anchorMin;
+            _anchorMax = _rectTransform.anchorMax;
+            _offsetMin = _rectTransform.offsetMin;
+            _offsetMax = _rectTransform.offsetMax;
+            _anchoredPosition = _rectTransform.anchoredPosition;
         }
     }
 }

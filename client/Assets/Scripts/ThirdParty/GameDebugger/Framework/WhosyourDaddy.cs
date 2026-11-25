@@ -122,6 +122,12 @@ namespace Debugger
             // 根据实际分辨率与设计分辨率的比值动态计算缩放
             _scaleFactor = Mathf.Min(Screen.width / DesignWidth, Screen.height / DesignHeight);
             float totalScale = _scaleFactor * _windowScale;
+            if (!(totalScale > 0f))
+            {
+                GUI.skin = cachedGuiSkin;
+                return;
+            }
+
             GUI.matrix = Matrix4x4.Scale(new Vector3(totalScale, totalScale, 1f));
 
             if (_showFullWindow)
