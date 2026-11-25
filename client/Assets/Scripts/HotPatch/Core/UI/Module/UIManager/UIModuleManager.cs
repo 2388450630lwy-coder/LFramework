@@ -120,6 +120,18 @@ namespace Game.Core.UI.Module
             return _moduleRegistrations[name].Layer;
         }
 
+        internal static IEnumerable<IUIModule> EnumerateModules()
+        {
+            foreach (IUIModule module in _activatedModuleList)
+                yield return module;
+
+            foreach (IUIModule module in _sceneUIModuleDict.Values)
+                yield return module;
+
+            foreach (IUIModule module in _freeUIModuleDict.Values)
+                yield return module;
+        }
+
         public static void OpenMainHud(MainHudHideFlag flag = MainHudHideFlag.CommonUIModule)
         {
             int hudHideFlag = _hudHideFlag & ~(int)flag;

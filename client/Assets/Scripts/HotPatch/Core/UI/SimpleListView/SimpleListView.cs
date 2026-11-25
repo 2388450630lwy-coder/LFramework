@@ -179,6 +179,8 @@ namespace Game.Core.UI.SimpleListView
         private void SyncRenderers<TRenderer, T>(int dataCount) where TRenderer : ItemRenderer<T>, new()
         {
             _rendererList ??= new();
+            if (_rendererList.Count > 0 && _rendererList[0].GetType() != typeof(TRenderer))
+                DisposeItemRenderers();
 
             if (dataCount > _rendererList.Count)
                 CreateRenderers<TRenderer, T>(dataCount);
@@ -255,7 +257,8 @@ namespace Game.Core.UI.SimpleListView
 
         private IItemRenderer SetSelectIndex(int index)
         {
-            _selectIndex = index;
+            int itemCount = ItemCount;
+            _selectIndex = index < 0 || itemCount == 0 ? InvalidSelectIndex : Math.Min(index, itemCount - 1);
             IItemRenderer selected = ResolveSelected();
             if (_rendererList == null)
                 return null;
@@ -268,11 +271,8 @@ namespace Game.Core.UI.SimpleListView
 
         private IItemRenderer ResolveSelected()
         {
-            if (_selectIndex < 0 || _rendererList == null || _rendererList.Count == 0)
+            if (_selectIndex < 0 || _selectIndex >= ItemCount)
                 return null;
-
-            if (_selectIndex >= _rendererList.Count)
-                return _rendererList[_rendererList.Count - 1];
 
             return _rendererList[_selectIndex];
         }

@@ -66,7 +66,7 @@ namespace Game.GamePlay.UI
         private void Refresh()
         {
             ResourceBarRequest request = null;
-            foreach (IUIModule module in UIModuleManager.ActivatedModuleList)
+            foreach (IUIModule module in UIModuleManager.EnumerateModules())
             {
                 if (module.IsDestroy || !module.IsShow)
                     continue;

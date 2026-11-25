@@ -217,6 +217,7 @@ namespace Game.Core.UI.Module
 
             if (content == null)
             {
+                _isSelfShow = false;
                 GameLogger.LogError($"SubUIModule load failed. Path={_subGUIPath}", Channel.UI);
                 return;
             }
