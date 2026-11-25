@@ -14,13 +14,11 @@
 | 文件 | 说明 |
 |------|------|
 | `Core/Event/EventManager.cs` | 对外唯一入口 |
-| `Core/Event/Internal/TypedEventBus.cs` | 强类型事件总线（internal） |
-| `Core/Event/Internal/IntEventBus.cs` | 整型事件总线（internal） |
-| `Core/Event/Internal/EventDebugRecorder.cs` | 订阅与广播记录 |
-| `Core/Event/GameEventId.cs` | L0/L1 系统事件 ID |
-| `Core/Event/GameEventArgs.cs` | 整型通道通用参数 |
+| `Core/Event/EventManager.Editor.cs` | Editor 诊断接口 |
+| `Core/Event/Internal/EventBus.cs` | 强类型和整型事件总线 |
+| `Core/Event/GameEvent.cs` | 整型事件 ID 和通用参数 |
 | `Core/Event/Events/*.cs` | 业务事件定义（按模块拆分） |
-| `Core/Event/Middleware/*.cs` | 内置与自定义中间件 |
+| `Core/Event/EventMiddleware.cs` | 中间件接口和内置实现 |
 | `Editor/Event/EventManagerDebugWindow.cs` | Editor 调试窗口 |
 
 ## 架构简图
@@ -92,7 +90,7 @@ void RemoveMiddleware(IEventMiddleware middleware);
 |------|------|------|
 | **Handler** | 单条监听 | `RegisterEvent<T>(OnXxx)` → `UnregisterEvent<T>(OnXxx)` |
 | **Owner** | Manager / UI 多条监听 | `RegisterEvent(this, OnXxx)` → `UnregisterEvent(this)` |
-| **Once** | 一次性 | `RegisterEventOnce<T>(OnXxx)`，广播后自动移除 |
+| **Once** | 一次性 | `RegisterEventOnce<T>(OnXxx)`，调用前自动移除 |
 
 对称原则：`OnInit`/`OnShow` 注册 ↔ `OnRelease`/`OnHide` 注销。
 
@@ -122,10 +120,10 @@ void RemoveMiddleware(IEventMiddleware middleware);
 | 能力 | 说明 |
 |------|------|
 | Priority | 数值越大越先执行，默认 0 |
-| RegisterEventOnce | 广播一次后自动注销 |
+| RegisterEventOnce | 调用前自动注销，嵌套广播也只执行一次 |
 | BroadcastEventDeferred | Update 中 flush，避免迭代中改订阅列表 |
 | 重复注册 | 同 handler 第二次忽略，Dev 下 WARN |
-| 循环检测 | 同事件嵌套深度 > 8 中断并 LogError |
+| 循环检测 | 按具体事件类型或整型 ID 计数，阻止同一事件的第 9 层嵌套广播 |
 | 异常隔离 | 单个 Handler 异常不影响其他订阅者 |
 
 ### 内置 Middleware（Editor / Development）
@@ -138,8 +136,9 @@ void RemoveMiddleware(IEventMiddleware middleware);
 ## 调试工具
 
 - 菜单：**游戏框架 → 事件 → 事件管理器**
-- Play Mode 下查看订阅列表与广播历史
-- API：`GetSubscriptionSnapshot()` / `GetBroadcastHistory()`
+- Play Mode 下查看当前订阅。窗口启用后开始接收广播，最多保留 128 条，关闭窗口或退出 Play Mode 时清空。
+- 窗口每 0.25 秒刷新显示，也可以点「刷新」立即更新。Editor 接口 `CollectSubscriptions(List<EventSubscriptionInfo>)` 会清空并填充传入的列表。
+- 广播耗时包含总线派发和监听者执行时间。成功回调数只统计正常返回的监听者。
 
 ## 使用规范
 
@@ -173,5 +172,4 @@ void RemoveMiddleware(IEventMiddleware middleware);
 ## 已知注意点
 
 - 事件 struct 使用构造函数，**不支持 C# 9 `init`**（与项目语言版本一致）。
-- `EventDebugRecorder` 依赖 `UnityEngine.Time`（仅运行时统计用）。
 - 零订阅 WARN 在 Development 下为预期行为（如 Config 广播时尚无监听者）。

@@ -176,7 +176,8 @@ namespace Game.Core.Internal
             return false;
         }
 
-        public void CollectSubscriptions(Action<string, Delegate, object, int> collect)
+#if UNITY_EDITOR
+        public void CollectSubscriptions(List<EventSubscriptionInfo> subscriptions)
         {
             foreach (KeyValuePair<Type, List<EventListenerEntry>> pair in _listeners)
             {
@@ -185,10 +186,11 @@ namespace Game.Core.Internal
                 for (int i = 0; i < entries.Count; i++)
                 {
                     EventListenerEntry entry = entries[i];
-                    collect(eventName, entry.Handler, entry.Owner, entry.Priority);
+                    subscriptions.Add(new EventSubscriptionInfo(eventName, entry.Handler, entry.Owner, entry.Priority));
                 }
             }
         }
+#endif
 
         public void Clear()
         {
@@ -368,7 +370,8 @@ namespace Game.Core.Internal
             return entries.Count;
         }
 
-        public void CollectSubscriptions(Action<string, Delegate, object, int> collect)
+#if UNITY_EDITOR
+        public void CollectSubscriptions(List<EventSubscriptionInfo> subscriptions)
         {
             foreach (KeyValuePair<int, List<EventListenerEntry>> pair in _listeners)
             {
@@ -377,10 +380,11 @@ namespace Game.Core.Internal
                 for (int i = 0; i < entries.Count; i++)
                 {
                     EventListenerEntry entry = entries[i];
-                    collect(eventName, entry.Handler, entry.Owner, entry.Priority);
+                    subscriptions.Add(new EventSubscriptionInfo(eventName, entry.Handler, entry.Owner, entry.Priority));
                 }
             }
         }
+#endif
 
         public void Clear()
         {

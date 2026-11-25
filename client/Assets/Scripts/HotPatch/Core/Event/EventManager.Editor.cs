@@ -1,7 +1,8 @@
 #if UNITY_EDITOR
-
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using Game.Logger;
 
 namespace Game.Core
 {
@@ -11,24 +12,50 @@ namespace Game.Core
 
         public static event Action<string, int, double> BroadcastRecorded;
 
-        public void CollectSubscriptions(Action<string, Delegate, object, int> collect)
+        public void CollectSubscriptions(List<EventSubscriptionInfo> subscriptions)
         {
-            _typedEventBus?.CollectSubscriptions(collect);
-            _intEventBus?.CollectSubscriptions(collect);
+            subscriptions.Clear();
+            _typedEventBus?.CollectSubscriptions(subscriptions);
+            _intEventBus?.CollectSubscriptions(subscriptions);
         }
 
-        private void RecordBroadcast(string eventName, int invokeCount)
+        private static long? BeginBroadcastRecording()
         {
-            if (BroadcastRecorded == null)
+            return BroadcastRecorded != null ? Stopwatch.GetTimestamp() : null;
+        }
+
+        private static void RecordBroadcast(string eventName, int invokeCount, long? startTimestamp)
+        {
+            var recorder = BroadcastRecorded;
+            if (!startTimestamp.HasValue || recorder == null)
                 return;
 
-            long startTimestamp = Stopwatch.GetTimestamp();
-            BroadcastRecorded(eventName, invokeCount, GetElapsedMilliseconds(startTimestamp));
+            double durationMs = (Stopwatch.GetTimestamp() - startTimestamp.Value) * TimestampToMilliseconds
+                / Stopwatch.Frequency;
+            try
+            {
+                recorder(eventName, invokeCount, durationMs);
+            }
+            catch (Exception exception)
+            {
+                GameLogger.LogError($"BroadcastRecorded observer error. Event={eventName}, Error={exception}");
+            }
         }
+    }
 
-        private static double GetElapsedMilliseconds(long startTimestamp)
+    public readonly struct EventSubscriptionInfo
+    {
+        public readonly string EventName;
+        public readonly string HandlerName;
+        public readonly string OwnerName;
+        public readonly int Priority;
+
+        internal EventSubscriptionInfo(string eventName, Delegate handler, object owner, int priority)
         {
-            return (Stopwatch.GetTimestamp() - startTimestamp) * TimestampToMilliseconds / Stopwatch.Frequency;
+            EventName = eventName;
+            HandlerName = handler.Method.Name;
+            OwnerName = owner != null ? owner.GetType().Name : string.Empty;
+            Priority = priority;
         }
     }
 }

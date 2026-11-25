@@ -10,14 +10,15 @@ namespace Game.Core
         private const int MaxBroadcastDepth = 8;
         private const int MaxDeferredBroadcastCount = 256;
 
-        private static readonly Dictionary<int, string> _intEventNames = new();
+        private readonly Dictionary<int, string> _intEventNames = new();
         private static readonly Action<EventListenerEntry, Exception> _onHandlerError = OnHandlerError;
 
         private TypedEventBus _typedEventBus;
         private IntEventBus _intEventBus;
         private readonly List<IEventMiddleware> _middlewares = new();
         private readonly Queue<Action> _deferredBroadcasts = new();
-        private readonly Dictionary<object, int> _broadcastDepthMap = new();
+        private readonly Dictionary<Type, int> _typedBroadcastDepth = new();
+        private readonly Dictionary<int, int> _intBroadcastDepth = new();
 
         protected override void OnInit()
         {
@@ -34,7 +35,8 @@ namespace Game.Core
         protected override void OnRelease()
         {
             _deferredBroadcasts.Clear();
-            _broadcastDepthMap.Clear();
+            _typedBroadcastDepth.Clear();
+            _intBroadcastDepth.Clear();
             _middlewares.Clear();
 
             _typedEventBus?.Clear();
@@ -106,17 +108,20 @@ namespace Game.Core
 
         public void BroadcastEvent<TEvent>(TEvent eventData)
         {
-            string eventName = typeof(TEvent).Name;
+            Type eventType = typeof(TEvent);
+            string eventName = eventType.Name;
             int subscriberCount = _typedEventBus.GetSubscriberCount<TEvent>();
 
-            if (!BeginBroadcast(eventName, subscriberCount))
+            if (!BeginBroadcast(_typedBroadcastDepth, eventType, eventName))
                 return;
 
             try
             {
                 InvokeBeforeMiddleware(eventName, subscriberCount);
 #if UNITY_EDITOR
-                RecordBroadcast(eventName, _typedEventBus.Broadcast(eventData, _onHandlerError));
+                long? startTimestamp = BeginBroadcastRecording();
+                int invokeCount = _typedEventBus.Broadcast(eventData, _onHandlerError);
+                RecordBroadcast(eventName, invokeCount, startTimestamp);
 #else
                 _typedEventBus.Broadcast(eventData, _onHandlerError);
 #endif
@@ -124,7 +129,7 @@ namespace Game.Core
             }
             finally
             {
-                EndBroadcast(eventName);
+                EndBroadcast(_typedBroadcastDepth, eventType);
             }
         }
 
@@ -209,14 +214,16 @@ namespace Game.Core
             string eventName = GetIntEventName(eventId);
             int subscriberCount = _intEventBus.GetSubscriberCount(eventId);
 
-            if (!BeginBroadcast(eventName, subscriberCount))
+            if (!BeginBroadcast(_intBroadcastDepth, eventId, eventName))
                 return;
 
             try
             {
                 InvokeBeforeMiddleware(eventName, subscriberCount);
 #if UNITY_EDITOR
-                RecordBroadcast(eventName, _intEventBus.Broadcast(eventId, args, _onHandlerError));
+                long? startTimestamp = BeginBroadcastRecording();
+                int invokeCount = _intEventBus.Broadcast(eventId, args, _onHandlerError);
+                RecordBroadcast(eventName, invokeCount, startTimestamp);
 #else
                 _intEventBus.Broadcast(eventId, args, _onHandlerError);
 #endif
@@ -224,7 +231,7 @@ namespace Game.Core
             }
             finally
             {
-                EndBroadcast(eventName);
+                EndBroadcast(_intBroadcastDepth, eventId);
             }
         }
 
@@ -246,31 +253,29 @@ namespace Game.Core
             }
         }
 
-        private bool BeginBroadcast(string eventName, int subscriberCount)
+        private bool BeginBroadcast<TKey>(Dictionary<TKey, int> depthByEvent, TKey key, string eventName)
         {
-            if (!_broadcastDepthMap.TryGetValue(eventName, out int depth))
-                depth = 0;
-
+            depthByEvent.TryGetValue(key, out int depth);
             if (depth >= MaxBroadcastDepth)
             {
                 GameLogger.LogError($"BroadcastEvent recursion detected. Event={eventName}, Depth={depth}");
                 return false;
             }
 
-            _broadcastDepthMap[eventName] = depth + 1;
+            depthByEvent[key] = depth + 1;
             return true;
         }
 
-        private void EndBroadcast(string eventName)
+        private void EndBroadcast<TKey>(Dictionary<TKey, int> depthByEvent, TKey key)
         {
-            if (!_broadcastDepthMap.TryGetValue(eventName, out int depth))
+            if (!depthByEvent.TryGetValue(key, out int depth))
                 return;
 
             depth--;
             if (depth <= 0)
-                _broadcastDepthMap.Remove(eventName);
+                depthByEvent.Remove(key);
             else
-                _broadcastDepthMap[eventName] = depth;
+                depthByEvent[key] = depth;
         }
 
         private void InvokeBeforeMiddleware(string eventName, int subscriberCount)
@@ -289,7 +294,7 @@ namespace Game.Core
                 _middlewares[i].OnAfterBroadcast(in context);
         }
 
-        private static string GetIntEventName(int eventId)
+        private string GetIntEventName(int eventId)
         {
             if (_intEventNames.TryGetValue(eventId, out string eventName))
                 return eventName;

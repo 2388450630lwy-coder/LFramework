@@ -14,9 +14,12 @@ namespace Game.Editor
         private const float ListHeight = 180f;
         private const float RefreshButtonWidth = 50f;
         private const int MaxBroadcastHistoryCount = 128;
+        private const double RefreshIntervalSeconds = 0.25d;
 
-        private readonly List<SubscriptionRecord> _subscriptions = new();
-        private readonly List<BroadcastRecord> _broadcastHistory = new();
+        private readonly List<EventSubscriptionInfo> _subscriptions = new();
+        private readonly Queue<BroadcastRecord> _broadcastHistory = new(MaxBroadcastHistoryCount);
+        private readonly List<BroadcastRecord> _visibleBroadcastHistory = new(MaxBroadcastHistoryCount);
+        private double _nextRefreshTime;
         private Vector2 _subscriptionScroll;
         private Vector2 _broadcastScroll;
         private bool _showSubscriptions = true;
@@ -35,37 +38,31 @@ namespace Game.Editor
         {
             base.OnEnable();
             EventManager.BroadcastRecorded += OnBroadcastRecorded;
+            Refresh();
         }
 
         private void OnDisable()
         {
             EventManager.BroadcastRecorded -= OnBroadcastRecorded;
             _broadcastHistory.Clear();
+            _visibleBroadcastHistory.Clear();
             _subscriptions.Clear();
         }
 
         protected override void DrawToolbar()
         {
-            RefreshSubscriptions();
-            if (!Application.isPlaying || EventManager.Instance == null)
-            {
-                EditorToolbar.Draw(() =>
-                    {
-                        if (EditorToolbar.Button("刷新", RefreshButtonWidth))
-                            Repaint();
-                    });
-                return;
-            }
-
             EditorToolbar.Draw(() =>
                 {
                     if (EditorToolbar.Button("刷新", RefreshButtonWidth))
-                        Repaint();
+                        Refresh();
                 },
                 () =>
                 {
+                    if (!Application.isPlaying || EventManager.Instance == null)
+                        return;
+
                     GUILayout.Label($"订阅数: {_subscriptions.Count}", EditorStyles.miniLabel);
-                    GUILayout.Label($"广播数: {_broadcastHistory.Count}", EditorStyles.miniLabel);
+                    GUILayout.Label($"广播数: {_visibleBroadcastHistory.Count}", EditorStyles.miniLabel);
                 });
         }
 
@@ -74,6 +71,8 @@ namespace Game.Editor
             if (!Application.isPlaying)
             {
                 _broadcastHistory.Clear();
+                _visibleBroadcastHistory.Clear();
+                _subscriptions.Clear();
                 _status = "请进入 Play 模式";
                 EditorGUILayout.HelpBox("请进入 Play 模式后查看 EventManager 订阅与广播历史。", MessageType.Info);
                 return;
@@ -114,7 +113,7 @@ namespace Game.Editor
                 {
                     for (int i = 0; i < _subscriptions.Count; i++)
                     {
-                        SubscriptionRecord info = _subscriptions[i];
+                        EventSubscriptionInfo info = _subscriptions[i];
                         string ownerText = string.IsNullOrEmpty(info.OwnerName) ? "-" : info.OwnerName;
                         EditorGUILayout.LabelField(
                             $"{info.EventName}  |  {info.HandlerName}  |  Owner={ownerText}  |  优先级={info.Priority}");
@@ -134,17 +133,18 @@ namespace Game.Editor
             using (EditorPane.BeginBox(expandHeight: false))
             {
                 _broadcastScroll = EditorGUILayout.BeginScrollView(_broadcastScroll, GUILayout.Height(ListHeight));
-                if (_broadcastHistory.Count == 0)
+                if (_visibleBroadcastHistory.Count == 0)
                 {
                     EditorGUILayout.HelpBox("暂无广播记录。", MessageType.Info);
                 }
                 else
                 {
-                    for (int i = _broadcastHistory.Count - 1; i >= 0; i--)
+                    for (int i = _visibleBroadcastHistory.Count - 1; i >= 0; i--)
                     {
-                        BroadcastRecord record = _broadcastHistory[i];
+                        BroadcastRecord record = _visibleBroadcastHistory[i];
                         EditorGUILayout.LabelField(
-                            $"t={record.Time:F2}s  {record.EventName}  订阅者={record.SubscriberCount}  {record.DurationMs:F3}ms");
+                            $"t={record.Time:F2}s  {record.EventName}  成功回调数={record.SuccessfulHandlerCount}  " +
+                            $"{record.DurationMs:F3}ms");
                     }
                 }
 
@@ -154,57 +154,48 @@ namespace Game.Editor
 
         private void Update()
         {
-            if (Application.isPlaying)
-                Repaint();
+            if (Application.isPlaying && EditorApplication.timeSinceStartup >= _nextRefreshTime)
+                Refresh();
         }
 
-        private void RefreshSubscriptions()
+        private void Refresh()
         {
-            _subscriptions.Clear();
-            if (!Application.isPlaying || EventManager.Instance == null)
-                return;
-
-            EventManager.Instance.CollectSubscriptions(AddSubscription);
-        }
-
-        private void AddSubscription(string eventName, System.Delegate handler, object owner, int priority)
-        {
-            _subscriptions.Add(new SubscriptionRecord
+            _nextRefreshTime = EditorApplication.timeSinceStartup + RefreshIntervalSeconds;
+            _visibleBroadcastHistory.Clear();
+            EventManager eventManager = EventManager.Instance;
+            if (Application.isPlaying && eventManager != null)
             {
-                EventName = eventName,
-                HandlerName = handler != null ? handler.Method.Name : string.Empty,
-                OwnerName = owner != null ? owner.GetType().Name : string.Empty,
-                Priority = priority,
-            });
+                eventManager.CollectSubscriptions(_subscriptions);
+                foreach (BroadcastRecord record in _broadcastHistory)
+                    _visibleBroadcastHistory.Add(record);
+            }
+            else
+            {
+                _subscriptions.Clear();
+            }
+
+            Repaint();
         }
 
-        private void OnBroadcastRecorded(string eventName, int subscriberCount, double durationMs)
+        private void OnBroadcastRecorded(string eventName, int successfulHandlerCount, double durationMs)
         {
             if (_broadcastHistory.Count == MaxBroadcastHistoryCount)
-                _broadcastHistory.RemoveAt(0);
+                _broadcastHistory.Dequeue();
 
-            _broadcastHistory.Add(new BroadcastRecord
+            _broadcastHistory.Enqueue(new BroadcastRecord
             {
                 EventName = eventName,
                 Time = Time.realtimeSinceStartup,
-                SubscriberCount = subscriberCount,
+                SuccessfulHandlerCount = successfulHandlerCount,
                 DurationMs = durationMs,
             });
-        }
-
-        private struct SubscriptionRecord
-        {
-            public string EventName;
-            public string HandlerName;
-            public string OwnerName;
-            public int Priority;
         }
 
         private struct BroadcastRecord
         {
             public string EventName;
             public float Time;
-            public int SubscriberCount;
+            public int SuccessfulHandlerCount;
             public double DurationMs;
         }
     }
