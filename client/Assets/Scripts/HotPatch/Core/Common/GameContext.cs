@@ -51,7 +51,6 @@ namespace Game.Core
             AddGameManager<ControllerManager>(GameManagerName.ControllerManager);
             AddGameManager<AnnouncementManager>(GameManagerName.AnnouncementManager);
             // AddGameManager<NotificationManager>(GameManagerName.NotificationManager);
-            AddGameManager<RedDotManager>(GameManagerName.RedDotManager);
         }
 
         public void Update()

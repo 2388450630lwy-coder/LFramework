@@ -35,7 +35,6 @@ namespace Game.Core
         ControllerManager,
         AnnouncementManager,
         NotificationManager,
-        RedDotManager,
 
         MaxCount
     }
@@ -43,6 +42,7 @@ namespace Game.Core
     public enum GameCtrlName
     {
         None = 0,
+        RedDotCtrl,
         MaxCount
     }
 }

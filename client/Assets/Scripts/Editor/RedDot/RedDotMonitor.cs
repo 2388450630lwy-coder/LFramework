@@ -23,25 +23,30 @@ namespace Game.Editor
             public List<TreeNode> Children = new List<TreeNode>();
         }
 
-        private Vector2 _scrollPosition;
-        private string _searchFilter = "";
-        private bool _autoRefresh = true;
-        private double _lastRefreshTime;
         private const double RefreshInterval = 0.3;
-
-        private TreeNode _treeRoot;
-        private int _totalNodeCount;
-        private int _activeNodeCount;
-
-        private RedDotPathDefinition _pathDefinition;
-        private Dictionary<long, string> _hashToDisplayName = new Dictionary<long, string>();
-        private HashSet<string> _collapsedPaths = new HashSet<string>();
+        private const float ColumnPath = 0;
+        private const float ColumnSelf = 300;
+        private const float ColumnTotal = 360;
+        private const float ColumnType = 420;
+        private const float ColumnListeners = 500;
+        private const float DataColumnWidth = 250;
 
         private static readonly Color ColorActive = new Color(0.9f, 0.2f, 0.2f);
         private static readonly Color ColorInactive = new Color(0.35f, 0.35f, 0.35f);
         private static readonly Color ColorRowEven = new Color(0.22f, 0.22f, 0.22f);
         private static readonly Color ColorRowOdd = new Color(0.25f, 0.25f, 0.25f);
         private static readonly Color ColorRowHighlight = new Color(0.35f, 0.10f, 0.10f);
+
+        private Vector2 _scrollPosition;
+        private string _searchFilter = "";
+        private bool _isAutoRefresh = true;
+        private double _lastRefreshTime;
+        private TreeNode _treeRoot;
+        private int _totalNodeCount;
+        private int _activeNodeCount;
+        private RedDotPathDefinition _pathDefinition;
+        private Dictionary<long, string> _hashToDisplayName = new Dictionary<long, string>();
+        private HashSet<string> _collapsedPaths = new HashSet<string>();
 
         [MenuItem("游戏框架/红点/红点监控")]
         public static void ShowWindow()
@@ -63,7 +68,7 @@ namespace Game.Editor
 
         private void OnEditorTick()
         {
-            if (!_autoRefresh) return;
+            if (!_isAutoRefresh) return;
             if (EditorApplication.timeSinceStartup - _lastRefreshTime < RefreshInterval) return;
             _lastRefreshTime = EditorApplication.timeSinceStartup;
             Repaint();
@@ -71,10 +76,14 @@ namespace Game.Editor
 
         private void OnGUI()
         {
-            if (!Application.isPlaying) { DrawIdleMessage(); return; }
-            if (RedDotManager.Instance == null)
+            if (!Application.isPlaying)
             {
-                EditorGUILayout.HelpBox("RedDotManager 未初始化。", MessageType.Warning);
+                DrawIdleMessage();
+                return;
+            }
+            if (RedDotCtrl.Instance == null)
+            {
+                EditorGUILayout.HelpBox("RedDotCtrl 未初始化。", MessageType.Warning);
                 return;
             }
 
@@ -99,8 +108,9 @@ namespace Game.Editor
             EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
 
             Color savedColor = GUI.color;
-            GUI.color = _autoRefresh ? Color.green : Color.gray;
-            _autoRefresh = GUILayout.Toggle(_autoRefresh, "● Live", EditorStyles.toolbarButton, GUILayout.Width(56));
+            GUI.color = _isAutoRefresh ? Color.green : Color.gray;
+            _isAutoRefresh = GUILayout.Toggle(_isAutoRefresh, "● Live", EditorStyles.toolbarButton,
+                GUILayout.Width(56));
             GUI.color = savedColor;
 
             if (GUILayout.Button("Refresh", EditorStyles.toolbarButton, GUILayout.Width(50)))
@@ -111,8 +121,10 @@ namespace Game.Editor
 
             GUILayout.FlexibleSpace();
 
-            _searchFilter = EditorGUILayout.TextField(_searchFilter, EditorStyles.toolbarSearchField, GUILayout.Width(140));
-            if (!string.IsNullOrEmpty(_searchFilter) && GUILayout.Button("✕", EditorStyles.toolbarButton, GUILayout.Width(20)))
+            _searchFilter = EditorGUILayout.TextField(_searchFilter, EditorStyles.toolbarSearchField,
+                GUILayout.Width(140));
+            if (!string.IsNullOrEmpty(_searchFilter)
+                && GUILayout.Button("✕", EditorStyles.toolbarButton, GUILayout.Width(20)))
             {
                 _searchFilter = "";
                 GUI.FocusControl(null);
@@ -150,15 +162,6 @@ namespace Game.Editor
             GUILayout.Space(10);
         }
 
-        // ==================== Tree ====================
-
-        // Column layout (pixels from left of row)
-        private const float ColumnPath = 0;
-        private const float ColumnSelf = 300;
-        private const float ColumnTotal = 360;
-        private const float ColumnType = 420;
-        private const float ColumnListeners = 500;
-
         private void DrawTreeView()
         {
             EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
@@ -174,7 +177,9 @@ namespace Game.Editor
 
             if (_treeRoot == null || _treeRoot.Children.Count == 0)
             {
-                EditorGUILayout.HelpBox("No paths registered. Call RedDotPathsRegistration.RegisterAll() at startup.", MessageType.Info);
+                EditorGUILayout.HelpBox(
+                    "No paths registered. Call RedDotPathsRegistration.RegisterAll() at startup.",
+                    MessageType.Info);
             }
             else
             {
@@ -187,9 +192,6 @@ namespace Game.Editor
 
             EditorGUILayout.EndScrollView();
         }
-
-        // Data column positions (pixels from right edge of window)
-        private const float DataColumnWidth = 250; // total width of Self+Total+Type+Listeners
 
         private void DrawTreeNodeRecursive(TreeNode node, ref int rowIndex)
         {
@@ -229,7 +231,10 @@ namespace Game.Editor
             GUILayout.Label("●", GUILayout.Width(16));
             GUI.color = savedColor;
 
-            GUIStyle nameStyle = new GUIStyle(EditorStyles.label) { fontStyle = isActive ? FontStyle.Bold : FontStyle.Normal };
+            GUIStyle nameStyle = new GUIStyle(EditorStyles.label)
+            {
+                fontStyle = isActive ? FontStyle.Bold : FontStyle.Normal
+            };
             GUILayout.Label(node.Name, nameStyle);
 
             EditorGUILayout.EndHorizontal();
@@ -305,11 +310,11 @@ namespace Game.Editor
 
         private void BuildTree()
         {
-            RedDotTrie trie = RedDotManager.Instance.Trie;
+            RedDotTrie trie = RedDotCtrl.Instance.Trie;
             RedDotDataStore dataStore = GetDataStore();
             if (dataStore == null) return;
 
-            _totalNodeCount  = trie.NodeCount - 1;
+            _totalNodeCount = trie.NodeCount - 1;
             _activeNodeCount = 0;
             _treeRoot = new TreeNode { Name = "Root", FullPath = "", Depth = -1 };
 
@@ -322,8 +327,8 @@ namespace Game.Editor
                 string fullPath = _hashToDisplayName.TryGetValue(pathHash, out string fullName)
                     ? fullName : $"0x{pathHash:X16}";
 
-                string displayName        = fullPath;
-                int    lastUnderscoreIndex = displayName.LastIndexOf('_');
+                string displayName = fullPath;
+                int lastUnderscoreIndex = displayName.LastIndexOf('_');
                 if (lastUnderscoreIndex >= 0)
                     displayName = displayName.Substring(lastUnderscoreIndex + 1);
 
@@ -332,23 +337,23 @@ namespace Game.Editor
 
                 nodeMap[pathHash] = new TreeNode
                 {
-                    Name          = displayName,
-                    FullPath      = fullPath,
-                    PathHash      = pathHash,
-                    Depth         = CalculateDepth(trie, nodeIndex),
-                    SelfCount     = dataStore.GetSelfCount(nodeIndex),
-                    TotalCount    = totalCount,
+                    Name = displayName,
+                    FullPath = fullPath,
+                    PathHash = pathHash,
+                    Depth = CalculateDepth(trie, nodeIndex),
+                    SelfCount = dataStore.GetSelfCount(nodeIndex),
+                    TotalCount = totalCount,
                     ListenerCount = dataStore.ListenerCount(nodeIndex),
-                    DisplayType   = dataStore.GetHighestType(nodeIndex),
-                    IsExpanded    = !_collapsedPaths.Contains(fullPath)
+                    DisplayType = dataStore.GetHighestType(nodeIndex),
+                    IsExpanded = !_collapsedPaths.Contains(fullPath)
                 };
             }
 
             // Build parent-child links
             foreach (var pair in nodeMap)
             {
-                int  nodeIndex     = trie.FindIndex(pair.Key);
-                int  parentIndex   = trie.GetParentIndex(nodeIndex);
+                int nodeIndex = trie.FindIndex(pair.Key);
+                int parentIndex = trie.GetParentIndex(nodeIndex);
                 long parentPathHash = parentIndex != RedDotTrie.InvalidIndex ? trie.GetPathHash(parentIndex) : 0L;
 
                 if (parentPathHash == 0L || !nodeMap.ContainsKey(parentPathHash))
@@ -360,9 +365,9 @@ namespace Game.Editor
 
         private RedDotDataStore GetDataStore()
         {
-            System.Reflection.FieldInfo field = typeof(RedDotManager).GetField("_data",
+            System.Reflection.FieldInfo field = typeof(RedDotCtrl).GetField("_data",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            return field?.GetValue(RedDotManager.Instance) as RedDotDataStore;
+            return field?.GetValue(RedDotCtrl.Instance) as RedDotDataStore;
         }
 
         private static int CalculateDepth(RedDotTrie trie, int nodeIndex)

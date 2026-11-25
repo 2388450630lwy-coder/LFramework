@@ -5,7 +5,7 @@ using Game.Logger;
 
 namespace Game.Core
 {
-    public sealed class RedDotManager : GameSingleObject<RedDotManager>
+    public sealed class RedDotCtrl : GameController<RedDotCtrl>
     {
         private RedDotTrie _trie;
         private RedDotDataStore _data;
@@ -13,8 +13,8 @@ namespace Game.Core
         private readonly HashSet<long> _staticPathHashes = new();
         private readonly Dictionary<(long parentHash, long childId), int> _dynamicKeyToIndex = new();
 
-        private bool _initialized;
-        private bool _registered;
+        private bool _isInitialized;
+        private bool _isRegistered;
         private bool _isRegistering;
 
         public RedDotTrie Trie => _trie;
@@ -25,34 +25,30 @@ namespace Game.Core
             EnsureRegistered();
         }
 
-        protected override void OnRelease()
+        protected override void OnDispose()
         {
             _trie?.Clear();
             _data?.Clear();
             _staticPathHashes.Clear();
             _dynamicKeyToIndex.Clear();
-            _registered = false;
-            _initialized = false;
+            _isRegistered = false;
+            _isInitialized = false;
             _trie = null;
             _data = null;
-        }
-
-        protected override void OnUpdate()
-        {
         }
 
         public void EnsureRegistered()
         {
             Initialize();
 
-            if (_registered || _isRegistering)
+            if (_isRegistered || _isRegistering)
                 return;
 
             _isRegistering = true;
             try
             {
                 RedDotPathsRegistration.RegisterAll(this);
-                _registered = true;
+                _isRegistered = true;
             }
             finally
             {
@@ -80,7 +76,7 @@ namespace Game.Core
 
             if (!TryGetStaticNodeIndex(pathHash, out int nodeIndex))
             {
-                GameLogger.LogWarning($"[RedDotManager] SetRedDot: pathHash=0x{pathHash:X16} not registered", Channel.UI);
+                GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: pathHash=0x{pathHash:X16} not registered", Channel.UI);
                 return;
             }
 
@@ -127,7 +123,8 @@ namespace Game.Core
 
             if (!TryGetStaticNodeIndex(pathHash, out int nodeIndex))
             {
-                GameLogger.LogWarning($"[RedDotManager] AddListener: pathHash=0x{pathHash:X16} not registered", Channel.UI);
+                GameLogger.LogWarning($"[RedDotCtrl] AddListener: pathHash=0x{pathHash:X16} not registered",
+                    Channel.UI);
                 return;
             }
 
@@ -149,7 +146,7 @@ namespace Game.Core
         {
             EnsureRegistered();
 
-            var key = (parentHash, childId);
+            (long parentHash, long childId) key = (parentHash, childId);
             if (_dynamicKeyToIndex.TryGetValue(key, out int cached))
                 return cached;
 
@@ -274,12 +271,12 @@ namespace Game.Core
 
         private void Initialize()
         {
-            if (_initialized)
+            if (_isInitialized)
                 return;
 
             _trie = new RedDotTrie();
             _data = new RedDotDataStore();
-            _initialized = true;
+            _isInitialized = true;
         }
 
         private bool TryGetStaticNodeIndex(long pathHash, out int nodeIndex)
@@ -318,7 +315,7 @@ namespace Game.Core
         {
             if (count < 0)
             {
-                GameLogger.LogWarning($"[RedDotManager] SetRedDot: count={count} < 0, clamped to 0", Channel.UI);
+                GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: count={count} < 0, clamped to 0", Channel.UI);
                 count = 0;
             }
 
@@ -363,15 +360,7 @@ namespace Game.Core
         private void AddListenerAtIndex(int nodeIndex, long pathHash, Action<RedDotState> callback)
         {
             _data.AddListener(nodeIndex, callback);
-
-            try
-            {
-                callback.Invoke(_data.GetState(nodeIndex, pathHash));
-            }
-            catch (Exception ex)
-            {
-                GameLogger.LogError($"[RedDotManager] AddListener initial callback error: {ex}", Channel.UI);
-            }
+            callback.Invoke(_data.GetState(nodeIndex, pathHash));
         }
 
         private void RemoveDynamicKeyForIndex(int nodeIndex)

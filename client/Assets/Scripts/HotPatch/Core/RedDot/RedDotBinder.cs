@@ -24,7 +24,7 @@ namespace Game.Core
         private GameObject _numRedDotObject;
         private TextMeshProUGUI _dotNumberText;
 
-        private bool _lastVisible;
+        private bool _isLastVisible;
         private int _lastCount = -1;
         private RedDotType _lastType;
         private bool _isBound;
@@ -57,14 +57,14 @@ namespace Game.Core
         [ContextMenu("Force Refresh")]
         public void ForceRefresh()
         {
-            if (RedDotManager.Instance == null)
+            if (RedDotCtrl.Instance == null)
                 return;
 
-            _lastVisible = !_lastVisible;
+            _isLastVisible = !_isLastVisible;
             _lastCount = -1;
 
-            RedDotState state = _isDynamic ? RedDotManager.Instance.GetState(_dynamicParentHash, _dynamicChildId)
-                : RedDotManager.Instance.GetState(_redDotPathHash);
+            RedDotState state = _isDynamic ? RedDotCtrl.Instance.GetState(_dynamicParentHash, _dynamicChildId)
+                : RedDotCtrl.Instance.GetState(_redDotPathHash);
 
             ApplyState(state);
         }
@@ -122,7 +122,7 @@ namespace Game.Core
             int count = state.TotalCount;
             RedDotType effectiveType = state.EffectiveType;
 
-            if (visible == _lastVisible && count == _lastCount && effectiveType == _lastType)
+            if (visible == _isLastVisible && count == _lastCount && effectiveType == _lastType)
                 return;
 
             if (effectiveType != _lastType)
@@ -132,7 +132,7 @@ namespace Game.Core
                     previousDot.SetActive(false);
             }
 
-            _lastVisible = visible;
+            _isLastVisible = visible;
             _lastCount = count;
             _lastType = effectiveType;
 
@@ -173,7 +173,7 @@ namespace Game.Core
 
         private void ResetDisplayCache()
         {
-            _lastVisible = false;
+            _isLastVisible = false;
             _lastCount = -1;
             _lastType = 0;
         }
@@ -183,13 +183,13 @@ namespace Game.Core
             if (_isBound)
                 return;
 
-            if (RedDotManager.Instance == null)
+            if (RedDotCtrl.Instance == null)
                 return;
 
             if (_isDynamic)
-                RedDotManager.Instance.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+                RedDotCtrl.Instance.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
             else
-                RedDotManager.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
+                RedDotCtrl.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
 
             _isBound = true;
         }
@@ -199,13 +199,13 @@ namespace Game.Core
             if (!_isBound)
                 return;
 
-            if (RedDotManager.Instance == null)
+            if (RedDotCtrl.Instance == null)
                 return;
 
             if (_isDynamic)
-                RedDotManager.Instance.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+                RedDotCtrl.Instance.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
             else
-                RedDotManager.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
+                RedDotCtrl.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
 
             _isBound = false;
         }

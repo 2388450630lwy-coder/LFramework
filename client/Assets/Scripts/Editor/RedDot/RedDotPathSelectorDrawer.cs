@@ -89,16 +89,16 @@ namespace Game.Editor
     /// </summary>
     internal class RedDotPathDropdown : AdvancedDropdown
     {
-        private readonly long           _currentHash;
-        private readonly Action<long>   _onSelected;
-        private          List<PathItem> _items;
+        private readonly long _currentHash;
+        private readonly Action<long> _onSelected;
+        private List<PathItem> _items;
 
         public RedDotPathDropdown(AdvancedDropdownState state, long currentHash, Action<long> onSelected)
             : base(state)
         {
             _currentHash = currentHash;
-            _onSelected  = onSelected;
-            minimumSize  = new Vector2(300, 400);
+            _onSelected = onSelected;
+            minimumSize = new Vector2(300, 400);
         }
 
         protected override AdvancedDropdownItem BuildRoot()
@@ -147,7 +147,7 @@ namespace Game.Editor
                 }
 
                 // 用列表索引作为 id，避免 long hash 超出 int 范围
-                int  itemIndex = _items.Count;
+                int itemIndex = _items.Count;
                 _items.Add(item);
 
                 string leafLabel = $"{parts[parts.Length - 1]}   ({item.Name})";
@@ -171,7 +171,7 @@ namespace Game.Editor
         private class PathItem
         {
             public string Name;
-            public long   Hash;
+            public long Hash;
         }
     }
 }

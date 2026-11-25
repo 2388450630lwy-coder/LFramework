@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Game.Logger;
-using UnityEngine;
 
 namespace Game.Core.Internal
 {
@@ -20,18 +19,18 @@ namespace Game.Core.Internal
                 Children = null;
             }
 
-            public bool IsRoot => ParentIndex == -1;
+            public bool IsRoot => ParentIndex == InvalidIndex;
             public bool IsLeaf => Children == null || Children.Count == 0;
         }
+
+        public const int RootIndex = 0;
+        public const int InvalidIndex = -1;
+        private const int DefaultCapacity = 1024;
 
         private readonly List<TrieNode> _nodes;
         private readonly Dictionary<long, int> _pathToIndex;
 
-        private const int DefaultCapacity = 1024;
-
         public int NodeCount => _nodes.Count;
-        public const int RootIndex = 0;
-        public const int InvalidIndex = -1;
 
         public RedDotTrie(int initialCapacity = DefaultCapacity)
         {
@@ -49,9 +48,8 @@ namespace Game.Core.Internal
             if (!_pathToIndex.TryGetValue(parentHash, out int parentIndex))
             {
                 if (parentHash != 0L)
-                {
-                    GameLogger.LogWarning($"[RedDotTrie] RegisterNode: parentHash=0x{parentHash:X16} not registered, attach pathHash=0x{pathHash:X16} to root", Channel.UI);
-                }
+                    GameLogger.LogWarning($"[RedDotTrie] RegisterNode: parentHash=0x{parentHash:X16} not registered, "
+                        + $"attach pathHash=0x{pathHash:X16} to root", Channel.UI);
 
                 parentIndex = RootIndex;
             }
@@ -85,7 +83,7 @@ namespace Game.Core.Internal
         {
             if (index < 0 || index >= _nodes.Count)
             {
-                Debug.Assert(false, $"[RedDotTrie] GetPathHash: index={index} out of range [0, {_nodes.Count})");
+                GameLogger.LogError($"[RedDotTrie] GetPathHash: index={index} out of range [0, {_nodes.Count})");
                 return 0L;
             }
 

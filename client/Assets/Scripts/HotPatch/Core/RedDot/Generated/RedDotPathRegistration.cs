@@ -7,18 +7,18 @@ namespace Game.Core
     {
         public static void RegisterAll()
         {
-            if (RedDotManager.Instance == null)
+            if (RedDotCtrl.Instance == null)
                 return;
 
-            RegisterAll(RedDotManager.Instance);
+            RegisterAll(RedDotCtrl.Instance);
         }
 
-        public static void RegisterAll(RedDotManager mgr)
+        public static void RegisterAll(RedDotCtrl ctrl)
         {
-            if (mgr == null)
+            if (ctrl == null)
                 return;
 
-            mgr.RegisterNode(RedDotPaths.Root, 0L, true);
+            ctrl.RegisterNode(RedDotPaths.Root, 0L, true);
         }
     }
 }

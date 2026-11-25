@@ -13,9 +13,9 @@ namespace Game.Core
 
         public RedDotState(long pathHash, int selfCount, int totalCount, RedDotType effectiveType)
         {
-            PathHash      = pathHash;
-            SelfCount     = selfCount;
-            TotalCount    = totalCount;
+            PathHash = pathHash;
+            SelfCount = selfCount;
+            TotalCount = totalCount;
             EffectiveType = effectiveType;
         }
     }

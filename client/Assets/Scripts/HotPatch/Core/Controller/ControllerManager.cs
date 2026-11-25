@@ -21,6 +21,7 @@ namespace Game.Core
             {
                 RegisterModels();
                 RegisterServices();
+                RegisterCtrls();
                 IsReady = true;
             }
             catch (Exception error)
@@ -98,6 +99,11 @@ namespace Game.Core
             _services.Register<LoginService>(service => ((IGameService)service).Init());
             _services.Register<PlayerService>(service => ((IGameService)service).Init());
             _services.Register<AnnouncementService>(service => ((IGameService)service).Init());
+        }
+
+        private void RegisterCtrls()
+        {
+            RegisterCtrl<RedDotCtrl>(GameCtrlName.RedDotCtrl);
         }
     }
 }

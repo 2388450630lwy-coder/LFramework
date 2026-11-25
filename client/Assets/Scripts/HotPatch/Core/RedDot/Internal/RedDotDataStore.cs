@@ -1,26 +1,19 @@
 using System;
 using System.Collections.Generic;
-using Game.Logger;
 
 namespace Game.Core.Internal
 {
-    /// <summary>节点计数、类型位与监听器。</summary>
     public class RedDotDataStore
     {
-        private int[] _selfCounts;
-        private int[] _totalCounts;
-
-        /// <summary>节点自身类型标志（不含子节点）</summary>
-        private RedDotType[] _selfTypeFlags;
-
-        /// <summary>节点聚合类型标志（自身 + 子孙 OR 汇聚）</summary>
-        private RedDotType[] _totalTypeFlags;
-
-        private List<Action<RedDotState>>[] _listeners;
-
-        private int _capacity;
         private const int DefaultCapacity = 1024;
         private const int GrowthFactor = 2;
+
+        private int[] _selfCounts;
+        private int[] _totalCounts;
+        private RedDotType[] _selfTypeFlags;
+        private RedDotType[] _totalTypeFlags;
+        private List<Action<RedDotState>>[] _listeners;
+        private int _capacity;
 
         public RedDotDataStore(int initialCapacity = DefaultCapacity)
         {
@@ -111,7 +104,6 @@ namespace Game.Core.Internal
             return _selfTypeFlags[nodeIndex];
         }
 
-        /// <summary>写入 Manager 聚合 self|children 后的类型标志</summary>
         public bool SetTypeFlags(int nodeIndex, RedDotType flags)
         {
             EnsureCapacity(nodeIndex);
@@ -132,19 +124,19 @@ namespace Game.Core.Internal
             return _totalTypeFlags[nodeIndex];
         }
 
-        /// <summary>获取最高优先级类型（Number > IsNew > CanUpdate > Tips > Normal）</summary>
         public RedDotType GetHighestType(int nodeIndex)
         {
             RedDotType flags = GetTypeFlags(nodeIndex);
-
             if (flags == 0)
                 return 0;
 
-            foreach (var t in RedDotTypeHelper.PriorityOrder)
+            for (int i = 0; i < RedDotTypeHelper.PriorityOrder.Length; i++)
             {
-                if ((flags & t) == t)
-                    return t;
+                RedDotType type = RedDotTypeHelper.PriorityOrder[i];
+                if ((flags & type) == type)
+                    return type;
             }
+
             return 0;
         }
 
@@ -153,11 +145,7 @@ namespace Game.Core.Internal
             if (nodeIndex < 0 || nodeIndex >= _capacity)
                 return new RedDotState(pathHash, 0, 0, 0);
 
-            return new RedDotState(
-                pathHash,
-                _selfCounts[nodeIndex],
-                _totalCounts[nodeIndex],
-                GetHighestType(nodeIndex));
+            return new RedDotState(pathHash, _selfCounts[nodeIndex], _totalCounts[nodeIndex], GetHighestType(nodeIndex));
         }
 
         public void AddListener(int nodeIndex, Action<RedDotState> callback)
@@ -170,7 +158,7 @@ namespace Game.Core.Internal
             if (_listeners[nodeIndex] == null)
                 _listeners[nodeIndex] = new List<Action<RedDotState>>(2);
 
-            var list = _listeners[nodeIndex];
+            List<Action<RedDotState>> list = _listeners[nodeIndex];
             if (!list.Contains(callback))
                 list.Add(callback);
         }
@@ -183,7 +171,7 @@ namespace Game.Core.Internal
             if (nodeIndex < 0 || nodeIndex >= _capacity)
                 return;
 
-            var list = _listeners[nodeIndex];
+            List<Action<RedDotState>> list = _listeners[nodeIndex];
             if (list != null)
             {
                 list.Remove(callback);
@@ -198,22 +186,12 @@ namespace Game.Core.Internal
             if (nodeIndex < 0 || nodeIndex >= _capacity)
                 return;
 
-            var list = _listeners[nodeIndex];
-
+            List<Action<RedDotState>> list = _listeners[nodeIndex];
             if (list == null || list.Count == 0)
                 return;
 
             for (int i = list.Count - 1; i >= 0; i--)
-            {
-                try
-                {
-                    list[i]?.Invoke(state);
-                }
-                catch (Exception e)
-                {
-                    GameLogger.LogError($"[RedDotDataStore] Listener callback error: {e}", Channel.UI);
-                }
-            }
+                list[i]?.Invoke(state);
         }
 
         public bool HasListeners(int nodeIndex)
