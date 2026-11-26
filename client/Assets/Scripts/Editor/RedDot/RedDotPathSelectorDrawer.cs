@@ -2,24 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Game.Core;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-using Game.Core;
-
 namespace Game.Editor
 {
-    /// <summary>
-    /// PropertyDrawer for [RedDotPathSelector] — 可搜索的路径下拉菜单。
-    /// 支持 long 序列化字段（FNV-1a 64-bit hash）。
-    /// </summary>
     [CustomPropertyDrawer(typeof(RedDotPathSelectorAttribute))]
-    public class RedDotPathSelectorDrawer : PropertyDrawer
+    public sealed class RedDotPathSelectorDrawer : PropertyDrawer
     {
+        private const string NoneLabel = "— None —";
+        private const string RedDotPathsTypeName = "Game.Core.RedDotPaths";
+        private const BindingFlags PathFieldFlags = BindingFlags.Public | BindingFlags.Static;
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            // 支持 int（向后兼容）和 long 字段
+            // Unity 里 int 和 long 都序列化成 Integer。
             if (property.propertyType != SerializedPropertyType.Integer)
             {
                 EditorGUI.PropertyField(position, property, label);
@@ -28,150 +27,159 @@ namespace Game.Editor
 
             long currentHash = property.longValue;
             string currentLabel = GetLabel(currentHash);
-
-            var labelRect = new Rect(position.x, position.y, EditorGUIUtility.labelWidth, position.height);
-            var fieldRect = new Rect(position.x + EditorGUIUtility.labelWidth, position.y,
+            Rect labelRect = new Rect(position.x, position.y, EditorGUIUtility.labelWidth, position.height);
+            Rect fieldRect = new Rect(position.x + EditorGUIUtility.labelWidth, position.y,
                 position.width - EditorGUIUtility.labelWidth, position.height);
 
             EditorGUI.PrefixLabel(labelRect, label);
+            if (!EditorGUI.DropdownButton(fieldRect, new GUIContent(currentLabel), FocusType.Keyboard))
+                return;
 
-            if (EditorGUI.DropdownButton(fieldRect, new GUIContent(currentLabel), FocusType.Keyboard))
-            {
-                var dropdown = new RedDotPathDropdown(new AdvancedDropdownState(), currentHash,
-                    selectedHash =>
-                    {
-                        property.longValue = selectedHash;
-                        property.serializedObject.ApplyModifiedProperties();
-                    });
-                dropdown.Show(fieldRect);
-            }
-        }
-
-        private static string GetLabel(long hash)
-        {
-            if (hash == 0L) return "— None —";
-
-            Type type = FindRedDotPathsType();
-            if (type != null)
-            {
-                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            RedDotPathDropdown dropdown = new RedDotPathDropdown(new AdvancedDropdownState(), currentHash,
+                selectedHash =>
                 {
-                    if (field.FieldType == typeof(long) && field.IsLiteral)
-                    {
-                        long h = (long)field.GetValue(null);
-                        if (h == hash) return field.Name;
-                    }
-                }
-            }
-
-            return $"Unknown (0x{hash:X16})";
-        }
-
-        private static Type FindRedDotPathsType()
-        {
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                var t = asm.GetType("Game.Core.RedDotPaths");
-                if (t != null) return t;
-            }
-            return null;
+                    property.longValue = selectedHash;
+                    property.serializedObject.ApplyModifiedProperties();
+                });
+            dropdown.Show(fieldRect);
         }
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
             return EditorGUIUtility.singleLineHeight;
         }
-    }
 
-    /// <summary>
-    /// 可搜索的红点路径下拉菜单（基于 AdvancedDropdown）。
-    /// AdvancedDropdownItem.id 只有 int 宽度，因此用列表索引作为 id，选中后再查 hash。
-    /// </summary>
-    internal class RedDotPathDropdown : AdvancedDropdown
-    {
-        private readonly long _currentHash;
-        private readonly Action<long> _onSelected;
-        private List<PathItem> _items;
-
-        public RedDotPathDropdown(AdvancedDropdownState state, long currentHash, Action<long> onSelected)
-            : base(state)
+        private static string GetLabel(long hash)
         {
-            _currentHash = currentHash;
-            _onSelected = onSelected;
-            minimumSize = new Vector2(300, 400);
-        }
+            if (hash == 0L)
+                return NoneLabel;
 
-        protected override AdvancedDropdownItem BuildRoot()
-        {
-            var root = new AdvancedDropdownItem("RedDot Paths");
-            _items = new List<PathItem>();
+            Type type = FindRedDotPathsType();
+            if (type == null)
+                return FormatUnknown(hash);
 
-            // 索引 0 保留给 None
-            _items.Add(new PathItem { Name = "— None —", Hash = 0L });
-            var none = new AdvancedDropdownItem("— None —") { id = 0 };
-            root.AddChild(none);
-
-            Type type = null;
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (FieldInfo field in type.GetFields(PathFieldFlags))
             {
-                type = asm.GetType("Game.Core.RedDotPaths");
-                if (type != null) break;
+                if (!IsPathConstant(field))
+                    continue;
+
+                long fieldHash = (long)field.GetValue(null);
+                if (fieldHash == hash)
+                    return field.Name;
             }
 
-            if (type == null) return root;
+            return FormatUnknown(hash);
+        }
 
-            var fields = type.GetFields(BindingFlags.Public | BindingFlags.Static)
-                .Where(f => f.FieldType == typeof(long) && f.IsLiteral)
-                .Select(f => new PathItem { Name = f.Name, Hash = (long)f.GetValue(null) })
-                .OrderBy(p => p.Name.Split('_').Length)
-                .ThenBy(p => p.Name)
-                .ToList();
+        private static string FormatUnknown(long hash)
+        {
+            return $"Unknown (0x{hash:X16})";
+        }
 
-            var nodeMap = new Dictionary<string, AdvancedDropdownItem>();
-
-            foreach (var item in fields)
+        private static Type FindRedDotPathsType()
+        {
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
-                var parts = item.Name.Split('_');
-                AdvancedDropdownItem parent = root;
+                Type type = assembly.GetType(RedDotPathsTypeName);
+                if (type != null)
+                    return type;
+            }
 
-                for (int i = 0; i < parts.Length - 1; i++)
+            return null;
+        }
+
+        private static bool IsPathConstant(FieldInfo field)
+        {
+            return field.FieldType == typeof(long) && field.IsLiteral;
+        }
+
+        /// <summary>
+        /// AdvancedDropdownItem.id 只有 int 宽度，用列表索引作为 id，选中后再查 hash。
+        /// </summary>
+        private sealed class RedDotPathDropdown : AdvancedDropdown
+        {
+            private const string DropdownTitle = "RedDot Paths";
+            private const float MinDropdownWidth = 300f;
+            private const float MinDropdownHeight = 400f;
+
+            private readonly long _currentHash;
+            private readonly Action<long> _onSelected;
+            private List<PathItem> _items;
+
+            public RedDotPathDropdown(AdvancedDropdownState state, long currentHash, Action<long> onSelected)
+                : base(state)
+            {
+                _currentHash = currentHash;
+                _onSelected = onSelected;
+                minimumSize = new Vector2(MinDropdownWidth, MinDropdownHeight);
+            }
+
+            protected override AdvancedDropdownItem BuildRoot()
+            {
+                AdvancedDropdownItem root = new AdvancedDropdownItem(DropdownTitle);
+                _items = new List<PathItem>();
+                _items.Add(new PathItem { Name = NoneLabel, Hash = 0L });
+                AdvancedDropdownItem none = new AdvancedDropdownItem(NoneLabel) { id = 0 };
+                root.AddChild(none);
+
+                Type type = FindRedDotPathsType();
+                if (type == null)
+                    return root;
+
+                List<PathItem> fields = type.GetFields(PathFieldFlags)
+                    .Where(IsPathConstant)
+                    .Select(field => new PathItem { Name = field.Name, Hash = (long)field.GetValue(null) })
+                    .OrderBy(item => item.Name.Split('_').Length)
+                    .ThenBy(item => item.Name)
+                    .ToList();
+                Dictionary<string, AdvancedDropdownItem> nodeMap = new Dictionary<string, AdvancedDropdownItem>();
+                foreach (PathItem item in fields)
+                    AddPathLeaf(root, nodeMap, item);
+
+                return root;
+            }
+
+            protected override void ItemSelected(AdvancedDropdownItem item)
+            {
+                if (item.id < 0 || item.id >= _items.Count)
+                    return;
+
+                _onSelected?.Invoke(_items[item.id].Hash);
+            }
+
+            private void AddPathLeaf(AdvancedDropdownItem root, Dictionary<string, AdvancedDropdownItem> nodeMap,
+                PathItem item)
+            {
+                string[] parts = item.Name.Split('_');
+                AdvancedDropdownItem parent = root;
+                for (int index = 0; index < parts.Length - 1; index++)
                 {
-                    string key = string.Join("_", parts, 0, i + 1);
-                    if (!nodeMap.TryGetValue(key, out var mid))
+                    string key = string.Join("_", parts, 0, index + 1);
+                    if (!nodeMap.TryGetValue(key, out AdvancedDropdownItem child))
                     {
-                        mid = new AdvancedDropdownItem(parts[i]);
-                        parent.AddChild(mid);
-                        nodeMap[key] = mid;
+                        child = new AdvancedDropdownItem(parts[index]);
+                        parent.AddChild(child);
+                        nodeMap[key] = child;
                     }
-                    parent = mid;
+
+                    parent = child;
                 }
 
-                // 用列表索引作为 id，避免 long hash 超出 int 范围
                 int itemIndex = _items.Count;
                 _items.Add(item);
-
                 string leafLabel = $"{parts[parts.Length - 1]}   ({item.Name})";
-                var leaf = new AdvancedDropdownItem(leafLabel) { id = itemIndex };
-
+                AdvancedDropdownItem leaf = new AdvancedDropdownItem(leafLabel) { id = itemIndex };
                 if (item.Hash == _currentHash)
                     leaf.enabled = false;
 
                 parent.AddChild(leaf);
             }
 
-            return root;
-        }
-
-        protected override void ItemSelected(AdvancedDropdownItem item)
-        {
-            if (item.id >= 0 && item.id < _items.Count)
-                _onSelected?.Invoke(_items[item.id].Hash);
-        }
-
-        private class PathItem
-        {
-            public string Name;
-            public long Hash;
+            private sealed class PathItem
+            {
+                public string Name;
+                public long Hash;
+            }
         }
     }
 }

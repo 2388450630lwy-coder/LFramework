@@ -4,11 +4,12 @@ using System.Collections.Generic;
 
 namespace Game.Core.Internal
 {
-    public class RedDotDataStore
+    public sealed class RedDotDataStore
     {
         private const int DefaultCapacity = 1024;
         private const int GrowthFactor = 2;
         private const int TypeBitCount = RedDotTypeHelper.TypeBitCount;
+        private const int ListenerListCapacity = 2;
 
         private int[] _selfCounts;
         private int[] _totalCounts;
@@ -16,7 +17,6 @@ namespace Game.Core.Internal
         private int[] _totalNumberCounts;
         private RedDotType[] _selfTypeFlags;
         private RedDotType[] _totalTypeFlags;
-        // 按类型位统计"总类型含该位"的子节点数，父节点类型可增量更新，不必遍历全部子节点。
         private int[] _childTypeCounts;
         private List<Action<RedDotState>>[] _listeners;
         private int _capacity;
@@ -54,7 +54,6 @@ namespace Game.Core.Internal
             _capacity = newCapacity;
         }
 
-        /// <summary>设置自身计数与类型，返回总数 delta；numberDelta 为 Number 类型计数的 delta。</summary>
         public int SetSelf(int nodeIndex, int count, RedDotType type, out int numberDelta)
         {
             EnsureCapacity(nodeIndex);
@@ -74,7 +73,7 @@ namespace Game.Core.Internal
 
         public int GetSelfCount(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return 0;
 
             return _selfCounts[nodeIndex];
@@ -82,7 +81,7 @@ namespace Game.Core.Internal
 
         public int GetTotalCount(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return 0;
 
             return _totalCounts[nodeIndex];
@@ -108,7 +107,6 @@ namespace Game.Core.Internal
             }
         }
 
-        /// <summary>按自身类型和子节点类型计数重算总类型，返回新的总类型。</summary>
         public RedDotType RefreshTypeFlags(int nodeIndex)
         {
             RedDotType flags = _selfTypeFlags[nodeIndex];
@@ -125,35 +123,36 @@ namespace Game.Core.Internal
 
         public RedDotType GetTypeFlags(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
-                return 0;
+            if (!IsValidIndex(nodeIndex))
+                return RedDotType.None;
 
             return _totalTypeFlags[nodeIndex];
         }
 
-        public RedDotType GetHighestType(int nodeIndex)
+        public RedDotType GetHighestType(int nodeIndex, long pathHash)
         {
             RedDotType flags = GetTypeFlags(nodeIndex);
-            if (flags == 0)
-                return 0;
+            if (flags == RedDotType.None)
+                return RedDotType.None;
 
-            for (int i = 0; i < RedDotTypeHelper.PriorityOrder.Length; i++)
+            RedDotType[] order = RedDotTypeHelper.GetPriorityOrder(pathHash);
+            for (int i = 0; i < order.Length; i++)
             {
-                RedDotType type = RedDotTypeHelper.PriorityOrder[i];
+                RedDotType type = order[i];
                 if ((flags & type) == type)
                     return type;
             }
 
-            return 0;
+            return RedDotType.None;
         }
 
         public RedDotState GetState(int nodeIndex, long pathHash)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return new RedDotState(pathHash, 0, 0, 0, RedDotType.None);
 
             return new RedDotState(pathHash, _selfCounts[nodeIndex], _totalCounts[nodeIndex],
-                _totalNumberCounts[nodeIndex], GetHighestType(nodeIndex));
+                _totalNumberCounts[nodeIndex], GetHighestType(nodeIndex, pathHash));
         }
 
         public void AddListener(int nodeIndex, Action<RedDotState> callback)
@@ -164,7 +163,7 @@ namespace Game.Core.Internal
             EnsureCapacity(nodeIndex);
 
             if (_listeners[nodeIndex] == null)
-                _listeners[nodeIndex] = new List<Action<RedDotState>>(2);
+                _listeners[nodeIndex] = new List<Action<RedDotState>>(ListenerListCapacity);
 
             List<Action<RedDotState>> list = _listeners[nodeIndex];
             if (!list.Contains(callback))
@@ -173,31 +172,21 @@ namespace Game.Core.Internal
 
         public void RemoveListener(int nodeIndex, Action<RedDotState> callback)
         {
-            if (callback == null)
+            if (callback == null || !IsValidIndex(nodeIndex))
                 return;
 
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
-                return;
-
-            List<Action<RedDotState>> list = _listeners[nodeIndex];
-            if (list != null)
-            {
-                list.Remove(callback);
-                if (list.Count == 0)
-                    _listeners[nodeIndex] = null;
-            }
+            _listeners[nodeIndex]?.Remove(callback);
         }
 
         public void NotifyListeners(int nodeIndex, RedDotState state)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return;
 
             List<Action<RedDotState>> list = _listeners[nodeIndex];
             if (list == null || list.Count == 0)
                 return;
 
-            // 回调可能一次注销同节点的多个监听，遍历快照并跳过已注销的回调。
             int count = list.Count;
             Action<RedDotState>[] snapshot = ArrayPool<Action<RedDotState>>.Shared.Rent(count);
             list.CopyTo(snapshot, 0);
@@ -218,15 +207,16 @@ namespace Game.Core.Internal
 
         public bool HasListeners(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return false;
 
-            return _listeners[nodeIndex] != null && _listeners[nodeIndex].Count > 0;
+            List<Action<RedDotState>> list = _listeners[nodeIndex];
+            return list != null && list.Count > 0;
         }
 
         public int ListenerCount(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return 0;
 
             return _listeners[nodeIndex]?.Count ?? 0;
@@ -234,18 +224,17 @@ namespace Game.Core.Internal
 
         public void ResetNode(int nodeIndex)
         {
-            if (nodeIndex < 0 || nodeIndex >= _capacity)
+            if (!IsValidIndex(nodeIndex))
                 return;
 
             _selfCounts[nodeIndex] = 0;
             _totalCounts[nodeIndex] = 0;
             _selfNumberCounts[nodeIndex] = 0;
             _totalNumberCounts[nodeIndex] = 0;
-            _selfTypeFlags[nodeIndex] = 0;
-            _totalTypeFlags[nodeIndex] = 0;
+            _selfTypeFlags[nodeIndex] = RedDotType.None;
+            _totalTypeFlags[nodeIndex] = RedDotType.None;
             Array.Clear(_childTypeCounts, nodeIndex * TypeBitCount, TypeBitCount);
             _listeners[nodeIndex]?.Clear();
-            _listeners[nodeIndex] = null;
         }
 
         public void Clear()
@@ -258,10 +247,12 @@ namespace Game.Core.Internal
             Array.Clear(_totalTypeFlags, 0, _capacity);
             Array.Clear(_childTypeCounts, 0, _childTypeCounts.Length);
             for (int i = 0; i < _capacity; i++)
-            {
                 _listeners[i]?.Clear();
-                _listeners[i] = null;
-            }
+        }
+
+        private bool IsValidIndex(int nodeIndex)
+        {
+            return nodeIndex >= 0 && nodeIndex < _capacity;
         }
     }
 }

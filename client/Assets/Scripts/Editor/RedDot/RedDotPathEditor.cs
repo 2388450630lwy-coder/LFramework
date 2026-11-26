@@ -3,295 +3,272 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Game.Core;
+using Game.Core.Internal;
+using Game.Editor.Common;
 using UnityEditor;
 using UnityEngine;
 
-using Game.Core;
-using Game.Core.Internal;
-
 namespace Game.Editor
 {
-    public class RedDotPathEditor : EditorWindow
+    public sealed class RedDotPathEditor : GameEditorWindow
     {
-        private class TreeNode
-        {
-            public string Name;
-            public string FullPath;
-            public int Index = -1;
-            public List<TreeNode> Children = new();
-            public bool IsExpanded = true;
-            public int Depth;
-            public bool IsLastChild;
-        }
+        private const string MenuPath = "游戏框架/红点/红点路径编辑器";
+        private const string WindowTitle = "红点路径编辑器";
+        private const string PathDefinitionGuidKey = "RedDot.PathDefinition.GUID";
+        private const string AddNameControl = "AddName";
+        private const float ToolbarAssetWidth = 220f;
+        private const float ToolbarButtonWidth = 50f;
+        private const float SearchFieldWidth = 160f;
+        private const float ClearSearchButtonWidth = 20f;
+        private const float TreeRowHeight = 19f;
+        private const float TreeIndentWidth = 14f;
+        private const float ExpandButtonWidth = 14f;
+        private const float ExpandButtonHeight = 17f;
+        private const float BranchMarkWidth = 10f;
+        private const float ChildCountWidth = 18f;
+        private const float AddFormNameHeight = 48f;
+        private const double StatusDurationSeconds = 2.5d;
+        private const int MaxDialogErrorCount = 15;
 
-        private RedDotPathDefinition _def;
-        private Vector2 _treeScroll, _detailScroll;
-        private string _search = "";
+        private static readonly Color SelectionColor = new Color(0.22f, 0.42f, 0.72f, 0.45f);
 
-        // 添加表单
-        private string _addName = "";
-        private string _addComment = "";
-        private string _addParent = ""; // 空 = 根级别
+        private readonly Dictionary<string, TreeNode> _nodeMap = new();
+        private readonly HashSet<string> _collapsedPaths = new();
 
+        private EditorSession _session;
+        private RedDotPathDefinition _definition;
+        private Vector2 _treeScroll;
+        private Vector2 _detailScroll;
+        private string _search = string.Empty;
+        private string _addName = string.Empty;
+        private string _addComment = string.Empty;
+        private string _addParent = string.Empty;
         private TreeNode _root;
         private string _selectedPath;
-        private Dictionary<string, TreeNode> _nodeMap = new();
-        private HashSet<string> _collapsed = new();
-        private string _toast;
-        private double _toastUntil;
+        private string _status = "就绪";
+        private double _statusUntil;
         private int _visibleRows;
+        private int _errorCount;
         private bool _isDirty;
+        private GUIStyle _branchStyle;
+        private GUIStyle _leafStyle;
 
-        private GUIStyle _sectionLabel;
-        private GUIStyle _branchName;
-        private GUIStyle _leafName;
+        protected override bool HasLeftPane => _definition != null;
 
-        private static readonly Color SelBgColor = new(0.22f, 0.42f, 0.72f, 0.45f);
-        private static readonly Color RowBgColor = new(0, 0, 0, 0.04f);
-        private static readonly Color SearchMatchBg = new(0.22f, 0.5f, 0.1f, 0.22f);
+        protected override Vector2 MinWindowSize => new Vector2(960f, 600f);
 
-        [MenuItem("游戏框架/红点/红点路径编辑器")]
+        protected override IEditorSession Session => _session;
+
+        private TreeNode SelectedNode => string.IsNullOrEmpty(_selectedPath) ? null : 
+            _nodeMap.TryGetValue(_selectedPath, out var node) ? node : null;
+
+        [MenuItem(MenuPath, false, 10)]
         public static void Open()
         {
-            var w = GetWindow<RedDotPathEditor>("红点路径编辑器");
-            w.minSize = new Vector2(750, 500);
-            w.Show();
+            RedDotPathEditor window = GetWindow<RedDotPathEditor>();
+            window.titleContent = new GUIContent(WindowTitle);
+            window.minSize = window.MinWindowSize;
         }
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
-            string guid = EditorPrefs.GetString("RedDot.PathDefinition.GUID", "");
-            if (!string.IsNullOrEmpty(guid))
+            base.OnEnable();
+            _session ??= new EditorSession(() => _isDirty);
+            string guid = EditorPrefs.GetString(PathDefinitionGuidKey, string.Empty);
+            if (string.IsNullOrEmpty(guid))
+                return;
+
+            _definition = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+        }
+
+        protected override void DrawToolbar()
+        {
+            HandleSaveHotkey();
+            EditorToolbar.Draw(DrawToolbarActions, DrawToolbarSearch);
+        }
+
+        protected override void DrawLeftPane()
+        {
+            RebuildTree();
+            _treeScroll = EditorGUILayout.BeginScrollView(_treeScroll);
+            _visibleRows = 0;
+            if (_root != null)
             {
-                string p = AssetDatabase.GUIDToAssetPath(guid);
-                _def = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(p);
+                int rowIndex = 0;
+                foreach (TreeNode child in _root.Children)
+                    DrawNodeRow(child, ref rowIndex);
             }
+
+            if (_definition.Paths.Count > 0 && _visibleRows == 0 && !string.IsNullOrEmpty(_search))
+            {
+                EditorGUILayout.HelpBox($"没有匹配 \"{_search}\" 的路径。", MessageType.Info);
+                if (GUILayout.Button("清除搜索", GUILayout.Width(80f)))
+                    _search = string.Empty;
+            }
+
+            EditorGUILayout.EndScrollView();
         }
 
-        private void OnGUI()
+        protected override void DrawContent()
         {
-            EnsureStyles();
-            DrawHeader();
-            if (_def == null)
+            if (_definition == null)
             {
-                DrawEmptyState();
+                EditorGUILayout.HelpBox(
+                    "尚未分配 RedDotPathDefinition。在 Project 中右键 Create → Game → RedDot Path Definition，或点工具栏「创建」。",
+                    MessageType.Info);
+                return;
+            }
+
+            _detailScroll = EditorGUILayout.BeginScrollView(_detailScroll);
+            TreeNode selectedNode = SelectedNode;
+            if (selectedNode != null && selectedNode.Index >= 0)
+                DrawNodeInspector(selectedNode);
+
+            DrawAddForm(selectedNode);
+            EditorGUILayout.EndScrollView();
+        }
+
+        protected override void DrawAfterBody()
+        {
+            if (_definition == null)
+                return;
+
+            EditorGUILayout.LabelField("代码生成", EditorStyles.boldLabel);
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("重算 Hash", GUILayout.Width(80f)))
+                RecalculateHashes();
+
+            if (GUILayout.Button("校验", GUILayout.Width(50f)))
+                ValidatePaths();
+
+            using (new EditorGUI.DisabledScope(_definition.Paths.Count == 0))
+            {
+                if (GUILayout.Button("生成常量", GUILayout.Width(80f)))
+                    WriteGeneratedCode(GenerateConstantsCode, _definition.OutputPath, "常量");
+
+                if (GUILayout.Button("生成注册", GUILayout.Width(80f)))
+                    WriteGeneratedCode(GenerateRegistrationCode, _definition.RegistrationOutputPath, "注册");
+
+                if (GUILayout.Button("全部生成", GUILayout.Width(80f)))
+                    GenerateAll();
+            }
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        protected override void DrawStatusBar()
+        {
+            string context = _definition == null
+                ? "未选择路径定义"
+                : $"{_definition.name} · 共 {_definition.Paths.Count} 条 · 可见 {_visibleRows}";
+            _session.SetPresentation(CurrentStatus(), context, _errorCount);
+            bool isDirty = _definition != null && _isDirty;
+            titleContent = new GUIContent(isDirty ? WindowTitle + " *" : WindowTitle);
+            hasUnsavedChanges = isDirty;
+            EditorStatusBar.Draw(Session);
+        }
+
+        private void DrawToolbarActions()
+        {
+            EditorGUI.BeginChangeCheck();
+            RedDotPathDefinition definition = EditorToolbar.ObjectField(_definition, ToolbarAssetWidth);
+            if (EditorGUI.EndChangeCheck())
+                SetDefinition(definition);
+
+            if (_definition == null)
+            {
+                if (EditorToolbar.Button("创建", ToolbarButtonWidth))
+                    CreateDefinition();
+
                 return;
             }
 
             RebuildTree();
-
-            // 选中节点变化 → 自动填入父路径
-            var sel = SelectedNode;
-            if (sel != null && sel.Index >= 0 && _selectedPath != _addParent)
+            EditorToolbar.Space();
+            using (new EditorGUI.DisabledScope(!_isDirty))
             {
-                // 不强制覆盖用户手动改的父路径
+                if (EditorToolbar.Button("保存", ToolbarButtonWidth))
+                    SaveDefinition();
             }
 
-            DrawToolbar();
+            EditorToolbar.Space();
+            if (EditorToolbar.Button("展开", ToolbarButtonWidth))
+                ExpandAll(_root);
 
-            // 左侧树占 40%，最少 200px，最多不限
-            float leftRatio = 0.40f;
-            float treeWidth = Mathf.Max(200f, position.width * leftRatio);
-            // 如果窗口较宽，左侧不宜过大
-            if (treeWidth > 420f) treeWidth = 420f;
+            if (EditorToolbar.Button("收起", ToolbarButtonWidth))
+                CollapseAll(_root);
 
-            EditorGUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
-            DrawTreePanel(treeWidth);
-            DrawDivider();
-            DrawRightPanel();
-            EditorGUILayout.EndHorizontal();
-
-            DrawToast();
-            DrawGenerationFoldout();
+            if (EditorToolbar.Button("排序", ToolbarButtonWidth))
+                SortPaths();
         }
 
-        // ═══ 顶栏 ═══
-
-        private void DrawHeader()
+        private void DrawToolbarSearch()
         {
-            EditorGUILayout.Space(2);
-            EditorGUILayout.BeginHorizontal();
-            GUILayout.Label("红点路径编辑器", EditorStyles.boldLabel, GUILayout.Width(110));
+            if (_definition == null)
+                return;
 
-            EditorGUI.BeginChangeCheck();
-            _def = (RedDotPathDefinition)EditorGUILayout.ObjectField(
-                _def, typeof(RedDotPathDefinition), false, GUILayout.MinWidth(160), GUILayout.ExpandWidth(true));
-            if (EditorGUI.EndChangeCheck())
+            string search = EditorGUILayout.TextField(_search, EditorStyles.toolbarSearchField,
+                GUILayout.Width(SearchFieldWidth));
+            if (search != _search)
             {
-                _root = null;
-                _selectedPath = null;
-                _isDirty = false;
-                if (_def != null)
-                {
-                    EditorPrefs.SetString("RedDot.PathDefinition.GUID",
-                        AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(_def)));
-                    Toast($"已加载 {_def.Paths.Count} 条路径");
-                }
-                else EditorPrefs.DeleteKey("RedDot.PathDefinition.GUID");
-            }
-
-            if (_isDirty)
-            {
-                Color savedColor = GUI.color;
-                GUI.color = new Color(1f, 0.7f, 0.2f);
-                GUILayout.Label("●", GUILayout.Width(14));
-                GUI.color = savedColor;
-            }
-            if (_def != null && GUILayout.Button("保存", EditorStyles.miniButton, GUILayout.Width(40)))
-            {
-                EditorUtility.SetDirty(_def);
-                AssetDatabase.SaveAssets();
-                _isDirty = false;
-                Toast("已保存");
-            }
-            EditorGUILayout.EndHorizontal();
-        }
-
-        private void DrawEmptyState()
-        {
-            GUILayout.FlexibleSpace();
-            EditorGUILayout.HelpBox(
-                "尚未分配 RedDotPathDefinition。\n在 Project 中右键 → Create → RedDot → Path Definition，拖入上方字段。",
-                MessageType.Info);
-            if (GUILayout.Button("创建新的路径定义", GUILayout.Height(32))) CreateDefinition();
-            GUILayout.FlexibleSpace();
-        }
-
-        // ═══ 工具栏 ═══
-
-        private void DrawToolbar()
-        {
-            EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
-
-            string ns = EditorGUILayout.TextField(_search, EditorStyles.toolbarSearchField,
-                GUILayout.MinWidth(80), GUILayout.MaxWidth(180), GUILayout.ExpandWidth(true));
-            if (ns != _search)
-            {
-                _search = ns;
+                _search = search;
                 if (!string.IsNullOrEmpty(_search))
                     ExpandAll(_root);
             }
-            if (!string.IsNullOrEmpty(_search)
-                && GUILayout.Button("✕", EditorStyles.toolbarButton, GUILayout.Width(20)))
-                _search = "";
 
-            GUILayout.Space(2);
-            if (GUILayout.Button("展开", EditorStyles.toolbarButton, GUILayout.Width(36))) ExpandAll(_root);
-            if (GUILayout.Button("收起", EditorStyles.toolbarButton, GUILayout.Width(36))) CollapseAll(_root);
+            if (string.IsNullOrEmpty(_search))
+                return;
 
-            GUILayout.FlexibleSpace();
-            GUILayout.Label($"共 {_def.Paths.Count} 条  可见 {_visibleRows}", EditorStyles.miniLabel,
-                GUILayout.ExpandWidth(false));
-            if (GUILayout.Button("排序", EditorStyles.toolbarButton, GUILayout.Width(36)))
-            {
-                Undo.RecordObject(_def, "排序路径");
-                var s = _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path).ToList();
-                _def.Paths.Clear();
-                _def.Paths.AddRange(s);
-                MarkDirty();
-                _root = null;
-                Toast("已排序");
-            }
-            EditorGUILayout.EndHorizontal();
+            if (GUILayout.Button("✕", EditorStyles.toolbarButton, GUILayout.Width(ClearSearchButtonWidth)))
+                _search = string.Empty;
         }
 
-        // ═══ 左侧：路径树 ═══
-
-        private void DrawTreePanel(float width)
+        private void DrawNodeRow(TreeNode node, ref int rowIndex)
         {
-            EditorGUILayout.BeginVertical(GUILayout.Width(width));
-            _treeScroll = EditorGUILayout.BeginScrollView(_treeScroll);
-            _visibleRows = 0;
-
-            if (_root != null)
-            {
-                int idx = 0;
-                foreach (var c in _root.Children) DrawNodeRow(c, ref idx);
-            }
-
-            if (_def.Paths.Count > 0 && _visibleRows == 0 && !string.IsNullOrEmpty(_search))
-            {
-                EditorGUILayout.Space(12);
-                EditorGUILayout.HelpBox($"没有匹配 \"{_search}\" 的路径", MessageType.Info);
-                if (GUILayout.Button("清除搜索")) _search = "";
-            }
-
-            EditorGUILayout.EndScrollView();
-            EditorGUILayout.EndVertical();
-        }
-
-        private void DrawNodeRow(TreeNode node, ref int rowIdx)
-        {
-            bool matchSelf = string.IsNullOrEmpty(_search)
+            bool isSelfMatch = string.IsNullOrEmpty(_search)
                 || node.FullPath.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0;
-            bool matchChild = HasMatchingChild(node);
-
-            if (!matchSelf && !matchChild)
+            bool isChildMatch = HasMatchingChild(node);
+            if (!isSelfMatch && !isChildMatch)
             {
-                if (node.IsExpanded)
-                {
-                    foreach (TreeNode child in node.Children)
-                        DrawNodeRow(child, ref rowIdx);
-                }
+                if (!node.IsExpanded)
+                    return;
+
+                foreach (TreeNode child in node.Children)
+                    DrawNodeRow(child, ref rowIndex);
+
                 return;
             }
 
-            bool isSel = _selectedPath == node.FullPath;
-            bool hasKids = node.Children.Count > 0;
+            bool isSelected = _selectedPath == node.FullPath;
+            bool hasChildren = node.Children.Count > 0;
+            Rect rowRect = EditorGUILayout.BeginHorizontal(GUILayout.Height(TreeRowHeight));
+            if (isSelected)
+                EditorGUI.DrawRect(rowRect, SelectionColor);
 
-            Color bg = isSel ? SelBgColor : (rowIdx % 2 == 1) ? RowBgColor : Color.clear;
-            if (matchSelf && !string.IsNullOrEmpty(_search)) bg = Color.Lerp(bg, SearchMatchBg, 0.7f);
-
-            Rect rr = EditorGUILayout.BeginHorizontal(GUILayout.Height(19));
-            if (bg != Color.clear) EditorGUI.DrawRect(rr, bg);
-
-            GUILayout.Space(node.Depth * 14f);
+            GUILayout.Space(node.Depth * TreeIndentWidth);
             if (node.Depth > 0)
-            {
-                var ls = new GUIStyle(EditorStyles.label)
-                {
-                    normal = { textColor = new Color(0.35f, 0.35f, 0.35f) },
-                    alignment = TextAnchor.MiddleRight,
-                    padding = new RectOffset(0, 0, 0, 0),
-                    margin = new RectOffset(0, 0, 0, 0)
-                };
-                GUILayout.Label(node.IsLastChild ? "└" : "├", ls, GUILayout.Width(10));
-            }
+                GUILayout.Label(node.IsLastChild ? "└" : "├", EditorStyles.miniLabel, GUILayout.Width(BranchMarkWidth));
 
-            if (hasKids)
-            {
-                string arrow = node.IsExpanded ? "▼" : "▶";
-                if (GUILayout.Button(arrow, EditorStyles.label, GUILayout.Width(14), GUILayout.Height(17)))
-                {
-                    node.IsExpanded = !node.IsExpanded;
-                    if (node.IsExpanded)
-                        _collapsed.Remove(node.FullPath);
-                    else
-                        _collapsed.Add(node.FullPath);
-                }
-            }
-            else GUILayout.Space(16);
+            if (hasChildren)
+                DrawExpandButton(node);
+            else
+                GUILayout.Space(ExpandButtonWidth + 2f);
 
-            var ns = hasKids ? _branchName : _leafName;
-            if (GUILayout.Button(new GUIContent(node.Name, node.FullPath), ns,
-                GUILayout.Height(17), GUILayout.ExpandWidth(true)))
+            if (GUILayout.Button(new GUIContent(node.Name, node.FullPath), GetNodeStyle(hasChildren),
+                GUILayout.Height(ExpandButtonHeight), GUILayout.ExpandWidth(true)))
             {
                 _selectedPath = node.FullPath;
                 _addParent = node.FullPath;
             }
 
-            if (hasKids)
+            if (hasChildren)
             {
-                GUIStyle badge = new GUIStyle(EditorStyles.miniLabel)
-                {
-                    normal = { textColor = new Color(0.45f, 0.45f, 0.45f) },
-                    alignment = TextAnchor.MiddleRight,
-                    fontSize = 10
-                };
-                GUILayout.Label(node.Children.Count.ToString(), badge, GUILayout.Width(18));
+                GUILayout.Label(node.Children.Count.ToString(), EditorStyles.miniLabel,
+                    GUILayout.Width(ChildCountWidth));
             }
 
-            if (rr.Contains(Event.current.mousePosition) && Event.current.type == EventType.MouseDown
+            if (rowRect.Contains(Event.current.mousePosition) && Event.current.type == EventType.MouseDown
                 && Event.current.button == 1)
             {
                 _selectedPath = node.FullPath;
@@ -300,210 +277,208 @@ namespace Game.Editor
             }
 
             EditorGUILayout.EndHorizontal();
-            rowIdx++;
+            rowIndex++;
             _visibleRows++;
-            if (node.IsExpanded)
+            if (!node.IsExpanded)
+                return;
+
+            foreach (TreeNode child in node.Children)
+                DrawNodeRow(child, ref rowIndex);
+        }
+
+        private void DrawExpandButton(TreeNode node)
+        {
+            string arrow = node.IsExpanded ? "▼" : "▶";
+            if (!GUILayout.Button(arrow, EditorStyles.label, GUILayout.Width(ExpandButtonWidth),
+                GUILayout.Height(ExpandButtonHeight)))
             {
-                foreach (TreeNode child in node.Children)
-                    DrawNodeRow(child, ref rowIdx);
+                return;
             }
+
+            node.IsExpanded = !node.IsExpanded;
+            if (node.IsExpanded)
+                _collapsedPaths.Remove(node.FullPath);
+            else
+                _collapsedPaths.Add(node.FullPath);
         }
-
-        private void DrawDivider()
-        {
-            Rect r = EditorGUILayout.GetControlRect(GUILayout.Width(1), GUILayout.ExpandHeight(true));
-            EditorGUI.DrawRect(r, new Color(0.25f, 0.25f, 0.25f));
-        }
-
-        // ═══ 右侧面板 ═══
-
-        private TreeNode SelectedNode
-            => !string.IsNullOrEmpty(_selectedPath) && _nodeMap.TryGetValue(_selectedPath, out var n) ? n : null;
-
-        private void DrawRightPanel()
-        {
-            EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
-            _detailScroll = EditorGUILayout.BeginScrollView(_detailScroll, GUILayout.ExpandHeight(true));
-
-            var sel = SelectedNode;
-
-            if (sel != null && sel.Index >= 0)
-                DrawNodeInspector(sel);
-
-            // 分隔
-            EditorGUILayout.Space(4);
-            var sepRect = EditorGUILayout.GetControlRect(GUILayout.Height(1));
-            EditorGUI.DrawRect(sepRect, new Color(0.3f, 0.3f, 0.3f, 0.5f));
-            EditorGUILayout.Space(4);
-
-            DrawAddForm(sel);
-
-            EditorGUILayout.EndScrollView();
-            EditorGUILayout.EndVertical();
-        }
-
-        // ── Inspector ──
 
         private void DrawNodeInspector(TreeNode node)
         {
-            var entry = _def.Paths[node.Index];
-
-            // 标题行
+            RedDotPathEntry entry = _definition.Paths[node.Index];
             EditorGUILayout.BeginHorizontal();
-            GUILayout.Label("节点详情", _sectionLabel);
+            EditorGUILayout.LabelField("节点详情", EditorStyles.boldLabel);
             GUILayout.FlexibleSpace();
-
             HashSet<string> subtree = new HashSet<string>();
             CollectSubtree(node, subtree);
-            GUILayout.Label($"深度{node.Depth}  子{node.Children.Count}  孙{subtree.Count - 1}", EditorStyles.miniLabel);
-
-            if (GUILayout.Button("取消", EditorStyles.miniButton, GUILayout.Width(36)))
+            GUILayout.Label($"深度 {node.Depth}  子 {node.Children.Count}  孙 {subtree.Count - 1}", EditorStyles.miniLabel);
+            if (GUILayout.Button("取消", EditorStyles.miniButton, GUILayout.Width(50f)))
             {
                 _selectedPath = null;
-                _addParent = "";
+                _addParent = string.Empty;
             }
+
             EditorGUILayout.EndHorizontal();
+            EditorGUILayout.LabelField(FormatPath(node.FullPath), EditorStyles.miniLabel);
 
-            // 面包屑路径（紧凑）
-            var parts = node.FullPath.Split('_');
-            var pathStr = new StringBuilder();
-            for (int i = 0; i < parts.Length; i++)
-            {
-                if (i > 0)
-                    pathStr.Append(" ▸ ");
-                pathStr.Append(parts[i]);
-            }
-            EditorGUILayout.LabelField(pathStr.ToString(), EditorStyles.miniLabel);
-            EditorGUILayout.Space(2);
-
-            // 名称（Delayed：按回车或失焦才提交，不会每打一字就触发重命名）
             EditorGUI.BeginChangeCheck();
             string newName = EditorGUILayout.DelayedTextField("名称", node.Name);
             if (EditorGUI.EndChangeCheck() && !string.IsNullOrWhiteSpace(newName) && newName != node.Name)
-            {
-                Undo.RecordObject(_def, "重命名");
-                if (RenameNode(node, newName))
-                {
-                    _selectedPath = null;
-                    _addParent = "";
-                    _root = null;
-                    MarkDirty();
-                    Toast("已重命名 → " + newName);
-                }
-            }
+                RenameSelectedNode(node, newName);
 
-            // Hash（左侧与注释对齐）
             EditorGUILayout.BeginHorizontal();
-            EditorGUI.BeginDisabledGroup(true);
-            EditorGUILayout.TextField("Hash", $"0x{entry.Hash:X16}");
-            EditorGUI.EndDisabledGroup();
-            if (GUILayout.Button("复制", EditorStyles.miniButton, GUILayout.Width(36)))
+            using (new EditorGUI.DisabledScope(true))
+                EditorGUILayout.TextField("Hash", $"0x{entry.Hash:X16}");
+
+            if (GUILayout.Button("复制", EditorStyles.miniButton, GUILayout.Width(50f)))
             {
                 EditorGUIUtility.systemCopyBuffer = entry.Hash.ToString();
                 Toast("Hash 已复制");
             }
+
             EditorGUILayout.EndHorizontal();
 
-            // 注释
             EditorGUI.BeginChangeCheck();
             string newComment = EditorGUILayout.TextField("注释", entry.Comment);
             if (EditorGUI.EndChangeCheck() && newComment != entry.Comment)
             {
-                Undo.RecordObject(_def, "编辑注释");
-                _def.Paths[node.Index] = new RedDotPathEntry(entry.Path, entry.Hash, newComment);
+                Undo.RecordObject(_definition, "编辑注释");
+                _definition.Paths[node.Index] = new RedDotPathEntry(entry.Path, entry.Hash, newComment);
                 MarkDirty();
             }
 
-            EditorGUILayout.Space(4);
-
-            // 操作按钮（统一高度）
             EditorGUILayout.BeginHorizontal();
-            GUI.backgroundColor = new Color(0.38f, 0.78f, 0.38f);
-            if (GUILayout.Button("添加子路径", GUILayout.Height(22)))
+            if (GUILayout.Button("添加子路径", GUILayout.Width(80f)))
             {
                 _addParent = node.FullPath;
-                _addName = "";
-                _addComment = "";
-                GUI.FocusControl("add_name");
+                _addName = string.Empty;
+                _addComment = string.Empty;
+                GUI.FocusControl(AddNameControl);
             }
-            GUI.backgroundColor = Color.white;
 
-            GUI.backgroundColor = new Color(1f, 0.3f, 0.25f);
-            if (GUILayout.Button("删除此节点", GUILayout.Height(22)))
+            if (GUILayout.Button("删除", GUILayout.Width(50f)))
             {
                 DeleteNode(node);
                 GUIUtility.ExitGUI();
             }
-            GUI.backgroundColor = Color.white;
 
-            if (GUILayout.Button("复制路径", GUILayout.Height(22)))
+            if (GUILayout.Button("复制路径", GUILayout.Width(80f)))
             {
                 EditorGUIUtility.systemCopyBuffer = node.FullPath;
                 Toast("已复制");
             }
+
             EditorGUILayout.EndHorizontal();
         }
-
-        // ── 添加表单 ──
 
         private void DrawAddForm(TreeNode selectedNode)
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-
-            // 父路径选择
             EditorGUILayout.BeginHorizontal();
-            GUILayout.Label("添加到", _sectionLabel, GUILayout.Width(50));
-            string display = string.IsNullOrEmpty(_addParent) ? "根节点 (Root)" : _addParent;
+            GUILayout.Label("添加到", GUILayout.Width(50f));
+            string display = string.IsNullOrEmpty(_addParent) ? "根节点" : _addParent;
             if (EditorGUILayout.DropdownButton(new GUIContent(display), FocusType.Passive, GUILayout.ExpandWidth(true)))
-            {
-                var menu = new GenericMenu();
-                menu.AddItem(new GUIContent("根节点 (Root)"), string.IsNullOrEmpty(_addParent), () => _addParent = "");
-                menu.AddSeparator("");
-                foreach (var p in _def.Paths.OrderBy(x => DepthOf(x.Path)).ThenBy(x => x.Path))
-                {
-                    string pth = p.Path;
-                    menu.AddItem(new GUIContent(pth.Replace("_", " ▸ ")), _addParent == pth, () => _addParent = pth);
-                }
-                menu.ShowAsContext();
-            }
+                ShowParentMenu();
+
             bool canUseSelected = selectedNode != null && selectedNode.Index >= 0
                 && _addParent != selectedNode.FullPath;
-            GUI.enabled = canUseSelected;
-            string btnLabel = canUseSelected ? $"→ {selectedNode?.Name}" : "";
-            if (GUILayout.Button(btnLabel, EditorStyles.miniButton, GUILayout.Width(60)))
+            using (new EditorGUI.DisabledScope(!canUseSelected))
             {
-                if (canUseSelected) _addParent = selectedNode.FullPath;
+                string buttonLabel = canUseSelected ? selectedNode.Name : "当前";
+                if (GUILayout.Button(buttonLabel, EditorStyles.miniButton, GUILayout.Width(80f)))
+                    _addParent = selectedNode.FullPath;
             }
-            GUI.enabled = true;
+
             EditorGUILayout.EndHorizontal();
-
-            // 名称
-            EditorGUI.BeginChangeCheck();
-            _addName = EditorGUILayout.TextArea(_addName, GUILayout.Height(48), GUILayout.ExpandWidth(true));
-            bool nameChanged = EditorGUI.EndChangeCheck();
-
-            // 注释
+            GUI.SetNextControlName(AddNameControl);
+            _addName = EditorGUILayout.TextArea(_addName, GUILayout.Height(AddFormNameHeight),
+                GUILayout.ExpandWidth(true));
             _addComment = EditorGUILayout.TextField("注释", _addComment, GUILayout.ExpandWidth(true));
-
-            // 按钮
             EditorGUILayout.BeginHorizontal();
-            GUI.backgroundColor = new Color(0.35f, 0.78f, 0.35f);
-            if (GUILayout.Button("添加", GUILayout.Height(24), GUILayout.Width(50))) DoAddPaths();
-            GUI.backgroundColor = Color.white;
-            if (GUILayout.Button("清空", GUILayout.Height(24), GUILayout.Width(40)))
-            {
-                _addName = "";
-                _addComment = "";
-                _addParent = "";
-            }
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("批量导入", GUILayout.Height(24))) BatchImport();
-            EditorGUILayout.EndHorizontal();
+            if (GUILayout.Button("添加", GUILayout.Width(50f)))
+                AddPaths();
 
+            if (GUILayout.Button("清空", GUILayout.Width(50f)))
+                ClearAddForm();
+
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("批量导入", GUILayout.Width(80f)))
+                BatchImport();
+
+            EditorGUILayout.EndHorizontal();
             EditorGUILayout.EndVertical();
         }
 
-        private void DoAddPaths()
+        private void HandleSaveHotkey()
+        {
+            Event current = Event.current;
+            bool isSave = current.type == EventType.KeyDown && (current.control || current.command)
+                && current.keyCode == KeyCode.S;
+            if (!isSave)
+                return;
+
+            SaveDefinition();
+            current.Use();
+        }
+
+        private void SetDefinition(RedDotPathDefinition definition)
+        {
+            _definition = definition;
+            _root = null;
+            _selectedPath = null;
+            _isDirty = false;
+            _errorCount = 0;
+            if (_definition == null)
+            {
+                EditorPrefs.DeleteKey(PathDefinitionGuidKey);
+                return;
+            }
+
+            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(_definition));
+            EditorPrefs.SetString(PathDefinitionGuidKey, guid);
+            Toast($"已加载 {_definition.Paths.Count} 条路径");
+        }
+
+        private void SaveDefinition()
+        {
+            if (_definition == null || !_isDirty)
+                return;
+
+            EditorUtility.SetDirty(_definition);
+            AssetDatabase.SaveAssets();
+            _isDirty = false;
+            Toast("已保存");
+        }
+
+        private void CreateDefinition()
+        {
+            string folder = EditorUtility.SaveFolderPanel("保存 RedDotPathDefinition", "Assets/", string.Empty);
+            if (string.IsNullOrEmpty(folder))
+                return;
+
+            string relativeFolder = "Assets" + folder.Replace(Application.dataPath, string.Empty);
+            string assetPath = Path.Combine(relativeFolder, "RedDotPathDefinition.asset");
+            RedDotPathDefinition asset = CreateInstance<RedDotPathDefinition>();
+            AssetDatabase.CreateAsset(asset, assetPath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            SetDefinition(asset);
+            EditorGUIUtility.PingObject(asset);
+            Toast("已创建");
+        }
+
+        private void SortPaths()
+        {
+            Undo.RecordObject(_definition, "排序路径");
+            List<RedDotPathEntry> sorted = _definition.Paths.OrderBy(entry => DepthOf(entry.Path))
+                .ThenBy(entry => entry.Path).ToList();
+            _definition.Paths.Clear();
+            _definition.Paths.AddRange(sorted);
+            MarkDirty();
+            _root = null;
+            Toast("已排序");
+        }
+
+        private void AddPaths()
         {
             string text = _addName.Trim();
             if (string.IsNullOrEmpty(text))
@@ -512,132 +487,61 @@ namespace Game.Editor
                 return;
             }
 
-            Undo.RecordObject(_def, "添加路径");
+            Undo.RecordObject(_definition, "添加路径");
             int added = 0;
-            string firstNew = null;
-
+            string firstNewPath = null;
             foreach (string line in text.Split('\n'))
             {
-                string seg = line.Trim();
-                if (string.IsNullOrEmpty(seg)) continue;
-                seg = seg.Replace("/", "_").Replace(" ", "_").Replace("-", "_");
-                string[] parts = seg.Split('_');
-                string curParent = _addParent;
+                string segment = line.Trim().Replace("/", "_").Replace(" ", "_").Replace("-", "_");
+                if (string.IsNullOrEmpty(segment))
+                    continue;
 
-                for (int i = 0; i < parts.Length; i++)
+                string currentParent = _addParent;
+                string[] parts = segment.Split('_');
+                for (int partIndex = 0; partIndex < parts.Length; partIndex++)
                 {
-                    string p = parts[i];
-                    if (string.IsNullOrEmpty(p)) continue;
-                    string full = string.IsNullOrEmpty(curParent) ? p : $"{curParent}_{p}";
+                    string part = parts[partIndex];
+                    if (string.IsNullOrEmpty(part))
+                        continue;
 
-                    // 优先用路径字符串判断是否已存在，避免哈希碰撞时误判
-                    if (_def.Paths.Any(x => x.Path == full))
+                    string fullPath = string.IsNullOrEmpty(currentParent) ? part : $"{currentParent}_{part}";
+                    if (_definition.Paths.Any(entry => entry.Path == fullPath))
                     {
-                        curParent = full;
+                        currentParent = fullPath;
                         continue;
                     }
 
-                    long hash = RedDotHash.Compute(full);
-
-                    // 检测哈希碰撞：不同路径产生了相同 hash
-                    int colIdx = _def.Paths.FindIndex(x => x.Hash == hash);
-                    if (colIdx >= 0)
+                    long hash = RedDotHash.Compute(fullPath);
+                    int collisionIndex = _definition.Paths.FindIndex(entry => entry.Hash == hash);
+                    if (collisionIndex >= 0)
                     {
-                        Toast($"Hash 冲突！'{full}' 与 '{_def.Paths[colIdx].Path}' hash 相同 (0x{hash:X16})，已跳过");
+                        Toast($"Hash 冲突。{fullPath} 与 {_definition.Paths[collisionIndex].Path} 相同，已跳过");
                         continue;
                     }
 
-                    string cmt = (i == parts.Length - 1) ? _addComment.Trim() : "";
-                    _def.Paths.Add(new RedDotPathEntry(full, hash, cmt));
-                    curParent = full;
+                    string comment = partIndex == parts.Length - 1 ? _addComment.Trim() : string.Empty;
+                    _definition.Paths.Add(new RedDotPathEntry(fullPath, hash, comment));
+                    currentParent = fullPath;
                     added++;
-                    firstNew ??= full;
+                    firstNewPath ??= fullPath;
                 }
             }
 
             MarkDirty();
             _root = null;
-            _addName = "";
-            _addComment = "";
+            _addName = string.Empty;
+            _addComment = string.Empty;
             Toast(added > 0 ? $"已添加 {added} 条路径" : "路径已全部存在");
-            if (firstNew != null) _selectedPath = firstNew;
+            if (firstNewPath != null)
+                _selectedPath = firstNewPath;
         }
 
-        // ═══ 提示栏 ═══
-
-        private void DrawToast()
+        private void ClearAddForm()
         {
-            if (string.IsNullOrEmpty(_toast) || EditorApplication.timeSinceStartup > _toastUntil) return;
-            float a = Mathf.Clamp01((float)(_toastUntil - EditorApplication.timeSinceStartup) / 0.4f);
-            Color savedColor = GUI.color;
-            GUI.color = new Color(0.35f, 0.85f, 0.35f, a);
-            EditorGUILayout.LabelField(_toast, EditorStyles.centeredGreyMiniLabel);
-            GUI.color = savedColor;
+            _addName = string.Empty;
+            _addComment = string.Empty;
+            _addParent = string.Empty;
         }
-
-        // ═══ 代码生成 ═══
-
-        private void DrawGenerationFoldout()
-        {
-            EditorGUILayout.Space(2);
-            GUILayout.Label("代码生成", _sectionLabel);
-
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button("重算 Hash", GUILayout.Height(22)))
-            {
-                _def.RecalculateHashes();
-                MarkDirty();
-                Toast("Hash 已重算");
-            }
-            if (GUILayout.Button("校验", GUILayout.Height(22)))
-            {
-                if (_def.Validate(out var e)) EditorUtility.DisplayDialog("校验通过", $"全部 {_def.Paths.Count} 条有效。", "确定");
-                else
-                    EditorUtility.DisplayDialog("校验发现问题",
-                        string.Join("\n", e.Take(15)) + (e.Count > 15 ? $"\n…还有 {e.Count - 15} 条" : ""), "确定");
-            }
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            GUI.enabled = _def.Paths.Count > 0;
-            if (GUILayout.Button("生成常量", GUILayout.Height(22))) Gen(GenerateConstantsCode, _def.OutputPath, "常量");
-            if (GUILayout.Button("生成注册", GUILayout.Height(22)))
-                Gen(GenerateRegistrationCode, _def.RegistrationOutputPath, "注册");
-            GUI.enabled = true;
-            EditorGUILayout.EndHorizontal();
-
-            if (GUILayout.Button("▶ 一键生成全部", GUILayout.Height(30)))
-            {
-                string ap = AssetDatabase.GetAssetPath(_def);
-                if (!string.IsNullOrEmpty(ap)) _def = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(ap);
-                _def.RecalculateHashes();
-                if (!_def.Validate(out List<string> errors))
-                {
-                    EditorUtility.DisplayDialog("校验失败", string.Join("\n", errors.Take(15)), "确定");
-                    GUI.enabled = true;
-                    return;
-                }
-
-                MarkDirty();
-                Gen(GenerateConstantsCode, _def.OutputPath, "常量");
-                Gen(GenerateRegistrationCode, _def.RegistrationOutputPath, "注册");
-                AssetDatabase.Refresh();
-                Toast("代码生成完毕");
-            }
-        }
-
-        private void Gen(Func<string> build, string relPath, string label)
-        {
-            string code = build();
-            string full = Path.Combine(Application.dataPath, relPath);
-            string dir = Path.GetDirectoryName(full);
-            if (!Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
-            File.WriteAllText(full, code, new UTF8Encoding(true));
-            Toast($"{label} → {relPath}");
-        }
-
-        // ═══ 操作 ═══
 
         private void BatchImport()
         {
@@ -647,37 +551,37 @@ namespace Game.Editor
                 Toast("剪贴板为空");
                 return;
             }
-            Undo.RecordObject(_def, "批量导入");
-            int added = 0, skipped = 0;
+
+            Undo.RecordObject(_definition, "批量导入");
+            int added = 0;
+            int skipped = 0;
             foreach (string line in text.Split('\n'))
             {
                 string path = line.Trim();
                 if (string.IsNullOrEmpty(path))
                     continue;
-                path = path.Replace("/", "_").Replace(" ", "_");
 
-                // 优先用路径字符串判断是否已存在，避免哈希碰撞时误判
-                if (_def.Paths.Any(x => x.Path == path))
+                path = path.Replace("/", "_").Replace(" ", "_");
+                if (_definition.Paths.Any(entry => entry.Path == path))
                 {
                     skipped++;
                     continue;
                 }
 
                 long hash = RedDotHash.Compute(path);
-
-                // 检测哈希碰撞：不同路径产生了相同 hash
-                int colIdx = _def.Paths.FindIndex(x => x.Hash == hash);
-                if (colIdx >= 0)
+                int collisionIndex = _definition.Paths.FindIndex(entry => entry.Hash == hash);
+                if (collisionIndex >= 0)
                 {
-                    Debug.LogWarning($"[RedDotPathEditor] BatchImport Hash 冲突: '{path}' 与 "
-                        + $"'{_def.Paths[colIdx].Path}' 产生相同 hash (0x{hash:X16})，已跳过");
+                    Debug.LogWarning($"RedDotPathEditor.BatchImport hash collision. Path={path}, " +
+                        $"Existing={_definition.Paths[collisionIndex].Path}, Hash=0x{hash:X16}");
                     skipped++;
                     continue;
                 }
 
-                _def.Paths.Add(new RedDotPathEntry(path, hash, ""));
+                _definition.Paths.Add(new RedDotPathEntry(path, hash, string.Empty));
                 added++;
             }
+
             MarkDirty();
             _root = null;
             Toast($"导入 {added} 条新路径，跳过 {skipped} 条已存在");
@@ -685,129 +589,185 @@ namespace Game.Editor
 
         private void DeleteNode(TreeNode node)
         {
-            if (node == null || node.Index < 0) return;
-            HashSet<string> toDelete = new HashSet<string>();
-            CollectSubtree(node, toDelete);
-            int n = toDelete.Count;
-            string msg = $"确认删除 \"{node.FullPath}\"？\n\n将永久删除 {n} 条路径：\n"
-                + string.Join("\n", toDelete.OrderBy(x => x).Take(8));
-            if (n > 8) msg += $"\n…还有 {n - 8} 条";
-            if (!EditorUtility.DisplayDialog("确认删除", msg, "删除", "取消")) return;
-            Undo.RecordObject(_def, $"删除 {n} 条路径");
-            for (int i = _def.Paths.Count - 1; i >= 0; i--)
+            if (node == null || node.Index < 0)
+                return;
+
+            HashSet<string> pathsToDelete = new HashSet<string>();
+            CollectSubtree(node, pathsToDelete);
+            string message = $"确认删除 \"{node.FullPath}\"？将删除 {pathsToDelete.Count} 条路径：\n"
+                + string.Join("\n", pathsToDelete.OrderBy(path => path).Take(8));
+            if (pathsToDelete.Count > 8)
+                message += $"\n…还有 {pathsToDelete.Count - 8} 条";
+
+            if (!EditorUtility.DisplayDialog("确认删除", message, "删除", "取消"))
+                return;
+
+            Undo.RecordObject(_definition, $"删除 {pathsToDelete.Count} 条路径");
+            for (int index = _definition.Paths.Count - 1; index >= 0; index--)
             {
-                if (toDelete.Contains(_def.Paths[i].Path))
-                    _def.Paths.RemoveAt(i);
+                if (pathsToDelete.Contains(_definition.Paths[index].Path))
+                    _definition.Paths.RemoveAt(index);
             }
+
             MarkDirty();
             _selectedPath = null;
-            _addParent = "";
+            _addParent = string.Empty;
             _root = null;
-            Toast($"已删除 {n} 条路径");
+            Toast($"已删除 {pathsToDelete.Count} 条路径");
+        }
+
+        private void RenameSelectedNode(TreeNode node, string newName)
+        {
+            Undo.RecordObject(_definition, "重命名");
+            if (!RenameNode(node, newName))
+                return;
+
+            _selectedPath = null;
+            _addParent = string.Empty;
+            _root = null;
+            MarkDirty();
+            Toast("已重命名为 " + newName);
         }
 
         private bool RenameNode(TreeNode node, string newName)
         {
-            var old = _def.Paths[node.Index];
-            int sep = old.Path.LastIndexOf('_');
-            string pp = sep >= 0 ? old.Path.Substring(0, sep) : "";
-            string nf = string.IsNullOrEmpty(pp) ? newName : $"{pp}_{newName}";
-            long nh = RedDotHash.Compute(nf);
-            if (_def.Paths.Any(x => x.Hash == nh))
+            RedDotPathEntry oldEntry = _definition.Paths[node.Index];
+            int separator = oldEntry.Path.LastIndexOf('_');
+            string parentPath = separator >= 0 ? oldEntry.Path.Substring(0, separator) : string.Empty;
+            string newPath = string.IsNullOrEmpty(parentPath) ? newName : $"{parentPath}_{newName}";
+            long newHash = RedDotHash.Compute(newPath);
+            if (_definition.Paths.Any(entry => entry.Hash == newHash))
             {
-                EditorUtility.DisplayDialog("错误", $"路径已存在：{nf}", "确定");
+                EditorUtility.DisplayDialog("错误", $"路径已存在：{newPath}", "确定");
                 return false;
             }
-            _def.Paths[node.Index] = new RedDotPathEntry(nf, nh, old.Comment);
-            string op = old.Path + "_";
-            string np = nf + "_";
-            for (int i = 0; i < _def.Paths.Count; i++)
+
+            _definition.Paths[node.Index] = new RedDotPathEntry(newPath, newHash, oldEntry.Comment);
+            string oldPrefix = oldEntry.Path + "_";
+            string newPrefix = newPath + "_";
+            for (int index = 0; index < _definition.Paths.Count; index++)
             {
-                if (i == node.Index)
+                if (index == node.Index)
                     continue;
 
-                RedDotPathEntry pathEntry = _def.Paths[i];
-                if (!pathEntry.Path.StartsWith(op))
+                RedDotPathEntry pathEntry = _definition.Paths[index];
+                if (!pathEntry.Path.StartsWith(oldPrefix))
                     continue;
 
-                string childPath = np + pathEntry.Path.Substring(op.Length);
-                _def.Paths[i] = new RedDotPathEntry(childPath, RedDotHash.Compute(childPath), pathEntry.Comment);
+                string childPath = newPrefix + pathEntry.Path.Substring(oldPrefix.Length);
+                _definition.Paths[index] = new RedDotPathEntry(childPath, RedDotHash.Compute(childPath),
+                    pathEntry.Comment);
             }
+
             return true;
+        }
+
+        private void ShowParentMenu()
+        {
+            GenericMenu menu = new GenericMenu();
+            menu.AddItem(new GUIContent("根节点"), string.IsNullOrEmpty(_addParent), () => _addParent = string.Empty);
+            menu.AddSeparator(string.Empty);
+            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
+                .ThenBy(item => item.Path))
+            {
+                string path = entry.Path;
+                menu.AddItem(new GUIContent(path.Replace("_", " ▸ ")), _addParent == path, () => _addParent = path);
+            }
+
+            menu.ShowAsContext();
         }
 
         private void ShowNodeMenu(TreeNode node)
         {
-            var m = new GenericMenu();
-            m.AddItem(new GUIContent("在此节点下添加子路径"), false, () =>
+            GenericMenu menu = new GenericMenu();
+            menu.AddItem(new GUIContent("添加子路径"), false, () =>
             {
                 _addParent = node.FullPath;
-                _addName = "";
-                GUI.FocusControl("add_name");
+                _addName = string.Empty;
+                GUI.FocusControl(AddNameControl);
             });
-            m.AddSeparator("");
-            m.AddItem(new GUIContent("复制路径"), false, () =>
+            menu.AddSeparator(string.Empty);
+            menu.AddItem(new GUIContent("复制路径"), false, () =>
             {
                 EditorGUIUtility.systemCopyBuffer = node.FullPath;
                 Toast("路径已复制");
             });
             if (node.Index >= 0)
             {
-                m.AddItem(new GUIContent("复制 Hash"), false, () =>
+                menu.AddItem(new GUIContent("复制 Hash"), false, () =>
                 {
-                    EditorGUIUtility.systemCopyBuffer = _def.Paths[node.Index].Hash.ToString();
+                    EditorGUIUtility.systemCopyBuffer = _definition.Paths[node.Index].Hash.ToString();
                     Toast("Hash 已复制");
                 });
-                m.AddItem(new GUIContent("复制 C# 常量名"), false, () =>
+                menu.AddItem(new GUIContent("复制常量名"), false, () =>
                 {
-                    EditorGUIUtility.systemCopyBuffer = $"{_def.ClassName}.{node.FullPath}";
-                    Toast("已复制：" + _def.ClassName + "." + node.FullPath);
+                    EditorGUIUtility.systemCopyBuffer = $"{_definition.ClassName}.{node.FullPath}";
+                    Toast($"已复制 {_definition.ClassName}.{node.FullPath}");
                 });
             }
-            m.AddSeparator("");
-            if (node.Index >= 0) m.AddItem(new GUIContent("删除此节点（含子节点）"), false, () => DeleteNode(node));
-            else m.AddDisabledItem(new GUIContent("删除"));
-            m.ShowAsContext();
-        }
 
-        // ═══ 树 ═══
+            menu.AddSeparator(string.Empty);
+            if (node.Index >= 0)
+                menu.AddItem(new GUIContent("删除此节点"), false, () => DeleteNode(node));
+            else
+                menu.AddDisabledItem(new GUIContent("删除"));
+
+            menu.ShowAsContext();
+        }
 
         private void RebuildTree()
         {
-            if (_root != null) return;
-            _root = new TreeNode { Name = "Root", FullPath = "", Index = -1, Depth = -1, IsExpanded = true };
+            if (_root != null)
+                return;
+
+            _root = new TreeNode
+            {
+                Name = "Root",
+                FullPath = string.Empty,
+                Index = -1,
+                Depth = -1,
+                IsExpanded = true,
+            };
             _nodeMap.Clear();
-            _nodeMap[""] = _root;
-            foreach (var e in _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path))
-                InsertNode(e.Path, _def.Paths.IndexOf(e));
+            _nodeMap[string.Empty] = _root;
+            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
+                .ThenBy(item => item.Path))
+            {
+                InsertNode(entry.Path, _definition.Paths.IndexOf(entry));
+            }
+
             MarkLastChildren(_root);
         }
 
-        private void InsertNode(string path, int idx)
+        private void InsertNode(string path, int index)
         {
-            if (_nodeMap.ContainsKey(path)) return;
-            int sep = path.LastIndexOf('_');
-            string pp = sep >= 0 ? path.Substring(0, sep) : "";
-            if (!_nodeMap.ContainsKey(pp)) InsertNode(pp, -1);
-            var p = _nodeMap[pp];
+            if (_nodeMap.ContainsKey(path))
+                return;
+
+            int separator = path.LastIndexOf('_');
+            string parentPath = separator >= 0 ? path.Substring(0, separator) : string.Empty;
+            if (!_nodeMap.ContainsKey(parentPath))
+                InsertNode(parentPath, -1);
+
+            TreeNode parent = _nodeMap[parentPath];
             TreeNode node = new TreeNode
             {
-                Name = sep >= 0 ? path.Substring(sep + 1) : path,
+                Name = separator >= 0 ? path.Substring(separator + 1) : path,
                 FullPath = path,
-                Index = idx,
-                Depth = p.Depth + 1,
-                IsExpanded = !_collapsed.Contains(path)
+                Index = index,
+                Depth = parent.Depth + 1,
+                IsExpanded = !_collapsedPaths.Contains(path),
             };
-            p.Children.Add(node);
+            parent.Children.Add(node);
             _nodeMap[path] = node;
         }
 
         private static void MarkLastChildren(TreeNode node)
         {
-            for (int i = 0; i < node.Children.Count; i++)
+            for (int index = 0; index < node.Children.Count; index++)
             {
-                node.Children[i].IsLastChild = i == node.Children.Count - 1;
-                MarkLastChildren(node.Children[i]);
+                node.Children[index].IsLastChild = index == node.Children.Count - 1;
+                MarkLastChildren(node.Children[index]);
             }
         }
 
@@ -827,8 +787,7 @@ namespace Game.Editor
 
             foreach (TreeNode child in node.Children)
             {
-                if (child.FullPath.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0
-                    || HasMatchingChild(child))
+                if (child.FullPath.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0 || HasMatchingChild(child))
                     return true;
             }
 
@@ -841,7 +800,7 @@ namespace Game.Editor
                 return;
 
             node.IsExpanded = true;
-            _collapsed.Remove(node.FullPath);
+            _collapsedPaths.Remove(node.FullPath);
             foreach (TreeNode child in node.Children)
                 ExpandAll(child);
         }
@@ -852,7 +811,7 @@ namespace Game.Editor
                 return;
 
             node.IsExpanded = false;
-            _collapsed.Add(node.FullPath);
+            _collapsedPaths.Add(node.FullPath);
             foreach (TreeNode child in node.Children)
                 CollapseAll(child);
         }
@@ -862,118 +821,204 @@ namespace Game.Editor
             return string.IsNullOrEmpty(path) ? 0 : path.Count(character => character == '_') + 1;
         }
 
+        private static string FormatPath(string path)
+        {
+            string[] parts = path.Split('_');
+            StringBuilder builder = new StringBuilder();
+            for (int index = 0; index < parts.Length; index++)
+            {
+                if (index > 0)
+                    builder.Append(" / ");
+
+                builder.Append(parts[index]);
+            }
+
+            return builder.ToString();
+        }
+
+        private void RecalculateHashes()
+        {
+            _definition.RecalculateHashes();
+            MarkDirty();
+            Toast("Hash 已重算");
+        }
+
+        private void ValidatePaths()
+        {
+            if (_definition.Validate(out List<string> errors))
+            {
+                _errorCount = 0;
+                EditorUtility.DisplayDialog("校验通过", $"全部 {_definition.Paths.Count} 条有效。", "确定");
+                Toast("校验通过");
+                return;
+            }
+
+            _errorCount = errors.Count;
+            EditorUtility.DisplayDialog("校验发现问题", FormatErrors(errors), "确定");
+            Toast($"校验发现 {errors.Count} 个问题");
+        }
+
+        private void GenerateAll()
+        {
+            string assetPath = AssetDatabase.GetAssetPath(_definition);
+            if (!string.IsNullOrEmpty(assetPath))
+                _definition = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(assetPath);
+
+            _definition.RecalculateHashes();
+            if (!_definition.Validate(out List<string> errors))
+            {
+                _errorCount = errors.Count;
+                EditorUtility.DisplayDialog("校验失败", FormatErrors(errors), "确定");
+                return;
+            }
+
+            _errorCount = 0;
+            MarkDirty();
+            WriteGeneratedCode(GenerateConstantsCode, _definition.OutputPath, "常量");
+            WriteGeneratedCode(GenerateRegistrationCode, _definition.RegistrationOutputPath, "注册");
+            AssetDatabase.Refresh();
+            Toast("代码生成完毕");
+        }
+
+        private void WriteGeneratedCode(Func<string> build, string relativePath, string label)
+        {
+            string code = build();
+            string fullPath = Path.Combine(Application.dataPath, relativePath);
+            string directory = Path.GetDirectoryName(fullPath);
+            if (!Directory.Exists(directory))
+                Directory.CreateDirectory(directory);
+
+            File.WriteAllText(fullPath, code, new UTF8Encoding(true));
+            Toast($"{label} → {relativePath}");
+        }
+
+        private static string FormatErrors(List<string> errors)
+        {
+            string message = string.Join("\n", errors.Take(MaxDialogErrorCount));
+            if (errors.Count > MaxDialogErrorCount)
+                message += $"\n…还有 {errors.Count - MaxDialogErrorCount} 条";
+
+            return message;
+        }
+
+        private string GenerateConstantsCode()
+        {
+            StringBuilder builder = new StringBuilder();
+            builder.AppendLine("// AUTO-GENERATED");
+            builder.AppendLine($"// {DateTime.Now:yyyy-MM-dd HH:mm}");
+            builder.AppendLine();
+            if (!string.IsNullOrEmpty(_definition.Namespace))
+            {
+                builder.AppendLine($"namespace {_definition.Namespace}");
+                builder.AppendLine("{");
+            }
+
+            builder.AppendLine($"    public static class {_definition.ClassName}");
+            builder.AppendLine("    {");
+            string lastParent = string.Empty;
+            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
+                .ThenBy(item => item.Path))
+            {
+                int separator = entry.Path.LastIndexOf('_');
+                string parent = separator >= 0 ? entry.Path.Substring(0, separator) : string.Empty;
+                if (lastParent != parent && !string.IsNullOrEmpty(parent))
+                    builder.AppendLine();
+
+                lastParent = parent;
+                string constantName = entry.Path.Replace("-", "_").Replace(" ", "_");
+                if (!string.IsNullOrEmpty(entry.Comment))
+                    builder.AppendLine($"        /// <summary>{entry.Comment}</summary>");
+
+                builder.AppendLine($"        /// <code>{entry.Path}</code>");
+                string constantLine =
+                    $"        public const long {constantName} = unchecked((long)0x{entry.Hash:X16}UL);";
+                builder.AppendLine(constantLine);
+            }
+
+            builder.AppendLine("    }");
+            if (!string.IsNullOrEmpty(_definition.Namespace))
+                builder.AppendLine("}");
+
+            return builder.ToString();
+        }
+
+        private string GenerateRegistrationCode()
+        {
+            StringBuilder builder = new StringBuilder();
+            builder.AppendLine("// AUTO-GENERATED");
+            builder.AppendLine($"// {DateTime.Now:yyyy-MM-dd HH:mm}");
+            builder.AppendLine();
+            builder.AppendLine("using Game.Core;");
+            builder.AppendLine();
+            string className = _definition.ClassName;
+            if (!string.IsNullOrEmpty(_definition.Namespace))
+            {
+                builder.AppendLine($"namespace {_definition.Namespace}");
+                builder.AppendLine("{");
+            }
+
+            builder.AppendLine($"    public static class {className}Registration");
+            builder.AppendLine("    {");
+            builder.AppendLine("        public static void RegisterAll(RedDotCtrl ctrl)");
+            builder.AppendLine("        {");
+            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
+                .ThenBy(item => item.Path))
+            {
+                int separator = entry.Path.LastIndexOf('_');
+                string parentConstant = separator >= 0 ? $"{className}.{entry.Path.Substring(0, separator)}" : "0L";
+                builder.AppendLine($"            ctrl.RegisterNode({className}.{entry.Path}, {parentConstant}, true);");
+            }
+
+            builder.AppendLine("        }");
+            builder.AppendLine("    }");
+            if (!string.IsNullOrEmpty(_definition.Namespace))
+                builder.AppendLine("}");
+
+            return builder.ToString();
+        }
+
         private void Toast(string message)
         {
-            _toast = message;
-            _toastUntil = EditorApplication.timeSinceStartup + 2.5;
+            _status = message;
+            _statusUntil = EditorApplication.timeSinceStartup + StatusDurationSeconds;
             Repaint();
+        }
+
+        private string CurrentStatus()
+        {
+            if (!string.IsNullOrEmpty(_status) && EditorApplication.timeSinceStartup <= _statusUntil)
+                return _status;
+
+            return "就绪";
         }
 
         private void MarkDirty()
         {
             _isDirty = true;
-            EditorUtility.SetDirty(_def);
+            EditorUtility.SetDirty(_definition);
         }
 
-        private void EnsureStyles()
+        private GUIStyle GetNodeStyle(bool hasChildren)
         {
-            _sectionLabel ??= new GUIStyle(EditorStyles.boldLabel)
+            if (hasChildren)
             {
-                fontSize = 12,
-                normal = { textColor = new Color(0.7f, 0.7f, 0.7f) }
-            };
-            _branchName ??= new GUIStyle(EditorStyles.label)
-            {
-                normal = { textColor = new Color(0.88f, 0.78f, 0.25f) },
-                fontStyle = FontStyle.Bold,
-                padding = new RectOffset(0, 0, 0, 0)
-            };
-            _leafName ??= new GUIStyle(EditorStyles.label)
-            {
-                normal = { textColor = new Color(0.78f, 0.78f, 0.78f) },
-                padding = new RectOffset(0, 0, 0, 0)
-            };
+                _branchStyle ??= new GUIStyle(EditorStyles.label) { fontStyle = FontStyle.Bold };
+                return _branchStyle;
+            }
+
+            _leafStyle ??= new GUIStyle(EditorStyles.label);
+            return _leafStyle;
         }
 
-        private void CreateDefinition()
+        private sealed class TreeNode
         {
-            string f = EditorUtility.SaveFolderPanel("保存 RedDotPathDefinition", "Assets/", "");
-            if (string.IsNullOrEmpty(f))
-                return;
-
-            string relativeFolder = "Assets" + f.Replace(Application.dataPath, "");
-            string assetPath = Path.Combine(relativeFolder, "RedDotPathDefinition.asset");
-            RedDotPathDefinition asset = CreateInstance<RedDotPathDefinition>();
-            AssetDatabase.CreateAsset(asset, assetPath);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            _def = asset;
-            EditorGUIUtility.PingObject(asset);
-            Toast("已创建");
-        }
-
-        // ═══ 代码生成 ═══
-
-        private string GenerateConstantsCode()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("// AUTO-GENERATED");
-            sb.AppendLine($"// {DateTime.Now:yyyy-MM-dd HH:mm}");
-            sb.AppendLine();
-            if (!string.IsNullOrEmpty(_def.Namespace))
-            {
-                sb.AppendLine($"namespace {_def.Namespace}");
-                sb.AppendLine("{");
-            }
-            sb.AppendLine($"    public static class {_def.ClassName}");
-            sb.AppendLine("    {");
-            string lp = "";
-            foreach (var e in _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path))
-            {
-                int sep = e.Path.LastIndexOf('_');
-                string pr = sep >= 0 ? e.Path.Substring(0, sep) : "";
-                if (lp != pr && !string.IsNullOrEmpty(pr))
-                    sb.AppendLine();
-                lp = pr;
-                string cn = e.Path.Replace("-", "_").Replace(" ", "_");
-                if (!string.IsNullOrEmpty(e.Comment)) sb.AppendLine($"        /// <summary>{e.Comment}</summary>");
-                sb.AppendLine($"        /// <code>{e.Path}</code>");
-                sb.AppendLine($"        public const long {cn} = unchecked((long)0x{e.Hash:X16}UL);");
-            }
-            sb.AppendLine("    }");
-            if (!string.IsNullOrEmpty(_def.Namespace))
-                sb.AppendLine("}");
-            return sb.ToString();
-        }
-
-        private string GenerateRegistrationCode()
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("// AUTO-GENERATED");
-            sb.AppendLine($"// {DateTime.Now:yyyy-MM-dd HH:mm}");
-            sb.AppendLine();
-            sb.AppendLine("using Game.Core;");
-            sb.AppendLine();
-            string cn = _def.ClassName;
-            if (!string.IsNullOrEmpty(_def.Namespace))
-            {
-                sb.AppendLine($"namespace {_def.Namespace}");
-                sb.AppendLine("{");
-            }
-            sb.AppendLine($"    public static class {cn}Registration");
-            sb.AppendLine("    {");
-            sb.AppendLine("        public static void RegisterAll(RedDotCtrl ctrl)");
-            sb.AppendLine("        {");
-            foreach (var e in _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path))
-            {
-                int sep = e.Path.LastIndexOf('_');
-                string pc = sep >= 0 ? $"{cn}.{e.Path.Substring(0, sep)}" : "0L";
-                sb.AppendLine($"            ctrl.RegisterNode({cn}.{e.Path}, {pc}, true);");
-            }
-            sb.AppendLine("        }");
-            sb.AppendLine("    }");
-            if (!string.IsNullOrEmpty(_def.Namespace)) sb.AppendLine("}");
-            return sb.ToString();
+            public string Name;
+            public string FullPath;
+            public int Index = -1;
+            public List<TreeNode> Children = new();
+            public bool IsExpanded = true;
+            public int Depth;
+            public bool IsLastChild;
         }
     }
 }

@@ -49,8 +49,7 @@ namespace Game.Core
         public static string NormalizePath(string path)
         {
             return string.IsNullOrWhiteSpace(path)
-                ? string.Empty
-                : path.Trim().Replace('/', '_');
+                ? string.Empty : path.Trim().Replace('/', '_');
         }
 
         public void RecalculateHashes()

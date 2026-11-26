@@ -2,7 +2,6 @@ using System;
 
 namespace Game.Core
 {
-    [Flags]
     public enum RedDotType
     {
         None = 0,
@@ -25,5 +24,22 @@ namespace Game.Core
             RedDotType.Number,
             RedDotType.Normal,
         };
+
+        public static readonly RedDotType[] AnnouncementPriorityOrder =
+        {
+            RedDotType.Normal,
+            RedDotType.IsNew,
+            RedDotType.Number,
+            RedDotType.CanUpdate,
+            RedDotType.Tips,
+        };
+
+        public static RedDotType[] GetPriorityOrder(long pathHash)
+        {
+            if (pathHash == RedDotPaths.Root_Announcement)
+                return AnnouncementPriorityOrder;
+
+            return PriorityOrder;
+        }
     }
 }

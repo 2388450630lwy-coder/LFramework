@@ -18,37 +18,13 @@ namespace Game.Editor.Common
         [SerializeField]
         private float _rightPaneWidth = DefaultRightPaneWidth;
 
-        protected virtual bool HasLeftPane
-        {
-            get
-            {
-                return false;
-            }
-        }
+        protected virtual bool HasLeftPane => false;
 
-        protected virtual bool HasRightPane
-        {
-            get
-            {
-                return false;
-            }
-        }
+        protected virtual bool HasRightPane => false;
 
-        protected virtual Vector2 MinWindowSize
-        {
-            get
-            {
-                return new Vector2(640f, 360f);
-            }
-        }
+        protected virtual Vector2 MinWindowSize => new Vector2(640f, 360f);
 
-        protected virtual IEditorSession Session
-        {
-            get
-            {
-                return null;
-            }
-        }
+        protected virtual IEditorSession Session => null;
 
         protected virtual void OnEnable()
         {

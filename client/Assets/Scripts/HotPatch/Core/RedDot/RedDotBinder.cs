@@ -3,10 +3,12 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    [AddComponentMenu("Game/RedDot Binder")]
+    [AddComponentMenu(ComponentMenuPath)]
     public sealed class RedDotBinder : MonoBehaviour
     {
+        private const string ComponentMenuPath = "Game/RedDot Binder";
         private const int DefaultMaxDisplayNumber = 99;
+        private const int UnsetCount = -1;
 
         [SerializeField]
         [RedDotPathSelector]
@@ -25,7 +27,7 @@ namespace Game.Core
         private TextMeshProUGUI _dotNumberText;
 
         private bool _isLastVisible;
-        private int _lastCount = -1;
+        private int _lastCount = UnsetCount;
         private RedDotType _lastType;
         private bool _isBound;
 
@@ -60,10 +62,8 @@ namespace Game.Core
             if (RedDotCtrl.Instance == null)
                 return;
 
-            _lastCount = -1;
-
-            RedDotState state = _isDynamic ? RedDotCtrl.Instance.GetState(_dynamicParentHash, _dynamicChildId)
-                : RedDotCtrl.Instance.GetState(_redDotPathHash);
+            _lastCount = UnsetCount;
+            RedDotState state = RedDotCtrl.Instance.GetState(_isDynamic ? _dynamicParentHash : _redDotPathHash);
 
             ApplyState(state);
         }
@@ -85,7 +85,6 @@ namespace Game.Core
             _isDynamic = true;
             _dynamicParentHash = parentHash;
             _dynamicChildId = childId;
-
             if (isActiveAndEnabled)
                 BindListener();
         }
@@ -95,10 +94,9 @@ namespace Game.Core
         {
             UnbindListener();
             _isDynamic = false;
-            _dynamicParentHash = 0;
-            _dynamicChildId = 0;
+            _dynamicParentHash = 0L;
+            _dynamicChildId = 0L;
             ApplyState(RedDotState.Empty);
-
             if (isActiveAndEnabled)
                 BindListener();
         }
@@ -108,11 +106,27 @@ namespace Game.Core
             UnbindListener();
             _isDynamic = false;
             _redDotPathHash = pathHash;
-            _dynamicParentHash = 0;
-            _dynamicChildId = 0;
-
+            _dynamicParentHash = 0L;
+            _dynamicChildId = 0L;
             if (isActiveAndEnabled)
                 BindListener();
+        }
+
+        private void BindListener()
+        {
+            if (_isBound)
+                return;
+
+            _isBound = RedDotCtrl.Instance.AddListener(_isDynamic ? _dynamicParentHash : _redDotPathHash, OnRedDotChanged);
+        }
+
+        private void UnbindListener()
+        {
+            if (!_isBound)
+                return;
+
+            _isBound = false;
+            RedDotCtrl.Instance.RemoveListener(_isDynamic ? _dynamicParentHash : _redDotPathHash, OnRedDotChanged);
         }
 
         private void OnRedDotChanged(RedDotState state)
@@ -122,11 +136,10 @@ namespace Game.Core
 
         private void ApplyState(RedDotState state)
         {
-            bool visible = state.Visible;
+            bool isVisible = state.Visible;
             int count = state.NumberCount;
             RedDotType effectiveType = state.EffectiveType;
-
-            if (visible == _isLastVisible && count == _lastCount && effectiveType == _lastType)
+            if (isVisible == _isLastVisible && count == _lastCount && effectiveType == _lastType)
                 return;
 
             if (effectiveType != _lastType)
@@ -136,18 +149,18 @@ namespace Game.Core
                     previousDot.SetActive(false);
             }
 
-            _isLastVisible = visible;
+            _isLastVisible = isVisible;
             _lastCount = count;
             _lastType = effectiveType;
 
             GameObject dotObject = ResolveDotObject(effectiveType);
-            if (dotObject != null && dotObject.activeSelf != visible)
-                dotObject.SetActive(visible);
+            if (dotObject != null && dotObject.activeSelf != isVisible)
+                dotObject.SetActive(isVisible);
 
             if (_dotNumberText == null)
                 return;
 
-            if (visible && effectiveType == RedDotType.Number)
+            if (isVisible && effectiveType == RedDotType.Number)
             {
                 if (!_dotNumberText.gameObject.activeSelf)
                     _dotNumberText.gameObject.SetActive(true);
@@ -183,35 +196,6 @@ namespace Game.Core
                 if (dotObject != null)
                     dotObject.SetActive(false);
             }
-        }
-
-        private void BindListener()
-        {
-            if (_isBound)
-                return;
-
-            RedDotCtrl ctrl = RedDotCtrl.Instance;
-            if (ctrl == null)
-                return;
-
-            _isBound = _isDynamic ? ctrl.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged)
-                : ctrl.AddListener(_redDotPathHash, OnRedDotChanged);
-        }
-
-        private void UnbindListener()
-        {
-            if (!_isBound)
-                return;
-
-            _isBound = false;
-            RedDotCtrl ctrl = RedDotCtrl.Instance;
-            if (ctrl == null)
-                return;
-
-            if (_isDynamic)
-                ctrl.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
-            else
-                ctrl.RemoveListener(_redDotPathHash, OnRedDotChanged);
         }
     }
 }
