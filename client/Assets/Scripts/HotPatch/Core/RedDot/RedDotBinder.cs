@@ -81,7 +81,7 @@ namespace Game.Core
 
         private void AddListener()
         {
-            if (RedDotCtrl.Instance == null)
+            if (!isActiveAndEnabled || RedDotCtrl.Instance == null)
                 return;
 
             if (_dynamicPathIds != null)
@@ -143,8 +143,8 @@ namespace Game.Core
         }
 
         private void ClearData()
-        {
-            _redDotPathHash = EmptyPathHash;
+        { 
+            // _redDotPathHash = EmptyPathHash; 不用清理，需要保存编辑器设置的路径
             _dynamicRootHash = EmptyPathHash;
             _dynamicPathIds = null;
         }

@@ -150,10 +150,10 @@ namespace Game.Editor
 
             using (new EditorGUI.DisabledScope(_definition.Paths.Count == 0))
             {
-                if (GUILayout.Button("生成常量", GUILayout.Width(80f)))
+                if (GUILayout.Button("生成常量", GUILayout.Width(80f)) && ValidateForGeneration())
                     WriteGeneratedCode(GenerateConstantsCode, _definition.OutputPath, "常量");
 
-                if (GUILayout.Button("生成注册", GUILayout.Width(80f)))
+                if (GUILayout.Button("生成注册", GUILayout.Width(80f)) && ValidateForGeneration())
                     WriteGeneratedCode(GenerateRegistrationCode, _definition.RegistrationOutputPath, "注册");
 
                 if (GUILayout.Button("全部生成", GUILayout.Width(80f)))
@@ -707,8 +707,10 @@ namespace Game.Editor
                 });
                 menu.AddItem(new GUIContent("复制常量名"), false, () =>
                 {
-                    EditorGUIUtility.systemCopyBuffer = $"{_definition.ClassName}.{node.FullPath}";
-                    Toast($"已复制 {_definition.ClassName}.{node.FullPath}");
+                    string constantName = RedDotPathDefinition.GetConstantName(node.FullPath);
+                    string qualifiedName = $"{_definition.ClassName}.{constantName}";
+                    EditorGUIUtility.systemCopyBuffer = qualifiedName;
+                    Toast($"已复制 {qualifiedName}");
                 });
             }
 
@@ -871,19 +873,24 @@ namespace Game.Editor
                 _definition = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(assetPath);
 
             _definition.RecalculateHashes();
-            if (!_definition.Validate(out List<string> errors))
-            {
-                _errorCount = errors.Count;
-                EditorUtility.DisplayDialog("校验失败", FormatErrors(errors), "确定");
+            if (!ValidateForGeneration())
                 return;
-            }
 
-            _errorCount = 0;
             MarkDirty();
             WriteGeneratedCode(GenerateConstantsCode, _definition.OutputPath, "常量");
             WriteGeneratedCode(GenerateRegistrationCode, _definition.RegistrationOutputPath, "注册");
             AssetDatabase.Refresh();
             Toast("代码生成完毕");
+        }
+
+        private bool ValidateForGeneration()
+        {
+            bool isValid = _definition.Validate(out List<string> errors);
+            _errorCount = errors.Count;
+            if (!isValid)
+                EditorUtility.DisplayDialog("校验失败", FormatErrors(errors), "确定");
+
+            return isValid;
         }
 
         private void WriteGeneratedCode(Func<string> build, string relativePath, string label)
@@ -922,8 +929,7 @@ namespace Game.Editor
             builder.AppendLine($"    public static class {_definition.ClassName}");
             builder.AppendLine("    {");
             string lastParent = string.Empty;
-            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
-                .ThenBy(item => item.Path))
+            foreach (RedDotPathEntry entry in GetGenerationEntries())
             {
                 int separator = entry.Path.LastIndexOf('_');
                 string parent = separator >= 0 ? entry.Path.Substring(0, separator) : string.Empty;
@@ -931,7 +937,7 @@ namespace Game.Editor
                     builder.AppendLine();
 
                 lastParent = parent;
-                string constantName = entry.Path.Replace("-", "_").Replace(" ", "_");
+                string constantName = RedDotPathDefinition.GetConstantName(entry.Path);
                 if (!string.IsNullOrEmpty(entry.Comment))
                     builder.AppendLine($"        /// <summary>{entry.Comment}</summary>");
 
@@ -967,12 +973,16 @@ namespace Game.Editor
             builder.AppendLine("    {");
             builder.AppendLine("        public static void RegisterAll(RedDotCtrl ctrl)");
             builder.AppendLine("        {");
-            foreach (RedDotPathEntry entry in _definition.Paths.OrderBy(item => DepthOf(item.Path))
-                .ThenBy(item => item.Path))
+            builder.AppendLine("            if (ctrl == null)");
+            builder.AppendLine("                return;");
+            builder.AppendLine();
+            foreach (RedDotPathEntry entry in GetGenerationEntries())
             {
                 int separator = entry.Path.LastIndexOf('_');
-                string parentConstant = separator >= 0 ? $"{className}.{entry.Path.Substring(0, separator)}" : "0L";
-                builder.AppendLine($"            ctrl.RegisterNode({className}.{entry.Path}, {parentConstant}, true);");
+                string parentConstant = separator >= 0
+                    ? $"{className}.{RedDotPathDefinition.GetConstantName(entry.Path.Substring(0, separator))}" : "0L";
+                string constantName = RedDotPathDefinition.GetConstantName(entry.Path);
+                builder.AppendLine($"            ctrl.RegisterNode({className}.{constantName}, {parentConstant}, true);");
             }
 
             builder.AppendLine("        }");
@@ -981,6 +991,13 @@ namespace Game.Editor
                 builder.AppendLine("}");
 
             return builder.ToString();
+        }
+
+        private IEnumerable<RedDotPathEntry> GetGenerationEntries()
+        {
+            return _definition.Paths.Select(entry => new RedDotPathEntry(
+                    RedDotPathDefinition.NormalizePath(entry.Path), entry.Hash, entry.Comment))
+                .OrderBy(entry => DepthOf(entry.Path)).ThenBy(entry => entry.Path, StringComparer.Ordinal);
         }
 
         private void Toast(string message)

@@ -235,6 +235,7 @@ namespace Game.Core.Internal
             _totalTypeFlags[nodeIndex] = RedDotType.None;
             Array.Clear(_childTypeCounts, nodeIndex * TypeBitCount, TypeBitCount);
             _listeners[nodeIndex]?.Clear();
+            _listeners[nodeIndex] = null;
         }
 
         public void Clear()

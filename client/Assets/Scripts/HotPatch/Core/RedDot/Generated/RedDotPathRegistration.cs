@@ -1,5 +1,5 @@
 ﻿// AUTO-GENERATED
-// 2026-11-25 22:36
+// 2026-11-26 19:40
 
 using Game.Core;
 
@@ -7,13 +7,6 @@ namespace Game.Core
 {
     public static class RedDotPathsRegistration
     {
-        public static void RegisterAll()
-        {
-            if (RedDotCtrl.Instance == null)
-                return;
-
-            RegisterAll(RedDotCtrl.Instance);
-        }
         public static void RegisterAll(RedDotCtrl ctrl)
         {
             if (ctrl == null)

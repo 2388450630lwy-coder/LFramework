@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Core.Internal;
+using Microsoft.CSharp;
 using UnityEngine;
 
 namespace Game.Core
@@ -52,6 +53,11 @@ namespace Game.Core
                 ? string.Empty : path.Trim().Replace('/', '_');
         }
 
+        internal static string GetConstantName(string path)
+        {
+            return NormalizePath(path).Replace('-', '_').Replace(' ', '_');
+        }
+
         public void RecalculateHashes()
         {
             // List<T> 的索引赋值会改变版本号，foreach 会因此抛出 InvalidOperationException。
@@ -68,7 +74,20 @@ namespace Game.Core
         {
             errors = new List<string>();
             HashSet<long> hashSet = new HashSet<long>();
-            HashSet<string> pathSet = new HashSet<string>();
+            HashSet<string> pathSet = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> constantNames = new HashSet<string>(StringComparer.Ordinal);
+            using CSharpCodeProvider codeProvider = new CSharpCodeProvider();
+            if (!codeProvider.IsValidIdentifier(ClassName))
+                errors.Add($"生成类名无效：'{ClassName}'");
+
+            if (!string.IsNullOrEmpty(Namespace))
+            {
+                foreach (string part in Namespace.Split('.'))
+                {
+                    if (!codeProvider.IsValidIdentifier(part))
+                        errors.Add($"生成命名空间包含无效名称：'{part}'");
+                }
+            }
 
             for (int i = 0; i < Paths.Count; i++)
             {
@@ -82,6 +101,12 @@ namespace Game.Core
 
                 if (!pathSet.Add(normalizedPath))
                     errors.Add($"Entry {i}: duplicate path '{normalizedPath}'");
+
+                string constantName = GetConstantName(normalizedPath);
+                if (!codeProvider.IsValidIdentifier(constantName) || constantName == ClassName)
+                    errors.Add($"第 {i + 1} 条路径的常量名无效：'{constantName}'");
+                else if (!constantNames.Add(constantName))
+                    errors.Add($"第 {i + 1} 条路径生成了重复常量名：'{constantName}'");
 
                 long expectedHash = RedDotHash.Compute(normalizedPath);
                 if (entry.Hash != expectedHash)

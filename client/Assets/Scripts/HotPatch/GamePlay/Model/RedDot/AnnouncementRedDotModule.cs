@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Game.Core;
 using Game.Core.Internal;
 
@@ -28,14 +27,14 @@ namespace Game.GamePlay.Model
         {
             RedDotCtrl.Instance.ClearNode(RedDotPaths.Root_Announcement);
 
-            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
+            var tabs = AnnouncementModel.Instance.GetVisibleTabs();
             for (int tabIndex = 0; tabIndex < tabs.Count; tabIndex++)
             {
                 int tabId = tabs[tabIndex].Id;
-                IReadOnlyList<AnnouncementItemViewData> items = AnnouncementModel.Instance.GetItems(tabId);
+                var items = AnnouncementModel.Instance.GetItems(tabId);
                 for (int itemIndex = 0; itemIndex < items.Count; itemIndex++)
                 {
-                    AnnouncementItemViewData item = items[itemIndex];
+                    var item = items[itemIndex];
                     if (item.ShowRedDot)
                         SetItemRedDot(item.Id, 1);
                 }

@@ -38,8 +38,7 @@ namespace Game.Core.Internal
             }
 
             TrieNode parent = _nodes[parentIndex];
-            if (parent.Children == null)
-                parent.Children = new Dictionary<long, int>();
+            parent.Children ??= new Dictionary<long, int>();
 
             int newIndex = AllocateNode(parentIndex, pathHash);
             parent.Children[pathHash] = newIndex;

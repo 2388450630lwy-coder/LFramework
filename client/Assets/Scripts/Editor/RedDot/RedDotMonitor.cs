@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Game.Core;
 using Game.Core.Internal;
 using Game.Editor.Common;
@@ -309,11 +308,11 @@ namespace Game.Editor
 
         private void BuildTree()
         {
-            RedDotDataStore dataStore = GetDataStore();
-            if (dataStore == null)
+            RedDotDataStore dataStore = RedDotCtrl.Instance.Data;
+            RedDotTrie trie = RedDotCtrl.Instance.Trie;
+            if (dataStore == null || trie == null)
                 return;
 
-            RedDotTrie trie = RedDotCtrl.Instance.Trie;
             _totalNodeCount = 0;
             _activeNodeCount = 0;
             _treeRoot = new TreeNode { Name = "Root", FullPath = string.Empty, Depth = -1 };
@@ -361,12 +360,6 @@ namespace Game.Editor
                 else
                     nodeMap[parentPathHash].Children.Add(pair.Value);
             }
-        }
-
-        private static RedDotDataStore GetDataStore()
-        {
-            FieldInfo field = typeof(RedDotCtrl).GetField("_data", BindingFlags.NonPublic | BindingFlags.Instance);
-            return field?.GetValue(RedDotCtrl.Instance) as RedDotDataStore;
         }
 
         private static int CalculateDepth(RedDotTrie trie, int nodeIndex)
