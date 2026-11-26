@@ -71,6 +71,12 @@ namespace Game.Editor
             window.minSize = window.MinWindowSize;
         }
 
+        public override void SaveChanges()
+        {
+            SaveDefinition();
+            base.SaveChanges();
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();

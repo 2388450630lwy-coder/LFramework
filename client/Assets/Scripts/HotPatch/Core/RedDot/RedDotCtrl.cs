@@ -150,6 +150,15 @@ namespace Game.Core
             SetRedDotByIndex(nodeIndex, count, type);
         }
 
+        public void SetDynamicRedDot(long staticHash, int count, params long[] childIds)
+        {
+            if (childIds == null || childIds.Length == 0)
+                return;
+
+            if (TryRegisterDynamicParents(staticHash, childIds, out long parentHash))
+                SetRedDot(parentHash, childIds[childIds.Length - 1], count);
+        }
+
         public int GetRedDot(long parentHash, long childId)
         {
             if (!TryGetDynamicNodeIndex(parentHash, childId, out int nodeIndex))
@@ -257,6 +266,25 @@ namespace Game.Core
 
             int nodeIndex = _trie.FindIndex(pathHash);
             return nodeIndex != RedDotTrie.InvalidIndex && TryRemoveDynamicLeaf(nodeIndex);
+        }
+
+        internal bool TryRegisterDynamicParents(long staticHash, long[] childIds, out long parentHash)
+        {
+            parentHash = staticHash;
+            if (!TryGetStaticNodeIndex(staticHash, out _))
+            {
+                GameLogger.LogWarning($"[RedDotCtrl] Dynamic path root 0x{staticHash:X16} not registered", Channel.UI);
+                return false;
+            }
+
+            for (int i = 0; i < childIds.Length - 1; i++)
+            {
+                long childHash = RedDotHash.ComputeDynamic(parentHash, childIds[i]);
+                RegisterNode(childHash, parentHash);
+                parentHash = childHash;
+            }
+
+            return true;
         }
 
         private void Initialize()

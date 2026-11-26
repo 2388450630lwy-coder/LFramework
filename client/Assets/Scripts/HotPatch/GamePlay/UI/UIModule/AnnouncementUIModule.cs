@@ -230,12 +230,12 @@ namespace Game.GamePlay.UI
 
             protected override void OnHide()
             {
-                RedDotBinder.ClearDynamicNode();
+                RedDotBinder.UnregisterRedDotNode();
             }
 
             protected override void OnDispose()
             {
-                RedDotBinder.ClearDynamicNode();
+                RedDotBinder.UnregisterRedDotNode();
             }
         }
 
@@ -244,7 +244,7 @@ namespace Game.GamePlay.UI
             protected override void OnRender(AnnouncementTabData data, int index)
             {
                 Title.SetText(data.Title);
-                RedDotBinder.SetDynamicNode(RedDotPaths.Root_Announcement, data.Id);
+                RedDotBinder.RegisterRedDotNode(RedDotPaths.Root_Announcement, data.Id);
             }
         }
 
@@ -256,12 +256,11 @@ namespace Game.GamePlay.UI
                 long itemKey = RedDotHash.Compute(data.Id);
                 if (itemKey == 0L)
                 {
-                    RedDotBinder.ClearDynamicNode();
+                    RedDotBinder.UnregisterRedDotNode();
                     return;
                 }
 
-                long tabHash = RedDotHash.ComputeDynamic(RedDotPaths.Root_Announcement, data.TabId);
-                RedDotBinder.SetDynamicNode(tabHash, itemKey);
+                RedDotBinder.RegisterRedDotNode(RedDotPaths.Root_Announcement, data.TabId, itemKey);
             }
         }
     }

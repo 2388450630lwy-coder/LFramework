@@ -49,8 +49,8 @@ namespace Game.GamePlay.Model
             if (!AnnouncementModel.Instance.TryGetItem(itemId, out AnnouncementItemViewData item))
                 return;
 
-            long tabHash = RedDotHash.ComputeDynamic(RedDotPaths.Root_Announcement, item.TabId);
-            RedDotCtrl.Instance.SetRedDot(tabHash, RedDotHash.Compute(item.Id), count);
+            long itemKey = RedDotHash.Compute(item.Id);
+            RedDotCtrl.Instance.SetDynamicRedDot(RedDotPaths.Root_Announcement, count, item.TabId, itemKey);
         }
     }
 }
