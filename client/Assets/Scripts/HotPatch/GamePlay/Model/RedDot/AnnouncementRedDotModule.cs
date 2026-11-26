@@ -24,16 +24,14 @@ namespace Game.GamePlay.Model
                 SetTabRedDots();
         }
 
-        private static void SetTabRedDots()
+        private void SetTabRedDots()
         {
-            RedDotCtrl.Instance.ClearNodeRecursive(RedDotPaths.Root_Announcement);
-            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
+            RedDotCtrl.Instance.ClearNode(RedDotPaths.Root_Announcement);
 
+            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
             for (int tabIndex = 0; tabIndex < tabs.Count; tabIndex++)
             {
                 int tabId = tabs[tabIndex].Id;
-                RedDotCtrl.Instance.RegisterDynamicNode(RedDotPaths.Root_Announcement, tabId);
-
                 IReadOnlyList<AnnouncementItemViewData> items = AnnouncementModel.Instance.GetItems(tabId);
                 for (int itemIndex = 0; itemIndex < items.Count; itemIndex++)
                 {
@@ -44,13 +42,13 @@ namespace Game.GamePlay.Model
             }
         }
 
-        private static void SetItemRedDot(string itemId, int count)
+        private void SetItemRedDot(string itemId, int count)
         {
             if (!AnnouncementModel.Instance.TryGetItem(itemId, out AnnouncementItemViewData item))
                 return;
 
             long itemKey = RedDotHash.Compute(item.Id);
-            RedDotCtrl.Instance.SetDynamicRedDot(RedDotPaths.Root_Announcement, count, item.TabId, itemKey);
+            RedDotCtrl.Instance.SetRedDot(RedDotPaths.Root_Announcement, count, RedDotType.Normal, item.TabId, itemKey);
         }
     }
 }

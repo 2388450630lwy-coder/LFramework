@@ -84,20 +84,14 @@ namespace Game.Core
             if (RedDotCtrl.Instance == null)
                 return;
 
-            if (_dynamicPathIds != null
-                && !RedDotCtrl.Instance.TryRegisterDynamicParents(_dynamicRootHash, _dynamicPathIds, out _))
+            if (_dynamicPathIds != null)
             {
-                RefreshUI(RedDotState.Empty);
+                if (!RedDotCtrl.Instance.AddListener(_dynamicRootHash, OnRedDotChanged, _dynamicPathIds))
+                    RefreshUI(RedDotState.Empty);
                 return;
             }
 
-            if (_dynamicPathIds != null)
-            {   
-                var dynamicParentHash = ResolveDynamicParentHash();
-                RedDotCtrl.Instance.AddListener(dynamicParentHash, _dynamicPathIds[^1], OnRedDotChanged);
-            }
-            else
-                RedDotCtrl.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
+            RedDotCtrl.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
         }
 
         private void RemoveListener()
@@ -106,10 +100,7 @@ namespace Game.Core
                 return;
 
             if (_dynamicPathIds != null)
-            {
-                var dynamicParentHash = ResolveDynamicParentHash();
-                RedDotCtrl.Instance.RemoveListener(dynamicParentHash, _dynamicPathIds[^1], OnRedDotChanged);
-            }
+                RedDotCtrl.Instance.RemoveListener(_dynamicRootHash, OnRedDotChanged, _dynamicPathIds);
             else
                 RedDotCtrl.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
         }
