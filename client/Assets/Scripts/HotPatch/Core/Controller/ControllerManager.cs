@@ -44,12 +44,12 @@ namespace Game.Core
             _models.Dispose();
         }
 
-        public T GetModel<T>() where T : class, IGameModel
+        public T GetModel<T>() where T : class, IManagedObject
         {
             return _models.Get<T>();
         }
 
-        public T GetService<T>() where T : class, IGameService
+        public T GetService<T>() where T : class, IManagedObject
         {
             return _services.Get<T>();
         }
@@ -88,17 +88,18 @@ namespace Game.Core
 
         private void RegisterModels()
         {
-            _models.Register<LoginModel>(model => ((IGameModel)model).Init());
-            _models.Register<PlayerModel>(model => ((IGameModel)model).Init());
-            _models.Register<ItemModel>(model => ((IGameModel)model).Init());
-            _models.Register<AnnouncementModel>(model => ((IGameModel)model).Init());
+            _models.Register<LoginModel>();
+            _models.Register<PlayerModel>();
+            _models.Register<ItemModel>();
+            _models.Register<RedDotModel>();
+            _models.Register<AnnouncementModel>();
         }
 
         private void RegisterServices()
         {
-            _services.Register<LoginService>(service => ((IGameService)service).Init());
-            _services.Register<PlayerService>(service => ((IGameService)service).Init());
-            _services.Register<AnnouncementService>(service => ((IGameService)service).Init());
+            _services.Register<LoginService>();
+            _services.Register<PlayerService>();
+            _services.Register<AnnouncementService>();
         }
 
         private void RegisterCtrls()

@@ -45,7 +45,6 @@ namespace Game.Core
 
         private void OnEnable()
         {
-            ResetDisplayCache();
             BindListener();
         }
 
@@ -77,12 +76,12 @@ namespace Game.Core
             RebindStatic(pathHash);
         }
 
-        public void SetDynamicNode(long parentHash, int childId)
+        internal void ApplyDynamicNode(long parentHash, int childId)
         {
-            SetDynamicNode(parentHash, (long)childId);
+            ApplyDynamicNode(parentHash, (long)childId);
         }
 
-        public void SetDynamicNode(long parentHash, long childId)
+        internal void ApplyDynamicNode(long parentHash, long childId)
         {
             if (_isDynamic && _dynamicParentHash == parentHash && _dynamicChildId == childId)
                 return;
@@ -92,10 +91,19 @@ namespace Game.Core
             _redDotPathHash = 0;
             _dynamicParentHash = parentHash;
             _dynamicChildId = childId;
-            ResetDisplayCache();
 
             if (isActiveAndEnabled)
                 BindListener();
+        }
+
+        internal void ResetDynamicNode()
+        {
+            UnbindListener();
+            _isDynamic = false;
+            _redDotPathHash = 0;
+            _dynamicParentHash = 0;
+            _dynamicChildId = 0;
+            ApplyState(RedDotState.Empty);
         }
 
         private void RebindStatic(long pathHash)
@@ -105,7 +113,6 @@ namespace Game.Core
             _redDotPathHash = pathHash;
             _dynamicParentHash = 0;
             _dynamicChildId = 0;
-            ResetDisplayCache();
 
             if (isActiveAndEnabled)
                 BindListener();
@@ -169,13 +176,6 @@ namespace Game.Core
                 RedDotType.Number => _numRedDotObject,
                 _ => null,
             };
-        }
-
-        private void ResetDisplayCache()
-        {
-            _isLastVisible = false;
-            _lastCount = -1;
-            _lastType = 0;
         }
 
         private void BindListener()

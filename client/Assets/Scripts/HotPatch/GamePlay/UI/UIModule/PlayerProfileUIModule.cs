@@ -114,7 +114,7 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render((string Value, Color32 Color, Sprite Icon) data, int index)
+            protected override void OnRender((string Value, Color32 Color, Sprite Icon) data, int index)
             {
                 _value.text = data.Value;
                 _value.color = data.Color;
@@ -135,7 +135,7 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render((string Key, string Value, Sprite Icon) data, int index)
+            protected override void OnRender((string Key, string Value, Sprite Icon) data, int index)
             {
                 _title.SetKey(data.Key);
                 _value.text = data.Value;

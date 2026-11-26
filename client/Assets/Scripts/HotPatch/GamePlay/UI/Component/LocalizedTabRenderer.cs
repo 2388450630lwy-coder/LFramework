@@ -14,7 +14,7 @@ namespace Game.GamePlay.UI
             _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
         }
 
-        public override void Render(string data, int index)
+        protected override void OnRender(string data, int index)
         {
             _selectedLabel.SetKey(data);
             _normalLabel.SetKey(data);

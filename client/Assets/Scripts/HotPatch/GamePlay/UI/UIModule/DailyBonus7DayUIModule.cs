@@ -91,7 +91,7 @@ namespace Game.GamePlay.UI
                 _dayLabel = Transform.FindComponent<LocalizeText>("DayLabel");
             }
 
-            public override void Render((string DayKey, string Amount, RewardState State, Sprite Icon) data, int index)
+            protected override void OnRender((string DayKey, string Amount, RewardState State, Sprite Icon) data, int index)
             {
                 _dayLabel.SetKey(data.DayKey);
                 Transform reward = Transform.Find(data.State.ToString());
@@ -115,7 +115,7 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("Icon");
             }
 
-            public override void Render((string Amount, bool IsClaimed, Sprite Icon) data, int index)
+            protected override void OnRender((string Amount, bool IsClaimed, Sprite Icon) data, int index)
             {
                 _amount.text = data.Amount;
                 _icon.sprite = data.Icon;

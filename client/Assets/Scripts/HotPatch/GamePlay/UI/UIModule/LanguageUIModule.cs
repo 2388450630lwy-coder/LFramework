@@ -99,7 +99,7 @@ namespace Game.GamePlay.UI
                 Transform.FindComponent<Button>("Normal").SetClick(OnClick);
             }
 
-            public override void Render(GameLanguage data, int index)
+            protected override void OnRender(GameLanguage data, int index)
             {
                 ApplyDisplay();
             }

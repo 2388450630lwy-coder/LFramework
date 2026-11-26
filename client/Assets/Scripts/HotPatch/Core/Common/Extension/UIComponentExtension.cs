@@ -449,6 +449,34 @@ namespace Game.Core
 
         #endregion
 
+        #region RedDotBinder
+
+        public static void SetDynamicNode(this RedDotBinder binder, long parentHash, int childId)
+        {
+            if (binder == null)
+                return;
+
+            binder.ApplyDynamicNode(parentHash, childId);
+        }
+
+        public static void SetDynamicNode(this RedDotBinder binder, long parentHash, long childId)
+        {
+            if (binder == null)
+                return;
+
+            binder.ApplyDynamicNode(parentHash, childId);
+        }
+
+        public static void ClearDynamicNode(this RedDotBinder binder)
+        {
+            if (binder == null)
+                return;
+
+            binder.ResetDynamicNode();
+        }
+
+        #endregion
+
         #region CanvasGroup
 
         public static void SetAlpha(this CanvasGroup canvasGroup, float alpha)

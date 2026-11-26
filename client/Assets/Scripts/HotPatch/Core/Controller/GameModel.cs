@@ -2,7 +2,7 @@ using Game.Logger;
 
 namespace Game.Core
 {
-    public abstract class GameModel<TModel> : IGameModel where TModel : GameModel<TModel>
+    public abstract class GameModel<TModel> : IManagedObject where TModel : GameModel<TModel>
     {
         public static TModel Instance
         {
@@ -18,7 +18,7 @@ namespace Game.Core
             }
         }
 
-        void IGameModel.Init()
+        void IManagedObject.Init()
         {
             OnInit();
         }

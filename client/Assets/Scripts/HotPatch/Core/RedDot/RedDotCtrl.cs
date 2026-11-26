@@ -233,11 +233,13 @@ namespace Game.Core
             if (nodeIndex == RedDotTrie.InvalidIndex)
                 return;
 
-            _trie.GetChildren(nodeIndex, _childrenBuffer);
-            for (int i = _childrenBuffer.Count - 1; i >= 0; i--)
+            int childCount = _trie.GetChildCount(nodeIndex);
+            if (childCount > 0)
             {
-                long childHash = _trie.GetPathHash(_childrenBuffer[i]);
-                ClearNodeRecursive(childHash);
+                var children = new List<int>(childCount);
+                _trie.GetChildren(nodeIndex, children);
+                for (int i = children.Count - 1; i >= 0; i--)
+                    ClearNodeRecursive(_trie.GetPathHash(children[i]));
             }
 
             if (_staticPathHashes.Contains(pathHash))

@@ -309,8 +309,13 @@ namespace Game.Core.UI.SimpleListView
             {
                 _itemData = data;
                 _index = index;
-                Reset();
-                Render(data, index);
+                OnRelease();
+                OnRender(data, index);
+            }
+
+            public void Render(T data, int index)
+            {
+                OnRender(data, index);
             }
 
             public void DoSelect(bool shouldIgnoreSelected = false)
@@ -327,9 +332,15 @@ namespace Game.Core.UI.SimpleListView
                 OnSelectedChanged(_isSelected);
             }
 
-            public virtual void Dispose()
+            public void Hide()
             {
-                Reset();
+                OnHide();
+            }
+
+            public void Dispose()
+            {
+                OnDispose();
+                OnRelease();
                 if (_transform != null)
                     Destroy(_transform.gameObject);
 
@@ -338,10 +349,11 @@ namespace Game.Core.UI.SimpleListView
             }
 
             protected abstract void OnInit();
-            public abstract void Render(T data, int index);
+            protected abstract void OnRender(T data, int index);
             protected virtual void OnSelectedChanged(bool isSelected) {}
-            public virtual void Hide() {}
-            protected virtual void Reset() {}
+            protected virtual void OnHide() {}
+            protected virtual void OnRelease() {}
+            protected virtual void OnDispose() {}
         }
     }
 }

@@ -74,7 +74,7 @@ namespace Game.GamePlay.UI
                 _icon = Transform.FindComponent<Image>("IconCard");
             }
 
-            public override void Render((string RarityKey, string Amount, Color32 Color, Sprite Icon) data, int index)
+            protected override void OnRender((string RarityKey, string Amount, Color32 Color, Sprite Icon) data, int index)
             {
                 _rarity.SetKey(data.RarityKey);
                 _rarityLabel.color = data.Color;

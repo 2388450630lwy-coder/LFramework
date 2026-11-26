@@ -1,5 +1,7 @@
 ﻿// AUTO-GENERATED
-// 2026-06-18 02:13
+// 2026-11-25 22:36
+
+using Game.Core;
 
 namespace Game.Core
 {
@@ -12,13 +14,13 @@ namespace Game.Core
 
             RegisterAll(RedDotCtrl.Instance);
         }
-
         public static void RegisterAll(RedDotCtrl ctrl)
         {
             if (ctrl == null)
                 return;
 
             ctrl.RegisterNode(RedDotPaths.Root, 0L, true);
+            ctrl.RegisterNode(RedDotPaths.Root_Announcement, RedDotPaths.Root, true);
         }
     }
 }

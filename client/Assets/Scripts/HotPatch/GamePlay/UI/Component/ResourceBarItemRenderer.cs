@@ -21,15 +21,13 @@ namespace Game.GamePlay.UI
             _btnAdd.onClick.AddListener(OnAddClicked);
         }
 
-        public override void Dispose()
+        protected override void OnDispose()
         {
             if (_btnAdd != null)
                 _btnAdd.onClick.RemoveListener(OnAddClicked);
-
-            base.Dispose();
         }
 
-        public override void Render(ResourceBarEntry entry, int index)
+        protected override void OnRender(ResourceBarEntry entry, int index)
         {
             string iconPath = ConfigDataManager.Instance.TbItem.GetOrDefault(entry.ItemId)?.Icon;
             if (!string.IsNullOrEmpty(iconPath))
@@ -39,7 +37,7 @@ namespace Game.GamePlay.UI
             RefreshCount(entry.ItemId);
         }
 
-        protected override void Reset()
+        protected override void OnRelease()
         {
             EventManager.Instance?.UnregisterEvent(this);
             if (_imgIcon == null)

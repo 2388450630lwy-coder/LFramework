@@ -11,7 +11,7 @@ namespace Game.Core.Internal
         private readonly List<IDisposable> _disposalOrder = new();
         private bool _isDisposed;
 
-        public void Register<T>(Action<T> initialize) where T : class, IDisposable, new()
+        public void Register<T>() where T : class, IManagedObject, new()
         {
             if (_isDisposed || _ownedTypes.Contains(typeof(T)))
             {
@@ -23,7 +23,7 @@ namespace Game.Core.Internal
             T instance = new T();
             _ownedTypes.Add(typeof(T));
             _disposalOrder.Add(instance);
-            initialize(instance);
+            instance.Init();
             _initializedObjects.Add(typeof(T), instance);
         }
 

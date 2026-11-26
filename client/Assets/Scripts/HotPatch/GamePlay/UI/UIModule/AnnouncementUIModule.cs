@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Game.Core;
+using Game.Core.Internal;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
 using Game.GamePlay.Model;
@@ -75,14 +76,8 @@ namespace Game.GamePlay.UI
 
         private void OnAnnouncementDataChanged(AnnouncementDataChangedEvent evt)
         {
-            if (!IsShow)
+            if (!IsShow || evt.ReadItemId != null)
                 return;
-
-            if (evt.ReadItemId != null)
-            {
-                RefreshReadState(evt.ReadItemId);
-                return;
-            }
 
             RefreshLists(shouldPreserveSelection: true);
         }
@@ -201,20 +196,6 @@ namespace Game.GamePlay.UI
             }
         }
 
-        private void RefreshReadState(string itemId)
-        {
-            SimpleListView itemList = rootGUI.SimpleListViewTabList;
-            for (int index = 0; index < itemList.ItemCount; index++)
-            {
-                var itemRenderer = itemList.GetItemRenderer<AnnouncementItemViewData>(index);
-                if (itemRenderer.ItemData is not AnnouncementItemViewData item || item.Id != itemId)
-                    continue;
-
-                itemRenderer.Render(item, itemRenderer.Index);
-                return;
-            }
-        }
-
         private void ClearDetail()
         {
             _selectedItemId = null;
@@ -225,17 +206,17 @@ namespace Game.GamePlay.UI
         private abstract class AnnouncementRowRenderer<T> : SimpleListView.ItemRenderer<T>
         {
             private TextMeshProUGUI _title;
-            private GameObject _redDot;
+            private RedDotBinder _redDotBinder;
             private GameObject _selection;
 
             protected TextMeshProUGUI Title => _title;
 
-            protected GameObject RedDot => _redDot;
+            protected RedDotBinder RedDotBinder => _redDotBinder;
 
             protected override void OnInit()
             {
                 _title = Transform.FindComponent<TextMeshProUGUI>("Label");
-                _redDot = Transform.FindGameObject("RedDot");
+                _redDotBinder = Transform.FindComponent<RedDotBinder>("RedDot");
                 _selection = Transform.FindGameObject("Select");
                 _selection.SetSelfActive(false);
                 Transform.GetComponent<Button>().SetClick(() => DoSelect());
@@ -246,25 +227,34 @@ namespace Game.GamePlay.UI
                 _selection.SetSelfActive(isSelected);
                 _title.color = isSelected ? new Color(1f, 0.94f, 0.76f) : new Color(0.8f, 0.78f, 0.88f);
             }
+
+            protected override void OnHide()
+            {
+                RedDotBinder.ClearDynamicNode();
+            }
+
+            protected override void OnDispose()
+            {
+                RedDotBinder.ClearDynamicNode();
+            }
         }
 
         private sealed class AnnouncementTabRenderer : AnnouncementRowRenderer<AnnouncementTabData>
         {
-            public override void Render(AnnouncementTabData data, int index)
+            protected override void OnRender(AnnouncementTabData data, int index)
             {
                 Title.SetText(data.Title);
-                if (RedDot != null)
-                    RedDot.SetSelfActive(false);
+                RedDotBinder.SetDynamicNode(RedDotPaths.Root_Announcement, data.Id);
             }
         }
 
         private sealed class AnnouncementItemRenderer : AnnouncementRowRenderer<AnnouncementItemViewData>
         {
-            public override void Render(AnnouncementItemViewData data, int index)
+            protected override void OnRender(AnnouncementItemViewData data, int index)
             {
                 Title.SetText(data.Title);
-                if (RedDot != null)
-                    RedDot.SetSelfActive(data.ShowRedDot);
+                long tabHash = RedDotHash.ComputeDynamic(RedDotPaths.Root_Announcement, data.TabId);
+                RedDotBinder.SetDynamicNode(tabHash, RedDotHash.Compute(data.Id));
             }
         }
     }

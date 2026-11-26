@@ -137,7 +137,7 @@ namespace Game.GamePlay.UI
                 _tab.AddClickListener(OnClick);
             }
 
-            public override void Render(string data, int index)
+            protected override void OnRender(string data, int index)
             {
                 _selectedLabel.SetKey(data);
                 _normalLabel.SetKey(data);
@@ -148,10 +148,9 @@ namespace Game.GamePlay.UI
                 _tab.SetSelect(isSelected);
             }
 
-            public override void Dispose()
+            protected override void OnDispose()
             {
                 _tab.RemoveClickListener(OnClick);
-                base.Dispose();
             }
 
             private void OnClick(UITab tab)

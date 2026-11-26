@@ -2,7 +2,7 @@ using Game.Logger;
 
 namespace Game.Core
 {
-    public abstract class GameService<TService> : IGameService where TService : GameService<TService>
+    public abstract class GameService<TService> : IManagedObject where TService : GameService<TService>
     {
         public static TService Instance
         {
@@ -18,7 +18,7 @@ namespace Game.Core
             }
         }
 
-        void IGameService.Init()
+        void IManagedObject.Init()
         {
             OnInit();
         }
