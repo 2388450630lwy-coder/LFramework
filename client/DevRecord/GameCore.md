@@ -54,7 +54,7 @@ GameInit (MonoBehaviour)
 | L1 运行时环境 | QualityManager, InputManager, CameraManager, ShaderManager | Quality、Input 已注册；Camera、Shader 未注册 |
 | L2 数据与平台 | ConfigDataManager, LocalizationManager, SDKManager | Config、Localization 已注册；SDK 未注册 |
 | L3 表现与交互 | ScenesManager, AudioManager, UIManager, NetWorkManager | Scene、UI、NetWork 已注册；Audio 未注册 |
-| L4 业务层 | ControllerManager, AnnouncementManager, NotificationManager, RedDotManager | Controller、Announcement、RedDot 已注册；Notification 未注册 |
+| L4 业务层 | ControllerManager, AnnouncementManager, NotificationManager | Controller、Announcement 已注册（RedDotCtrl 与 RedDotModel 由 ControllerManager 托管）；Notification 未注册 |
 
 **顺序纪律**：`GameManagerName` 枚举顺序即 `SingleTool.Init` 顺序；`Release` 逆序。新增 Manager 必须插入正确层级位置。
 

@@ -19,9 +19,9 @@ namespace Game.Core
         {
             try
             {
+                RegisterCtrls();
                 RegisterModels();
                 RegisterServices();
-                RegisterCtrls();
                 IsReady = true;
             }
             catch (Exception error)
@@ -39,9 +39,9 @@ namespace Game.Core
         protected override void OnRelease()
         {
             IsReady = false;
-            _controllers.Dispose();
             _services.Dispose();
             _models.Dispose();
+            _controllers.Dispose();
         }
 
         public T GetModel<T>() where T : class, IManagedObject

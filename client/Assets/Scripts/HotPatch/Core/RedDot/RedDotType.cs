@@ -5,6 +5,7 @@ namespace Game.Core
     [Flags]
     public enum RedDotType
     {
+        None = 0,
         Normal = 1 << 0,
         Tips = 1 << 1,
         CanUpdate = 1 << 2,
@@ -19,8 +20,8 @@ namespace Game.Core
             RedDotType.IsNew,
             RedDotType.CanUpdate,
             RedDotType.Tips,
-            RedDotType.Normal,
             RedDotType.Number,
+            RedDotType.Normal,
         };
     }
 }

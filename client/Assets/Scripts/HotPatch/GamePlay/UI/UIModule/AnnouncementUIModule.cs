@@ -253,8 +253,15 @@ namespace Game.GamePlay.UI
             protected override void OnRender(AnnouncementItemViewData data, int index)
             {
                 Title.SetText(data.Title);
+                long itemKey = RedDotHash.Compute(data.Id);
+                if (itemKey == 0L)
+                {
+                    RedDotBinder.ClearDynamicNode();
+                    return;
+                }
+
                 long tabHash = RedDotHash.ComputeDynamic(RedDotPaths.Root_Announcement, data.TabId);
-                RedDotBinder.SetDynamicNode(tabHash, RedDotHash.Compute(data.Id));
+                RedDotBinder.SetDynamicNode(tabHash, itemKey);
             }
         }
     }

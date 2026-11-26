@@ -25,7 +25,7 @@
 | NetWorkManager | Fantasy Gate 长连接与登录 RPC，L3 表现 | [NetWorkManager.md](NetWorkManager.md) |
 | ControllerManager | Model / Service / Controller 注册与玩法 Enter/Exit，L4 业务 | [ControllerManager.md](ControllerManager.md) |
 | AnnouncementManager | 启动期公告准备，就绪后在 UI 之上打开公告，L4 业务 | [AnnouncementManager.md](AnnouncementManager.md) |
-| RedDotManager | 红点树注册、计数和监听，支持动态子节点，L4 业务 | [RedDotManager.md](RedDotManager.md) |
+| RedDotCtrl / RedDotModel | 红点树注册、批量汇总、动态子节点与业务模块，L4 业务（由 ControllerManager 托管） | [RedDotManager.md](RedDotManager.md) |
 | Debugger | 调试器框架（GameDebugger），运行时浮窗 + 编辑器窗口，含控制台/层级/信息/内存/GM 等面板 | [Debugger.md](Debugger.md) |
 
 ## 编辑器

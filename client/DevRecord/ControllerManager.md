@@ -4,9 +4,9 @@ L4 业务容器。集中创建 Model、Service 和玩法 Controller。源码位�
 
 ## 职责概览
 
-- **数据**：`GetModel<T>()`。当前注册 Login、Player、Item、Announcement。
+- **数据**：`GetModel<T>()`。当前注册 Login、Player、Item、RedDot、Announcement。
 - **服务**：`GetService<T>()`。当前注册 Login、Player、Announcement。Service 只由 Model 调用。
-- **玩法**：`RegisterCtrl`、`GetCtrl`、`TryEnter`、`Exit`、`ExitAll`。`IsReady` 为 false 时不进入玩法。
+- **玩法与通用 Ctrl**：`RegisterCtrl`、`GetCtrl`、`TryEnter`、`Exit`、`ExitAll`。当前注册 `RedDotCtrl`（在 Model 之前初始化，逆序释放）；`IsReady` 为 false 时不进入玩法。
 - **帧更新**：`OnUpdate` 只转发给已注册 Controller。
 
 ## 关键路径
