@@ -178,7 +178,7 @@ namespace Game.Editor
             if (_treeRoot == null || _treeRoot.Children.Count == 0)
             {
                 EditorGUILayout.HelpBox(
-                    "No paths registered. Call RedDotPathsRegistration.RegisterAll() at startup.",
+                    "No paths registered. Regenerate RedDotPathsRegistration from RedDotPathDefinition.",
                     MessageType.Info);
             }
             else
@@ -314,7 +314,7 @@ namespace Game.Editor
             RedDotDataStore dataStore = GetDataStore();
             if (dataStore == null) return;
 
-            _totalNodeCount = trie.NodeCount - 1;
+            _totalNodeCount = 0;
             _activeNodeCount = 0;
             _treeRoot = new TreeNode { Name = "Root", FullPath = "", Depth = -1 };
 
@@ -323,7 +323,10 @@ namespace Game.Editor
             for (int nodeIndex = 1; nodeIndex < trie.NodeCount; nodeIndex++)
             {
                 long pathHash = trie.GetPathHash(nodeIndex);
+                if (pathHash == 0L)
+                    continue;
 
+                _totalNodeCount++;
                 string fullPath = _hashToDisplayName.TryGetValue(pathHash, out string fullName)
                     ? fullName : $"0x{pathHash:X16}";
 

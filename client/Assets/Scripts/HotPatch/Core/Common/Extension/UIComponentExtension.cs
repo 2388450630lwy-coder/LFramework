@@ -451,14 +451,6 @@ namespace Game.Core
 
         #region RedDotBinder
 
-        public static void SetDynamicNode(this RedDotBinder binder, long parentHash, int childId)
-        {
-            if (binder == null)
-                return;
-
-            binder.ApplyDynamicNode(parentHash, childId);
-        }
-
         public static void SetDynamicNode(this RedDotBinder binder, long parentHash, long childId)
         {
             if (binder == null)

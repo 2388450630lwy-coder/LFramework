@@ -29,7 +29,9 @@ namespace Game.Core.Internal
 
         private readonly List<TrieNode> _nodes;
         private readonly Dictionary<long, int> _pathToIndex;
+        private readonly Stack<int> _freeIndices = new();
 
+        /// <summary>含已删除的空位（PathHash 为 0），遍历时需跳过。</summary>
         public int NodeCount => _nodes.Count;
 
         public RedDotTrie(int initialCapacity = DefaultCapacity)
@@ -61,8 +63,7 @@ namespace Game.Core.Internal
                 _nodes[parentIndex] = parent;
             }
 
-            int newIndex = _nodes.Count;
-            _nodes.Add(new TrieNode(parentIndex, pathHash));
+            int newIndex = AllocateNode(parentIndex, pathHash);
             parent.Children[pathHash] = newIndex;
             _nodes[parentIndex] = parent;
             _pathToIndex[pathHash] = newIndex;
@@ -132,6 +133,7 @@ namespace Game.Core.Internal
 
             _pathToIndex.Remove(pathHash);
             _nodes[index] = new TrieNode(InvalidIndex, 0L);
+            _freeIndices.Push(index);
             return true;
         }
 
@@ -139,8 +141,23 @@ namespace Game.Core.Internal
         {
             _nodes.Clear();
             _pathToIndex.Clear();
+            _freeIndices.Clear();
             _nodes.Add(new TrieNode(InvalidIndex, 0L));
             _pathToIndex[0L] = RootIndex;
+        }
+
+        private int AllocateNode(int parentIndex, long pathHash)
+        {
+            var node = new TrieNode(parentIndex, pathHash);
+            if (_freeIndices.Count > 0)
+            {
+                int freeIndex = _freeIndices.Pop();
+                _nodes[freeIndex] = node;
+                return freeIndex;
+            }
+
+            _nodes.Add(node);
+            return _nodes.Count - 1;
         }
     }
 }

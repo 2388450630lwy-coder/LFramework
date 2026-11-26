@@ -962,18 +962,8 @@ namespace Game.Editor
             }
             sb.AppendLine($"    public static class {cn}Registration");
             sb.AppendLine("    {");
-            sb.AppendLine("        public static void RegisterAll()");
-            sb.AppendLine("        {");
-            sb.AppendLine("            if (RedDotCtrl.Instance == null)");
-            sb.AppendLine("                return;");
-            sb.AppendLine("");
-            sb.AppendLine("            RegisterAll(RedDotCtrl.Instance);");
-            sb.AppendLine("        }");
             sb.AppendLine("        public static void RegisterAll(RedDotCtrl ctrl)");
             sb.AppendLine("        {");
-            sb.AppendLine("            if (ctrl == null)");
-            sb.AppendLine("                return;");
-            sb.AppendLine("");
             foreach (var e in _def.Paths.OrderBy(p => DepthOf(p.Path)).ThenBy(p => p.Path))
             {
                 int sep = e.Path.LastIndexOf('_');

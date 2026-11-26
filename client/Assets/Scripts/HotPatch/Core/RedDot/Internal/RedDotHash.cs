@@ -24,11 +24,6 @@ namespace Game.Core.Internal
             return unchecked((long)hash);
         }
 
-        public static long ComputeDynamic(long parentHash, int childId)
-        {
-            return ComputeDynamic(parentHash, (long)childId);
-        }
-
         public static long ComputeDynamic(long parentHash, long childId)
         {
             ulong hash = Fnv64OffsetBasis;

@@ -41,6 +41,7 @@ namespace Game.Core
             _tipsRedDotObject = transform.Find("Tips")?.gameObject;
             _numRedDotObject = transform.Find("Num")?.gameObject;
             _dotNumberText = transform.Find("Num/NumCount")?.GetComponent<TextMeshProUGUI>();
+            HideAllDots();
         }
 
         private void OnEnable()
@@ -59,7 +60,6 @@ namespace Game.Core
             if (RedDotCtrl.Instance == null)
                 return;
 
-            _isLastVisible = !_isLastVisible;
             _lastCount = -1;
 
             RedDotState state = _isDynamic ? RedDotCtrl.Instance.GetState(_dynamicParentHash, _dynamicChildId)
@@ -76,11 +76,6 @@ namespace Game.Core
             RebindStatic(pathHash);
         }
 
-        internal void ApplyDynamicNode(long parentHash, int childId)
-        {
-            ApplyDynamicNode(parentHash, (long)childId);
-        }
-
         internal void ApplyDynamicNode(long parentHash, long childId)
         {
             if (_isDynamic && _dynamicParentHash == parentHash && _dynamicChildId == childId)
@@ -88,7 +83,6 @@ namespace Game.Core
 
             UnbindListener();
             _isDynamic = true;
-            _redDotPathHash = 0;
             _dynamicParentHash = parentHash;
             _dynamicChildId = childId;
 
@@ -96,14 +90,17 @@ namespace Game.Core
                 BindListener();
         }
 
+        /// <summary>清除动态节点，并恢复 Inspector 配置的静态路径。</summary>
         internal void ResetDynamicNode()
         {
             UnbindListener();
             _isDynamic = false;
-            _redDotPathHash = 0;
             _dynamicParentHash = 0;
             _dynamicChildId = 0;
             ApplyState(RedDotState.Empty);
+
+            if (isActiveAndEnabled)
+                BindListener();
         }
 
         private void RebindStatic(long pathHash)
@@ -126,7 +123,7 @@ namespace Game.Core
         private void ApplyState(RedDotState state)
         {
             bool visible = state.Visible;
-            int count = state.TotalCount;
+            int count = state.NumberCount;
             RedDotType effectiveType = state.EffectiveType;
 
             if (visible == _isLastVisible && count == _lastCount && effectiveType == _lastType)
@@ -178,20 +175,27 @@ namespace Game.Core
             };
         }
 
+        private void HideAllDots()
+        {
+            for (int i = 0; i < RedDotTypeHelper.PriorityOrder.Length; i++)
+            {
+                GameObject dotObject = ResolveDotObject(RedDotTypeHelper.PriorityOrder[i]);
+                if (dotObject != null)
+                    dotObject.SetActive(false);
+            }
+        }
+
         private void BindListener()
         {
             if (_isBound)
                 return;
 
-            if (RedDotCtrl.Instance == null)
+            RedDotCtrl ctrl = RedDotCtrl.Instance;
+            if (ctrl == null)
                 return;
 
-            if (_isDynamic)
-                RedDotCtrl.Instance.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
-            else
-                RedDotCtrl.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
-
-            _isBound = true;
+            _isBound = _isDynamic ? ctrl.AddListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged)
+                : ctrl.AddListener(_redDotPathHash, OnRedDotChanged);
         }
 
         private void UnbindListener()
@@ -199,15 +203,15 @@ namespace Game.Core
             if (!_isBound)
                 return;
 
-            if (RedDotCtrl.Instance == null)
+            _isBound = false;
+            RedDotCtrl ctrl = RedDotCtrl.Instance;
+            if (ctrl == null)
                 return;
 
             if (_isDynamic)
-                RedDotCtrl.Instance.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
+                ctrl.RemoveListener(_dynamicParentHash, _dynamicChildId, OnRedDotChanged);
             else
-                RedDotCtrl.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
-
-            _isBound = false;
+                ctrl.RemoveListener(_redDotPathHash, OnRedDotChanged);
         }
     }
 }

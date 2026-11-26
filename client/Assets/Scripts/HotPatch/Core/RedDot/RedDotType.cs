@@ -15,6 +15,8 @@ namespace Game.Core
 
     public static class RedDotTypeHelper
     {
+        public const int TypeBitCount = 5;
+
         public static readonly RedDotType[] PriorityOrder =
         {
             RedDotType.IsNew,

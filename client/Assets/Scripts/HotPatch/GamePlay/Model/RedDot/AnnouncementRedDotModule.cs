@@ -18,44 +18,39 @@ namespace Game.GamePlay.Model
 
         private void OnAnnouncementDataChanged(AnnouncementDataChangedEvent evt)
         {
-            RedDotCtrl ctrl = RedDotCtrl.Instance;
-            AnnouncementModel model = AnnouncementModel.Instance;
-            if (ctrl == null || model == null)
-                return;
-
             if (evt.ReadItemId != null)
-                SetItemRedDot(ctrl, model, evt.ReadItemId, 0);
+                SetItemRedDot(evt.ReadItemId, 0);
             else
-                SetTabRedDots(ctrl, model);
+                SetTabRedDots();
         }
 
-        private static void SetTabRedDots(RedDotCtrl ctrl, AnnouncementModel model)
+        private static void SetTabRedDots()
         {
-            ctrl.ClearNodeRecursive(RedDotPaths.Root_Announcement);
-            IReadOnlyList<AnnouncementTabData> tabs = model.GetVisibleTabs();
+            RedDotCtrl.Instance.ClearNodeRecursive(RedDotPaths.Root_Announcement);
+            IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
 
             for (int tabIndex = 0; tabIndex < tabs.Count; tabIndex++)
             {
                 int tabId = tabs[tabIndex].Id;
-                ctrl.RegisterDynamicNode(RedDotPaths.Root_Announcement, tabId);
+                RedDotCtrl.Instance.RegisterDynamicNode(RedDotPaths.Root_Announcement, tabId);
 
-                IReadOnlyList<AnnouncementItemViewData> items = model.GetItems(tabId);
+                IReadOnlyList<AnnouncementItemViewData> items = AnnouncementModel.Instance.GetItems(tabId);
                 for (int itemIndex = 0; itemIndex < items.Count; itemIndex++)
                 {
                     AnnouncementItemViewData item = items[itemIndex];
                     if (item.ShowRedDot)
-                        SetItemRedDot(ctrl, model, item.Id, 1);
+                        SetItemRedDot(item.Id, 1);
                 }
             }
         }
 
-        private static void SetItemRedDot(RedDotCtrl ctrl, AnnouncementModel model, string itemId, int count)
+        private static void SetItemRedDot(string itemId, int count)
         {
-            if (!model.TryGetItem(itemId, out AnnouncementItemViewData item))
+            if (!AnnouncementModel.Instance.TryGetItem(itemId, out AnnouncementItemViewData item))
                 return;
 
             long tabHash = RedDotHash.ComputeDynamic(RedDotPaths.Root_Announcement, item.TabId);
-            ctrl.SetRedDot(tabHash, RedDotHash.Compute(item.Id), count);
+            RedDotCtrl.Instance.SetRedDot(tabHash, RedDotHash.Compute(item.Id), count);
         }
     }
 }
