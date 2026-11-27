@@ -10,7 +10,7 @@ namespace Game.Core.UI.Module
         /// </summary>
         public static IUIModule Open(string name, bool isClearActivates = false)
         {
-            return Open(name, isClearActivates, static module => module.Show());
+            return Open(name, isClearActivates, module => module.Show());
         }
 
         public static IUIModule Open<TData>(string name, TData data, bool isClearActivates = false)
@@ -52,7 +52,7 @@ namespace Game.Core.UI.Module
             {
                 moduleToClose.Hide();
                 TryAddToPool(moduleToClose);
-                ApplyMainHudAfterStackChange(moduleName, moduleToClose.HideMainHud);
+                RestoreStackAfterClose(moduleName);
             }
             finally
             {
@@ -88,7 +88,6 @@ namespace Game.Core.UI.Module
                     ClearActivatedModules();
                     _openCoverVisibleByModule?.Clear();
                     CloseAllEvent?.Invoke();
-                    OpenMainHud();
                 }
             }
             finally
@@ -136,14 +135,9 @@ namespace Game.Core.UI.Module
             RememberOpenCoverVisible(appModule.Name);
             CloseAll(isClearActivates, isClearActivates);
 
-            if (registration.HideMainHud)
-                CloseMainHud();
-            else
-                OpenMainHud();
-
             if (!wasActivated)
             {
-                appModule.SetParent(UILayers.Instance.GetLayer(registration.Layer), registration.HideMainHud);
+                appModule.SetParent(UILayers.Instance.GetLayer(registration.Layer));
                 appModule.DoLoad();
             }
 
@@ -162,10 +156,7 @@ namespace Game.Core.UI.Module
                 return null;
             }
 
-            if (registration.HideMainHud)
-                CloseMainHud();
-
-            appModule.SetParent(UILayers.Instance.GetLayer(uiLayerType ?? registration.Layer), registration.HideMainHud);
+            appModule.SetParent(UILayers.Instance.GetLayer(uiLayerType ?? registration.Layer));
             appModule.DoLoad();
 
             RemoveActivatedModule(appModule);

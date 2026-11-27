@@ -47,14 +47,9 @@ namespace Game.Core.UI.Module
 
             if (_moduleDict.TryGetValue(evt.ModuleKey, out IUIModule stackModule))
             {
-                bool closingHideMainHud = stackModule.HideMainHud;
                 RemoveActivatedModule(stackModule);
                 TryAddToPool(stackModule);
-                ApplyMainHudAfterStackChange(evt.ModuleKey, closingHideMainHud);
-            }
-            else if (_sceneUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule sceneModule))
-            {
-                TryAddToPool(sceneModule);
+                RestoreStackAfterClose(evt.ModuleKey);
             }
             else if (_freeUIModuleDict.TryGetValue(evt.ModuleKey, out IUIModule freeModule))
             {

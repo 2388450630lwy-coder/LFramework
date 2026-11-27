@@ -24,7 +24,7 @@ namespace Game.Core.UI.Module
                 return;
 
             Transform poolLayer = UILayers.Instance.GetLayer(UILayerType.UIPool);
-            module.SetParent(poolLayer, module.HideMainHud);
+            module.SetParent(poolLayer);
         }
 
         private static UIModulePoolItem TryAddToPool(IUIModule uiModule)
@@ -75,8 +75,7 @@ namespace Game.Core.UI.Module
         private static void OnPoolModuleDestroy(string moduleName)
         {
             if (_moduleDict.Remove(moduleName, out IUIModule module)
-                || _freeUIModuleDict.Remove(moduleName, out module)
-                || _sceneUIModuleDict.Remove(moduleName, out module))
+                || _freeUIModuleDict.Remove(moduleName, out module))
             {
                 if (!module.IsDestroy)
                     DisposeModule(moduleName, module);

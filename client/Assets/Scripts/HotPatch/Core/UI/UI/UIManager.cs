@@ -73,9 +73,9 @@ namespace Game.Core
             _isReady = false;
         }
 
-        public void RegisterModule(string moduleKey, Type moduleType, bool hideMainHud = false, UILayerType layer = UILayerType.Middle)
+        public void RegisterModule(string moduleKey, Type moduleType, UILayerType layer = UILayerType.Middle)
         {
-            UIModuleManager.RegisterModule(moduleKey, moduleType, hideMainHud, layer);
+            UIModuleManager.RegisterModule(moduleKey, moduleType, layer);
         }
 
         public bool IsModuleRegistered(string moduleKey)
@@ -115,22 +115,6 @@ namespace Game.Core
             return UIModuleManager.OpenAbove(moduleKey, data, layer);
         }
 
-        public void OpenScene(string moduleKey, bool closeToPool = true)
-        {
-            if (!EnsureOperational(nameof(OpenScene)))
-                return;
-
-            UIModuleManager.OpenSceneUIModule(moduleKey, closeToPool);
-        }
-
-        public void OpenScene<TData>(string moduleKey, TData data, bool closeToPool = true)
-        {
-            if (!EnsureOperational(nameof(OpenScene)))
-                return;
-
-            UIModuleManager.OpenSceneUIModule(moduleKey, data, closeToPool);
-        }
-
         public IUIModule OpenFree(string moduleKey, UILayerType layer = UILayerType.Popup)
         {
             if (!EnsureOperational(nameof(OpenFree)))
@@ -163,14 +147,6 @@ namespace Game.Core
             UIModuleManager.CloseAll();
         }
 
-        public void CloseScene(string moduleKey)
-        {
-            if (!EnsureOperational(nameof(CloseScene)))
-                return;
-
-            UIModuleManager.CloseSceneUIModule(moduleKey);
-        }
-
         public void CloseFree(string moduleKey)
         {
             if (!EnsureOperational(nameof(CloseFree)))
@@ -184,11 +160,6 @@ namespace Game.Core
             return UIModuleManager.IsOpen(moduleKey);
         }
 
-        public bool IsSceneShowing(string moduleKey)
-        {
-            return UIModuleManager.IsOpenSceneUIModule(moduleKey);
-        }
-
         public bool IsFreeShowing(string moduleKey)
         {
             return UIModuleManager.IsOpenFreeUIModule(moduleKey);
@@ -197,11 +168,6 @@ namespace Game.Core
         public Transform GetLayer(UILayerType layer)
         {
             return UILayers.Instance.GetLayer(layer);
-        }
-
-        public void SetMainHudModuleKeys(params string[] moduleKeys)
-        {
-            UIModuleManager.SetMainHudModuleKeys(moduleKeys);
         }
 
         private bool EnsureOperational(string operation)

@@ -63,7 +63,7 @@ namespace Game.Core.UI.Module
                 return null;
             }
 
-            appModule.SetParent(UILayers.Instance.GetLayer(layerType), registration.HideMainHud);
+            appModule.SetParent(UILayers.Instance.GetLayer(layerType));
             show(appModule);
             TryRemoveFromPool(name);
             return appModule;

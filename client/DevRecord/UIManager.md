@@ -3,7 +3,7 @@
 ## 职责
 
 - **L3 门面**：`Game.Core.UIManager` — UIRoot（Resources）、`UILayers`、模块 Open/Close。
-- **模块栈**：`Game.Core.UI.Module.UIModuleManager` — 栈/场景/自由 UI、对象池延迟销毁。
+- **模块栈**：`Game.Core.UI.Module.UIModuleManager` — 栈/自由 UI、对象池延迟销毁。
 - **View / UIModule**：`BaseGUI` / `BaseUIModule<T>`；资源路径 `BasicResPath.GetUIPath` → YooAsset `Prefabs/UI/`。
 
 ## 关键路径
@@ -32,7 +32,7 @@
 
 ## 对外 API（业务优先走 UIManager）
 
-- `Open` / `OpenAbove` / `OpenScene` / `OpenFree` / `Close` / `CloseAll`
+- `Open` / `OpenAbove` / `OpenFree` / `Close` / `CloseAll`
 - `RegisterModule` / `UIModuleRegistry.RegisterAll`
 - `IsReady` — UIRoot 加载失败时为 false，Open 等会拒绝并打日志
 
@@ -45,7 +45,7 @@
 
 ## 约定
 
-- `IUIModule` 直接暴露 `HideMainHud`；模块注册元数据由 `UIModuleManager` 统一维护。
+- 模块注册元数据由 `UIModuleManager` 统一维护。
 - 关闭并进池时 `UIModuleManager` 会将模块挂到 `UILayerType.UIPool`；再次 Open 时按注册层 `SetParent`。
 - UI 生命周期与框架事件统一经 `EventManager` 收发（见 `UIModuleFrameworkEvents`）。
 - 日志通道：`Game.Logger.Channel.UI`。

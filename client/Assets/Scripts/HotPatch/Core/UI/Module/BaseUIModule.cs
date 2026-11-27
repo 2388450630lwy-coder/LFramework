@@ -30,13 +30,11 @@ namespace Game.Core.UI.Module
         protected float _loadingStartTime;
         protected Transform _parent;
         protected bool _isInited;
-        protected bool _hideMainHud;
 
         public string Name => _moduleName;
         public bool IsLoaded => _isLoaded;
         public override bool IsShow => _isShow;
         public virtual bool CanShow => _canShow;
-        public bool HideMainHud => _hideMainHud;
         public float AutoDestroyTime => _autoDestroyTime;
         public override bool IsDestroy => _isDestroyed;
         public bool IsLoading => _isLoading;
@@ -48,14 +46,9 @@ namespace Game.Core.UI.Module
             _autoDestroyTime = UIModuleManager.DefaultAutoDestroyTime;
         }
 
-        public virtual void InitSceneUI()
-        {
-        }
-
-        public void SetParent(Transform parent, bool hideMainHud = false)
+        public void SetParent(Transform parent)
         {
             _parent = parent;
-            _hideMainHud = hideMainHud;
             if (_isLoaded)
                 rootGUI.Transform.SetParent(_parent, false);
         }
