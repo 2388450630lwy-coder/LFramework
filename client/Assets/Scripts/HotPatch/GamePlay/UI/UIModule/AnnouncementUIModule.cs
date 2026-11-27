@@ -22,17 +22,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        public override void Show()
-        {
-            if (!AnnouncementModel.Instance.HasDisplayableData)
-            {
-                GameLogger.Log("AnnouncementUIModule skip show, no cached announcement data.", Game.Logger.Channel.UI);
-                return;
-            }
-
-            base.Show();
-        }
-
         protected override void OnInit()
         {
         }

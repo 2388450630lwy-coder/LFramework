@@ -23,12 +23,14 @@ namespace Game.GamePlay.UI
 
         protected override void AddInitEventListener()
         {
+            rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
             rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
             rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
         }
 
         protected override void RemoveInitEventListener()
         {
+            rootGUI.BtnAnnouncement.SetClick(null);
             rootGUI.BtnEnterGame.SetClick(null);
             rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
         }
@@ -69,6 +71,11 @@ namespace Game.GamePlay.UI
         {
             if (IsShow && rootGUI != null)
                 RefreshUI();
+        }
+
+        private void OnClickAnnouncement()
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.ANNOUNCEMENT_MODULE);
         }
 
         private void OnClickEnterGame()
