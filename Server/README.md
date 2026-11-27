@@ -6,7 +6,7 @@
 2. Windows 运行 `Server/StartServer.bat`，Mac 运行 `bash Server/StartServer.sh`，启动 TCP Gate，端口为 `20000`。
 3. Unity 编辑器进入 Play 模式，在 LoginGUI 中输入账号并点击「进入游戏」。
 4. 账号不存在时自动创建并落库，已存在时读取原存档，无需单独注册。
-5. 断线后需重新登录。玩家 ID 和已保存的昵称在重启服务器后保持不变。
+5. 大厅断线后，客户端会自动重连并重新认证同一账号。玩家快照同步完成后恢复操作。玩家 ID 和已保存的昵称在重启服务器后保持不变。
 
 停止服务器：Windows 运行 `Server/StopServer.bat`，Mac 运行 `bash Server/StopServer.sh`。
 Unity「游戏框架/服务器/服务器工具」会自动选择当前平台的脚本；Mac 启动时在终端显示构建和运行日志。

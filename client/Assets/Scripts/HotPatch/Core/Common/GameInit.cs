@@ -13,9 +13,24 @@ namespace Game.Core
     {
         private GameCenter _gameCenter;
 
+        internal static GameInit Instance { get; private set; }
+
+        private void Awake()
+        {
+            if (Instance != null)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
         private void Start()
         {
-            StartAsync().Forget();
+            if (Instance == this)
+                StartAsync().Forget();
         }
 
         private async UniTaskVoid StartAsync()
@@ -25,6 +40,12 @@ namespace Game.Core
             if (!PatchEditorDirectPlayHelper.Succeeded)
                 return;
 #endif
+            _gameCenter = new GameCenter();
+        }
+
+        internal void RestartGameCenter()
+        {
+            ReleaseGameCenter();
             _gameCenter = new GameCenter();
         }
 
@@ -56,6 +77,8 @@ namespace Game.Core
         private void OnDestroy()
         {
             ReleaseGameCenter();
+            if (Instance == this)
+                Instance = null;
         }
 
         private void ReleaseGameCenter()

@@ -2,6 +2,7 @@ namespace Game.Core.UI.Module
 {
     public static class UIModuleName
     {
+        public const string RECONNECT_MODULE = "ReconnectGUI";
         public const string LOGIN_MODULE = "LoginGUI";
         public const string LOBBY_MODULE = "LobbyGUI";
         public const string LOBBY_MENU_MODULE = "LobbyMenuGUI";

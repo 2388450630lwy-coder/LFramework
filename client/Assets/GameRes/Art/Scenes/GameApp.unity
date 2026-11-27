@@ -160,9 +160,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 368753172}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95d92f35b8ffcbf49aab96a9150d888e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Patch::Patch.DontDestroyGameObject
+  m_Script: {fileID: 11500000, guid: ac2dc7ffae464179b83204103619d59a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Patch::Patch.GameSdkRoot
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -301,7 +301,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1203659975}
   - component: {fileID: 1203659974}
-  - component: {fileID: 1203659976}
   m_Layer: 0
   m_Name: WhosyourDaddy
   m_TagString: Untagged
@@ -339,18 +338,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1203659976
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1203659973}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95d92f35b8ffcbf49aab96a9150d888e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &2120858406
 GameObject:
   m_ObjectHideFlags: 0
@@ -360,7 +347,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2120858407}
-  - component: {fileID: 2120858409}
   - component: {fileID: 2120858410}
   m_Layer: 0
   m_Name: AppDelegate
@@ -384,18 +370,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2120858409
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2120858406}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95d92f35b8ffcbf49aab96a9150d888e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &2120858410
 MonoBehaviour:
   m_ObjectHideFlags: 0

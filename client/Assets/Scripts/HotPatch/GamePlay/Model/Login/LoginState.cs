@@ -5,6 +5,9 @@ namespace Game.GamePlay.Model
         Idle,
         LoggingIn,
         Succeeded,
-        Failed
+        Failed,
+        Reconnecting,
+        LoggingOut,
+        SessionExpired
     }
 }

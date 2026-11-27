@@ -75,6 +75,7 @@ namespace Game.GamePlay.Model
         {
             _items.Clear();
             _appearanceExpirations.Clear();
+            _serverTimeOffset = 0;
         }
     }
 }

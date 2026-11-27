@@ -35,6 +35,9 @@ namespace Game.GamePlay.Service
             if (LoginModel.Instance.State != LoginState.Succeeded || !NetWorkManager.Instance.IsConnected)
                 return false;
 
+            var network = NetWorkManager.Instance;
+            var session = network.Session;
+            var sessionId = session.RuntimeId;
             try
             {
                 RpcResult<TResponse> result = await RpcHelper.CallWithResultAsync<TRequest, TResponse>(request);
@@ -42,6 +45,10 @@ namespace Game.GamePlay.Service
                     return false;
 
                 using TResponse response = result.Response;
+                if (!network.IsConnected || network.Session != session || session.RuntimeId != sessionId
+                    || LoginModel.Instance.State != LoginState.Succeeded)
+                    return false;
+
                 PlayerModel.Instance.Apply(getProfile(response));
                 return true;
             }

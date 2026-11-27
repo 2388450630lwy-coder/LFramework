@@ -351,15 +351,11 @@ Fallback: current language, then zh_cn, then the key plus `LogWarning`. The same
 
 ### ScenesManager
 
-`Core/Scene`. Loads scenes from the YooAsset default package Res. Only one load or unload runs at a time.
+Use `LoadSingleAsync` to replace the current scene through the default YooAsset package, Res. `IsBusy` covers preload and scene loading, which share progress events.
 
-- `LoadAdditiveAsync` loads additively.
-- `UnloadAsync` unloads.
-- `SwitchAdditiveAsync` unloads, then loads.
-- `IsLoaded`, `IsBusy`, `TryGetRuntimeInfo`, `TrySetActiveScene`.
-- `OnRelease` unloads every registered scene synchronously.
+Use `LoadAdditiveAsync` to load a scene alongside the current one.
 
-Patch StartGame loads the first scene `GameApp`. That load does not go through this manager.
+Patch opens GameApp at startup. Login keeps the GameCenter when entering Lobby. After logout loads GameApp, the persistent GameInit releases the old GameCenter and initializes a new GameCenter with all registered managers.
 
 ### UIManager
 

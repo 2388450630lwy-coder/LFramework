@@ -351,15 +351,11 @@ LocalizationManager.Instance.ContainsKey("ui.login.title");
 
 ### ScenesManager
 
-`Core/Scene`。通过 YooAsset 默认包 Res 加载场景，同一时间只允许一个加载或卸载。
+通过 YooAsset 默认包 Res 的 `LoadSingleAsync` 替换当前场景。切换期间 `IsBusy` 为 true，预加载和场景加载共用进度事件。
 
-- `LoadAdditiveAsync`：附加加载。
-- `UnloadAsync`：卸载。
-- `SwitchAdditiveAsync`：先卸再装。
-- `IsLoaded`、`IsBusy`、`TryGetRuntimeInfo`、`TrySetActiveScene`。
-- `OnRelease` 同步卸掉已登记场景。
+需要保留当前场景时可调用 `LoadAdditiveAsync`。
 
-首场景 `GameApp` 由 Patch 的 StartGame 加载，不经过这个 Manager。
+Patch 首次进入 GameApp。登录成功后进入 Lobby 并保留 GameCenter；主动登出返回 GameApp 后，常驻的 GameInit 释放旧 GameCenter，再创建新 GameCenter 和全部已注册 Manager。
 
 ### UIManager
 

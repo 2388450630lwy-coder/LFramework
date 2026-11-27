@@ -8,8 +8,6 @@ namespace Game.GamePlay.UI
 {
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
-        private const string LastAccountPrefsKey = "LoginLastAccount";
-
         private bool _isSubmitting;
 
         public LoginUIModule(string moduleName) : base(moduleName)
@@ -39,7 +37,7 @@ namespace Game.GamePlay.UI
         {
             string account = LoginModel.Instance.Account;
             if (string.IsNullOrEmpty(account))
-                account = LocalDataPrefs.Global.GetString(LastAccountPrefsKey);
+                account = LoginModel.Instance.LastAccount;
             rootGUI.InputAccount.SetTextWithoutNotify(account);
             RefreshUI();
         }
@@ -78,12 +76,6 @@ namespace Game.GamePlay.UI
             if (_isSubmitting || !rootGUI.ObjDirectLogin.activeSelf || LoginModel.Instance.State == LoginState.LoggingIn)
                 return;
 
-            if (LoginModel.Instance.State == LoginState.Succeeded)
-            {
-                UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
-                return;
-            }
-
             string account = rootGUI.InputAccount.text.Trim();
             if (string.IsNullOrEmpty(account))
                 return;
@@ -97,10 +89,7 @@ namespace Game.GamePlay.UI
                     RefreshUI();
 
                 if (isSuccess)
-                {
-                    LocalDataPrefs.Global.SetString(LastAccountPrefsKey, account);
                     UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
-                }
             }).Forget();
         }
 

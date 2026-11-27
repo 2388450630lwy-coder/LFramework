@@ -19,6 +19,7 @@ namespace Game.Core.UI.Module
             Register<MailboxListUIModule>(UIModuleName.INBOX_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<SaveModeUIModule>(UIModuleName.SAVE_MODE_MODULE, hideMainHud: false, UILayerType.Middle);
             Register<AnnouncementUIModule>(UIModuleName.ANNOUNCEMENT_MODULE, hideMainHud: false, UILayerType.Popup);
+            Register<ReconnectUIModule>(UIModuleName.RECONNECT_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<LoadingUIModule>(UIModuleName.LOADING_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE, hideMainHud: false, UILayerType.Loading);
             Register<RankingUIModule>(UIModuleName.RANKING_MODULE, hideMainHud: false, UILayerType.Popup);

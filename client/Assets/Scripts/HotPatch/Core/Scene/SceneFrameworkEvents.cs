@@ -44,14 +44,4 @@ namespace Game.Core
             ErrorMessage = errorMessage;
         }
     }
-
-    public readonly struct SceneUnloadedEvent
-    {
-        public string SceneLocation { get; }
-
-        public SceneUnloadedEvent(string sceneLocation)
-        {
-            SceneLocation = sceneLocation;
-        }
-    }
 }

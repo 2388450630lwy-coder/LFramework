@@ -4,14 +4,12 @@ using Cysharp.Threading.Tasks;
 using Game.Core.Internal;
 using Game.Logger;
 using LogChannel = Game.Logger.Channel;
-using UnityEngine.SceneManagement;
 using YooAsset;
 
 namespace Game.Core
 {
     public sealed class ScenesManager : GameSingleObject<ScenesManager>, ISceneOperationHost
     {
-        private readonly SceneEntryRegistry _registry = new();
         private SceneLoadExecutor _executor;
         private bool _isBusy;
 
@@ -22,7 +20,7 @@ namespace Game.Core
 
         protected override void OnInit()
         {
-            _executor = new SceneLoadExecutor(_registry, this);
+            _executor = new SceneLoadExecutor(this);
             if (YooAssets.GetPackage(ResourceManager.DefaultPackageName) != null)
                 return;
 
@@ -36,89 +34,26 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
-            _executor?.ReleaseAllSync();
             _executor = null;
-            _registry.Clear();
             _isBusy = false;
         }
 
-        public bool IsLoaded(string sceneLocation)
+        public UniTask<bool> LoadSingleAsync(string sceneLocation, SceneLoadOptions options = null,
+            CancellationToken cancellationToken = default)
         {
-            return _registry.Contains(sceneLocation);
+            return RunExclusiveAsync(() => _executor.LoadAsync(sceneLocation, SceneLoadMode.Single, options, cancellationToken));
         }
 
-        public bool TryGetRuntimeInfo(string sceneLocation, out SceneRuntimeInfo info)
+        public UniTask<bool> LoadAdditiveAsync(string sceneLocation, SceneLoadOptions options = null,
+            CancellationToken cancellationToken = default)
         {
-            info = default;
-            if (!_registry.TryGetEntry(sceneLocation, out SceneEntry entry))
-                return false;
-
-            Scene unityScene = entry.UnityScene;
-            bool isActive = unityScene.IsValid() && SceneManager.GetActiveScene() == unityScene;
-            info = new SceneRuntimeInfo(sceneLocation, unityScene, isActive, entry.LoadedAtUnscaledTime);
-            return true;
+            return RunExclusiveAsync(() => _executor.LoadAsync(sceneLocation, SceneLoadMode.Additive, options,
+                cancellationToken));
         }
 
-        public UniTask<bool> LoadAdditiveAsync(string sceneLocation, SceneLoadOptions options = null, CancellationToken cancellationToken = default)
+        public UniTask<bool> UnloadAsync(string sceneLocation)
         {
-            if (_executor == null)
-            {
-                GameLogger.LogError("ScenesManager.LoadAdditiveAsync failed, manager is not initialized.", LogChannel.Resource);
-                return UniTask.FromResult(false);
-            }
-
-            return RunExclusiveAsync(() => _executor.LoadAdditiveCoreAsync(sceneLocation, options, cancellationToken));
-        }
-
-        public UniTask<bool> UnloadAsync(string sceneLocation, CancellationToken cancellationToken = default)
-        {
-            if (_executor == null)
-            {
-                GameLogger.LogError("ScenesManager.UnloadAsync failed, manager is not initialized.", LogChannel.Resource);
-                return UniTask.FromResult(false);
-            }
-
-            return RunExclusiveAsync(() => _executor.UnloadCoreAsync(sceneLocation, cancellationToken));
-        }
-
-        public UniTask<bool> SwitchAdditiveAsync(string fromLocation, string toLocation, SceneLoadOptions options = null, CancellationToken cancellationToken = default)
-        {
-            if (_executor == null)
-            {
-                GameLogger.LogError("ScenesManager.SwitchAdditiveAsync failed, manager is not initialized.", LogChannel.Resource);
-                return UniTask.FromResult(false);
-            }
-
-            return RunExclusiveAsync(async () =>
-            {
-                if (string.IsNullOrEmpty(toLocation))
-                {
-                    GameLogger.LogError("ScenesManager.SwitchAdditiveAsync failed, toLocation is null or empty.", LogChannel.Resource);
-                    return false;
-                }
-
-                if (!string.IsNullOrEmpty(fromLocation) && _registry.Contains(fromLocation))
-                {
-                    if (!await _executor.UnloadCoreAsync(fromLocation, cancellationToken))
-                    {
-                        PublishLoadFailed(toLocation, $"Failed to unload scene before switch. From={fromLocation}");
-                        return false;
-                    }
-                }
-
-                return await _executor.LoadAdditiveCoreAsync(toLocation, options, cancellationToken);
-            });
-        }
-
-        public bool TrySetActiveScene(string sceneLocation)
-        {
-            if (!_registry.TryGetEntry(sceneLocation, out SceneEntry entry))
-            {
-                GameLogger.LogWarning($"ScenesManager.TrySetActiveScene failed, scene not loaded. Location={sceneLocation}", LogChannel.Resource);
-                return false;
-            }
-
-            return SceneLoadExecutor.TryActivateEntry(entry);
+            return RunExclusiveAsync(() => _executor.UnloadAsync(sceneLocation));
         }
 
         void ISceneOperationHost.BroadcastLoadStart(string sceneLocation, SceneLoadMode mode)
@@ -141,18 +76,10 @@ namespace Game.Core
             PublishLoadFailed(sceneLocation, errorMessage);
         }
 
-        void ISceneOperationHost.BroadcastUnloaded(string sceneLocation)
-        {
-            TryBroadcastEvent(new SceneUnloadedEvent(sceneLocation));
-        }
-
         private async UniTask<bool> RunExclusiveAsync(Func<UniTask<bool>> operation)
         {
-            if (_isBusy)
-            {
-                GameLogger.LogWarning("ScenesManager.RunExclusiveAsync rejected, another scene operation is in progress.", LogChannel.Resource);
+            if (_executor == null || _isBusy)
                 return false;
-            }
 
             _isBusy = true;
             try
@@ -171,9 +98,10 @@ namespace Game.Core
             TryBroadcastEvent(new SceneLoadFailedEvent(sceneLocation, errorMessage));
         }
 
-        private static void TryBroadcastEvent<TEvent>(TEvent eventData)
+        private void TryBroadcastEvent<TEvent>(TEvent eventData)
         {
-            EventManager.Instance?.BroadcastEvent(eventData);
+            if (Instance == this)
+                EventManager.Instance?.BroadcastEvent(eventData);
         }
     }
 }

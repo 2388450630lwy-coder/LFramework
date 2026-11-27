@@ -5,7 +5,8 @@ namespace Game.Core
 {
     public enum SceneLoadMode
     {
-        Additive = 0,
+        Single = 0,
+        Additive = 1,
     }
 
     public enum SceneLoadPhase
@@ -20,7 +21,6 @@ namespace Game.Core
         public const float DefaultSceneWeight = 0.7f;
 
         public bool ActivateOnLoad { get; set; } = true;
-        public bool SuspendLoad { get; set; }
         public IReadOnlyList<string> PreloadLocations { get; set; }
         public float PreloadWeight { get; set; } = DefaultPreloadWeight;
         public float SceneWeight { get; set; } = DefaultSceneWeight;
@@ -58,7 +58,8 @@ namespace Game.Core
 
     public static class SceneLocations
     {
-        /// <summary>Patch 首进场景（默认与 Patch GameSceneName 一致）。业务勿 Unload。</summary>
+        /// <summary>Patch 首进场景（默认与 Patch GameSceneName 一致）。</summary>
         public const string GameApp = "GameApp";
+        public const string Lobby = "Lobby";
     }
 }

@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using Game.Core;
 using Game.Core.UI.Module;
-using Game.GamePlay.Model;
+using Game.GamePlay.Controller;
 
 namespace Game.GamePlay.UI
 {
@@ -50,8 +51,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickSwitchAccount()
         {
-            LoginModel.Instance.Logout();
-            UIManager.Instance.Open(UIModuleName.LOGIN_MODULE, isClearActivates: true);
+            LogoutController.LogoutAsync().Forget();
         }
 
         private void OnLanguageChanged(LanguageChangedEvent change)

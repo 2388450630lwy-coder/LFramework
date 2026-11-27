@@ -76,7 +76,14 @@ namespace Debugger
 
         private void Awake()
         {
+            if (_instance != null)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             _instance = this;
+            DontDestroyOnLoad(gameObject);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _fpsCounter = new FpsCounter(2f);
@@ -142,6 +149,10 @@ namespace Debugger
 
         private void OnDestroy()
         {
+            if (_instance != this)
+                return;
+
+            _instance = null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_debuggerManager != null)
             {

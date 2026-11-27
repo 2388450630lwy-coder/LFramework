@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using cfg;
 using Cysharp.Threading.Tasks;
 using Fantasy;
 using Game.Core;
@@ -9,6 +10,13 @@ using Game.Logger;
 
 namespace Game.GamePlay.Service
 {
+    internal enum AuthenticationResult
+    {
+        Succeeded,
+        RetryableFailure,
+        Rejected,
+    }
+
     public class LoginService : GameService<LoginService>
     {
         private readonly CancellationTokenSource _lifetimeCancellation = new();
@@ -46,45 +54,56 @@ namespace Game.GamePlay.Service
             }
         }
 
-        public async UniTask<bool> LoginAsync(string account)
+        internal async UniTask<AuthenticationResult> AuthenticateAsync(string account, long expectedPlayerId = 0)
         {
             if (_isDisposed)
-                return false;
+                return AuthenticationResult.RetryableFailure;
 
+            var network = NetWorkManager.Instance;
+            CancellationToken token = _lifetimeCancellation.Token;
             try
             {
-                PlayerModel.Instance.Reset();
-                ItemModel.Instance.Reset();
-                LoginModel.Instance.BeginLogin(account);
+                if (!await network.ConnectGateAsync(token) || !network.IsConnected)
+                    return AuthenticationResult.RetryableFailure;
+
+                var session = network.Session;
+                var sessionId = session.RuntimeId;
                 var request = new C2G_Login { Account = account, IsTestLogin = UnityEngine.Application.isEditor };
-                RpcResult<G2C_Login> result = await RpcHelper.CallWithResultAsync<C2G_Login, G2C_Login>(request,
-                    cancellationToken: _lifetimeCancellation.Token);
+                RpcResult<G2C_Login> result = expectedPlayerId == 0
+                    ? await RpcHelper.CallWithResultAsync<C2G_Login, G2C_Login>(request, cancellationToken: token)
+                    : await network.CallRpcWithResultAsync<C2G_Login, G2C_Login>(request, cancellationToken: token);
+                using G2C_Login response = result.Response;
+                if (token.IsCancellationRequested || network.Session != session || session.RuntimeId != sessionId
+                    || !network.IsConnected)
+                    return AuthenticationResult.RetryableFailure;
+
                 if (!result.IsSuccess)
                 {
-                    if (result.IsClientOffline)
-                        LoginModel.Instance.ApplyNetworkFailure(account);
-                    else
-                        LoginModel.Instance.ApplyResponse(account, result.ErrorCode, null);
-                    return false;
+                    return result.ErrorCode is ErrorCodes.ErrorInvalidAccount or ErrorCodes.ErrorInvalidPassword
+                        or ErrorCodes.ErrorInvalidCredentials or ErrorCodes.ErrorLoginRequired
+                        ? AuthenticationResult.Rejected : AuthenticationResult.RetryableFailure;
                 }
-                using G2C_Login response = result.Response;
+
+                if (string.IsNullOrEmpty(response.Token) || response.Player == null || response.Player.PlayerId == 0
+                    || (expectedPlayerId != 0 && response.Player.PlayerId != expectedPlayerId))
+                    return AuthenticationResult.Rejected;
 
                 PlayerModel.Instance.Apply(response.Player);
-                LoginModel.Instance.ApplyResponse(account, response.ErrorCode, response.Token);
-                GameLogger.Log($"LoginService login success. Account={account}", Logger.Channel.NetWork);
-                return true;
+                LoginModel.Instance.ApplyAuthenticated(account, response.Token);
+                return AuthenticationResult.Succeeded;
             }
             catch (OperationCanceledException)
             {
-                if (!_isDisposed)
-                    LoginModel.Instance.ApplyNetworkFailure(account);
-                return false;
+                return AuthenticationResult.RetryableFailure;
             }
-            catch (TimeoutException error)
+            catch (TimeoutException)
             {
-                LoginModel.Instance.ApplyNetworkFailure(account);
-                GameLogger.LogError($"LoginService.LoginAsync timeout. State={LoginModel.Instance.State}, ErrorType={error.GetType().Name}", Logger.Channel.NetWork);
-                return false;
+                return AuthenticationResult.RetryableFailure;
+            }
+            catch (Exception error)
+            {
+                GameLogger.LogError($"LoginService.AuthenticateAsync failed. Error={error}", Logger.Channel.NetWork);
+                return AuthenticationResult.RetryableFailure;
             }
         }
     }

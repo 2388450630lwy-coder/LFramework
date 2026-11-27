@@ -8,6 +8,5 @@ namespace Game.Core.Internal
         void BroadcastProgress(SceneLoadProgress progress);
         void BroadcastLoadSucceed(SceneRuntimeInfo runtimeInfo);
         void BroadcastLoadFailed(string sceneLocation, string errorMessage);
-        void BroadcastUnloaded(string sceneLocation);
     }
 }

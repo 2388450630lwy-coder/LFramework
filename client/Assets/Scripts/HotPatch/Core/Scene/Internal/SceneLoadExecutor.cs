@@ -16,97 +16,24 @@ namespace Game.Core.Internal
     {
         private const float CompletedLoadProgress = 1f;
 
-        private readonly SceneEntryRegistry _registry;
+        private readonly Dictionary<string, SceneHandle> _additiveScenes = new();
         private readonly ISceneOperationHost _host;
         private readonly string _packageName = ResourceManager.DefaultPackageName;
 
-        public SceneLoadExecutor(SceneEntryRegistry registry, ISceneOperationHost host)
+        public SceneLoadExecutor(ISceneOperationHost host)
         {
-            _registry = registry;
             _host = host;
         }
 
-        public async UniTask<bool> LoadAdditiveCoreAsync(string sceneLocation, SceneLoadOptions options, CancellationToken cancellationToken)
+        public async UniTask<bool> LoadAsync(string sceneLocation, SceneLoadMode mode, SceneLoadOptions options,
+            CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(sceneLocation))
             {
-                GameLogger.LogError("SceneLoadExecutor.LoadAdditiveCoreAsync failed, sceneLocation is null or empty.", LogChannel.Resource);
+                GameLogger.LogError("SceneLoadExecutor.LoadAsync failed, sceneLocation is null or empty.", LogChannel.Resource);
                 return false;
             }
 
-            if (_registry.Contains(sceneLocation))
-            {
-                GameLogger.LogWarning($"SceneLoadExecutor.LoadAdditiveCoreAsync rejected, scene already loaded. Location={sceneLocation}", LogChannel.Resource);
-                return false;
-            }
-
-            options ??= new SceneLoadOptions();
-            _host.BroadcastLoadStart(sceneLocation, SceneLoadMode.Additive);
-
-            float preloadWeight = GetEffectivePreloadWeight(options);
-            float sceneWeight = GetEffectiveSceneWeight(options, preloadWeight);
-
-            if (!await RunPreloadAsync(sceneLocation, options, preloadWeight, cancellationToken))
-                return false;
-
-            if (!await TryLoadAndRegisterSceneAsync(sceneLocation, options, preloadWeight, sceneWeight, cancellationToken))
-                return false;
-
-            return true;
-        }
-
-        public async UniTask<bool> UnloadCoreAsync(string sceneLocation, CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrEmpty(sceneLocation))
-            {
-                GameLogger.LogError("SceneLoadExecutor.UnloadCoreAsync failed, sceneLocation is null or empty.", LogChannel.Resource);
-                return false;
-            }
-
-            if (!_registry.TryGetEntry(sceneLocation, out SceneEntry entry))
-            {
-                GameLogger.LogWarning($"SceneLoadExecutor.UnloadCoreAsync ignored, scene not loaded. Location={sceneLocation}", LogChannel.Resource);
-                return false;
-            }
-
-            if (!await UnloadEntryAsync(sceneLocation, entry, cancellationToken))
-                return false;
-
-            _host.BroadcastUnloaded(sceneLocation);
-            return true;
-        }
-
-        public void ReleaseAllSync()
-        {
-            List<string> locations = _registry.GetLocationSnapshot();
-            for (int i = 0; i < locations.Count; i++)
-            {
-                if (!_registry.TryGetEntry(locations[i], out SceneEntry entry))
-                    continue;
-
-                UnloadEntrySync(locations[i], entry);
-            }
-
-            _registry.Clear();
-        }
-
-        public static bool TryActivateEntry(SceneEntry entry)
-        {
-            SceneHandle handle = entry.Handle;
-            if (handle != null && handle.IsValid && handle.ActivateScene())
-                return true;
-
-            Scene unityScene = entry.UnityScene;
-            if (!unityScene.IsValid())
-                return false;
-
-            SceneManager.SetActiveScene(unityScene);
-            return true;
-        }
-
-        private async UniTask<bool> TryLoadAndRegisterSceneAsync(
-            string sceneLocation, SceneLoadOptions options, float preloadWeight, float sceneWeight, CancellationToken cancellationToken)
-        {
             ResourcePackage package = YooAssets.GetPackage(_packageName);
             if (package == null)
             {
@@ -114,39 +41,80 @@ namespace Game.Core.Internal
                 return false;
             }
 
-            SceneHandle handle = package.LoadSceneAsync(sceneLocation, LoadSceneMode.Additive, LocalPhysicsMode.None, suspendLoad: options.SuspendLoad);
-            if (options.SuspendLoad && !handle.UnSuspend())
+            bool isAdditive = mode == SceneLoadMode.Additive;
+            string assetPath = package.GetAssetInfo(sceneLocation).AssetPath;
+            if (isAdditive && SceneManager.GetSceneByPath(assetPath).isLoaded)
             {
-                handle.Release();
-                _host.BroadcastLoadFailed(sceneLocation, $"Failed to activate suspended scene load. Location={sceneLocation}");
+                _host.BroadcastLoadFailed(sceneLocation, "Scene is already loaded.");
                 return false;
             }
 
-            if (!await WaitForSceneHandleAsync(handle, sceneLocation, preloadWeight, sceneWeight, cancellationToken))
+            options ??= new SceneLoadOptions();
+            _host.BroadcastLoadStart(sceneLocation, mode);
+
+            float preloadWeight = GetEffectivePreloadWeight(options);
+            float sceneWeight = GetEffectiveSceneWeight(options, preloadWeight);
+
+            if (!await RunPreloadAsync(sceneLocation, options, preloadWeight, cancellationToken))
+                return false;
+
+            cancellationToken.ThrowIfCancellationRequested();
+            LoadSceneMode unityMode = isAdditive ? LoadSceneMode.Additive : LoadSceneMode.Single;
+            SceneHandle handle = package.LoadSceneAsync(sceneLocation, unityMode);
+            while (!handle.IsDone)
             {
+                float progress = preloadWeight + sceneWeight * handle.Progress;
+                ReportSceneProgress(sceneLocation, Mathf.Clamp01(progress));
+                await UniTask.Yield();
+            }
+
+            if (handle.Status != EOperationStatus.Succeed)
+            {
+                _host.BroadcastLoadFailed(sceneLocation, handle.LastError);
                 handle.Release();
-                _host.BroadcastLoadFailed(sceneLocation, handle.LastError ?? "Scene load failed.");
                 return false;
             }
 
-            var entry = new SceneEntry
+            if (isAdditive)
             {
-                Handle = handle,
-                UnityScene = handle.SceneObject,
-                LoadedAtUnscaledTime = Time.unscaledTime,
-            };
+                _additiveScenes[sceneLocation] = handle;
+                if (options.ActivateOnLoad)
+                    handle.ActivateScene();
+            }
+            else
+            {
+                _additiveScenes.Clear();
+            }
 
-            if (!_registry.TryAdd(sceneLocation, entry))
+            // Unity 卸载场景时，YooAsset 会释放对应的加载句柄。
+            ReportSceneProgress(sceneLocation, CompletedLoadProgress);
+            Scene scene = handle.SceneObject;
+            _host.BroadcastLoadSucceed(new SceneRuntimeInfo(sceneLocation, scene, scene == SceneManager.GetActiveScene(),
+                Time.unscaledTime));
+            return true;
+        }
+
+        public async UniTask<bool> UnloadAsync(string sceneLocation)
+        {
+            if (string.IsNullOrEmpty(sceneLocation) || !_additiveScenes.TryGetValue(sceneLocation, out SceneHandle handle))
+                return false;
+
+            if (!handle.IsValid || !handle.SceneObject.isLoaded)
             {
-                handle.Release();
-                _host.BroadcastLoadFailed(sceneLocation, "Scene registry rejected duplicate entry.");
+                _additiveScenes.Remove(sceneLocation);
                 return false;
             }
 
-            if (options.ActivateOnLoad)
-                TryActivateEntry(entry);
+            UnloadSceneOperation operation = handle.UnloadAsync();
+            await operation.ToUniTask();
+            if (operation.Status != EOperationStatus.Succeed)
+            {
+                GameLogger.LogError($"SceneLoadExecutor.UnloadAsync failed. Location={sceneLocation}, Error={operation.Error}",
+                    LogChannel.Resource);
+                return false;
+            }
 
-            _host.BroadcastLoadSucceed(BuildRuntimeInfo(sceneLocation, entry));
+            _additiveScenes.Remove(sceneLocation);
             return true;
         }
 
@@ -190,55 +158,6 @@ namespace Game.Core.Internal
             return true;
         }
 
-        private async UniTask<bool> WaitForSceneHandleAsync(SceneHandle handle, string sceneLocation, 
-            float preloadBase, float sceneWeight, CancellationToken cancellationToken)
-        {
-            while (!handle.IsDone)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                float normalized = preloadBase + sceneWeight * handle.Progress;
-                ReportSceneProgress(sceneLocation, Mathf.Clamp01(normalized));
-                await UniTask.Yield(PlayerLoopTiming.Update);
-            }
-
-            await handle.ToUniTask(cancellationToken: cancellationToken);
-            if (handle.Status != EOperationStatus.Succeed)
-                return false;
-
-            ReportSceneProgress(sceneLocation, CompletedLoadProgress);
-            return true;
-        }
-
-        private async UniTask<bool> UnloadEntryAsync(string sceneLocation, SceneEntry entry, CancellationToken cancellationToken)
-        {
-            SceneHandle handle = entry.Handle;
-            if (handle != null && handle.IsValid)
-            {
-                UnloadSceneOperation unloadOperation = handle.UnloadAsync();
-                await unloadOperation.ToUniTask(cancellationToken: cancellationToken);
-                if (unloadOperation.Status != EOperationStatus.Succeed)
-                {
-                    GameLogger.LogError($"SceneLoadExecutor.UnloadEntryAsync failed. Location={sceneLocation}, Error={unloadOperation.Error}", LogChannel.Resource);
-                    return false;
-                }
-            }
-
-            _registry.TryRemove(sceneLocation, out _);
-            return true;
-        }
-
-        private void UnloadEntrySync(string sceneLocation, SceneEntry entry)
-        {
-            SceneHandle handle = entry.Handle;
-            if (handle != null && handle.IsValid)
-            {
-                UnloadSceneOperation unloadOperation = handle.UnloadAsync();
-                unloadOperation.WaitForAsyncComplete();
-            }
-
-            _registry.TryRemove(sceneLocation, out _);
-        }
-
         private void ReportPreloadProgress(string sceneLocation, float normalizedProgress)
         {
             _host.BroadcastProgress(new SceneLoadProgress(normalizedProgress, SceneLoadPhase.Preload, sceneLocation));
@@ -247,13 +166,6 @@ namespace Game.Core.Internal
         private void ReportSceneProgress(string sceneLocation, float normalizedProgress)
         {
             _host.BroadcastProgress(new SceneLoadProgress(normalizedProgress, SceneLoadPhase.Scene, sceneLocation));
-        }
-
-        private static SceneRuntimeInfo BuildRuntimeInfo(string sceneLocation, SceneEntry entry)
-        {
-            Scene unityScene = entry.UnityScene;
-            bool isActive = unityScene.IsValid() && SceneManager.GetActiveScene() == unityScene;
-            return new SceneRuntimeInfo(sceneLocation, unityScene, isActive, entry.LoadedAtUnscaledTime);
         }
 
         private static float GetEffectivePreloadWeight(SceneLoadOptions options)
