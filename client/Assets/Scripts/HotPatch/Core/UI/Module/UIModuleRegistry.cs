@@ -7,7 +7,7 @@ namespace Game.Core.UI.Module
         public static void RegisterAll()
         {
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, hideMainHud: false, UILayerType.Middle);
-            Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, hideMainHud: false, UILayerType.Middle);
+            Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, hideMainHud: false, UILayerType.Base);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<PlayerProfileUIModule>(UIModuleName.PLAYER_PROFILE_MODULE, hideMainHud: false, UILayerType.Popup);
             Register<PlayerProfileSettingsUIModule>(UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE, hideMainHud: false, UILayerType.Popup);
