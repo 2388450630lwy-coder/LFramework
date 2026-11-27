@@ -63,6 +63,11 @@ namespace Game.Core
             _mgrTool.Release();
         }
 
+        public void LateUpdate()
+        {
+            _mgrTool.LateUpdate();
+        }
+
         public void OnApplicationPause(bool isPaused)
         {
             _mgrTool.OnApplicationPause(isPaused);

@@ -1,5 +1,3 @@
-using System;
-
 namespace Game.Core
 {
     public enum RedDotType
@@ -36,10 +34,11 @@ namespace Game.Core
 
         public static RedDotType[] GetPriorityOrder(long pathHash)
         {
-            if (pathHash == RedDotPaths.Root_Announcement)
-                return AnnouncementPriorityOrder;
-
-            return PriorityOrder;
+            return pathHash switch
+            {
+                RedDotPaths.Root_Announcement => AnnouncementPriorityOrder,
+                _ => PriorityOrder,
+            };
         }
     }
 }

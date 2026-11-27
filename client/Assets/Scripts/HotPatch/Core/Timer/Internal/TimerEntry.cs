@@ -5,7 +5,8 @@ namespace Game.Core.Internal
     internal enum TimerMode
     {
         Once,
-        Loop
+        Loop,
+        EndLoop
     }
 
     internal sealed class TimerEntry

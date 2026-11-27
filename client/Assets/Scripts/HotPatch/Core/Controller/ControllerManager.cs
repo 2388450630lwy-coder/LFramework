@@ -32,8 +32,18 @@ namespace Game.Core
 
         protected override void OnUpdate()
         {
-            if (IsReady)
-                _controllers.Update(Time.deltaTime);
+            if (!IsReady)
+                return;
+            
+            _controllers.Update(Time.deltaTime);
+        }
+
+        protected override void OnLateUpdate()
+        {
+            if (!IsReady)
+                return;
+
+            _controllers.Get<RedDotCtrl>()?.FlushNotifications();
         }
 
         protected override void OnRelease()

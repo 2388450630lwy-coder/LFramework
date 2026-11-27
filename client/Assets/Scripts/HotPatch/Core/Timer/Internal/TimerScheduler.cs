@@ -86,6 +86,24 @@ namespace Game.Core.Internal
             return entry.Id;
         }
 
+        public int AddEndOfFrame(Action callback, int repeatCount, object owner)
+        {
+            if (callback == null || repeatCount == 0)
+                return 0;
+
+            var entry = new TimerEntry
+            {
+                Id = _nextTimerId++,
+                Callback = callback,
+                Owner = owner,
+                Mode = TimerMode.EndLoop,
+                RemainingLoops = repeatCount
+            };
+
+            _entries.Add(entry);
+            return entry.Id;
+        }
+
         public bool Remove(int timerId)
         {
             if (timerId <= 0)
@@ -154,13 +172,39 @@ namespace Game.Core.Internal
                     continue;
                 }
 
-                if (entry.IsPaused)
+                if (entry.IsPaused || entry.Mode == TimerMode.EndLoop)
                     continue;
 
                 if (!TickEntry(entry, deltaTime, unscaledDeltaTime))
                     continue;
 
                 InvokeCallback(entry);
+                HandleAfterInvoke(entry);
+            }
+        }
+
+        public void FlushEndOfFrame()
+        {
+            for (int i = _entries.Count - 1; i >= 0; i--)
+            {
+                TimerEntry entry = _entries[i];
+                if (entry.Mode != TimerMode.EndLoop)
+                    continue;
+
+                if (entry.IsRemoved)
+                {
+                    _entries.RemoveAt(i);
+                    continue;
+                }
+
+                if (entry.IsPaused)
+                    continue;
+
+                InvokeCallback(entry);
+                // 回调可能清空定时器并重新注册，旧索引此时已失效。
+                if (i >= _entries.Count || !ReferenceEquals(_entries[i], entry))
+                    return;
+
                 HandleAfterInvoke(entry);
             }
         }
@@ -201,6 +245,9 @@ namespace Game.Core.Internal
 
         private static string GetModeName(TimerEntry entry)
         {
+            if (entry.Mode == TimerMode.EndLoop)
+                return "EndLoop";
+
             if (entry.IsFrameBased)
                 return "FrameDelay";
 

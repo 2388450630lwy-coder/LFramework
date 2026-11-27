@@ -33,6 +33,11 @@ namespace Game.Core
             _gameCenter?.Update();
         }
 
+        private void LateUpdate()
+        {
+            _gameCenter?.LateUpdate();
+        }
+
         private void OnApplicationPause(bool isPaused)
         {
             _gameCenter?.OnApplicationPause(isPaused);

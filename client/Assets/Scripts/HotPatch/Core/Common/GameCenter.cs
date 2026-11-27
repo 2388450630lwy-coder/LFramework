@@ -24,6 +24,11 @@ namespace Game.Core
             _gameLoadCtrl?.Update();
         }
 
+        public void LateUpdate()
+        {
+            _gameContext?.LateUpdate();
+        }
+
         public void Release()
         {
             _gameLoadCtrl?.Release();

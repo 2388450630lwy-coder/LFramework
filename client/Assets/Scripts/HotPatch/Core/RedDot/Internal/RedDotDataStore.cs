@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using Game.Logger;
 
 namespace Game.Core.Internal
 {
@@ -194,9 +195,22 @@ namespace Game.Core.Internal
             {
                 for (int i = 0; i < count; i++)
                 {
+                    if (!ReferenceEquals(_listeners[nodeIndex], list))
+                        break;
+
                     Action<RedDotState> callback = snapshot[i];
-                    if (_listeners[nodeIndex]?.Contains(callback) == true)
+                    if (!list.Contains(callback))
+                        continue;
+
+                    try
+                    {
                         callback.Invoke(state);
+                    }
+                    catch (Exception error)
+                    {
+                        GameLogger.LogError($"[RedDotDataStore] NotifyListeners failed. PathHash=0x{state.PathHash:X16}, "
+                            + $"Error={error}", Channel.UI);
+                    }
                 }
             }
             finally

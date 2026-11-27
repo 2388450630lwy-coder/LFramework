@@ -107,6 +107,18 @@ namespace Game.Core
             }
         }
 
+        public void LateUpdate()
+        {
+            for (int i = 0; i < _singleCases.Length; i++)
+            {
+                var single = _singleCases[i];
+                if (single == null)
+                    continue;
+
+                single.LateUpdate();
+            }
+        }
+
         public void Release()
         {
             // 逆序释放，确保依赖后释放的先释放

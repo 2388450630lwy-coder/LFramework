@@ -100,9 +100,11 @@ namespace Game.Editor
         {
             string remainingText = info.IsFrameBased
                 ? $"剩余={info.RemainingFrames}帧"
-                : info.ModeName == "Loop"
-                    ? $"剩余={info.RemainingTime:F2}s / {info.Interval:F2}s  次数={FormatLoopCount(info.RemainingLoops)}"
-                    : $"剩余={info.RemainingTime:F2}s";
+                : info.ModeName == "EndLoop"
+                    ? $"次数={FormatLoopCount(info.RemainingLoops)}"
+                    : info.ModeName == "Loop"
+                        ? $"剩余={info.RemainingTime:F2}s / {info.Interval:F2}s  次数={FormatLoopCount(info.RemainingLoops)}"
+                        : $"剩余={info.RemainingTime:F2}s";
 
             string timeScaleText = info.IsFrameBased || !info.UseUnscaledTime ? string.Empty : "  Unscaled";
             string pausedText = info.IsPaused ? "  [暂停]" : string.Empty;

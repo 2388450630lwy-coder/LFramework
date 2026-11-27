@@ -30,6 +30,11 @@ namespace Game.Core
             _scheduler?.Update(Time.deltaTime, Time.unscaledDeltaTime);
         }
 
+        protected override void OnLateUpdate()
+        {
+            _scheduler?.FlushEndOfFrame();
+        }
+
         protected override void OnRelease()
         {
             _scheduler?.Clear();
@@ -82,6 +87,22 @@ namespace Game.Core
             }
 
             return _scheduler.AddFrameDelay(frameCount, callback, owner);
+        }
+
+        public int AddEndOfFrame(Action callback, int repeatCount = -1)
+        {
+            return AddEndOfFrame(callback, repeatCount, null);
+        }
+
+        public int AddEndOfFrame(Action callback, int repeatCount, object owner)
+        {
+            if (_scheduler == null)
+            {
+                GameLogger.LogError("TimerManager.AddEndOfFrame failed, manager is not initialized.");
+                return 0;
+            }
+
+            return _scheduler.AddEndOfFrame(callback, repeatCount, owner);
         }
 
         public bool Remove(int timerId)

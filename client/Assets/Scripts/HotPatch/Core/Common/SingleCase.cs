@@ -10,6 +10,7 @@ namespace Game.Core
         protected abstract void OnRelease();
         protected abstract void OnUpdate();
 
+        protected virtual void OnLateUpdate() { }
         public virtual void OnApplicationPause(bool isPaused) { }
         public virtual void OnApplicationFocus(bool focus) { }
         public virtual void OnLaunchOver() { }
@@ -31,9 +32,8 @@ namespace Game.Core
         internal virtual void Release()
         {
             if (!_isValid)
-            {
                 return;
-            }
+                
             _isValid = false;
             try
             {
@@ -48,9 +48,8 @@ namespace Game.Core
         public void Update()
         {
             if (!_isValid)
-            {
                 return;
-            }
+                
             try
             {
                 OnUpdate();
@@ -60,5 +59,21 @@ namespace Game.Core
                 GameLogger.LogError("SingleCase Update Error" + e);
             }
         }
+
+        public void LateUpdate()
+        {
+            if (!_isValid)
+                return;
+
+            try
+            {
+                OnLateUpdate();
+            }
+            catch (Exception e)
+            {
+                GameLogger.LogError("SingleCase LateUpdate Error" + e);
+            }
+        }
+
     }
 }

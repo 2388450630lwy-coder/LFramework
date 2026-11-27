@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using Game.Core.Internal;
 using Game.Logger;
@@ -9,16 +10,17 @@ namespace Game.Core
     {
         private const long EmptyPathHash = 0L;
         private const int ChildrenBufferCapacity = 8;
-        private const int SubtreePathCapacity = 16;
+        private const int SubtreeCapacity = 16;
 
         private RedDotTrie _trie;
         private RedDotDataStore _data;
         private List<int> _childrenBuffer = new(ChildrenBufferCapacity);
-        private List<long> _subtreePaths = new(SubtreePathCapacity);
+        private List<int> _subtreeIndices = new(SubtreeCapacity);
         private HashSet<long> _staticPathHashes = new();
+        private List<long> _dirtyPaths = new();
+        private HashSet<long> _dirtyPathSet = new();
 
         public RedDotTrie Trie => _trie;
-
         public RedDotDataStore Data => _data;
 
         protected override void OnInit()
@@ -36,10 +38,14 @@ namespace Game.Core
             _data = null;
             _staticPathHashes?.Clear();
             _staticPathHashes = null;
-            _subtreePaths?.Clear();
-            _subtreePaths = null;
+            _subtreeIndices?.Clear();
+            _subtreeIndices = null;
             _childrenBuffer?.Clear();
             _childrenBuffer = null;
+            _dirtyPaths?.Clear();
+            _dirtyPaths = null;
+            _dirtyPathSet?.Clear();
+            _dirtyPathSet = null;
         }
 
         #region 对外接口
@@ -158,7 +164,41 @@ namespace Game.Core
             if (!TryGetNodeIndex(pathHash, childIds, out int nodeIndex))
                 return;
 
-            ClearSubtree(_trie.GetPathHash(nodeIndex));
+            ClearSubtree(nodeIndex);
+        }
+
+        public void FlushNotifications()
+        {
+            if (!IsInitialized || _dirtyPaths == null || _dirtyPaths.Count == 0)
+                return;
+
+            int count = _dirtyPaths.Count;
+            long[] snapshot = ArrayPool<long>.Shared.Rent(count);
+            _dirtyPaths.CopyTo(snapshot, 0);
+            _dirtyPaths.Clear();
+            int nextIndex = 0;
+            try
+            {
+                while (nextIndex < count && _trie != null)
+                {
+                    long pathHash = snapshot[nextIndex++];
+                    // 尚未派发的路径继续去重，保证回调对这些路径的写入合并到本批。
+                    _dirtyPathSet.Remove(pathHash);
+                    int nodeIndex = _trie.FindIndex(pathHash);
+                    if (nodeIndex != RedDotTrie.InvalidIndex)
+                        _data.NotifyListeners(nodeIndex, _data.GetState(nodeIndex, pathHash));
+                }
+            }
+            finally
+            {
+                if (_dirtyPathSet != null)
+                {
+                    for (int i = nextIndex; i < count; i++)
+                        _dirtyPathSet.Remove(snapshot[i]);
+                }
+
+                ArrayPool<long>.Shared.Return(snapshot);
+            }
         }
 
         #endregion
@@ -179,10 +219,8 @@ namespace Game.Core
             if (delta == 0 && numberDelta == 0 && oldFlags == newFlags)
                 return;
 
-            // 先取父节点：回调里 RemoveListener 可能回收当前节点，回收后无法再取到父节点。
-            int parentIndex = _trie.GetParentIndex(nodeIndex);
-            NotifyNode(nodeIndex);
-            UpdateParents(parentIndex, delta, numberDelta, oldFlags, newFlags);
+            MarkDirty(nodeIndex);
+            UpdateParents(_trie.GetParentIndex(nodeIndex), delta, numberDelta, oldFlags, newFlags);
         }
 
         private void UpdateParents(int parentIndex, int delta, int numberDelta, RedDotType oldChildFlags, RedDotType newChildFlags)
@@ -197,21 +235,21 @@ namespace Game.Core
                 if (delta == 0 && numberDelta == 0 && oldFlags == newFlags)
                     return;
 
-                int nextIndex = _trie.GetParentIndex(current);
-                NotifyNode(current);
+                MarkDirty(current);
                 oldChildFlags = oldFlags;
                 newChildFlags = newFlags;
-                current = nextIndex;
+                current = _trie.GetParentIndex(current);
             }
         }
 
-        private void NotifyNode(int nodeIndex)
+        private void MarkDirty(int nodeIndex)
         {
             if (!_data.HasListeners(nodeIndex))
                 return;
 
             long pathHash = _trie.GetPathHash(nodeIndex);
-            _data.NotifyListeners(nodeIndex, _data.GetState(nodeIndex, pathHash));
+            if (_dirtyPathSet.Add(pathHash))
+                _dirtyPaths.Add(pathHash);
         }
 
         private void AddListenerAtIndex(int nodeIndex, long pathHash, Action<RedDotState> callback)
@@ -220,31 +258,26 @@ namespace Game.Core
             callback.Invoke(_data.GetState(nodeIndex, pathHash));
         }
 
-        private void ClearSubtree(long pathHash)
+        private void ClearSubtree(int rootIndex)
         {
-            int start = _subtreePaths.Count;
-            _subtreePaths.Add(pathHash);
-            for (int i = start; i < _subtreePaths.Count; i++)
+            int start = _subtreeIndices.Count;
+            _subtreeIndices.Add(rootIndex);
+            for (int i = start; i < _subtreeIndices.Count; i++)
             {
-                _trie.GetChildren(_trie.FindIndex(_subtreePaths[i]), _childrenBuffer);
+                _trie.GetChildren(_subtreeIndices[i], _childrenBuffer);
                 foreach (int childIndex in _childrenBuffer)
-                    _subtreePaths.Add(_trie.GetPathHash(childIndex));
+                    _subtreeIndices.Add(childIndex);
             }
 
-            int end = _subtreePaths.Count;
+            int end = _subtreeIndices.Count;
             for (int i = end - 1; i >= start; i--)
             {
-                long nodePathHash = _subtreePaths[i];
-                int index = _trie.FindIndex(nodePathHash);
-                if (index == RedDotTrie.InvalidIndex)
-                    continue;
-
+                int index = _subtreeIndices[i];
                 SetRedDotByIndex(index, 0, RedDotType.Normal);
-                // 清零通知可能回收并复用索引，回收前按原路径重新查找。
-                TryRemoveEmptyDynamicLeaf(_trie.FindIndex(nodePathHash));
+                TryRemoveEmptyDynamicLeaf(index);
             }
 
-            _subtreePaths.RemoveRange(start, _subtreePaths.Count - start);
+            _subtreeIndices.RemoveRange(start, _subtreeIndices.Count - start);
         }
 
         #endregion
