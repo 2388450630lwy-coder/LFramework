@@ -123,13 +123,12 @@ namespace Game.Core
             bool isSameLeaf = _dynamicPathIds != null && _dynamicPathIds[^1] == childId
                 && ResolveDynamicParentHash() == parentHash;
 
-            if (!isSameLeaf)
-            {
-                RemoveListener();
-                _dynamicRootHash = rootHash;
-                _dynamicPathIds = (long[])childIds.Clone();
-            }
+            if (isSameLeaf)
+                return;
 
+            RemoveListener();
+            _dynamicRootHash = rootHash;
+            _dynamicPathIds = (long[])childIds.Clone();
             AddListener();
         }
 

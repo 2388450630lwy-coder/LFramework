@@ -47,7 +47,7 @@ namespace Game.GamePlay.Model
                 return;
 
             long itemKey = RedDotHash.Compute(item.Id);
-            RedDotCtrl.Instance.SetRedDot(RedDotPaths.Root_Announcement, count, RedDotType.Normal, item.TabId, itemKey);
+            RedDotCtrl.Instance.SetRedDot(RedDotPaths.Root_Announcement, count, RedDotType.Tips, item.TabId, itemKey);
         }
     }
 }
