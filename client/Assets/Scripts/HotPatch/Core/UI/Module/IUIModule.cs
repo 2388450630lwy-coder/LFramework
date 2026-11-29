@@ -17,6 +17,7 @@ namespace Game.Core.UI.Module
         void SetParent(Transform parent);
         void Show();
         void Show<TData>(TData data);
+        void RestoreShow();
         void Hide();
         void HideImmediately();
         void SetAutoDestroyTime(float time);

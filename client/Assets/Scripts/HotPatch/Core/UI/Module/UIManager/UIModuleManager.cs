@@ -174,7 +174,7 @@ namespace Game.Core.UI.Module
                     continue;
 
                 if (!module.IsShow)
-                    module.Show();
+                    module.RestoreShow();
             }
 
             return true;
@@ -201,7 +201,7 @@ namespace Game.Core.UI.Module
         private static void EnsureStackTopShown(IUIModule module)
         {
             if (!module.IsShow)
-                module.Show();
+                module.RestoreShow();
         }
 
         private static void ClearActivatedModules()

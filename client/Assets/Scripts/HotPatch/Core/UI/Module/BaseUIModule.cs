@@ -15,6 +15,7 @@ namespace Game.Core.UI.Module
     {
         private GameObject _loadedInstance;
         private UIAnimationCommonTrigger[] _animationTriggerList;
+        private Action _replayShowData;
         private int _disableAnimPlayingCount;
         private bool _isPlayingExitAnim;
         private float _autoDestroyTime;
@@ -83,6 +84,7 @@ namespace Game.Core.UI.Module
                 _isPlayingExitAnim = false;
                 _isInited = false;
                 _isDestroyed = true;
+                _replayShowData = null;
                 _rootGUI = null;
                 Recycle();
             }
@@ -118,17 +120,8 @@ namespace Game.Core.UI.Module
 
         public override void Show()
         {
-            if (_isShow && _isInited)
-            {
-                OnReShow();
-                return;
-            }
-
-            _isShow = true;
-            if (_isLoaded)
-                ApplyLoadedGUI();
-            else
-                DoLoad();
+            _replayShowData = null;
+            ShowModule();
         }
 
         public void Show<TData>(TData data)
@@ -139,8 +132,15 @@ namespace Game.Core.UI.Module
                 return;
             }
 
-            handler.OnShowData(data);
-            Show();
+            _replayShowData = () => handler.OnShowData(data);
+            _replayShowData();
+            ShowModule();
+        }
+
+        public void RestoreShow()
+        {
+            _replayShowData?.Invoke();
+            ShowModule();
         }
 
         public override void Hide()
@@ -219,6 +219,21 @@ namespace Game.Core.UI.Module
         protected abstract void OnHide();
 
         protected abstract void OnDispose();
+
+        private void ShowModule()
+        {
+            if (_isShow && _isInited)
+            {
+                OnReShow();
+                return;
+            }
+
+            _isShow = true;
+            if (_isLoaded)
+                ApplyLoadedGUI();
+            else
+                DoLoad();
+        }
 
         private void OnClickPopupBack()
         {
