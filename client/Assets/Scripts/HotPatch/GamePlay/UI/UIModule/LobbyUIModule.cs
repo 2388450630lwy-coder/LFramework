@@ -18,6 +18,7 @@ namespace Game.GamePlay.UI
         {
             ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main);
             _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+            AddSubModule<BaseMenuTabsSubUIModule>(rootGUI.TransBaseMenuTabs);
         }
 
         protected override void OnShow()

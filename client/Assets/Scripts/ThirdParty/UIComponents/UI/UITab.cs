@@ -27,6 +27,7 @@ namespace UIComponents
 
         private Func<bool> _preSelfCheckClickCall;
         private Action<UITab> _selfClickCall;
+        private Action<UITab> _reclickCall;
         private Action<bool> _selectChangeCall;
         private bool _isSelected;
         private bool _isFirstSelect = true;
@@ -47,6 +48,7 @@ namespace UIComponents
             _preCheckClickCall = null;
             _clickCall = null;
             _preSelfCheckClickCall = null;
+            _reclickCall = null;
             _selectChangeCall = null;
             _isSelected = false;
             _isFirstSelect = true;
@@ -80,7 +82,10 @@ namespace UIComponents
             bool canSelect = _preCheckClickCall?.Invoke(this) ?? true;
 
             if (_isSelected)
+            {
+                _reclickCall?.Invoke(this);
                 return;
+            }
 
             if (!canSelect)
                 return;
@@ -157,6 +162,21 @@ namespace UIComponents
         {
             if (action != null)
                 _selectChangeCall -= action;
+        }
+
+        public void AddReclickListener(Action<UITab> action)
+        {
+            if (action != null)
+            {
+                _reclickCall -= action;
+                _reclickCall += action;
+            }
+        }
+
+        public void RemoveReclickListener(Action<UITab> action)
+        {
+            if (action != null)
+                _reclickCall -= action;
         }
 
         public void AddClickListener(Action<UITab> clickCall)
