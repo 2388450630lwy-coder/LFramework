@@ -26,20 +26,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void AddInitEventListener()
-        {
-            rootGUI.BtnClose.SetClick(OnClickClose);
-            rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
-        }
-
-        protected override void RemoveInitEventListener()
-        {
-            rootGUI.BtnClose.SetClick(null);
-            rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
-        }
-
         protected override void OnShow()
         {
             RefreshLists(shouldPreserveSelection: false);
@@ -47,11 +33,17 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
+            rootGUI.BtnClose.SetClick(OnClickClose);
+            rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
+            rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
             RegisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
+            rootGUI.BtnClose.SetClick(null);
+            rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
+            rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
             UnregisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
         }
 

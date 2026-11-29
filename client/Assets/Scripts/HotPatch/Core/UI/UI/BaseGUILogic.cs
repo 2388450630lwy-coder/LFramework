@@ -1,29 +1,30 @@
 using System;
 using System.Collections.Generic;
-using Game.Core;
-using Game.Logger;
-using Game.Core.UI.Events;
 using Game.Core.UI.Module;
+using Game.Logger;
 using UnityEngine;
 
 namespace Game.Core.UI.View
 {
-    public abstract class BaseGUILogic<T> : ISubEventHandler, IModuleEventSource where T : BaseGUI, new()
+    public abstract class BaseGUILogic<T> where T : BaseGUI, new()
     {
+        protected const string SubRootName = "SubRoot";
+
         private List<ISubUIModule> _subModuleList;
+        private ISubUIModule _singleSubModule;
+        private T _rootGUI;
 
-        protected T _rootGUI;
+        public abstract bool IsShow { get; }
 
-        public virtual bool IsShow { get; }
-
-        public virtual bool IsDestroy { get; }
+        public abstract bool IsDestroy { get; }
 
         public T rootGUI => _rootGUI;
 
-        public bool HasEventListener<TEvent>()
-        {
-            return EventManager.Instance?.HasEventListener<TEvent>(this) ?? false;
-        }
+        public abstract void Show();
+
+        public abstract void Hide();
+
+        public abstract void Dispose();
 
         public void RegisterEvent<TEvent>(Action<TEvent> handler)
         {
@@ -51,46 +52,29 @@ namespace Game.Core.UI.View
             EventManager.Instance?.BroadcastEvent(eventData);
         }
 
-        public void SetGUI(Transform guiTransform)
+        protected void SetGUI(Transform guiTransform)
         {
             _rootGUI ??= new T();
             _rootGUI.Bind(guiTransform);
         }
 
-        public abstract void Init();
-
-        public abstract void Show();
-
-        public abstract void Hide();
-
-        public abstract void Dispose();
-
-        public void SetPosition(Vector3 position)
+        protected void ClearGUI()
         {
-            rootGUI.Transform.position = position;
+            _rootGUI = null;
         }
 
-        public void SetActiveByScale(bool value)
+        protected void LoadMatchScreen()
         {
-            rootGUI.Transform.SetActiveByScale(value);
-        }
-
-        public virtual void OnSubEventTrigger(int eventId, params object[] args)
-        {
-        }
-
-        public void LoadMatchScreen(Transform root)
-        {
-            Transform main = root.Find("Main");
-            if (main == null)
+            if (rootGUI?.Main == null)
                 return;
 
-            MatchScreen matchScreen = main.GetOrAddComponent<MatchScreen>();
+            MatchScreen matchScreen = rootGUI.Main.GetOrAddComponent<MatchScreen>();
             matchScreen.Mode = StretchMode.FullScreen;
             matchScreen.ConvertScreen(StretchMode.FullScreen);
         }
 
-        protected TSub AddSubModule<TSub>(Transform subRoot, bool isSelfShow = true) where TSub : class, ISubUIModule, new()
+        protected TSub AddSubModule<TSub>(Transform subRoot, bool isSelfShow = true)
+            where TSub : class, ISubUIModule, new()
         {
             if (subRoot == null)
             {
@@ -98,69 +82,69 @@ namespace Game.Core.UI.View
                 return null;
             }
 
-            if (!EnsureCanAddSubModule())
+            if (!CanAddSubModule())
                 return null;
 
-            _subModuleList ??= new List<ISubUIModule>();
-            TSub subModule = new TSub();
-            subModule.Setup(this, subRoot, IsShow, isSelfShow);
-            _subModuleList.Add(subModule);
+            TSub subModule = new();
+            subModule.Setup(subRoot, IsShow, isSelfShow);
+            RegisterSubModule(subModule);
             return subModule;
         }
 
-        protected TSub AddSubModule<TSub>(string name, Transform parent, bool isAutoLoad = true) where TSub : class, ISubUIModule, new()
+        protected TSub AddSubModule<TSub>(string prefabName, Transform parent, bool isAutoLoad = true)
+            where TSub : class, ISubUIModule, new()
         {
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrEmpty(prefabName) || parent == null)
             {
-                GameLogger.LogError($"{GetType()} --> AddSubModule failed, name is null or empty.", Channel.UI);
+                GameLogger.LogError($"{GetType()} --> AddSubModule failed, invalid prefabName or parent.", Channel.UI);
                 return null;
             }
 
-            if (parent == null)
-            {
-                GameLogger.LogError($"{GetType()} --> AddSubModule failed, parent is null.", Channel.UI);
-                return null;
-            }
-
-            if (!EnsureCanAddSubModule())
+            if (!CanAddSubModule())
                 return null;
 
-            _subModuleList ??= new List<ISubUIModule>();
             TSub subModule = new TSub();
-            subModule.Setup(this, name, parent, IsShow, isAutoLoad);
-            _subModuleList.Add(subModule);
+            subModule.Setup(prefabName, parent, IsShow, isAutoLoad);
+            RegisterSubModule(subModule);
             return subModule;
         }
 
-        protected void AddSubModule(ISubUIModule module, string name, Transform parent)
+        protected TSub ShowSingleSubModule<TSub>(string prefabName, Transform subRoot = null)
+            where TSub : class, ISubUIModule, new()
         {
-            if (module == null)
+            if (_singleSubModule is TSub current)
+                return current;
+
+            HideSingleSubModule();
+            TSub subModule = FindSubModule<TSub>();
+            if (subModule != null)
             {
-                GameLogger.LogError($"{GetType()} --> AddSubModule failed, module is null.", Channel.UI);
-                return;
+                subModule.Show();
+                _singleSubModule = subModule;
+                return subModule;
             }
 
-            if (string.IsNullOrEmpty(name))
-            {
-                GameLogger.LogError($"{GetType()} --> AddSubModule failed, name is null or empty.", Channel.UI);
-                return;
-            }
+            if (subRoot == null)
+                subRoot = GetOrCreateSubRoot();
+            if (subRoot == null)
+                return null;
 
-            if (parent == null)
-            {
-                GameLogger.LogError($"{GetType()} --> AddSubModule failed, parent is null.", Channel.UI);
-                return;
-            }
-
-            if (!EnsureCanAddSubModule())
-                return;
-
-            _subModuleList ??= new List<ISubUIModule>();
-            module.Setup(this, name, parent, IsShow);
-            _subModuleList.Add(module);
+            subModule = AddSubModule<TSub>(prefabName, subRoot);
+            _singleSubModule = subModule;
+            return subModule;
         }
 
-        protected void DisposeSubModule()
+        protected void HideSingleSubModule()
+        {
+            ISubUIModule subModule = _singleSubModule;
+            if (subModule == null)
+                return;
+
+            _singleSubModule = null;
+            subModule.Hide();
+        }
+
+        protected void DisposeSubModules()
         {
             if (_subModuleList == null)
                 return;
@@ -177,17 +161,71 @@ namespace Game.Core.UI.View
             if (_subModuleList == null)
                 return;
 
-            foreach (ISubUIModule subModule in _subModuleList)
-                subModule.OnParentActive(IsShow);
+            for (int i = 0; i < _subModuleList.Count; i++)
+                _subModuleList[i].OnParentActive(IsShow);
         }
 
-        private bool EnsureCanAddSubModule()
+        private TSub FindSubModule<TSub>() where TSub : class, ISubUIModule
+        {
+            if (_subModuleList == null)
+                return null;
+
+            for (int i = 0; i < _subModuleList.Count; i++)
+            {
+                if (_subModuleList[i] is TSub subModule)
+                    return subModule;
+            }
+
+            return null;
+        }
+
+        private bool CanAddSubModule()
         {
             if (!IsDestroy)
                 return true;
 
             GameLogger.LogError($"UIModule --> {GetType()} is Destroyed, can't add subModule.", Channel.UI);
             return false;
+        }
+
+        protected void RemoveSubModule(ISubUIModule subModule)
+        {
+            _subModuleList?.Remove(subModule);
+        }
+
+        private void RegisterSubModule(ISubUIModule subModule)
+        {
+            _subModuleList ??= new List<ISubUIModule>();
+            _subModuleList.Add(subModule);
+        }
+
+        private Transform GetOrCreateSubRoot()
+        {
+            Transform main = rootGUI?.Main;
+            if (main == null)
+            {
+                GameLogger.LogError($"{GetType()} --> ShowSingleSubModule failed, Main is missing.", Channel.UI);
+                return null;
+            }
+
+            Transform subRoot = main.Find(SubRootName);
+            if (subRoot != null)
+                return subRoot;
+
+            var subRootObject = new GameObject(SubRootName, typeof(RectTransform));
+            subRootObject.layer = main.gameObject.layer;
+            subRoot = subRootObject.transform;
+            subRoot.SetParent(main, false);
+            subRoot.SetAsLastSibling();
+            if (subRoot is RectTransform rectTransform)
+            {
+                rectTransform.anchorMin = Vector2.zero;
+                rectTransform.anchorMax = Vector2.one;
+                rectTransform.offsetMin = Vector2.zero;
+                rectTransform.offsetMax = Vector2.zero;
+            }
+
+            return subRoot;
         }
     }
 }

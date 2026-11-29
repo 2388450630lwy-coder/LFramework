@@ -1,17 +1,19 @@
-using System;
 using Game.GamePlay.UI;
+
 namespace Game.Core.UI.Module
 {
     public static class UIModuleRegistry
     {
-        public static void RegisterAll()
+        public static void RegisterAll(UIManager manager)
         {
+            void Register<TModule>(string moduleKey, UILayerType layer = UILayerType.Middle)
+                where TModule : IUIModule
+            {
+                manager.RegisterModule(moduleKey, typeof(TModule), layer);
+            }
+
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, UILayerType.Middle);
             Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, UILayerType.Middle);
-            Register<ShopUIModule>(UIModuleName.SHOP_MODULE, UILayerType.Base);
-            Register<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, UILayerType.Base);
-            Register<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, UILayerType.Base);
-            Register<BagUIModule>(UIModuleName.BAG_MODULE, UILayerType.Base);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, UILayerType.Popup);
             Register<PlayerProfileUIModule>(UIModuleName.PLAYER_PROFILE_MODULE, UILayerType.Popup);
             Register<PlayerProfileSettingsUIModule>(UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE, UILayerType.Popup);
@@ -33,17 +35,6 @@ namespace Game.Core.UI.Module
             Register<PlayStageSelectUIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, UILayerType.Middle);
             Register<PopupChestInfoUIModule>(UIModuleName.POPUP_CHEST_INFO_MODULE, UILayerType.Popup);
             Register<PassUIModule>(UIModuleName.PASS_MODULE, UILayerType.Middle);
-        }
-
-        public static void Register<TModule>(string moduleKey, UILayerType layer = UILayerType.Middle)
-            where TModule : IUIModule
-        {
-            UIModuleManager.RegisterModule(moduleKey, typeof(TModule), layer);
-        }
-
-        public static void Register(string moduleKey, Type moduleType, UILayerType layer = UILayerType.Middle)
-        {
-            UIModuleManager.RegisterModule(moduleKey, moduleType, layer);
         }
     }
 }

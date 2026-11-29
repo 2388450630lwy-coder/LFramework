@@ -21,20 +21,6 @@ namespace Game.GamePlay.UI
             rootGUI.ObjChannelLogin.SetActive(!isTestMode);
         }
 
-        protected override void AddInitEventListener()
-        {
-            rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
-            rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
-            rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
-        }
-
-        protected override void RemoveInitEventListener()
-        {
-            rootGUI.BtnAnnouncement.SetClick(null);
-            rootGUI.BtnEnterGame.SetClick(null);
-            rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
-        }
-
         protected override void OnShow()
         {
             string account = LoginModel.Instance.Account;
@@ -46,11 +32,17 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
+            rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
+            rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
+            rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
             RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
+            rootGUI.BtnAnnouncement.SetClick(null);
+            rootGUI.BtnEnterGame.SetClick(null);
+            rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
             UnregisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
         }
 

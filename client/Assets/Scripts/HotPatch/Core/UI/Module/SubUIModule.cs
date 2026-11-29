@@ -1,4 +1,3 @@
-using Game.Core;
 using Game.Core.UI.Internal;
 using Game.Core.UI.View;
 using Game.Logger;
@@ -6,68 +5,45 @@ using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public interface IShowHandler<TData>
-    {
-        void OnShowData(TData data);
-    }
-
     public abstract class SubUIModule<T> : BaseGUILogic<T>, ISubUIModule where T : BaseGUI, new()
     {
-        private ISubEventHandler _eventHandler;
         private bool _isParentShow;
         private bool _isSelfShow;
+        private bool _isActiveShown;
+        private bool _isInited;
         private bool _isDestroyed;
-        private bool? _previousIsShow;
         private bool _isDynamicLoad;
+        private bool _isLoaded;
+        private bool _isLoading;
+        private string _prefabName;
+        private Transform _parent;
         private GameObject _loadedInstance;
-
-        protected string _subGUIName;
-        protected string _subGUIPath;
-        protected bool _isLoaded;
-        protected bool _isLoading;
-        protected Transform _parent;
-        protected bool _isInited;
 
         public override bool IsShow => _isParentShow && _isSelfShow;
         public override bool IsDestroy => _isDestroyed;
         protected bool IsParentShow => _isParentShow;
         protected bool IsSelfShow => _isSelfShow;
 
-        public void Setup(ISubEventHandler eventHandler, Transform root, bool isParentShow, bool isSelfShow = true)
+        public void Setup(Transform root, bool isParentShow, bool isSelfShow = true)
         {
-            ResetForSetup(eventHandler, isParentShow, isSelfShow, isDynamicLoad: false);
+            ResetForSetup(isParentShow, isSelfShow, isDynamicLoad: false);
             SetGUI(root);
             Init();
             SetViewActive(_isSelfShow);
         }
 
-        public void Setup(ISubEventHandler eventHandler, string name, Transform parent, bool isParentShow, bool isAutoLoad = true)
+        public void Setup(string prefabName, Transform parent, bool isParentShow, bool isAutoLoad = true)
         {
-            ResetForSetup(eventHandler, isParentShow, isSelfShow: isAutoLoad, isDynamicLoad: true);
+            ResetForSetup(isParentShow, isSelfShow: isAutoLoad, isDynamicLoad: true);
+            _prefabName = prefabName;
             _parent = parent;
-            _subGUIName = name;
-            _subGUIPath = BasicResPath.GetUIPath(name);
-
             if (isAutoLoad)
-                DoLoad();
-        }
-
-        public override void Init()
-        {
-            _isInited = true;
-            OnInit();
-            AddInitEventListener();
-            OnPostInit();
+                LoadPrefab();
         }
 
         public void OnParentActive(bool active)
         {
             _isParentShow = active;
-            if (_isParentShow)
-                OnParentShow();
-            else
-                OnParentHide();
-
             RefreshActive();
         }
 
@@ -77,15 +53,13 @@ namespace Game.Core.UI.Module
                 return;
 
             _isSelfShow = true;
-
-            if (!_isLoaded && !string.IsNullOrEmpty(_subGUIPath))
+            if (_isDynamicLoad && !_isLoaded)
             {
-                DoLoad();
+                LoadPrefab();
                 return;
             }
 
             SetViewActive(true);
-            OnSelfShow();
             RefreshActive();
         }
 
@@ -110,50 +84,42 @@ namespace Game.Core.UI.Module
                 return;
 
             _isSelfShow = false;
-
-            if (_rootGUI?.GameObject == null)
+            if (rootGUI?.GameObject == null)
                 return;
 
             SetViewActive(false);
-            OnSelfHide();
             RefreshActive();
         }
 
         public override void Dispose()
         {
+            bool wasInited = _isInited;
             _isDestroyed = true;
-            _previousIsShow = null;
+            _isActiveShown = false;
             _isInited = false;
 
             if (_isDynamicLoad)
             {
-                if (_loadedInstance != null)
-                {
-                    UIAssetLoader.ReleaseInstance(_loadedInstance);
-                    _loadedInstance = null;
-                }
-
+                ReleaseLoadedInstance();
                 _isLoaded = false;
                 _isLoading = false;
                 _parent = null;
             }
 
-            RemoveInitEventListener();
-            RemoveShowEventListener();
+            if (wasInited)
+                RemoveShowEventListener();
+
             UnregisterAllEvents();
-            OnDispose();
-            DisposeSubModule();
+            if (wasInited)
+                OnDispose();
+
+            DisposeSubModules();
+            ClearGUI();
         }
 
-        protected abstract void OnInit();
+        protected virtual void OnInit() { }
 
-        protected abstract void OnDispose();
-
-        protected virtual void AddInitEventListener() { }
-
-        protected virtual void RemoveInitEventListener() { }
-
-        protected virtual void OnPostInit() { }
+        protected virtual void OnDispose() { }
 
         protected virtual void AddShowEventListener() { }
 
@@ -163,47 +129,29 @@ namespace Game.Core.UI.Module
 
         protected virtual void OnHide() { }
 
-        protected virtual void OnParentShow() { }
-
-        protected virtual void OnParentHide() { }
-
-        protected virtual void OnSelfShow() { }
-
-        protected virtual void OnSelfHide() { }
-
-        protected virtual bool IsSetActiveByScale()
+        private void ResetForSetup(bool isParentShow, bool isSelfShow, bool isDynamicLoad)
         {
-            return true;
-        }
-
-        protected void NotifyEvent(int eventId, params object[] args)
-        {
-            _eventHandler?.OnSubEventTrigger(eventId, args);
-        }
-
-        private void ResetForSetup(ISubEventHandler eventHandler, bool isParentShow, bool isSelfShow, bool isDynamicLoad)
-        {
-            _eventHandler = eventHandler;
             _isParentShow = isParentShow;
             _isSelfShow = isSelfShow;
-            _isDestroyed = false;
+            _isActiveShown = false;
             _isInited = false;
+            _isDestroyed = false;
             _isDynamicLoad = isDynamicLoad;
         }
 
-        private void DoLoad()
+        private void Init()
         {
-            if (_isLoaded)
-            {
-                BroadcastEvent(new UIGuiLoadedEvent(_subGUIName));
-                return;
-            }
+            _isInited = true;
+            OnInit();
+        }
 
-            if (_isLoading)
+        private void LoadPrefab()
+        {
+            if (_isLoaded || _isLoading)
                 return;
 
             _isLoading = true;
-            UIAssetLoader.LoadPrefab(_subGUIPath, OnLoadModule);
+            UIAssetLoader.LoadPrefab(_prefabName, OnLoadModule);
         }
 
         private void OnLoadModule(GameObject content)
@@ -218,60 +166,59 @@ namespace Game.Core.UI.Module
             if (content == null)
             {
                 _isSelfShow = false;
-                GameLogger.LogError($"SubUIModule load failed. Path={_subGUIPath}", Channel.UI);
+                GameLogger.LogError($"SubUIModule load failed. Prefab={_prefabName}", Channel.UI);
                 return;
             }
 
             _isLoaded = true;
             _loadedInstance = content;
             Transform moduleTransform = content.transform;
-            moduleTransform.SetParent(_parent);
-            moduleTransform.name = _subGUIName;
+            moduleTransform.SetParent(_parent, false);
+            moduleTransform.name = _prefabName;
             moduleTransform.localScale = Vector3.one;
 
             if (moduleTransform is RectTransform rectTransform)
             {
                 rectTransform.anchorMin = Vector2.zero;
                 rectTransform.anchorMax = Vector2.one;
-                rectTransform.anchoredPosition = Vector3.zero;
-                rectTransform.sizeDelta = Vector2.zero;
+                rectTransform.offsetMin = Vector2.zero;
+                rectTransform.offsetMax = Vector2.zero;
             }
 
             SetGUI(moduleTransform);
+            LoadMatchScreen();
             Init();
-            BroadcastEvent(new UIGuiLoadedEvent(_subGUIName));
             SetViewActive(_isSelfShow);
             RefreshActive();
         }
 
+        private void ReleaseLoadedInstance()
+        {
+            GameObject instance = _loadedInstance;
+            _loadedInstance = null;
+            UIAssetLoader.ReleaseInstance(instance);
+        }
+
         private void SetViewActive(bool active)
         {
-            if (_rootGUI == null)
+            if (rootGUI == null)
                 return;
 
-            if (IsSetActiveByScale())
-                SetActiveByScale(active);
-            else
-                _rootGUI.GameObject.SetActive(active);
+            rootGUI.Transform.SetActiveByScale(active);
         }
 
         private void RefreshActive()
         {
-            if (!_isInited)
+            if (!_isInited || _isActiveShown == IsShow)
                 return;
 
-            if (_previousIsShow != null && _previousIsShow.Value == IsShow)
-                return;
-
-            bool? wasShow = _previousIsShow;
-            _previousIsShow = IsShow;
-
-            if (IsShow)
+            _isActiveShown = IsShow;
+            if (_isActiveShown)
             {
                 AddShowEventListener();
                 OnShow();
             }
-            else if (wasShow != null && wasShow.Value)
+            else
             {
                 RemoveShowEventListener();
                 OnHide();

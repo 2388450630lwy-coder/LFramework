@@ -63,7 +63,7 @@ namespace Game.Core.UI.View
 
         public static void InitScreen()
         {
-            RectTransform uiRootRect = UILayers.Instance.RootUiLayer;
+            RectTransform uiRootRect = UIManager.Instance?.RootUiLayer;
             if (uiRootRect == null)
                 return;
 

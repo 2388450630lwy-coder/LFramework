@@ -1,11 +1,22 @@
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.GamePlay.Model;
+using UIComponents;
+using UnityEngine;
 
 namespace Game.GamePlay.UI
 {
     public class LobbyUIModule : BaseUIModule<LobbyGUI>, IResourceBarOwner
     {
+        private enum MenuTab
+        {
+            Shop,
+            Collection,
+            PreBattle,
+            Bag,
+            Dungeon,
+        }
+
         private PlayerAvatarSubUIModule _playerAvatar;
 
         public ResourceBarRequest ResourceBar { get; private set; }
@@ -18,12 +29,12 @@ namespace Game.GamePlay.UI
         {
             ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main);
             _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
-            AddSubModule<BaseMenuTabsSubUIModule>(rootGUI.TransBaseMenuTabs);
         }
 
         protected override void OnShow()
         {
             RefreshUI();
+            ReturnToLobby();
         }
 
         protected override void AddShowEventListener()
@@ -38,6 +49,10 @@ namespace Game.GamePlay.UI
             rootGUI.BtnRanking.SetClick(OnClickRanking);
             rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
             rootGUI.BtnTask.SetClick(OnClickTask);
+            rootGUI.UITabControlBaseMenuTabs.AddPreSelectListener(OnPreSelectTab);
+            rootGUI.UITabControlBaseMenuTabs.AddSelectListener(OnTabSelected);
+            for (int i = 0; i < rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
+                rootGUI.UITabControlBaseMenuTabs.TabList[i].AddReclickListener(OnTabReclick);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
@@ -53,7 +68,20 @@ namespace Game.GamePlay.UI
             rootGUI.BtnRanking.RemoveClick(OnClickRanking);
             rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
             rootGUI.BtnTask.RemoveClick(OnClickTask);
+            rootGUI.UITabControlBaseMenuTabs.RemovePreSelectListener(OnPreSelectTab);
+            rootGUI.UITabControlBaseMenuTabs.RemoveSelectListener(OnTabSelected);
+            for (int i = 0; i < rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
+                rootGUI.UITabControlBaseMenuTabs.TabList[i].RemoveReclickListener(OnTabReclick);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
+        }
+
+        protected override void OnHide()
+        {
+            ReturnToLobby();
+        }
+
+        protected override void OnDispose()
+        {
         }
 
         private void OnPlayerDataChanged(PlayerDataChangedEvent change)
@@ -78,13 +106,58 @@ namespace Game.GamePlay.UI
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
 
-        protected override void OnHide()
+        private void CloseSubPage()
         {
+            HideSingleSubModule();
+            SetMainContentVisible(true);
         }
 
-        protected override void OnDispose()
+        private bool OnPreSelectTab(UITab tab)
         {
+            if (tab != null && (MenuTab)tab.Index == MenuTab.Dungeon)
+            {
+                ToastHelper.Info("副本功能即将开放");
+                return false;
+            }
 
+            return true;
+        }
+
+        private void OnTabSelected(UITab tab)
+        {
+            Transform subRoot = rootGUI.TransSubRoot;
+            if (tab == null || subRoot == null)
+                return;
+
+            bool isOpened = (MenuTab)tab.Index switch
+            {
+                MenuTab.Shop => ShowSingleSubModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
+                MenuTab.Collection => ShowSingleSubModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
+                MenuTab.PreBattle => ShowSingleSubModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
+                MenuTab.Bag => ShowSingleSubModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
+                _ => false,
+            };
+            
+            if (!isOpened)
+                return;
+
+            SetMainContentVisible(false);
+        }
+
+        private void OnTabReclick(UITab tab)
+        {
+            ReturnToLobby();
+        }
+
+        private void ReturnToLobby()
+        {
+            CloseSubPage();
+            rootGUI.UITabControlBaseMenuTabs.UnSelectTab(false);
+        }
+
+        private void SetMainContentVisible(bool isVisible)
+        {
+            rootGUI.Main.gameObject.SetActive(isVisible);
         }
 
         private void OnClickCampaign()

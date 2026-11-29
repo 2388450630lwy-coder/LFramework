@@ -1,28 +1,18 @@
 using System.Collections.Generic;
 using Game.Logger;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace Game.Core
 {
     public sealed class UILayers
     {
-        private static UILayers _instance;
-
         private RectTransform _rootUiLayer;
         private Canvas _canvas;
         private Dictionary<UILayerType, RectTransform> _layers;
 
-        public static UILayers Instance => _instance ??= new UILayers();
-
         public RectTransform RootUiLayer => _rootUiLayer;
 
         public Canvas Canvas => _canvas;
-
-        internal static void ResetInstance()
-        {
-            _instance = null;
-        }
 
         public void BindUiRoot(GameObject uiRootInstance)
         {
@@ -32,8 +22,7 @@ namespace Game.Core
                 return;
             }
 
-            var rootRect = uiRootInstance.transform as RectTransform;
-            if (rootRect == null)
+            if (uiRootInstance.transform is not RectTransform rootRect)
             {
                 GameLogger.LogError("UILayers.BindUiRoot failed, root is not RectTransform.", Channel.UI);
                 return;
@@ -65,15 +54,6 @@ namespace Game.Core
                 return layer;
 
             return _rootUiLayer;
-        }
-
-        public void ResetEventSystem()
-        {
-            EventSystem eventSystem = EventSystem.current;
-            if (eventSystem == null || eventSystem.currentInputModule == null)
-                return;
-
-            eventSystem.currentInputModule.DeactivateModule();
         }
 
         public void Unbind()

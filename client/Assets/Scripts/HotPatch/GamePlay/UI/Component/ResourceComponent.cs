@@ -66,7 +66,7 @@ namespace Game.GamePlay.UI
         private void Refresh()
         {
             ResourceBarRequest request = null;
-            foreach (IUIModule module in UIModuleManager.EnumerateModules())
+            foreach (IUIModule module in UIManager.Instance.EnumerateModules())
             {
                 if (module.IsDestroy || !module.IsShow)
                     continue;
@@ -96,7 +96,7 @@ namespace Game.GamePlay.UI
                 return;
             }
 
-            Transform anchor = isVisible ? request.Anchor : UILayers.Instance.GetLayer(UILayerType.UIPool);
+            Transform anchor = isVisible ? request.Anchor : UIManager.Instance.GetLayer(UILayerType.UIPool);
             if (_rootView.parent != anchor)
                 _rootView.SetParent(anchor, false);
 

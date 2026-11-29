@@ -1,22 +1,46 @@
 using System;
-using Game.Logger;
+using System.Collections.Generic;
 using Game.Core.UI.Atlas;
 using Game.Core.UI.Module;
 using Game.GamePlay.UI;
+using Game.Logger;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Game.Core
 {
-    public sealed class UIManager : GameSingleObject<UIManager>
+    public sealed partial class UIManager : GameSingleObject<UIManager>
     {
-        private const string UiRootInstanceName = "UIRoot";
+#if UNITY_EDITOR || UNITY_STANDALONE
+        public const float DefaultAutoDestroyTime = 15f;
+#else
+        public const float DefaultAutoDestroyTime = 20f;
+#endif
+
+        private const string UiRootAddress = "UIRoot";
+
+        private readonly struct ModuleRegistration
+        {
+            public Type ModuleType { get; }
+            public UILayerType Layer { get; }
+
+            public ModuleRegistration(Type moduleType, UILayerType layer)
+            {
+                ModuleType = moduleType;
+                Layer = layer;
+            }
+        }
+
+        private readonly UILayers _layers = new();
+        private readonly Dictionary<string, ModuleRegistration> _registrations = new();
 
         private GameObject _uiRootInstance;
         private ResourceComponent _resourceComponent;
         private bool _isReady;
 
         public bool IsReady => _isReady;
+
+        public RectTransform RootUiLayer => _layers.RootUiLayer;
 
         protected override void OnInit()
         {
@@ -42,9 +66,8 @@ namespace Game.Core
                 return;
             }
 
-            UILayers.Instance.BindUiRoot(_uiRootInstance);
-            UIModuleManager.Setup();
-            UIModuleRegistry.RegisterAll();
+            _layers.BindUiRoot(_uiRootInstance);
+            UIModuleRegistry.RegisterAll(this);
             _resourceComponent = new ResourceComponent();
             _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
             _isReady = true;
@@ -55,10 +78,10 @@ namespace Game.Core
         {
             _resourceComponent?.Dispose();
             _resourceComponent = null;
-            UIModuleManager.ClearPools();
-            UIModuleManager.Dispose();
-            UILayers.Instance.Unbind();
-            UILayers.ResetInstance();
+            CancelAllPoolTimers();
+            DisposeAllModules();
+            _registrations.Clear();
+            _layers.Unbind();
 
             if (_uiRootInstance != null)
             {
@@ -75,108 +98,79 @@ namespace Game.Core
 
         public void RegisterModule(string moduleKey, Type moduleType, UILayerType layer = UILayerType.Middle)
         {
-            UIModuleManager.RegisterModule(moduleKey, moduleType, layer);
+            if (!_registrations.TryAdd(moduleKey, new ModuleRegistration(moduleType, layer)))
+                GameLogger.LogWarning($"UIManager.RegisterModule duplicate key, ignored. Key={moduleKey}", Channel.UI);
         }
 
         public bool IsModuleRegistered(string moduleKey)
         {
-            return UIModuleManager.IsRegistered(moduleKey);
+            return _registrations.ContainsKey(moduleKey);
         }
 
         public IUIModule Open(string moduleKey, bool isClearActivates = false)
         {
-            if (!EnsureOperational(nameof(Open)))
-                return null;
-
-            return UIModuleManager.Open(moduleKey, isClearActivates);
+            IUIModule module = OpenStack(moduleKey, isClearActivates);
+            module?.Show();
+            return module;
         }
 
         public IUIModule Open<TData>(string moduleKey, TData data, bool isClearActivates = false)
         {
-            if (!EnsureOperational(nameof(Open)))
-                return null;
-
-            return UIModuleManager.Open(moduleKey, data, isClearActivates);
+            IUIModule module = OpenStack(moduleKey, isClearActivates);
+            module?.Show(data);
+            return module;
         }
 
         public IUIModule OpenAbove(string moduleKey, UILayerType? layer = null)
         {
-            if (!EnsureOperational(nameof(OpenAbove)))
-                return null;
-
-            return UIModuleManager.OpenAbove(moduleKey, layer);
+            IUIModule module = OpenAboveStack(moduleKey, layer);
+            module?.Show();
+            return module;
         }
 
         public IUIModule OpenAbove<TData>(string moduleKey, TData data, UILayerType? layer = null)
         {
-            if (!EnsureOperational(nameof(OpenAbove)))
-                return null;
-
-            return UIModuleManager.OpenAbove(moduleKey, data, layer);
+            IUIModule module = OpenAboveStack(moduleKey, layer);
+            module?.Show(data);
+            return module;
         }
 
         public IUIModule OpenFree(string moduleKey, UILayerType layer = UILayerType.Popup)
         {
-            if (!EnsureOperational(nameof(OpenFree)))
-                return null;
-
-            return UIModuleManager.OpenFreeUIModule(moduleKey, layer);
+            IUIModule module = OpenFreeModule(moduleKey, layer);
+            module?.Show();
+            return module;
         }
 
         public IUIModule OpenFree<TData>(string moduleKey, TData data, UILayerType layer = UILayerType.Popup)
         {
-            if (!EnsureOperational(nameof(OpenFree)))
-                return null;
-
-            return UIModuleManager.OpenFreeUIModule(moduleKey, data, layer);
-        }
-
-        public void Close(string moduleKey)
-        {
-            if (!EnsureOperational(nameof(Close)))
-                return;
-
-            UIModuleManager.Close(moduleKey);
-        }
-
-        public void CloseAll()
-        {
-            if (!EnsureOperational(nameof(CloseAll)))
-                return;
-
-            UIModuleManager.CloseAll();
-        }
-
-        public void CloseFree(string moduleKey)
-        {
-            if (!EnsureOperational(nameof(CloseFree)))
-                return;
-
-            UIModuleManager.CloseFreeUIModule(moduleKey);
+            IUIModule module = OpenFreeModule(moduleKey, layer);
+            module?.Show(data);
+            return module;
         }
 
         public bool IsShowing(string moduleKey)
         {
-            return UIModuleManager.IsOpen(moduleKey);
+            return _stackModules.TryGetValue(moduleKey, out IUIModule module) && module.IsShow;
         }
 
         public bool IsFreeShowing(string moduleKey)
         {
-            return UIModuleManager.IsOpenFreeUIModule(moduleKey);
+            return _freeModules.TryGetValue(moduleKey, out IUIModule module) && module.IsShow;
         }
 
-        public Transform GetLayer(UILayerType layer)
+        public RectTransform GetLayer(UILayerType layer)
         {
-            return UILayers.Instance.GetLayer(layer);
+            return _layers.GetLayer(layer);
         }
 
-        private bool EnsureOperational(string operation)
+        internal IEnumerable<IUIModule> EnumerateModules()
         {
-            if (_isReady)
-                return true;
+            foreach (IUIModule module in _activeStack)
+                yield return module;
 
-            GameLogger.LogError($"UIManager.{operation} skipped, UI root is not ready.", Channel.UI);
-            return false;
+            foreach (IUIModule module in _freeModules.Values)
+                yield return module;
         }
 
         private bool EnsureUiRoot()
@@ -190,15 +184,14 @@ namespace Game.Core
                 return false;
             }
 
-            string uiRootLocation = BasicResPath.GetUIRootPath();
-            _uiRootInstance = ResourceManager.Instance.InstantiateSync(uiRootLocation);
+            _uiRootInstance = ResourceManager.Instance.InstantiateSync(UiRootAddress);
             if (_uiRootInstance == null)
             {
-                GameLogger.LogError($"UIManager failed to instantiate UI root. Location={uiRootLocation}", Channel.UI);
+                GameLogger.LogError($"UIManager failed to instantiate UI root. Location={UiRootAddress}", Channel.UI);
                 return false;
             }
 
-            _uiRootInstance.name = UiRootInstanceName;
+            _uiRootInstance.name = UiRootAddress;
             Object.DontDestroyOnLoad(_uiRootInstance);
             return true;
         }

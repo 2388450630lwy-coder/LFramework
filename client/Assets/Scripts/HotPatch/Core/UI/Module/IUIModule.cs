@@ -1,25 +1,22 @@
-using Game.Core.UI.Events;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public interface IUIModule : IModuleEventSource
+    public interface IUIModule
     {
         string Name { get; }
         bool IsLoaded { get; }
         bool IsShow { get; }
-        bool CanShow { get; }
-        float AutoDestroyTime { get; }
         bool IsDestroy { get; }
-        void DoLoad();
-        void Init();
-        void Dispose();
+        float AutoDestroyTime { get; }
+
         void SetParent(Transform parent);
+        bool TryEnter();
         void Show();
         void Show<TData>(TData data);
         void RestoreShow();
         void Hide();
         void HideImmediately();
-        void SetAutoDestroyTime(float time);
+        void Dispose();
     }
 }

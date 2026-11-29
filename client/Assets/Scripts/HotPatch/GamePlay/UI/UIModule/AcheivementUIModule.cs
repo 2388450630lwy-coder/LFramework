@@ -30,16 +30,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void AddInitEventListener()
-        {
-            rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
-        }
-
-        protected override void RemoveInitEventListener()
-        {
-            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
-        }
-
         protected override void OnShow()
         {
             RefreshTabs();
@@ -58,12 +48,14 @@ namespace Game.GamePlay.UI
         {
             rootGUI.BtnHome.SetClick(OnClickUnavailable);
             rootGUI.BtnBack.SetClick(Hide);
+            rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
             rootGUI.BtnHome.RemoveClick(OnClickUnavailable);
             rootGUI.BtnBack.RemoveClick(Hide);
+            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
 
         private void RefreshTabs()

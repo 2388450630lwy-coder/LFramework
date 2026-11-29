@@ -18,18 +18,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void AddInitEventListener()
-        {
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.SimpleListViewItemGroup.SetSelectChangedListener(OnLanguageSelectChanged);
-        }
-
-        protected override void RemoveInitEventListener()
-        {
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.SimpleListViewItemGroup.OnSelectChanged.RemoveListener(OnLanguageSelectChanged);
-        }
-
         protected override void OnShow()
         {
             RefreshList(LocalizationManager.Instance.CurrentLanguage);
@@ -37,11 +25,15 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
+            rootGUI.BtnClose.SetClick(Hide);
+            rootGUI.SimpleListViewItemGroup.SetSelectChangedListener(OnLanguageSelectChanged);
             RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
+            rootGUI.BtnClose.RemoveClick(Hide);
+            rootGUI.SimpleListViewItemGroup.OnSelectChanged.RemoveListener(OnLanguageSelectChanged);
             UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 

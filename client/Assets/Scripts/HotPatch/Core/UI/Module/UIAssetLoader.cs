@@ -1,6 +1,5 @@
 using System;
 using Cysharp.Threading.Tasks;
-using Game.Core;
 using Game.Logger;
 using UnityEngine;
 using UnityEngine.U2D;
@@ -43,25 +42,9 @@ namespace Game.Core.UI.Internal
             LoadSpriteAsync(location, onComplete).Forget();
         }
 
-        public static async UniTaskVoid LoadSpriteAsync(string location, Action<Sprite, ResHandle> onComplete)
+        public static UniTaskVoid LoadSpriteAsync(string location, Action<Sprite, ResHandle> onComplete)
         {
-            if (ResourceManager.Instance == null)
-            {
-                GameLogger.LogError($"UIAssetLoader.LoadSprite failed, ResourceManager unavailable. Location={location}", Channel.UI);
-                onComplete?.Invoke(null, ResHandle.Invalid);
-                return;
-            }
-
-            ResHandle handle = await ResourceManager.Instance.LoadAssetAsync<Sprite>(location);
-            if (!handle.IsValid || handle.Asset is not Sprite sprite)
-            {
-                GameLogger.LogError($"UIAssetLoader.LoadSprite failed. Location={location}", Channel.UI);
-                Release(handle);
-                onComplete?.Invoke(null, ResHandle.Invalid);
-                return;
-            }
-
-            onComplete?.Invoke(sprite, handle);
+            return LoadAssetAsync(location, nameof(LoadSprite), onComplete);
         }
 
         public static void LoadAtlas(string location, Action<SpriteAtlas, ResHandle> onComplete)
@@ -69,25 +52,9 @@ namespace Game.Core.UI.Internal
             LoadAtlasAsync(location, onComplete).Forget();
         }
 
-        public static async UniTaskVoid LoadAtlasAsync(string location, Action<SpriteAtlas, ResHandle> onComplete)
+        public static UniTaskVoid LoadAtlasAsync(string location, Action<SpriteAtlas, ResHandle> onComplete)
         {
-            if (ResourceManager.Instance == null)
-            {
-                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed, ResourceManager unavailable. Location={location}", Channel.UI);
-                onComplete?.Invoke(null, ResHandle.Invalid);
-                return;
-            }
-
-            ResHandle handle = await ResourceManager.Instance.LoadAssetAsync<SpriteAtlas>(location);
-            if (!handle.IsValid || handle.Asset is not SpriteAtlas atlas)
-            {
-                GameLogger.LogError($"UIAssetLoader.LoadAtlas failed. Location={location}", Channel.UI);
-                Release(handle);
-                onComplete?.Invoke(null, ResHandle.Invalid);
-                return;
-            }
-
-            onComplete?.Invoke(atlas, handle);
+            return LoadAssetAsync(location, nameof(LoadAtlas), onComplete);
         }
 
         public static void Release(ResHandle handle)
@@ -107,6 +74,28 @@ namespace Game.Core.UI.Internal
                 ResourceManager.Instance.ReleaseInstance(instance);
             else
                 Object.Destroy(instance);
+        }
+
+        private static async UniTaskVoid LoadAssetAsync<TAsset>(string location, string operation,
+            Action<TAsset, ResHandle> onComplete) where TAsset : Object
+        {
+            if (ResourceManager.Instance == null)
+            {
+                GameLogger.LogError($"UIAssetLoader.{operation} failed, ResourceManager unavailable. Location={location}", Channel.UI);
+                onComplete?.Invoke(null, ResHandle.Invalid);
+                return;
+            }
+
+            ResHandle handle = await ResourceManager.Instance.LoadAssetAsync<TAsset>(location);
+            if (!handle.IsValid || handle.Asset is not TAsset asset)
+            {
+                GameLogger.LogError($"UIAssetLoader.{operation} failed. Location={location}", Channel.UI);
+                Release(handle);
+                onComplete?.Invoke(null, ResHandle.Invalid);
+                return;
+            }
+
+            onComplete?.Invoke(asset, handle);
         }
     }
 }
