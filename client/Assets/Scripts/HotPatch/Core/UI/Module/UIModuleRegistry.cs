@@ -13,7 +13,7 @@ namespace Game.Core.UI.Module
             }
 
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, UILayerType.Middle);
-            Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, UILayerType.Middle);
+            Register<LobbyUIModule>(UIModuleName.LOBBY_MODULE, UILayerType.Base);
             Register<LobbyMenuUIModule>(UIModuleName.LOBBY_MENU_MODULE, UILayerType.Popup);
             Register<PlayerProfileUIModule>(UIModuleName.PLAYER_PROFILE_MODULE, UILayerType.Popup);
             Register<PlayerProfileSettingsUIModule>(UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE, UILayerType.Popup);
