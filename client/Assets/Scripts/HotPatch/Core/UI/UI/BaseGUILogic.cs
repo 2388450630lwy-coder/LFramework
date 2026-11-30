@@ -109,7 +109,7 @@ namespace Game.Core.UI.View
             return subModule;
         }
 
-        protected TSub ShowSingleSubModule<TSub>(string prefabName, Transform subRoot = null)
+        protected TSub SwitchSubUIModule<TSub>(string prefabName, Transform subRoot = null)
             where TSub : class, ISubUIModule, new()
         {
             if (_singleSubModule is TSub current)
@@ -204,7 +204,7 @@ namespace Game.Core.UI.View
             Transform main = rootGUI?.Main;
             if (main == null)
             {
-                GameLogger.LogError($"{GetType()} --> ShowSingleSubModule failed, Main is missing.", Channel.UI);
+                GameLogger.LogError($"{GetType()} --> SwitchSubUIModule failed, Main is missing.", Channel.UI);
                 return null;
             }
 

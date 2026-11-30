@@ -131,10 +131,10 @@ namespace Game.GamePlay.UI
 
             bool isOpened = (MenuTab)tab.Index switch
             {
-                MenuTab.Shop => ShowSingleSubModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
-                MenuTab.Collection => ShowSingleSubModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
-                MenuTab.PreBattle => ShowSingleSubModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
-                MenuTab.Bag => ShowSingleSubModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
+                MenuTab.Shop => SwitchSubUIModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
+                MenuTab.Collection => SwitchSubUIModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
+                MenuTab.PreBattle => SwitchSubUIModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
+                MenuTab.Bag => SwitchSubUIModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
                 _ => false,
             };
             
