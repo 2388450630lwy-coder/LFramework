@@ -465,12 +465,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1604829514664095869}
-  - component: {fileID: 910000000000000002}
-  - component: {fileID: 910000000000000001}
-  - component: {fileID: 910000000000000005}
-  - component: {fileID: 910000000000000006}
-  - component: {fileID: 910000000000000009}
-  - component: {fileID: 910000000000000010}
   m_Layer: 0
   m_Name: LobbyGUI
   m_TagString: Untagged
@@ -490,6 +484,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 7719493304890981635}
   - {fileID: 7751357157434098776}
   - {fileID: 3619567884254595185}
   - {fileID: 24187085334501374}
@@ -509,6 +504,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7751357157434098776}
+  - component: {fileID: 910000000000000001}
+  - component: {fileID: 910000000000000002}
+  - component: {fileID: 910000000000000005}
+  - component: {fileID: 910000000000000006}
+  - component: {fileID: 910000000000000009}
+  - component: {fileID: 910000000000000010}
   m_Layer: 0
   m_Name: Main
   m_TagString: Untagged
@@ -528,7 +529,6 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7719493304890981635}
   - {fileID: 7338308892537175859}
   - {fileID: 2014967046182053139}
   - {fileID: 4918896387670005518}
@@ -542,6 +542,135 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &910000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b863268c727ae5947b03e2c93f92da09, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimationCommonTrigger
+  ForceUIAnimTargetSelf: 0
+  InitStateItemList: []
+  TriggerList:
+  - useTimeScale: 1
+    playSpeed: 1
+    triggerType: 0
+    customTriggerName: 
+    IsResetToInitialAfterDisable: 0
+    uiTotalCommanderList:
+    - uiTotalCommander: {fileID: 910000000000000005}
+      delay: 0
+    unityAnimationList: []
+    fxObjectList: []
+    soundList: []
+  - useTimeScale: 1
+    playSpeed: 1
+    triggerType: 7
+    customTriggerName: 
+    IsResetToInitialAfterDisable: 1
+    uiTotalCommanderList:
+    - uiTotalCommander: {fileID: 910000000000000009}
+      delay: 0
+    unityAnimationList: []
+    fxObjectList: []
+    soundList: []
+--- !u!225 &910000000000000002
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &910000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
+  _animators:
+  - {fileID: 910000000000000006}
+--- !u!114 &910000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
+  target: {fileID: 3639374667080738797}
+  LoopMode: 0
+  InterpolateMode: 0
+  EaseTypes: 05000000
+  AnimationDelay: 0
+  AnimationLength: 0.2
+  LoopInterval: 0
+  curves: []
+  inspectBgColor: {r: 1, g: 1, b: 1, a: 1}
+  inspectDefaultColor: {r: 1, g: 1, b: 1, a: 1}
+  expand: 1
+  InitAlpha: 0
+  TargetAlpha: 1
+  useSelfAlpha: 0
+--- !u!114 &910000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
+  _animators:
+  - {fileID: 910000000000000010}
+--- !u!114 &910000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3639374667080738797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
+  target: {fileID: 3639374667080738797}
+  LoopMode: 0
+  InterpolateMode: 0
+  EaseTypes: 03000000
+  AnimationDelay: 0
+  AnimationLength: 0.16
+  LoopInterval: 0
+  curves: []
+  inspectBgColor: {r: 1, g: 1, b: 1, a: 1}
+  inspectDefaultColor: {r: 1, g: 1, b: 1, a: 1}
+  expand: 1
+  InitAlpha: 1
+  TargetAlpha: 0
+  useSelfAlpha: 0
 --- !u!1 &4771299803947117483
 GameObject:
   m_ObjectHideFlags: 0
@@ -827,7 +956,7 @@ GameObject:
   - component: {fileID: 3620559100158495856}
   - component: {fileID: 6994770140629666069}
   m_Layer: 0
-  m_Name: PopopBack
+  m_Name: Bg
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -840,12 +969,12 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6050386902390307225}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7751357157434098776}
+  m_Father: {fileID: 1604829514664095869}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -6607,126 +6736,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
   _key: ui.lobby.ranking
   _applyLanguageFont: 1
---- !u!114 &910000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b863268c727ae5947b03e2c93f92da09, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimationCommonTrigger
-  ForceUIAnimTargetSelf: 0
-  InitStateItemList: []
-  TriggerList:
-  - useTimeScale: 1
-    playSpeed: 1
-    triggerType: 0
-    customTriggerName:
-    IsResetToInitialAfterDisable: 0
-    uiTotalCommanderList:
-    - uiTotalCommander: {fileID: 910000000000000005}
-      delay: 0
-    unityAnimationList: []
-    fxObjectList: []
-    soundList: []
-  - useTimeScale: 1
-    playSpeed: 1
-    triggerType: 7
-    customTriggerName:
-    IsResetToInitialAfterDisable: 1
-    uiTotalCommanderList:
-    - uiTotalCommander: {fileID: 910000000000000009}
-      delay: 0
-    unityAnimationList: []
-    fxObjectList: []
-    soundList: []
---- !u!225 &910000000000000002
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!114 &910000000000000005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
-  _animators:
-  - {fileID: 910000000000000006}
---- !u!114 &910000000000000006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
-  target: {fileID: 3455601185937563102}
-  LoopMode: 0
-  InterpolateMode: 0
-  EaseTypes: 05000000
-  AnimationDelay: 0
-  AnimationLength: 0.2
-  LoopInterval: 0
-  curves: []
-  InitAlpha: 0
-  TargetAlpha: 1
-  useSelfAlpha: 0
---- !u!114 &910000000000000009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
-  _animators:
-  - {fileID: 910000000000000010}
---- !u!114 &910000000000000010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3455601185937563102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
-  target: {fileID: 3455601185937563102}
-  LoopMode: 0
-  InterpolateMode: 0
-  EaseTypes: 03000000
-  AnimationDelay: 0
-  AnimationLength: 0.16
-  LoopInterval: 0
-  curves: []
-  InitAlpha: 1
-  TargetAlpha: 0
-  useSelfAlpha: 0
