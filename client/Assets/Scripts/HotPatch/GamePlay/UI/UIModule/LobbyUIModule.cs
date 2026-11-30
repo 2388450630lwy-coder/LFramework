@@ -18,8 +18,6 @@ namespace Game.GamePlay.UI
         }
 
         private PlayerAvatarSubUIModule _playerAvatar;
-        protected override bool UseDefaultAnim => false;
-
         public ResourceBarRequest ResourceBar { get; private set; }
 
         public LobbyUIModule(string moduleName) : base(moduleName)

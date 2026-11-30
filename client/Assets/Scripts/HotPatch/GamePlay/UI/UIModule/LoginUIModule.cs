@@ -9,8 +9,6 @@ namespace Game.GamePlay.UI
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
         private bool _isSubmitting;
-        protected override bool UseDefaultAnim => false;
-
         public LoginUIModule(string moduleName) : base(moduleName)
         {
         }

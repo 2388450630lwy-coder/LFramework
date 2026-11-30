@@ -2278,6 +2278,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 476107245949078780}
+  - component: {fileID: 910000000000000002}
+  - component: {fileID: 910000000000000001}
+  - component: {fileID: 910000000000000005}
+  - component: {fileID: 910000000000000006}
+  - component: {fileID: 910000000000000009}
+  - component: {fileID: 910000000000000010}
   m_Layer: 0
   m_Name: AcheivementGUI
   m_TagString: Untagged
@@ -3651,3 +3657,126 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2515860939478691973, guid: 21db87df1e9294e08bf293617b059eed, type: 3}
   m_PrefabInstance: {fileID: 7798544643569032286}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &910000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b863268c727ae5947b03e2c93f92da09, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimationCommonTrigger
+  ForceUIAnimTargetSelf: 0
+  InitStateItemList: []
+  TriggerList:
+  - useTimeScale: 1
+    playSpeed: 1
+    triggerType: 0
+    customTriggerName:
+    IsResetToInitialAfterDisable: 0
+    uiTotalCommanderList:
+    - uiTotalCommander: {fileID: 910000000000000005}
+      delay: 0
+    unityAnimationList: []
+    fxObjectList: []
+    soundList: []
+  - useTimeScale: 1
+    playSpeed: 1
+    triggerType: 7
+    customTriggerName:
+    IsResetToInitialAfterDisable: 1
+    uiTotalCommanderList:
+    - uiTotalCommander: {fileID: 910000000000000009}
+      delay: 0
+    unityAnimationList: []
+    fxObjectList: []
+    soundList: []
+--- !u!225 &910000000000000002
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &910000000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
+  _animators:
+  - {fileID: 910000000000000006}
+--- !u!114 &910000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
+  target: {fileID: 8334460476030093444}
+  LoopMode: 0
+  InterpolateMode: 0
+  EaseTypes: 05000000
+  AnimationDelay: 0
+  AnimationLength: 0.2
+  LoopInterval: 0
+  curves: []
+  InitAlpha: 0
+  TargetAlpha: 1
+  useSelfAlpha: 0
+--- !u!114 &910000000000000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be78f78e16feef242958176f7187b54e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorTotalCommander
+  _animators:
+  - {fileID: 910000000000000010}
+--- !u!114 &910000000000000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8334460476030093444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c2f380440ef5f47b522cc4986542df, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
+  target: {fileID: 8334460476030093444}
+  LoopMode: 0
+  InterpolateMode: 0
+  EaseTypes: 03000000
+  AnimationDelay: 0
+  AnimationLength: 0.16
+  LoopInterval: 0
+  curves: []
+  InitAlpha: 1
+  TargetAlpha: 0
+  useSelfAlpha: 0

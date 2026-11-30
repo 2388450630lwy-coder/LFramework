@@ -57,10 +57,16 @@ namespace UIComponents.UIAnim
             }
         }
 
+        [SerializeField]
+        private UIAnimator[] _animators;
+
         public UIAnimator[] AllUIAnimators
         {
             get
             {
+                if (_animators != null && _animators.Length > 0)
+                    return _animators;
+
                 UIAnimator[] result;
                 if (CONTROL_CHILD_UIANIMATORS)
                 {
@@ -79,6 +85,9 @@ namespace UIComponents.UIAnim
             get
             {
                 var allAnimators = AllUIAnimators;
+                if (ReferenceEquals(allAnimators, _animators))
+                    allAnimators = (UIAnimator[])allAnimators.Clone();
+
                 Array.Sort(allAnimators, (a1, a2) => a2.AnimationDelay.CompareTo(a1.AnimationDelay));
                 return allAnimators;
             }

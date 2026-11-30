@@ -12,7 +12,6 @@ namespace Game.Core.UI.Module
         private CanvasGroup _disabledInteractionGroup;
 
         private bool IsPlayingExitAnim => _exitAnimCount > 0;
-        private bool HasCustomEnterAnim => Array.Exists(_animationTriggers, trigger => trigger.HasEnableAnim());
 
         private void CacheAnimationTriggers(Transform root)
         {
@@ -20,8 +19,6 @@ namespace Game.Core.UI.Module
             // 子控件会自行播放 OnEnable 动画，面板动效只由根节点或 Main 上的触发器接管。
             _animationTriggers = Array.FindAll(root.GetComponentsInChildren<UIAnimationCommonTrigger>(),
                 trigger => trigger.transform == root || trigger.transform == main);
-            if (!HasCustomEnterAnim || !Array.Exists(_animationTriggers, trigger => trigger.HasDisableAnim()))
-                PrepareDefaultAnim(root);
         }
 
         private bool TryPlayExitAnim()
@@ -35,12 +32,7 @@ namespace Game.Core.UI.Module
                 animTrigger.PlayDisableAnims(OnExitAnimFinished);
             }
 
-            if (IsPlayingExitAnim || !HasDefaultAnim)
-                return IsPlayingExitAnim;
-
-            _exitAnimCount = 1;
-            PlayDefaultAnim(isEnter: false);
-            return true;
+            return IsPlayingExitAnim;
         }
 
         private void OnExitAnimFinished()
@@ -56,7 +48,6 @@ namespace Game.Core.UI.Module
         private void StopExitAnim()
         {
             _exitAnimCount = 0;
-            StopDefaultAnim();
             RestoreExitInteraction();
             foreach (UIAnimationCommonTrigger animTrigger in _animationTriggers)
             {
@@ -84,29 +75,18 @@ namespace Game.Core.UI.Module
             _disabledInteractionGroup = null;
         }
 
-        private void PlayEnterAnim(bool isResuming)
+        private void PlayEnterAnim()
         {
-            bool hasPlayedCustomAnim = false;
             foreach (UIAnimationCommonTrigger animTrigger in _animationTriggers)
             {
-                if (!animTrigger.HasEnableAnim())
-                    continue;
-
-                animTrigger.PlayEnableAnims();
-                hasPlayedCustomAnim = true;
+                if (animTrigger.HasEnableAnim())
+                    animTrigger.PlayEnableAnims();
             }
-
-            if (!hasPlayedCustomAnim && HasDefaultAnim)
-                PlayDefaultAnim(isEnter: true, isResuming: isResuming);
         }
 
         private void ResetAnimState()
         {
             RestoreExitInteraction();
-            StopDefaultAnim();
-            ResetDefaultPose();
-            _defaultAlpha = null;
-            _defaultScale = null;
             _animationTriggers = Array.Empty<UIAnimationCommonTrigger>();
             _exitAnimCount = 0;
         }

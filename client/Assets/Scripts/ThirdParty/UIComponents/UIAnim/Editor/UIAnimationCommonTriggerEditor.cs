@@ -378,7 +378,7 @@ namespace UIComponents.UIAnim.Editor
         private void PreviewOneUIAnim(UIAnimationCommonTrigger.UIAnimTrigger_UIAnim uiAnimTrigger)
         {
             GameObject uiAnimObject = uiAnimTrigger.uiTotalCommander.gameObject;
-            if (PrefabUtility.IsPartOfPrefabAsset(uiAnimObject))
+            if (uiAnimObject != _commonTrigger.gameObject && PrefabUtility.IsPartOfPrefabAsset(uiAnimObject))
             {
                 GameObject uiAnimInstance = GameObject.Instantiate(uiAnimObject);
                 uiAnimInstance.transform.parent = GetUIAnimSimulateRoot().transform;
@@ -401,7 +401,7 @@ namespace UIComponents.UIAnim.Editor
             bool isReset = true)
         {
             GameObject uiAnimObject = uiAnimTrigger.uiTotalCommander.gameObject;
-            if (PrefabUtility.IsPartOfPrefabAsset(uiAnimObject))
+            if (uiAnimObject != _commonTrigger.gameObject && PrefabUtility.IsPartOfPrefabAsset(uiAnimObject))
             {
                 GameObject uiAnimInstance = GameObject.Instantiate(uiAnimObject);
                 uiAnimInstance.transform.parent = GetUIAnimSimulateRoot().transform;

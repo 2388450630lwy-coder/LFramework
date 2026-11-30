@@ -123,13 +123,9 @@ namespace Game.Core.UI.Module
 
         protected virtual void ShowGUI(bool playEnterAnim)
         {
-            bool isResumingDefaultAnim = IsPlayingDefaultExit && !HasCustomEnterAnim;
             if (IsPlayingExitAnim)
             {
                 StopExitAnim();
-                if (!isResumingDefaultAnim)
-                    ResetDefaultPose();
-
                 playEnterAnim = true;
             }
 
@@ -142,9 +138,7 @@ namespace Game.Core.UI.Module
             RefreshSubModuleActive();
 
             if (playEnterAnim)
-                PlayEnterAnim(isResumingDefaultAnim);
-            else
-                ResetDefaultPose();
+                PlayEnterAnim();
 
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
@@ -317,8 +311,6 @@ namespace Game.Core.UI.Module
                 rootGUI.Transform.SetActive(false);
 
             RestoreExitInteraction();
-            StopDefaultAnim();
-            ResetDefaultPose();
             SetParent(_parent);
         }
 

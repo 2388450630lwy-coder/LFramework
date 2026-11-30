@@ -1,3 +1,4 @@
+using Game.Core;
 using Game.Core.UI.Internal;
 using Game.Core.UI.View;
 using Game.Logger;
@@ -204,7 +205,7 @@ namespace Game.Core.UI.Module
             if (rootGUI == null)
                 return;
 
-            rootGUI.Transform.SetActiveByScale(active);
+            rootGUI.Transform.SetActive(active);
         }
 
         private void RefreshActive()

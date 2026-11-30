@@ -261,6 +261,7 @@ namespace UIComponents.UIAnim
                         foreach (var uiAnimTrigger in item.uiTotalCommanderList)
                         {
                             if (uiAnimTrigger.uiTotalCommander != null
+                                && uiAnimTrigger.uiTotalCommander.gameObject != gameObject
                                 && uiAnimTrigger.uiTotalCommander.transform.parent == null)
                             {
                                 GameObject originUIAnimObj = uiAnimTrigger.uiTotalCommander.gameObject;

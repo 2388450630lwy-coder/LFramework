@@ -33,8 +33,6 @@ namespace Game.GamePlay.UI
         }
 
         // 条目自己有位移和淡出，面板再播默认动效会叠在一起。
-        protected override bool UseDefaultAnim => false;
-
         void IShowHandler<ToastMessage>.OnShowData(ToastMessage message)
         {
             if (_pendingMessages.Count == MaxVisibleItems)
