@@ -66,6 +66,10 @@ public partial class Tables
     /// 头像框表
     /// </summary>
     public TbAvatarFrame TbAvatarFrame {get; }
+    /// <summary>
+    /// 界面与业务跳转表
+    /// </summary>
+    public TbJump TbJump {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
@@ -82,6 +86,7 @@ public partial class Tables
         TbActivityTask = new TbActivityTask(loader("tbactivitytask"));
         TbAvatar = new TbAvatar(loader("tbavatar"));
         TbAvatarFrame = new TbAvatarFrame(loader("tbavatarframe"));
+        TbJump = new TbJump(loader("tbjump"));
         ResolveRef();
     }
     
@@ -100,6 +105,7 @@ public partial class Tables
         TbActivityTask.ResolveRef(this);
         TbAvatar.ResolveRef(this);
         TbAvatarFrame.ResolveRef(this);
+        TbJump.ResolveRef(this);
     }
 }
 

@@ -23,5 +23,6 @@ namespace Game.Core
         public TbActivityTask TbActivityTask => _tables?.TbActivityTask;
         public TbAvatar TbAvatar => _tables?.TbAvatar;
         public TbAvatarFrame TbAvatarFrame => _tables?.TbAvatarFrame;
+        public TbJump TbJump => _tables?.TbJump;
     }
 }

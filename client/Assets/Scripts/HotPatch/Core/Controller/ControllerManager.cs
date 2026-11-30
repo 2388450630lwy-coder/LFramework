@@ -115,6 +115,7 @@ namespace Game.Core
         private void RegisterCtrls()
         {
             RegisterCtrl<RedDotCtrl>(GameCtrlName.RedDotCtrl);
+            RegisterCtrl<JumpCtrl>(GameCtrlName.JumpCtrl);
         }
     }
 }

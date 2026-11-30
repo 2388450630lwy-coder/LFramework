@@ -43,6 +43,7 @@ namespace Game.Core
     {
         None = 0,
         RedDotCtrl,
+        JumpCtrl,
         MaxCount
     }
 }
