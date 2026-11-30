@@ -67,11 +67,11 @@ RectTransform:
   - {fileID: 5726833186955654336}
   m_Father: {fileID: 3211271134932920391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1080, y: 1920}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -51, y: -423}
+  m_SizeDelta: {x: 519.7462, y: 594.1726}
+  m_Pivot: {x: 1, y: 1}
 --- !u!1 &5506332343827002201
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,11 +183,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1570784999354320926, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 269.15
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1570784999354320926, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 506.74
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1570784999354320926, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -371,9 +371,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _key: "task.dailyLogin.name"
+  _key: task.dailyLogin.name
   _applyLanguageFont: 1
 --- !u!1 &757801415527991795 stripped
 GameObject:
@@ -582,9 +582,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _key: "ui.setting.title"
+  _key: ui.setting.title
   _applyLanguageFont: 1
 --- !u!1 &4575388629807935047 stripped
 GameObject:
@@ -665,9 +665,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _key: "ui.mailbox.inbox"
+  _key: ui.mailbox.inbox
   _applyLanguageFont: 1
 --- !u!224 &5726833186955654336 stripped
 RectTransform:
@@ -689,9 +689,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _key: "ui.save_mode.title"
+  _key: ui.save_mode.title
   _applyLanguageFont: 1
 --- !u!1 &8528011014922229098 stripped
 GameObject:
@@ -708,9 +708,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 06510f8affe407e43bd64feaca721804, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
-  _key: "ui.achievement.title"
+  _key: ui.achievement.title
   _applyLanguageFont: 1
 --- !u!1 &9075707127664005628 stripped
 GameObject:

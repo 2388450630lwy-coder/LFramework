@@ -37,7 +37,7 @@ namespace Game.Core.UI.Module
         public void SetParent(Transform parent)
         {
             _parent = parent;
-            if (_isLoaded && rootGUI.Transform.parent != parent)
+            if (_isLoaded && !IsPlayingExitAnim && rootGUI.Transform.parent != parent)
                 rootGUI.Transform.SetParent(parent, false);
         }
 
@@ -68,7 +68,7 @@ namespace Game.Core.UI.Module
         public void RestoreShow()
         {
             _replayShowData?.Invoke();
-            ShowModule();
+            ShowModule(playEnterAnim: false);
         }
 
         public override void Hide()
@@ -121,8 +121,18 @@ namespace Game.Core.UI.Module
 
         protected virtual void OnDispose() { }
 
-        protected virtual void ShowGUI()
+        protected virtual void ShowGUI(bool playEnterAnim)
         {
+            bool isResumingDefaultAnim = IsPlayingDefaultExit && !HasCustomEnterAnim;
+            if (IsPlayingExitAnim)
+            {
+                StopExitAnim();
+                if (!isResumingDefaultAnim)
+                    ResetDefaultPose();
+
+                playEnterAnim = true;
+            }
+
             rootGUI.Transform.SetParent(_parent, false);
             rootGUI.Transform.SetActive(true);
             rootGUI.Transform.SetAsLastSibling();
@@ -131,11 +141,10 @@ namespace Game.Core.UI.Module
             OnShow();
             RefreshSubModuleActive();
 
-            if (_isPlayingExitAnim)
-            {
-                StopExitAnim();
-                PlayEnterAnim();
-            }
+            if (playEnterAnim)
+                PlayEnterAnim(isResumingDefaultAnim);
+            else
+                ResetDefaultPose();
 
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
@@ -146,7 +155,7 @@ namespace Game.Core.UI.Module
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
 
-        private void ShowModule()
+        private void ShowModule(bool playEnterAnim = true)
         {
             if (_isShow && _isInited)
             {
@@ -156,7 +165,7 @@ namespace Game.Core.UI.Module
 
             _isShow = true;
             if (_isLoaded)
-                ApplyLoadedGUI();
+                ApplyLoadedGUI(playEnterAnim: playEnterAnim);
             else
                 LoadPrefab();
         }
@@ -192,7 +201,7 @@ namespace Game.Core.UI.Module
             ApplyLoadedGUI(content);
         }
 
-        private void ApplyLoadedGUI(GameObject content = null)
+        private void ApplyLoadedGUI(GameObject content = null, bool playEnterAnim = true)
         {
             try
             {
@@ -213,8 +222,9 @@ namespace Game.Core.UI.Module
 
                 if (_isShow)
                 {
+                    bool shouldPlayEnterAnim = playEnterAnim || !_isInited;
                     EnsureInitialized();
-                    ShowGUI();
+                    ShowGUI(shouldPlayEnterAnim);
                 }
                 else
                 {
@@ -248,7 +258,15 @@ namespace Game.Core.UI.Module
         private void HideInternal(bool playExitAnim)
         {
             if (!_isShow && !_isLoading)
+            {
+                if (!playExitAnim && IsPlayingExitAnim)
+                {
+                    StopExitAnim();
+                    DeactivateView();
+                }
+
                 return;
+            }
 
             if (_isLoading)
             {
@@ -262,9 +280,6 @@ namespace Game.Core.UI.Module
             }
 
             _isShow = false;
-            if (!playExitAnim)
-                StopExitAnim();
-
             if (_isInited)
                 RunHideLifecycle(playExitAnim);
             else
@@ -275,23 +290,22 @@ namespace Game.Core.UI.Module
 
         private void RunHideLifecycle(bool playExitAnim)
         {
-            bool isPlayingExitAnim = false;
             try
             {
                 RemoveShowEventListener();
                 OnHide();
                 RefreshSubModuleActive();
 
-                if (playExitAnim)
-                    isPlayingExitAnim = TryPlayExitAnim();
+                if (playExitAnim && TryPlayExitAnim())
+                    DisableExitInteraction();
             }
             catch (Exception exception)
             {
                 GameLogger.LogError($"BaseUIModule.RunHideLifecycle failed. Module={_moduleName}, Error={exception}", Channel.UI);
-                _isPlayingExitAnim = false;
+                _exitAnimCount = 0;
             }
 
-            if (!isPlayingExitAnim)
+            if (!IsPlayingExitAnim)
                 DeactivateView();
 
             BroadcastEvent(new UIModuleHiddenEvent(_moduleName));
@@ -302,7 +316,10 @@ namespace Game.Core.UI.Module
             if (rootGUI != null)
                 rootGUI.Transform.SetActive(false);
 
-            _isPlayingExitAnim = false;
+            RestoreExitInteraction();
+            StopDefaultAnim();
+            ResetDefaultPose();
+            SetParent(_parent);
         }
 
         private void ReleaseLoadedInstance()

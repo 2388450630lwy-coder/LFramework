@@ -32,6 +32,9 @@ namespace Game.GamePlay.UI
         {
         }
 
+        // 条目自己有位移和淡出，面板再播默认动效会叠在一起。
+        protected override bool UseDefaultAnim => false;
+
         void IShowHandler<ToastMessage>.OnShowData(ToastMessage message)
         {
             if (_pendingMessages.Count == MaxVisibleItems)
@@ -148,7 +151,9 @@ namespace Game.GamePlay.UI
             item.Fade.UseTimeScale = false;
             item.LayoutMovement.UseTimeScale = false;
             item.LayoutMovement.AnimationLength = EnterDuration;
-            item.LayoutMovement.EaseTypes[0] = EaseManager.EaseType.OutCubic;
+            UITransitionCurves.ApplyVector(item.LayoutMovement);
+            UITransitionCurves.ApplyVector(item.Movement);
+            UITransitionCurves.ApplyAlpha(item.Fade);
             item.OnEnterFinished = _ =>
                 TimerManager.Instance.AddDelay(item.Duration, item.OnDwellFinished, item, useUnscaledTime: true);
             item.OnDwellFinished = () => PlayExit(item);
@@ -161,11 +166,9 @@ namespace Game.GamePlay.UI
             item.Movement.InitialPosition = Vector3.down * MoveDistance;
             item.Movement.TargetPosition = Vector3.zero;
             item.Movement.AnimationLength = EnterDuration;
-            item.Movement.EaseTypes[0] = EaseManager.EaseType.OutCubic;
             item.Fade.InitAlpha = 0f;
             item.Fade.TargetAlpha = 1f;
             item.Fade.AnimationLength = EnterDuration;
-            item.Fade.EaseTypes[0] = EaseManager.EaseType.OutCubic;
             item.Fade.DisposableOnFinish = item.OnEnterFinished;
             item.Movement.Play();
             item.Fade.Play();
@@ -176,11 +179,9 @@ namespace Game.GamePlay.UI
             item.Movement.InitialPosition = Vector3.zero;
             item.Movement.TargetPosition = Vector3.up * MoveDistance;
             item.Movement.AnimationLength = ExitDuration;
-            item.Movement.EaseTypes[0] = EaseManager.EaseType.InCubic;
             item.Fade.InitAlpha = 1f;
             item.Fade.TargetAlpha = 0f;
             item.Fade.AnimationLength = ExitDuration;
-            item.Fade.EaseTypes[0] = EaseManager.EaseType.InCubic;
             item.Fade.DisposableOnFinish = item.OnExitFinished;
             item.Movement.Play();
             item.Fade.Play();

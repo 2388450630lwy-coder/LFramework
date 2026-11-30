@@ -182,7 +182,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UIComponents.Runtime::UIComponents.UIAnim.UIAnimatorAlpha
   target: {fileID: 5284816224830817513}
   LoopMode: 2
-  InterpolateMode: 1
+  InterpolateMode: 2
   EaseTypes: 00000000
   AnimationDelay: 0
   AnimationLength: 1.5
@@ -194,8 +194,8 @@ MonoBehaviour:
       - serializedVersion: 3
         time: 0
         value: 0
-        inSlope: 2
-        outSlope: 2
+        inSlope: 0
+        outSlope: 0
         tangentMode: 0
         weightedMode: 0
         inWeight: 0

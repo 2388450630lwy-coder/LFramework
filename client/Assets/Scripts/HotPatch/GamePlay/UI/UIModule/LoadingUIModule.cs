@@ -20,6 +20,9 @@ namespace Game.GamePlay.UI
         {
         }
 
+        // 加载界面要立刻盖住场景，不播默认淡入。
+        protected override bool UseDefaultAnim => false;
+
         protected override void OnInit()
         {
         }
