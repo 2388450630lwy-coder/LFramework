@@ -73,7 +73,8 @@ namespace Game.GamePlay.UI
 
                 ResourceBarRequest current = (module as IResourceBarOwner)?.ResourceBar;
                 Transform anchor = current?.Anchor;
-                if (anchor == null || !anchor.gameObject.activeInHierarchy)
+                // 挂载点临时隐藏时，仍在显示的模块保留资源条归属。
+                if (anchor == null)
                     continue;
 
                 if (request == null || IsAbove(anchor, request.Anchor))

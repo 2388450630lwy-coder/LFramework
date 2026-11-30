@@ -46,14 +46,12 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnHome.SetClick(OnClickUnavailable);
             rootGUI.BtnBack.SetClick(Hide);
             rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnHome.RemoveClick(OnClickUnavailable);
             rootGUI.BtnBack.RemoveClick(Hide);
             rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
