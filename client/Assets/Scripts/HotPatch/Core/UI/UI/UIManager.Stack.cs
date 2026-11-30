@@ -268,6 +268,7 @@ namespace Game.Core
                 return false;
             }
 
+            int restoredCount = 0;
             for (int i = 0; i < names.Count; i++)
             {
                 string name = names[i];
@@ -278,10 +279,14 @@ namespace Game.Core
                     continue;
 
                 if (!module.IsShow)
+                {
                     module.RestoreShow();
+                    if (module.IsShow && !module.IsDestroy)
+                        restoredCount++;
+                }
             }
 
-            return true;
+            return restoredCount > 0;
         }
 
         private IUIModule GetValidStackTopModule()
