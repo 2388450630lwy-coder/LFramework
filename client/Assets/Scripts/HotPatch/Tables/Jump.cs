@@ -21,6 +21,8 @@ public sealed partial class Jump : Luban.BeanBase
         { if(!_buf["JumpType"].IsNumber) { throw new SerializationException(); }  JumpType = (JumpType)_buf["JumpType"].AsInt; }
         { var __json0 = _buf["IntParams"]; if(!__json0.IsArray) { throw new SerializationException(); } IntParams = new System.Collections.Generic.List<int>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { int __v0;  { if(!__e0.IsNumber) { throw new SerializationException(); }  __v0 = __e0; }  IntParams.Add(__v0); }   }
         { var __json0 = _buf["StrParams"]; if(!__json0.IsArray) { throw new SerializationException(); } StrParams = new System.Collections.Generic.List<string>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { string __v0;  { if(!__e0.IsString) { throw new SerializationException(); }  __v0 = __e0; }  StrParams.Add(__v0); }   }
+        { var _j = _buf["AcquirePathKey"]; if (_j.Tag != JSONNodeType.None && _j.Tag != JSONNodeType.NullValue) { { if(!_j.IsString) { throw new SerializationException(); }  AcquirePathKey = _j; } } else { AcquirePathKey = null; } }
+        AcquirePathKey_Ref = null;
     }
 
     public static Jump DeserializeJump(JSONNode _buf)
@@ -44,12 +46,18 @@ public sealed partial class Jump : Luban.BeanBase
     /// 字符串参数（竖线分隔）
     /// </summary>
     public readonly System.Collections.Generic.List<string> StrParams;
+    /// <summary>
+    /// 获取途径名称本地化（可空）
+    /// </summary>
+    public readonly string AcquirePathKey;
+    public Localization AcquirePathKey_Ref;
    
     public const int __ID__ = 2320462;
     public override int GetTypeId() => __ID__;
 
     public  void ResolveRef(Tables tables)
     {
+        AcquirePathKey_Ref = AcquirePathKey!= null ? tables.TbLocalization.GetOrDefault(AcquirePathKey) : null;
     }
 
     public override string ToString()
@@ -59,6 +67,7 @@ public sealed partial class Jump : Luban.BeanBase
         + "JumpType:" + JumpType + ","
         + "IntParams:" + Luban.StringUtil.CollectionToString(IntParams) + ","
         + "StrParams:" + Luban.StringUtil.CollectionToString(StrParams) + ","
+        + "AcquirePathKey:" + AcquirePathKey + ","
         + "}";
     }
 }

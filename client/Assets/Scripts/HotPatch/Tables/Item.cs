@@ -32,6 +32,7 @@ public sealed partial class Item : Luban.BeanBase
         { if(!_buf["DurationSeconds"].IsNumber) { throw new SerializationException(); }  DurationSeconds = _buf["DurationSeconds"]; }
         { if(!_buf["AcquireAction"].IsNumber) { throw new SerializationException(); }  AcquireAction = (AcquireAction)_buf["AcquireAction"].AsInt; }
         { if(!_buf["ItemPermission"].IsNumber) { throw new SerializationException(); }  ItemPermission = (ItemPermission)_buf["ItemPermission"].AsInt; }
+        { var __json0 = _buf["AcquireJumpIds"]; if(!__json0.IsArray) { throw new SerializationException(); } AcquireJumpIds = new System.Collections.Generic.List<int>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { int __v0;  { if(!__e0.IsNumber) { throw new SerializationException(); }  __v0 = __e0; }  AcquireJumpIds.Add(__v0); }   }
     }
 
     public static Item DeserializeItem(JSONNode _buf)
@@ -93,6 +94,11 @@ public sealed partial class Item : Luban.BeanBase
     /// 物品权限（存入背包时适用）
     /// </summary>
     public readonly ItemPermission ItemPermission;
+    /// <summary>
+    /// 获取途径跳转编号（竖线分隔）
+    /// </summary>
+    public readonly System.Collections.Generic.List<int> AcquireJumpIds;
+    public System.Collections.Generic.List<Jump> AcquireJumpIds_Ref;
    
     public const int __ID__ = 2289459;
     public override int GetTypeId() => __ID__;
@@ -101,6 +107,9 @@ public sealed partial class Item : Luban.BeanBase
     {
         NameKey_Ref = tables.TbLocalization.GetOrDefault(NameKey);
         DescKey_Ref = tables.TbLocalization.GetOrDefault(DescKey);
+        AcquireJumpIds_Ref = new System.Collections.Generic.List<Jump>();
+        foreach (var _v in AcquireJumpIds) { AcquireJumpIds_Ref.Add(tables.TbJump.GetOrDefault(_v)); }
+
     }
 
     public override string ToString()
@@ -119,6 +128,7 @@ public sealed partial class Item : Luban.BeanBase
         + "DurationSeconds:" + DurationSeconds + ","
         + "AcquireAction:" + AcquireAction + ","
         + "ItemPermission:" + ItemPermission + ","
+        + "AcquireJumpIds:" + Luban.StringUtil.CollectionToString(AcquireJumpIds) + ","
         + "}";
     }
 }

@@ -31,6 +31,8 @@ Localization 仅客户端导出，使用字符串 `Key` 作为主键，不含 `I
 - `Item.DurationSeconds` 为每张外观券使用时增加的有效秒数，`0` 表示永久。限时权益从当前时间和已有到期时间中的较晚者起算。默认外观及其他物品填 `0`。
 - `Item.AcquireAction` 定义获得时的处理方式。`AutoUse` 立即使用，`InstantConsume` 直接折算为货币、经验等，`StoreToBag` 存入背包，`Vanish` 获得后消失且无效果。
 - `Item.ItemPermission` 仅在 `AcquireAction` 为 `StoreToBag` 时生效。`UsableSell` 可使用且可出售，`UsableNonSell` 可使用且不可出售，`Unusable` 不可使用且不可出售。其他获得行为填 `Unusable` 作为占位。
+- `Item.AcquireJumpIds` 按显示顺序填写 `Jump.Id`，用英文竖线分隔，例如 `1002|1005`。留空时隐藏获取途径。
+- `Jump.AcquirePathKey` 配置获取途径名称的本地化 Key，供引用这条跳转的物品共享。
 - `Task.PreTaskIds`：使用英文竖线分隔，例如 `2001|2002`；空白表示无前置任务，多项表示全部完成。
 - 一个任务可以有多条 `TaskObjective`，按全部目标完成设计。`TaskObjective.TaskId` 是归属关系，不在任务表重复维护目标列表。
 - `GainItem` 表示累计获得，`ConsumeItem` 表示累计消耗；不代表当前持有数量。

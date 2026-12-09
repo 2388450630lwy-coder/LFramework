@@ -24,6 +24,7 @@ namespace Game.Core.UI.Module
         public const string CHAT_MODULE = "ChatGUI";
         public const string PLAY_STAGE_SELECT_MODULE = "PlayStageSelectGUI";
         public const string POPUP_CHEST_INFO_MODULE = "PopupChestInfoGUI";
+        public const string ITEM_DETAIL_MODULE = "ItemDetailGUI";
         public const string PASS_MODULE = "PassGUI";
         public const string SHOP_MODULE = "ShopGUI";
         public const string EQUIPMENT_MODULE = "EquipmentGUI";

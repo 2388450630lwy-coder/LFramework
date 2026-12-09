@@ -20,6 +20,7 @@ namespace Game.GamePlay.UI
         {
             EventManager.Instance.RegisterEvent<UIModuleShownEvent>(this, OnModuleShown);
             EventManager.Instance.RegisterEvent<UIModuleHiddenEvent>(this, OnModuleHidden);
+            EventManager.Instance.RegisterEvent<ResourceBarItemClickedEvent>(this, OnItemClicked);
             _isLoading = true;
             UIAssetLoader.LoadPrefab(PrefabAddress, OnPrefabLoaded);
         }
@@ -61,6 +62,11 @@ namespace Game.GamePlay.UI
         private void OnModuleHidden(UIModuleHiddenEvent evt)
         {
             Refresh();
+        }
+
+        private void OnItemClicked(ResourceBarItemClickedEvent evt)
+        {
+            UIManager.Instance.OpenAbove(UIModuleName.ITEM_DETAIL_MODULE, evt.ItemId);
         }
 
         private void Refresh()

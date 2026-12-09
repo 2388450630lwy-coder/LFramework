@@ -71,5 +71,9 @@ namespace Game.Core
         public const string UiCommonCopiedToClipboard = "ui.common.copied_to_clipboard";
         /// <summary>ui.common.feature_unavailable</summary>
         public const string UiCommonFeatureUnavailable = "ui.common.feature_unavailable";
+        /// <summary>ui.item_detail.acquire</summary>
+        public const string UiItemDetailAcquire = "ui.item_detail.acquire";
+        /// <summary>ui.item_detail.owned</summary>
+        public const string UiItemDetailOwned = "ui.item_detail.owned";
     }
 }

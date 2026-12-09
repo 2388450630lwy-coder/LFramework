@@ -34,6 +34,7 @@ namespace Game.Core.UI.Module
             Register<ChatUIModule>(UIModuleName.CHAT_MODULE, UILayerType.Middle);
             Register<PlayStageSelectUIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, UILayerType.Middle);
             Register<PopupChestInfoUIModule>(UIModuleName.POPUP_CHEST_INFO_MODULE, UILayerType.Popup);
+            Register<ItemDetailUIModule>(UIModuleName.ITEM_DETAIL_MODULE, UILayerType.Popup, UIInstanceMode.Multiple);
             Register<PassUIModule>(UIModuleName.PASS_MODULE, UILayerType.Middle);
         }
     }
