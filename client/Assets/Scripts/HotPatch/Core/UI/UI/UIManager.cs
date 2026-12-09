@@ -54,6 +54,28 @@ namespace Game.Core
         {
         }
 
+        protected override void OnRelease()
+        {
+            _resourceComponent?.Dispose();
+            _resourceComponent = null;
+            CancelAllPoolTimers();
+            DisposeAllModules();
+            _registrations.Clear();
+            _layers.Unbind();
+
+            if (_uiRootInstance != null)
+            {
+                if (ResourceManager.Instance != null)
+                    ResourceManager.Instance.ReleaseInstance(_uiRootInstance);
+                else
+                    Object.Destroy(_uiRootInstance);
+
+                _uiRootInstance = null;
+            }
+
+            _isReady = false;
+        }
+
         public void Load(Action onComplete)
         {
             if (_isReady)
@@ -75,28 +97,6 @@ namespace Game.Core
             _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
             _isReady = true;
             onComplete?.Invoke();
-        }
-
-        protected override void OnRelease()
-        {
-            _resourceComponent?.Dispose();
-            _resourceComponent = null;
-            CancelAllPoolTimers();
-            DisposeAllModules();
-            _registrations.Clear();
-            _layers.Unbind();
-
-            if (_uiRootInstance != null)
-            {
-                if (ResourceManager.Instance != null)
-                    ResourceManager.Instance.ReleaseInstance(_uiRootInstance);
-                else
-                    Object.Destroy(_uiRootInstance);
-
-                _uiRootInstance = null;
-            }
-
-            _isReady = false;
         }
 
         public void RegisterModule(string moduleKey, Type moduleType, UILayerType layer = UILayerType.Middle,
@@ -134,28 +134,28 @@ namespace Game.Core
 
         public IUIModule OpenAbove(string moduleKey)
         {
-            IUIModule module = OpenOverlay(_activeStack, moduleKey, nameof(OpenAbove));
+            IUIModule module = OpenOverlay(_activeStack, moduleKey);
             module?.Show();
             return module;
         }
 
         public IUIModule OpenAbove<TData>(string moduleKey, TData data)
         {
-            IUIModule module = OpenOverlay(_activeStack, moduleKey, nameof(OpenAbove));
+            IUIModule module = OpenOverlay(_activeStack, moduleKey);
             module?.Show(data);
             return module;
         }
 
         public IUIModule OpenFree(string moduleKey)
         {
-            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey, nameof(OpenFree));
+            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey);
             module?.Show();
             return module;
         }
 
         public IUIModule OpenFree<TData>(string moduleKey, TData data)
         {
-            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey, nameof(OpenFree));
+            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey);
             module?.Show(data);
             return module;
         }
@@ -182,26 +182,6 @@ namespace Game.Core
                 CloseFreeModule(module);
         }
 
-        /// <summary>为当前活跃周期创建关闭回调。模块关闭后，即使对象被池复用，旧回调也会失效。</summary>
-        public Action CreateCloseCallback(IUIModule module)
-        {
-            if (module == null || module.IsDestroy
-                || (!_activeStack.Contains(module) && !_activeFreeModules.Contains(module)))
-                return null;
-
-            if (_closeCallbacks.TryGetValue(module, out Action existing))
-                return existing;
-
-            Action callback = null;
-            callback = () =>
-            {
-                if (_closeCallbacks.TryGetValue(module, out Action current) && ReferenceEquals(current, callback))
-                    Close(module);
-            };
-            _closeCallbacks.Add(module, callback);
-            return callback;
-        }
-
         public void CloseFree(string moduleKey)
         {
             IUIModule module = FindLastActiveModule(_activeFreeModules, moduleKey);
@@ -218,6 +198,28 @@ namespace Game.Core
         {
             CloseAllStackModules(moduleKey);
             CloseAllFreeModules(moduleKey);
+        }
+
+        /// <summary>为当前活跃周期创建关闭回调。模块关闭后，即使对象被池复用，旧回调也会失效。</summary>
+        public Action CreateCloseCallback(IUIModule module)
+        {
+            if (module == null || module.IsDestroy
+                || (!_activeStack.Contains(module) && !_activeFreeModules.Contains(module)))
+            {
+                return null;
+            }
+
+            if (_closeCallbacks.TryGetValue(module, out Action existing))
+                return existing;
+
+            Action callback = null;
+            callback = () =>
+            {
+                if (_closeCallbacks.TryGetValue(module, out Action current) && ReferenceEquals(current, callback))
+                    Close(module);
+            };
+            _closeCallbacks.Add(module, callback);
+            return callback;
         }
 
         public bool IsShowing(string moduleKey)

@@ -9,8 +9,7 @@ namespace Game.Core
     {
         private readonly List<IUIModule> _activeStack = new();
         private readonly List<IUIModule> _activeFreeModules = new();
-        private readonly Dictionary<IUIModule, List<IUIModule>> _openCoverVisibleByModule = new();
-        private readonly List<IUIModule> _openingModules = new();
+        private readonly Dictionary<IUIModule, List<IUIModule>> _coverTargetsByModule = new();
 
         private IUIModule _closingModule;
 
@@ -30,46 +29,28 @@ namespace Game.Core
 
             if (_activeStack.Remove(module))
             {
-                TryAddToPool(module);
+                AddToPool(module);
                 RestoreStackAfterClose(module);
             }
             else if (_activeFreeModules.Remove(module))
-            {
-                TryAddToPool(module);
-            }
+                AddToPool(module);
         }
 
         private IUIModule OpenStack(string moduleKey, OpenOption option)
         {
-            IUIModule module = PrepareModuleForOpen(_activeStack, moduleKey, nameof(Open),
-                out ModuleRegistration registration);
+            IUIModule module = PrepareModuleForOpen(_activeStack, moduleKey, out ModuleRegistration registration);
             if (module == null)
                 return null;
 
             bool isInStack = _activeStack.Remove(module);
-            _openingModules.Add(module);
-            try
+            if (option == OpenOption.ClearStack)
             {
-                if (option == OpenOption.ClearStack)
-                {
-                    HideActiveStack(clearStack: true);
-                }
-                else
-                {
-                    List<IUIModule> preservedTargets = isInStack ? DetachCoverLinks(module) : null;
-                    RememberOpenCoverVisible(module, preservedTargets);
-                    HideActiveStack(clearStack: false);
-                }
+                HideActiveStack(clearStack: true);
             }
-            finally
+            else
             {
-                _openingModules.RemoveAt(_openingModules.Count - 1);
-            }
-
-            if (module.IsDestroy)
-            {
-                DetachCoverLinks(module);
-                return null;
+                RecordCoverTargets(module, isInStack ? DetachCoverLinks(module) : null);
+                HideActiveStack(clearStack: false);
             }
 
             module.SetParent(_layers.GetLayer(registration.Layer));
@@ -77,10 +58,9 @@ namespace Game.Core
             return module;
         }
 
-        private IUIModule OpenOverlay(List<IUIModule> activeList, string moduleKey, string operation)
+        private IUIModule OpenOverlay(List<IUIModule> activeList, string moduleKey)
         {
-            IUIModule module = PrepareModuleForOpen(activeList, moduleKey, operation,
-                out ModuleRegistration registration);
+            IUIModule module = PrepareModuleForOpen(activeList, moduleKey, out ModuleRegistration registration);
             if (module == null)
                 return null;
 
@@ -88,7 +68,7 @@ namespace Game.Core
             {
                 List<IUIModule> preservedTargets = DetachCoverLinks(module);
                 if (preservedTargets != null)
-                    _openCoverVisibleByModule[module] = preservedTargets;
+                    _coverTargetsByModule[module] = preservedTargets;
             }
 
             module.SetParent(_layers.GetLayer(registration.Layer));
@@ -96,24 +76,25 @@ namespace Game.Core
             return module;
         }
 
-        private IUIModule PrepareModuleForOpen(List<IUIModule> activeList, string moduleKey, string operation,
-            out ModuleRegistration registration)
+        private IUIModule PrepareModuleForOpen(List<IUIModule> activeList, string moduleKey, out ModuleRegistration registration)
         {
             if (!_registrations.TryGetValue(moduleKey, out registration))
             {
-                GameLogger.LogError($"UIManager.{operation} failed, module not registered. Key={moduleKey}", Channel.UI);
+                GameLogger.LogError($"UIManager.PrepareModuleForOpen failed, module not registered. Key={moduleKey}", Channel.UI);
                 return null;
             }
 
             bool isSingleton = registration.InstanceMode == UIInstanceMode.Singleton;
             if (isSingleton)
             {
-                if (FindLastActiveModule(_openingModules, moduleKey) != null)
-                    return null;
+                IUIModule existing = FindLastActiveModule(activeList, moduleKey);
+                if (existing != null)
+                    return existing.TryEnter() ? existing : null;
 
-                IUIModule activeSingleton = FindActiveSingleton(activeList, moduleKey, out List<IUIModule> sourceList);
-                if (activeSingleton != null)
-                    return ReuseActiveSingleton(activeSingleton, sourceList, activeList, operation);
+                List<IUIModule> otherList = ReferenceEquals(activeList, _activeStack) ? _activeFreeModules : _activeStack;
+                existing = FindLastActiveModule(otherList, moduleKey);
+                if (existing != null)
+                    return DetachSingleton(otherList, existing);
             }
 
             if (TryPeekPooledModule(moduleKey, allowPlayingExitAnim: isSingleton, out IUIModule pooled))
@@ -125,69 +106,9 @@ namespace Game.Core
                 return pooled;
             }
 
-            return CreateModuleInstance(registration.ModuleType, moduleKey, operation);
-        }
-
-        private IUIModule FindActiveSingleton(List<IUIModule> targetList, string moduleKey,
-            out List<IUIModule> sourceList)
-        {
-            IUIModule existing = FindLastActiveModule(targetList, moduleKey);
-            if (existing != null)
+            if (Activator.CreateInstance(registration.ModuleType, moduleKey) is not IUIModule created)
             {
-                sourceList = targetList;
-                return existing;
-            }
-
-            List<IUIModule> otherList = ReferenceEquals(targetList, _activeStack) ? _activeFreeModules : _activeStack;
-            existing = FindLastActiveModule(otherList, moduleKey);
-            sourceList = existing != null ? otherList : null;
-            return existing;
-        }
-
-        private IUIModule ReuseActiveSingleton(IUIModule module, List<IUIModule> sourceList, List<IUIModule> targetList,
-            string operation)
-        {
-            if (!module.TryEnter())
-                return null;
-
-            if (!ReferenceEquals(sourceList, targetList))
-            {
-                GameLogger.LogWarning($"UIManager.{operation} singleton moved across channels. Key={module.Name}", Channel.UI);
-                DetachSingletonFromChannel(sourceList, module);
-            }
-
-            return module.IsDestroy ? null : module;
-        }
-
-        private void DetachSingletonFromChannel(List<IUIModule> sourceList, IUIModule module)
-        {
-            if (!ReferenceEquals(sourceList, _activeStack))
-            {
-                sourceList.Remove(module);
-                return;
-            }
-
-            bool isShowing = module.IsShow;
-            _activeStack.Remove(module);
-            _openingModules.Add(module);
-            try
-            {
-                if (isShowing)
-                    RestoreStackAfterClose(module);
-                else
-                    DetachCoverLinks(module);
-            }
-            finally
-            {
-                _openingModules.RemoveAt(_openingModules.Count - 1);
-            }
-        }
-
-        private static IUIModule CreateModuleInstance(Type moduleType, string moduleKey, string operation)
-        {
-            if (Activator.CreateInstance(moduleType, moduleKey) is not IUIModule created)
-            {
-                GameLogger.LogError($"UIManager.{operation} failed, could not create module instance. Key={moduleKey}", Channel.UI);
+                GameLogger.LogError($"UIManager.PrepareModuleForOpen failed, could not create module instance. Key={moduleKey}", Channel.UI);
                 return null;
             }
 
@@ -200,37 +121,42 @@ namespace Game.Core
             return created;
         }
 
+        private IUIModule DetachSingleton(List<IUIModule> sourceList, IUIModule module)
+        {
+            if (!module.TryEnter())
+                return null;
+
+            sourceList.Remove(module);
+            if (ReferenceEquals(sourceList, _activeStack))
+            {
+                if (module.IsShow)
+                    RestoreStackAfterClose(module);
+                else
+                    DetachCoverLinks(module);
+            }
+
+            return module;
+        }
+
         private bool CloseStackModule(IUIModule module)
         {
             if (!_activeStack.Remove(module))
                 return false;
 
-            FinalizeStackModuleClose(module);
-            return true;
-        }
-
-        private void FinalizeStackModuleClose(IUIModule module)
-        {
-            if (module.IsDestroy)
-            {
-                DetachCoverLinks(module);
-                return;
-            }
-
-            bool isShowing = module.IsShow;
+            bool isShowing = !module.IsDestroy && module.IsShow;
             HideAndRecycle(module);
             if (isShowing)
                 RestoreStackAfterClose(module);
             else
                 DetachCoverLinks(module);
+
+            return true;
         }
 
         private void CloseFreeModule(IUIModule module)
         {
-            if (!_activeFreeModules.Remove(module) || module.IsDestroy)
-                return;
-
-            HideAndRecycle(module);
+            if (_activeFreeModules.Remove(module))
+                HideAndRecycle(module);
         }
 
         private void CloseAllStackModules(string moduleKey)
@@ -239,23 +165,34 @@ namespace Game.Core
             if (matched == null)
                 return;
 
-            if (matched.Count == 1)
+            List<IUIModule> showing = null;
+            for (int i = 0; i < matched.Count; i++)
             {
-                FinalizeStackModuleClose(matched[0]);
-                return;
+                IUIModule module = matched[i];
+                if (!module.IsDestroy && module.IsShow)
+                {
+                    showing ??= new List<IUIModule>();
+                    showing.Add(module);
+                }
+                else
+                {
+                    // 先透传并摘除隐藏项的覆盖链，确保后续恢复显示项时不会指向同批关闭的实例。
+                    DetachCoverLinks(module);
+                }
             }
 
-            List<IUIModule> showing = matched.FindAll(module => !module.IsDestroy && module.IsShow);
             HideAndRecycleAll(matched);
+            if (showing == null)
+                return;
 
             bool hasRestored = false;
             for (int i = 0; i < showing.Count; i++)
-                hasRestored |= TryRestoreOpenCoverVisible(showing[i], matched);
+            {
+                hasRestored |= TryRestoreCoverTargets(showing[i]);
+                DetachCoverLinks(showing[i]);
+            }
 
-            for (int i = 0; i < matched.Count; i++)
-                DetachCoverLinks(matched[i]);
-
-            if (showing.Count > 0 && !hasRestored)
+            if (!hasRestored)
                 RestoreTopStackModule();
         }
 
@@ -266,20 +203,47 @@ namespace Game.Core
                 HideAndRecycleAll(matched);
         }
 
+        private void HideActiveStack(bool clearStack)
+        {
+            if (_activeStack.Count == 0)
+                return;
+
+            var snapshot = new List<IUIModule>(_activeStack);
+            if (clearStack)
+            {
+                _activeStack.Clear();
+                _coverTargetsByModule.Clear();
+            }
+
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                IUIModule module = snapshot[i];
+                try
+                {
+                    HideModule(module, playExitAnim: false);
+                }
+                catch (Exception exception)
+                {
+                    GameLogger.LogError($"UIManager.CloseAll HideImmediately failed. Key={module.Name}, Error={exception}", Channel.UI);
+                }
+
+                if (clearStack)
+                    AddToPool(module);
+            }
+        }
+
         private void HideAndRecycleAll(List<IUIModule> modules)
         {
             for (int i = 0; i < modules.Count; i++)
-            {
-                IUIModule module = modules[i];
-                if (!module.IsDestroy)
-                    HideAndRecycle(module);
-            }
+                HideAndRecycle(modules[i]);
         }
 
         private void HideAndRecycle(IUIModule module)
         {
-            HideModule(module, playExitAnim: true);
-            TryAddToPool(module);
+            if (!module.IsDestroy)
+                HideModule(module, playExitAnim: true);
+
+            AddToPool(module);
         }
 
         private void HideModule(IUIModule module, bool playExitAnim)
@@ -299,124 +263,51 @@ namespace Game.Core
             }
         }
 
-        private void HideActiveStack(bool clearStack)
-        {
-            if (_activeStack.Count == 0)
-                return;
-
-            var snapshot = new List<IUIModule>(_activeStack);
-            if (clearStack)
-            {
-                _activeStack.Clear();
-                _openCoverVisibleByModule.Clear();
-            }
-
-            for (int i = 0; i < snapshot.Count; i++)
-            {
-                IUIModule module = snapshot[i];
-                try
-                {
-                    HideModule(module, playExitAnim: false);
-                }
-                catch (Exception exception)
-                {
-                    GameLogger.LogError($"UIManager.CloseAll HideImmediately failed. Key={module.Name}, Error={exception}", Channel.UI);
-                }
-
-                if (clearStack && !module.IsDestroy)
-                    TryAddToPool(module);
-            }
-        }
-
-        private void DisposeAllModules()
-        {
-            DisposeModuleList(_activeStack);
-            DisposeModuleList(_activeFreeModules);
-            DisposePooledModules();
-            _openCoverVisibleByModule.Clear();
-            _openingModules.Clear();
-            _closeCallbacks.Clear();
-        }
-
-        private void RestoreStackAfterClose(IUIModule closingModule)
-        {
-            bool hasRestored = TryRestoreOpenCoverVisible(closingModule);
-            DetachCoverLinks(closingModule);
-            if (!hasRestored)
-                RestoreTopStackModule();
-        }
-
-        private void RestoreTopStackModule()
-        {
-            IUIModule nextModule = GetValidStackTopModule();
-            if (nextModule != null && !nextModule.IsShow)
-                nextModule.RestoreShow();
-        }
-
-        /// <summary>
-        /// 当模块移出栈或上移至栈顶时，将其他覆盖记录中指向它的引用替换为它原本覆盖的底层目标，
-        /// 以维持覆盖记录为严格向下的有向无环图；若未被其他节点承接则返回原目标列表供调用方保留。
-        /// </summary>
-        private List<IUIModule> DetachCoverLinks(IUIModule module)
-        {
-            _openCoverVisibleByModule.Remove(module, out List<IUIModule> oldTargets);
-            bool hasTransferred = false;
-
-            foreach (KeyValuePair<IUIModule, List<IUIModule>> pair in _openCoverVisibleByModule)
-            {
-                List<IUIModule> targets = pair.Value;
-                int index = targets.IndexOf(module);
-                if (index < 0)
-                    continue;
-
-                targets.RemoveAt(index);
-                hasTransferred = true;
-                InsertInheritedCoverTargets(targets, index, oldTargets, pair.Key);
-            }
-
-            return hasTransferred ? null : oldTargets;
-        }
-
         /// <summary>Open 会先隐藏栈内界面；记下当时仍 IsShow 的模块实例，关闭该实例时恢复。</summary>
-        private void RememberOpenCoverVisible(IUIModule openingModule, List<IUIModule> preservedTargets)
+        private void RecordCoverTargets(IUIModule openingModule, List<IUIModule> preservedTargets)
         {
-            List<IUIModule> targets = null;
-            if (preservedTargets != null)
+            List<IUIModule> targets = preservedTargets;
+            if (targets != null)
             {
-                for (int i = 0; i < preservedTargets.Count; i++)
+                for (int i = targets.Count - 1; i >= 0; i--)
                 {
-                    IUIModule module = preservedTargets[i];
-                    if (!module.IsDestroy && _activeStack.Contains(module))
-                        AddUniqueCoverTarget(ref targets, module);
+                    if (targets[i].IsDestroy || !_activeStack.Contains(targets[i]))
+                        targets.RemoveAt(i);
                 }
             }
 
             for (int i = 0; i < _activeStack.Count; i++)
             {
                 IUIModule module = _activeStack[i];
-                if (!module.IsDestroy && module.IsShow)
-                    AddUniqueCoverTarget(ref targets, module);
+                if (module.IsDestroy || !module.IsShow)
+                    continue;
+
+                targets ??= new List<IUIModule>();
+                if (!targets.Contains(module))
+                    targets.Add(module);
             }
 
-            if (targets != null)
-                _openCoverVisibleByModule[openingModule] = targets;
+            if (targets != null && targets.Count > 0)
+                _coverTargetsByModule[openingModule] = targets;
         }
 
-        private bool TryRestoreOpenCoverVisible(IUIModule closingModule, List<IUIModule> closingBatch = null)
+        private void RestoreStackAfterClose(IUIModule closingModule)
         {
-            if (!_openCoverVisibleByModule.Remove(closingModule, out List<IUIModule> modules))
+            bool hasRestored = TryRestoreCoverTargets(closingModule);
+            DetachCoverLinks(closingModule);
+            if (!hasRestored)
+                RestoreTopStackModule();
+        }
+
+        private bool TryRestoreCoverTargets(IUIModule closingModule)
+        {
+            if (!_coverTargetsByModule.Remove(closingModule, out List<IUIModule> modules))
                 return false;
 
             bool hasRestored = false;
             for (int i = 0; i < modules.Count; i++)
             {
                 IUIModule module = modules[i];
-                if (closingBatch != null && closingBatch.Contains(module))
-                {
-                    hasRestored |= TryRestoreOpenCoverVisible(module, closingBatch);
-                    continue;
-                }
-
                 if (module.IsDestroy || !_activeStack.Contains(module) || module.IsShow)
                     continue;
 
@@ -427,7 +318,7 @@ namespace Game.Core
             return hasRestored;
         }
 
-        private IUIModule GetValidStackTopModule()
+        private void RestoreTopStackModule()
         {
             while (_activeStack.Count > 0)
             {
@@ -439,33 +330,51 @@ namespace Game.Core
                     continue;
                 }
 
-                return topModule;
+                if (!topModule.IsShow)
+                    topModule.RestoreShow();
+                return;
             }
-
-            return null;
         }
 
-        private static void InsertInheritedCoverTargets(List<IUIModule> targets, int index,
-            List<IUIModule> inheritedTargets, IUIModule owner)
+        /// <summary>
+        /// 当模块移出栈或上移至栈顶时，将其他覆盖记录中指向它的引用替换为它原本覆盖的底层目标，
+        /// 以维持覆盖记录为严格向下的有向无环图；若未被其他节点承接则返回原目标列表供调用方保留。
+        /// </summary>
+        private List<IUIModule> DetachCoverLinks(IUIModule module)
         {
-            if (inheritedTargets == null)
-                return;
+            _coverTargetsByModule.Remove(module, out List<IUIModule> oldTargets);
+            bool hasTransferred = false;
 
-            for (int i = 0; i < inheritedTargets.Count; i++)
+            foreach (KeyValuePair<IUIModule, List<IUIModule>> pair in _coverTargetsByModule)
             {
-                IUIModule inherited = inheritedTargets[i];
-                if (!inherited.IsDestroy && !ReferenceEquals(inherited, owner) && !targets.Contains(inherited))
-                    targets.Insert(index++, inherited);
+                List<IUIModule> targets = pair.Value;
+                int index = targets.IndexOf(module);
+                if (index < 0)
+                    continue;
+
+                targets.RemoveAt(index);
+                hasTransferred = true;
+                if (oldTargets == null)
+                    continue;
+
+                for (int i = 0; i < oldTargets.Count; i++)
+                {
+                    IUIModule inherited = oldTargets[i];
+                    if (!inherited.IsDestroy && !ReferenceEquals(inherited, pair.Key) && !targets.Contains(inherited))
+                        targets.Insert(index++, inherited);
+                }
             }
+
+            return hasTransferred ? null : oldTargets;
         }
 
-        private static void AddUniqueCoverTarget(ref List<IUIModule> destination, IUIModule module)
+        private void DisposeAllModules()
         {
-            if (destination != null && destination.Contains(module))
-                return;
-
-            destination ??= new List<IUIModule>();
-            destination.Add(module);
+            DisposeModuleList(_activeStack);
+            DisposeModuleList(_activeFreeModules);
+            DisposePooledModules();
+            _coverTargetsByModule.Clear();
+            _closeCallbacks.Clear();
         }
 
         private static void DisposeModuleList(List<IUIModule> modules)

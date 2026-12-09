@@ -9,7 +9,7 @@ namespace Game.Core
         private readonly Dictionary<string, List<IUIModule>> _pooledModules = new();
         private readonly Dictionary<IUIModule, int> _poolTimerIds = new();
 
-        private void TryAddToPool(IUIModule module)
+        private void AddToPool(IUIModule module)
         {
             if (module == null || IsModuleActive(module))
                 return;
@@ -84,12 +84,6 @@ namespace Game.Core
             CancelPoolTimer(module);
         }
 
-        private void CancelPoolTimer(IUIModule module)
-        {
-            if (module != null && _poolTimerIds.Remove(module, out int timerId))
-                TimerManager.Instance?.Remove(timerId);
-        }
-
         private void CancelAllPoolTimers()
         {
             TimerManager.Instance?.RemoveByOwner(this);
@@ -119,15 +113,16 @@ namespace Game.Core
             DestroyPooledModule(module);
         }
 
-        private bool IsModuleActive(IUIModule module)
-        {
-            return module.IsShow || _activeStack.Contains(module) || _activeFreeModules.Contains(module);
-        }
-
         private void DestroyPooledModule(IUIModule module)
         {
             RemoveFromPool(module);
             DisposeModule(module);
+        }
+
+        private void CancelPoolTimer(IUIModule module)
+        {
+            if (module != null && _poolTimerIds.Remove(module, out int timerId))
+                TimerManager.Instance?.Remove(timerId);
         }
 
         private int AddToPoolList(IUIModule module)
@@ -157,6 +152,11 @@ namespace Game.Core
         private int GetPooledCount(string moduleKey)
         {
             return _pooledModules.TryGetValue(moduleKey, out List<IUIModule> list) ? list.Count : 0;
+        }
+
+        private bool IsModuleActive(IUIModule module)
+        {
+            return module.IsShow || _activeStack.Contains(module) || _activeFreeModules.Contains(module);
         }
     }
 }
