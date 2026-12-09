@@ -7,25 +7,12 @@ namespace Game.Core
         public int JumpId { get; }
         public IReadOnlyList<int> IntParams { get; }
         public IReadOnlyList<string> StrParams { get; }
-        public object RuntimeArg { get; }
 
-        public bool HasArgs
-        {
-            get
-            {
-                return (IntParams != null && IntParams.Count > 0)
-                    || (StrParams != null && StrParams.Count > 0)
-                    || RuntimeArg != null;
-            }
-        }
-
-        public JumpParam(int jumpId, IReadOnlyList<int> intParams, IReadOnlyList<string> strParams,
-            object runtimeArg = null)
+        public JumpParam(int jumpId, IReadOnlyList<int> intParams, IReadOnlyList<string> strParams)
         {
             JumpId = jumpId;
             IntParams = intParams;
             StrParams = strParams;
-            RuntimeArg = runtimeArg;
         }
 
         public int GetInt(int index, int defaultValue = 0)

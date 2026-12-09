@@ -48,12 +48,12 @@ namespace Game.Core
             _globalGuard = globalGuard;
         }
 
-        public bool CanJump(int jumpId, out string failTipKey, object runtimeArg = null)
+        public bool CanJump(int jumpId, out string failTipKey)
         {
-            return TryResolve(jumpId, runtimeArg, out _, out _, out failTipKey);
+            return TryResolve(jumpId, out _, out _, out failTipKey);
         }
 
-        public async UniTask<bool> TryJumpAsync(int jumpId, object runtimeArg = null, bool showFailTip = true)
+        public async UniTask<bool> TryJumpAsync(int jumpId, bool showFailTip = true)
         {
             if (_isJumping)
             {
@@ -61,7 +61,7 @@ namespace Game.Core
                 return false;
             }
 
-            if (!TryResolve(jumpId, runtimeArg, out IJumpHandler handler, out JumpParam param, out string failTipKey))
+            if (!TryResolve(jumpId, out IJumpHandler handler, out JumpParam param, out string failTipKey))
             {
                 if (showFailTip && !string.IsNullOrEmpty(failTipKey))
                     ToastHelper.WarningKey(failTipKey);
@@ -80,8 +80,7 @@ namespace Game.Core
             }
         }
 
-        private bool TryResolve(int jumpId, object runtimeArg, out IJumpHandler handler, out JumpParam param,
-            out string failTipKey)
+        private bool TryResolve(int jumpId, out IJumpHandler handler, out JumpParam param, out string failTipKey)
         {
             handler = null;
             param = default;
@@ -107,7 +106,7 @@ namespace Game.Core
                 return false;
             }
 
-            param = new JumpParam(config.Id, config.IntParams, config.StrParams, runtimeArg);
+            param = new JumpParam(config.Id, config.IntParams, config.StrParams);
             if (_globalGuard != null)
             {
                 JumpCheckResult guardResult = _globalGuard(param);
