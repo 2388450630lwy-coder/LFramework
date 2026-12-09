@@ -63,7 +63,7 @@ namespace Game.Core
         private void OnLoginStateChanged(LoginStateChangedEvent change)
         {
             if (change.State == LoginState.Reconnecting)
-                UIManager.Instance.OpenFree(UIModuleName.RECONNECT_MODULE, UILayerType.Loading);
+                UIManager.Instance.OpenFree(UIModuleName.RECONNECT_MODULE);
             else if (UIManager.Instance.IsFreeShowing(UIModuleName.RECONNECT_MODULE))
                 UIManager.Instance.CloseFree(UIModuleName.RECONNECT_MODULE);
 

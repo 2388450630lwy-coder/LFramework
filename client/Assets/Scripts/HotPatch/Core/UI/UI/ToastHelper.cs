@@ -60,7 +60,7 @@ namespace Game.Core
                 return;
 
             UIManager.Instance.OpenFree(UIModuleName.COMMON_TOAST_MESSAGE_MODULE,
-                new ToastMessage(type, message, duration), UILayerType.Loading);
+                new ToastMessage(type, message, duration));
         }
     }
 

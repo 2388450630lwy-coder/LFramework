@@ -6,10 +6,10 @@ namespace Game.Core.UI.Module
     {
         public static void RegisterAll(UIManager manager)
         {
-            void Register<TModule>(string moduleKey, UILayerType layer = UILayerType.Middle)
-                where TModule : IUIModule
+            void Register<TModule>(string moduleKey, UILayerType layer = UILayerType.Middle,
+                UIInstanceMode instanceMode = UIInstanceMode.Singleton) where TModule : IUIModule
             {
-                manager.RegisterModule(moduleKey, typeof(TModule), layer);
+                manager.RegisterModule(moduleKey, typeof(TModule), layer, instanceMode);
             }
 
             Register<LoginUIModule>(UIModuleName.LOGIN_MODULE, UILayerType.Middle);
@@ -28,10 +28,10 @@ namespace Game.Core.UI.Module
             Register<ReconnectUIModule>(UIModuleName.RECONNECT_MODULE, UILayerType.Loading);
             Register<LoadingUIModule>(UIModuleName.LOADING_MODULE, UILayerType.Loading);
             Register<CommonToastMessageUIModule>(UIModuleName.COMMON_TOAST_MESSAGE_MODULE, UILayerType.Loading);
-            Register<RankingUIModule>(UIModuleName.RANKING_MODULE, UILayerType.Popup);
-            Register<MissionUIModule>(UIModuleName.MISSION_MODULE, UILayerType.Popup);
-            Register<ClanUIModule>(UIModuleName.CLAN_MODULE, UILayerType.Popup);
-            Register<ChatUIModule>(UIModuleName.CHAT_MODULE, UILayerType.Popup);
+            Register<RankingUIModule>(UIModuleName.RANKING_MODULE, UILayerType.Middle);
+            Register<MissionUIModule>(UIModuleName.MISSION_MODULE, UILayerType.Middle);
+            Register<ClanUIModule>(UIModuleName.CLAN_MODULE, UILayerType.Middle);
+            Register<ChatUIModule>(UIModuleName.CHAT_MODULE, UILayerType.Middle);
             Register<PlayStageSelectUIModule>(UIModuleName.PLAY_STAGE_SELECT_MODULE, UILayerType.Middle);
             Register<PopupChestInfoUIModule>(UIModuleName.POPUP_CHEST_INFO_MODULE, UILayerType.Popup);
             Register<PassUIModule>(UIModuleName.PASS_MODULE, UILayerType.Middle);

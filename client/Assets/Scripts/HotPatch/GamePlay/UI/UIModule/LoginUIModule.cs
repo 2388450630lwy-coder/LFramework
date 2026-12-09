@@ -87,7 +87,7 @@ namespace Game.GamePlay.UI
                     RefreshUI();
 
                 if (isSuccess)
-                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
+                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, OpenOption.ClearStack);
             }).Forget();
         }
 

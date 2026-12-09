@@ -20,8 +20,8 @@ namespace Game.GamePlay.Jump.Handlers
         public UniTask<bool> ExecuteAsync(JumpParam param)
         {
             IUIModule module = param.HasArgs
-                ? UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, param, isClearActivates: true)
-                : UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, isClearActivates: true);
+                ? UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, param, OpenOption.ClearStack)
+                : UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, OpenOption.ClearStack);
 
             return UniTask.FromResult(module != null);
         }

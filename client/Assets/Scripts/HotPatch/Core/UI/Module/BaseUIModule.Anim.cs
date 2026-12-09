@@ -11,7 +11,7 @@ namespace Game.Core.UI.Module
         private int _exitAnimCount;
         private CanvasGroup _disabledInteractionGroup;
 
-        private bool IsPlayingExitAnim => _exitAnimCount > 0;
+        public bool IsPlayingExitAnim => _exitAnimCount > 0;
 
         private void CacheAnimationTriggers(Transform root)
         {

@@ -8,6 +8,7 @@ namespace Game.Core.UI.Module
         bool IsLoaded { get; }
         bool IsShow { get; }
         bool IsDestroy { get; }
+        bool IsPlayingExitAnim { get; }
         float AutoDestroyTime { get; }
 
         void SetParent(Transform parent);
