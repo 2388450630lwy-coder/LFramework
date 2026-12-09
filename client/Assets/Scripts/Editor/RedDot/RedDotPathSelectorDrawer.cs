@@ -18,15 +18,14 @@ namespace Game.Editor
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            // Unity 里 int 和 long 都序列化成 Integer。
-            if (property.propertyType != SerializedPropertyType.Integer)
+            if (property.propertyType != SerializedPropertyType.String)
             {
                 EditorGUI.PropertyField(position, property, label);
                 return;
             }
 
-            long currentHash = property.longValue;
-            string currentLabel = GetLabel(currentHash);
+            string currentPath = property.stringValue;
+            string currentLabel = GetLabel(currentPath);
             Rect labelRect = new Rect(position.x, position.y, EditorGUIUtility.labelWidth, position.height);
             Rect fieldRect = new Rect(position.x + EditorGUIUtility.labelWidth, position.y,
                 position.width - EditorGUIUtility.labelWidth, position.height);
@@ -35,10 +34,10 @@ namespace Game.Editor
             if (!EditorGUI.DropdownButton(fieldRect, new GUIContent(currentLabel), FocusType.Keyboard))
                 return;
 
-            RedDotPathDropdown dropdown = new RedDotPathDropdown(new AdvancedDropdownState(), currentHash,
-                selectedHash =>
+            RedDotPathDropdown dropdown = new RedDotPathDropdown(new AdvancedDropdownState(), currentPath,
+                selectedPath =>
                 {
-                    property.longValue = selectedHash;
+                    property.stringValue = selectedPath;
                     property.serializedObject.ApplyModifiedProperties();
                 });
             dropdown.Show(fieldRect);
@@ -49,31 +48,26 @@ namespace Game.Editor
             return EditorGUIUtility.singleLineHeight;
         }
 
-        private static string GetLabel(long hash)
+        private static string GetLabel(string path)
         {
-            if (hash == 0L)
+            if (string.IsNullOrEmpty(path))
                 return NoneLabel;
 
             Type type = FindRedDotPathsType();
             if (type == null)
-                return FormatUnknown(hash);
+                return path;
 
             foreach (FieldInfo field in type.GetFields(PathFieldFlags))
             {
                 if (!IsPathConstant(field))
                     continue;
 
-                long fieldHash = (long)field.GetValue(null);
-                if (fieldHash == hash)
+                string fieldPath = (string)field.GetValue(null);
+                if (fieldPath == path)
                     return field.Name;
             }
 
-            return FormatUnknown(hash);
-        }
-
-        private static string FormatUnknown(long hash)
-        {
-            return $"Unknown (0x{hash:X16})";
+            return path;
         }
 
         private static Type FindRedDotPathsType()
@@ -90,11 +84,11 @@ namespace Game.Editor
 
         private static bool IsPathConstant(FieldInfo field)
         {
-            return field.FieldType == typeof(long) && field.IsLiteral;
+            return field.FieldType == typeof(string) && field.IsLiteral;
         }
 
         /// <summary>
-        /// AdvancedDropdownItem.id 只有 int 宽度，用列表索引作为 id，选中后再查 hash。
+        /// AdvancedDropdownItem.id 只有 int 宽度，用列表索引作为 id，选中后再查路径。
         /// </summary>
         private sealed class RedDotPathDropdown : AdvancedDropdown
         {
@@ -102,14 +96,14 @@ namespace Game.Editor
             private const float MinDropdownWidth = 300f;
             private const float MinDropdownHeight = 400f;
 
-            private readonly long _currentHash;
-            private readonly Action<long> _onSelected;
+            private readonly string _currentPath;
+            private readonly Action<string> _onSelected;
             private List<PathItem> _items;
 
-            public RedDotPathDropdown(AdvancedDropdownState state, long currentHash, Action<long> onSelected)
+            public RedDotPathDropdown(AdvancedDropdownState state, string currentPath, Action<string> onSelected)
                 : base(state)
             {
-                _currentHash = currentHash;
+                _currentPath = currentPath;
                 _onSelected = onSelected;
                 minimumSize = new Vector2(MinDropdownWidth, MinDropdownHeight);
             }
@@ -118,7 +112,7 @@ namespace Game.Editor
             {
                 AdvancedDropdownItem root = new AdvancedDropdownItem(DropdownTitle);
                 _items = new List<PathItem>();
-                _items.Add(new PathItem { Name = NoneLabel, Hash = 0L });
+                _items.Add(new PathItem { Name = NoneLabel, Path = string.Empty });
                 AdvancedDropdownItem none = new AdvancedDropdownItem(NoneLabel) { id = 0 };
                 root.AddChild(none);
 
@@ -128,7 +122,7 @@ namespace Game.Editor
 
                 List<PathItem> fields = type.GetFields(PathFieldFlags)
                     .Where(IsPathConstant)
-                    .Select(field => new PathItem { Name = field.Name, Hash = (long)field.GetValue(null) })
+                    .Select(field => new PathItem { Name = field.Name, Path = (string)field.GetValue(null) })
                     .OrderBy(item => item.Name.Split('_').Length)
                     .ThenBy(item => item.Name)
                     .ToList();
@@ -144,7 +138,7 @@ namespace Game.Editor
                 if (item.id < 0 || item.id >= _items.Count)
                     return;
 
-                _onSelected?.Invoke(_items[item.id].Hash);
+                _onSelected?.Invoke(_items[item.id].Path);
             }
 
             private void AddPathLeaf(AdvancedDropdownItem root, Dictionary<string, AdvancedDropdownItem> nodeMap,
@@ -169,7 +163,7 @@ namespace Game.Editor
                 _items.Add(item);
                 string leafLabel = $"{parts[parts.Length - 1]}   ({item.Name})";
                 AdvancedDropdownItem leaf = new AdvancedDropdownItem(leafLabel) { id = itemIndex };
-                if (item.Hash == _currentHash)
+                if (item.Path == _currentPath)
                     leaf.enabled = false;
 
                 parent.AddChild(leaf);
@@ -178,7 +172,7 @@ namespace Game.Editor
             private sealed class PathItem
             {
                 public string Name;
-                public long Hash;
+                public string Path;
             }
         }
     }

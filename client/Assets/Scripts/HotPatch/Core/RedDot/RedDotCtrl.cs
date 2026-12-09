@@ -8,7 +8,6 @@ namespace Game.Core
 {
     public sealed class RedDotCtrl : GameController<RedDotCtrl>
     {
-        private const long EmptyPathHash = 0L;
         private const int ChildrenBufferCapacity = 8;
         private const int SubtreeCapacity = 16;
 
@@ -16,9 +15,8 @@ namespace Game.Core
         private RedDotDataStore _data;
         private List<int> _childrenBuffer = new(ChildrenBufferCapacity);
         private List<int> _subtreeIndices = new(SubtreeCapacity);
-        private HashSet<long> _staticPathHashes = new();
-        private List<long> _dirtyPaths = new();
-        private HashSet<long> _dirtyPathSet = new();
+        private List<int> _dirtyIndices = new();
+        private HashSet<int> _dirtyIndexSet = new();
 
         public RedDotTrie Trie => _trie;
         public RedDotDataStore Data => _data;
@@ -36,132 +34,105 @@ namespace Game.Core
             _trie = null;
             _data?.Clear();
             _data = null;
-            _staticPathHashes?.Clear();
-            _staticPathHashes = null;
             _subtreeIndices?.Clear();
             _subtreeIndices = null;
             _childrenBuffer?.Clear();
             _childrenBuffer = null;
-            _dirtyPaths?.Clear();
-            _dirtyPaths = null;
-            _dirtyPathSet?.Clear();
-            _dirtyPathSet = null;
+            _dirtyIndices?.Clear();
+            _dirtyIndices = null;
+            _dirtyIndexSet?.Clear();
+            _dirtyIndexSet = null;
         }
 
         #region 对外接口
 
-        public int RegisterNode(long pathHash, long parentPathHash, bool isStatic = false)
+        public void RegisterNode(string path, string parentPath)
         {
-            int nodeIndex = _trie.RegisterNode(pathHash, parentPathHash);
+            int nodeIndex = _trie.RegisterStatic(path, parentPath);
             _data.EnsureCapacity(nodeIndex);
-
-            if (isStatic)
-                _staticPathHashes.Add(pathHash);
-
-            return nodeIndex;
         }
 
-        public void SetRedDot(long pathHash, int count, RedDotType type = RedDotType.Normal, params long[] childIds)
+        public void SetRedDot(string path, int count, RedDotType type = RedDotType.Normal, params RedDotSegment[] childIds)
         {
-            if (pathHash == EmptyPathHash)
+            if (string.IsNullOrEmpty(path))
                 return;
 
             if (count > 0 && type == RedDotType.None)
             {
-                GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: pathHash=0x{pathHash:X16}, count={count} "
-                    + "with RedDotType.None ignored", Channel.UI);
+                GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: path={path}, count={count} with RedDotType.None ignored", Channel.UI);
                 return;
             }
 
+            int childCount = childIds?.Length ?? 0;
             int nodeIndex;
-            if (childIds == null || childIds.Length == 0)
+            if (childCount == 0 || count <= 0)
             {
-                if (!TryGetNodeIndex(pathHash, null, out nodeIndex))
+                if (!TryGetNodeIndex(path, childIds, out nodeIndex))
                 {
-                    GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: pathHash=0x{pathHash:X16} not registered", Channel.UI);
+                    if (childCount == 0)
+                        GameLogger.LogWarning($"[RedDotCtrl] SetRedDot: path={path} not registered", Channel.UI);
+
                     return;
                 }
             }
-            else if (count <= 0)
-            {
-                if (!TryGetNodeIndex(pathHash, childIds, out nodeIndex))
-                    return;
-            }
-            else
-            {
-                if (!TryRegisterDynamicParents(pathHash, childIds, out long parentHash))
-                    return;
-
-                nodeIndex = RegisterDynamicNode(parentHash, childIds[^1]);
-            }
+            else if (!TryEnsureDynamic(path, childIds, out nodeIndex))
+                return;
 
             SetRedDotByIndex(nodeIndex, count, type);
             if (count <= 0)
                 RemoveEmptyDynamicBranch(nodeIndex);
         }
 
-        public RedDotState GetState(long pathHash, params long[] childIds)
+        public RedDotState GetState(string path, params RedDotSegment[] childIds)
         {
-            long leafHash = ResolvePathHash(pathHash, childIds);
-            if (leafHash == EmptyPathHash)
+            if (!TryGetNodeIndex(path, childIds, out int nodeIndex))
                 return RedDotState.Empty;
 
-            return _data.GetState(_trie.FindIndex(leafHash), leafHash);
+            return GetNodeState(nodeIndex);
         }
 
-        public int GetRedDot(long pathHash, params long[] childIds)
-        {
-            return TryGetNodeIndex(pathHash, childIds, out int nodeIndex) ? _data.GetTotalCount(nodeIndex) : 0;
-        }
-
-        public int GetSelfRedDot(long pathHash, params long[] childIds)
-        {
-            return TryGetNodeIndex(pathHash, childIds, out int nodeIndex) ? _data.GetSelfCount(nodeIndex) : 0;
-        }
-
-        public bool AddListener(long pathHash, Action<RedDotState> callback, params long[] childIds)
+        public bool AddListener(string path, Action<RedDotState> callback, params RedDotSegment[] childIds)
         {
             if (callback == null)
                 return false;
 
             if (childIds == null || childIds.Length == 0)
             {
-                if (pathHash == EmptyPathHash)
+                if (string.IsNullOrEmpty(path))
                 {
                     callback.Invoke(RedDotState.Empty);
                     return false;
                 }
 
-                if (!TryGetNodeIndex(pathHash, null, out int staticIndex))
+                if (!TryGetNodeIndex(path, childIds, out int staticIndex))
                 {
-                    GameLogger.LogWarning($"[RedDotCtrl] AddListener: pathHash=0x{pathHash:X16} not registered", Channel.UI);
+                    GameLogger.LogWarning($"[RedDotCtrl] AddListener: path={path} not registered", Channel.UI);
                     return false;
                 }
 
-                AddListenerAtIndex(staticIndex, pathHash, callback);
+                AddListenerAtIndex(staticIndex, callback);
                 return true;
             }
 
-            if (!TryRegisterDynamicParents(pathHash, childIds, out long parentHash))
+            if (!TryEnsureDynamic(path, childIds, out int nodeIndex))
                 return false;
 
-            int nodeIndex = RegisterDynamicNode(parentHash, childIds[^1]);
-            AddListenerAtIndex(nodeIndex, _trie.GetPathHash(nodeIndex), callback);
+            AddListenerAtIndex(nodeIndex, callback);
             return true;
         }
 
-        public void RemoveListener(long pathHash, Action<RedDotState> callback, params long[] childIds)
+        public void RemoveListener(string path, Action<RedDotState> callback, params RedDotSegment[] childIds)
         {
-            if (callback == null || !TryGetNodeIndex(pathHash, childIds, out int nodeIndex))
+            if (callback == null || !TryGetNodeIndex(path, childIds, out int nodeIndex))
                 return;
 
             _data.RemoveListener(nodeIndex, callback);
             RemoveEmptyDynamicBranch(nodeIndex);
         }
 
-        public void ClearNode(long pathHash, params long[] childIds)
+        public void ClearNode(string path, params RedDotSegment[] childIds)
         {
-            if (!TryGetNodeIndex(pathHash, childIds, out int nodeIndex))
+            if (!TryGetNodeIndex(path, childIds, out int nodeIndex))
                 return;
 
             ClearSubtree(nodeIndex);
@@ -169,35 +140,34 @@ namespace Game.Core
 
         public void FlushNotifications()
         {
-            if (!IsInitialized || _dirtyPaths == null || _dirtyPaths.Count == 0)
+            if (!IsInitialized || _dirtyIndices == null || _dirtyIndices.Count == 0)
                 return;
 
-            int count = _dirtyPaths.Count;
-            long[] snapshot = ArrayPool<long>.Shared.Rent(count);
-            _dirtyPaths.CopyTo(snapshot, 0);
-            _dirtyPaths.Clear();
+            int count = _dirtyIndices.Count;
+            int[] snapshot = ArrayPool<int>.Shared.Rent(count);
+            _dirtyIndices.CopyTo(snapshot, 0);
+            _dirtyIndices.Clear();
             int nextIndex = 0;
             try
             {
                 while (nextIndex < count && _trie != null)
                 {
-                    long pathHash = snapshot[nextIndex++];
-                    // 尚未派发的路径继续去重，保证回调对这些路径的写入合并到本批。
-                    _dirtyPathSet.Remove(pathHash);
-                    int nodeIndex = _trie.FindIndex(pathHash);
-                    if (nodeIndex != RedDotTrie.InvalidIndex)
-                        _data.NotifyListeners(nodeIndex, _data.GetState(nodeIndex, pathHash));
+                    int nodeIndex = snapshot[nextIndex++];
+                    // 尚未派发的节点继续去重，保证回调对这些节点的写入合并到本批。
+                    _dirtyIndexSet.Remove(nodeIndex);
+                    if (nodeIndex == 0 || _trie.IsActiveNode(nodeIndex))
+                        _data.NotifyListeners(nodeIndex, GetNodeState(nodeIndex));
                 }
             }
             finally
             {
-                if (_dirtyPathSet != null)
+                if (_dirtyIndexSet != null)
                 {
                     for (int i = nextIndex; i < count; i++)
-                        _dirtyPathSet.Remove(snapshot[i]);
+                        _dirtyIndexSet.Remove(snapshot[i]);
                 }
 
-                ArrayPool<long>.Shared.Return(snapshot);
+                ArrayPool<int>.Shared.Return(snapshot);
             }
         }
 
@@ -223,7 +193,8 @@ namespace Game.Core
             UpdateParents(_trie.GetParentIndex(nodeIndex), delta, numberDelta, oldFlags, newFlags);
         }
 
-        private void UpdateParents(int parentIndex, int delta, int numberDelta, RedDotType oldChildFlags, RedDotType newChildFlags)
+        private void UpdateParents(int parentIndex, int delta, int numberDelta, RedDotType oldChildFlags,
+            RedDotType newChildFlags)
         {
             int current = parentIndex;
             while (current != RedDotTrie.InvalidIndex)
@@ -247,15 +218,20 @@ namespace Game.Core
             if (!_data.HasListeners(nodeIndex))
                 return;
 
-            long pathHash = _trie.GetPathHash(nodeIndex);
-            if (_dirtyPathSet.Add(pathHash))
-                _dirtyPaths.Add(pathHash);
+            // 有监听的节点不会被回收，派发前下标仍然指向同一个节点。
+            if (_dirtyIndexSet.Add(nodeIndex))
+                _dirtyIndices.Add(nodeIndex);
         }
 
-        private void AddListenerAtIndex(int nodeIndex, long pathHash, Action<RedDotState> callback)
+        private void AddListenerAtIndex(int nodeIndex, Action<RedDotState> callback)
         {
             _data.AddListener(nodeIndex, callback);
-            callback.Invoke(_data.GetState(nodeIndex, pathHash));
+            callback.Invoke(GetNodeState(nodeIndex));
+        }
+
+        private RedDotState GetNodeState(int nodeIndex)
+        {
+            return _data.GetState(nodeIndex, _trie.GetStaticPath(nodeIndex));
         }
 
         private void ClearSubtree(int rootIndex)
@@ -284,67 +260,56 @@ namespace Game.Core
 
         #region 路径查找
 
-        private bool TryGetNodeIndex(long pathHash, long[] childIds, out int nodeIndex)
+        private bool TryGetNodeIndex(string path, RedDotSegment[] childIds, out int nodeIndex)
         {
-            long leafHash = ResolvePathHash(pathHash, childIds);
-            nodeIndex = leafHash == EmptyPathHash ? RedDotTrie.InvalidIndex : _trie.FindIndex(leafHash);
-            return nodeIndex != RedDotTrie.InvalidIndex;
+            if (!_trie.TryGetStatic(path, out nodeIndex))
+                return false;
+
+            if (childIds == null)
+                return true;
+
+            for (int i = 0; i < childIds.Length; i++)
+            {
+                if (!_trie.TryGetChild(nodeIndex, childIds[i], out nodeIndex))
+                    return false;
+            }
+
+            return true;
         }
 
-        private long ResolvePathHash(long pathHash, long[] childIds)
+        private bool TryEnsureDynamic(string path, RedDotSegment[] childIds, out int nodeIndex)
         {
-            if (childIds == null)
-                return pathHash;
+            if (!_trie.TryGetStatic(path, out int parentIndex))
+            {
+                GameLogger.LogWarning($"[RedDotCtrl] Dynamic path root {path} not registered", Channel.UI);
+                nodeIndex = RedDotTrie.InvalidIndex;
+                return false;
+            }
 
-            long leafHash = pathHash;
-            for (int i = 0; i < childIds.Length; i++)
-                leafHash = RedDotHash.ComputeDynamic(leafHash, childIds[i]);
+            for (int i = 0; i < childIds.Length - 1; i++)
+                parentIndex = AddDynamic(parentIndex, childIds[i]);
 
-            return leafHash;
+            nodeIndex = AddDynamic(parentIndex, childIds[childIds.Length - 1]);
+            return true;
+        }
+
+        private int AddDynamic(int parentIndex, RedDotSegment segment)
+        {
+            int nodeIndex = _trie.GetOrAddDynamic(parentIndex, segment);
+            _data.EnsureCapacity(nodeIndex);
+            return nodeIndex;
         }
 
         #endregion
 
         #region 动态节点
 
-        private int RegisterDynamicNode(long parentHash, long childId)
-        {
-            long pathHash = RedDotHash.ComputeDynamic(parentHash, childId);
-            return RegisterNode(pathHash, parentHash);
-        }
-
-        private bool TryRegisterDynamicParents(long staticHash, long[] childIds, out long parentHash)
-        {
-            parentHash = staticHash;
-            if (!TryGetNodeIndex(staticHash, null, out _))
-            {
-                GameLogger.LogWarning($"[RedDotCtrl] Dynamic path root 0x{staticHash:X16} not registered", Channel.UI);
-                return false;
-            }
-
-            for (int i = 0; i < childIds.Length - 1; i++)
-            {
-                long childHash = RedDotHash.ComputeDynamic(parentHash, childIds[i]);
-                RegisterNode(childHash, parentHash);
-                parentHash = childHash;
-            }
-
-            return true;
-        }
-
         private bool TryRemoveEmptyDynamicLeaf(int nodeIndex)
         {
-            if (nodeIndex == RedDotTrie.InvalidIndex || _data.GetTotalCount(nodeIndex) != 0)
+            if (_data.GetTotalCount(nodeIndex) != 0 || _data.HasListeners(nodeIndex))
                 return false;
 
-            long pathHash = _trie.GetPathHash(nodeIndex);
-            if (pathHash == EmptyPathHash || _staticPathHashes.Contains(pathHash)
-                || _data.HasListeners(nodeIndex) || _trie.GetChildCount(nodeIndex) != 0)
-            {
-                return false;
-            }
-
-            if (!_trie.TryRemoveNode(pathHash))
+            if (!_trie.TryRemoveDynamic(nodeIndex))
                 return false;
 
             _data.ResetNode(nodeIndex);

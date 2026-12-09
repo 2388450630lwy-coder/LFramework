@@ -23,7 +23,7 @@ namespace Game.Core
             RedDotType.Normal,
         };
 
-        public static readonly RedDotType[] AnnouncementPriorityOrder =
+        private static readonly RedDotType[] AnnouncementPriorityOrder =
         {
             RedDotType.Normal,
             RedDotType.IsNew,
@@ -32,9 +32,9 @@ namespace Game.Core
             RedDotType.Tips,
         };
 
-        public static RedDotType[] GetPriorityOrder(long pathHash)
+        public static RedDotType[] GetPriorityOrder(string path)
         {
-            return pathHash switch
+            return path switch
             {
                 RedDotPaths.Root_Announcement => AnnouncementPriorityOrder,
                 _ => PriorityOrder,

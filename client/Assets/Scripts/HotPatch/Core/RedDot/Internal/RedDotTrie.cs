@@ -8,48 +8,74 @@ namespace Game.Core.Internal
         public const int InvalidIndex = -1;
         private const int RootIndex = 0;
         private const int DefaultCapacity = 1024;
-        private const long RootPathHash = 0L;
 
         private readonly List<TrieNode> _nodes;
-        private readonly Dictionary<long, int> _pathToIndex;
+        private readonly Dictionary<string, int> _staticPathToIndex;
         private readonly Stack<int> _freeIndices = new();
         public int NodeCount => _nodes.Count;
 
         public RedDotTrie(int initialCapacity = DefaultCapacity)
         {
             _nodes = new List<TrieNode>(initialCapacity);
-            _pathToIndex = new Dictionary<long, int>(initialCapacity);
-            _nodes.Add(new TrieNode(InvalidIndex, RootPathHash));
-            _pathToIndex[RootPathHash] = RootIndex;
+            _staticPathToIndex = new Dictionary<string, int>(initialCapacity);
+            _nodes.Add(new TrieNode(InvalidIndex, default, false));
         }
 
-        public int RegisterNode(long pathHash, long parentHash)
+        public int RegisterStatic(string path, string parentPath)
         {
-            if (_pathToIndex.TryGetValue(pathHash, out int existing))
+            if (string.IsNullOrEmpty(path))
+                return RootIndex;
+
+            if (_staticPathToIndex.TryGetValue(path, out int existing))
                 return existing;
 
-            if (!_pathToIndex.TryGetValue(parentHash, out int parentIndex))
+            int parentIndex = RootIndex;
+            if (!string.IsNullOrEmpty(parentPath) && !_staticPathToIndex.TryGetValue(parentPath, out parentIndex))
             {
-                if (parentHash != RootPathHash)
-                    GameLogger.LogWarning($"[RedDotTrie] RegisterNode: parentHash=0x{parentHash:X16} not registered, "
-                        + $"attach pathHash=0x{pathHash:X16} to root", Channel.UI);
-
+                GameLogger.LogWarning($"[RedDotTrie] RegisterStatic: parent={parentPath} not registered, "
+                    + $"attach path={path} to root", Channel.UI);
                 parentIndex = RootIndex;
             }
 
-            TrieNode parent = _nodes[parentIndex];
-            parent.Children ??= new Dictionary<long, int>();
-
-            int newIndex = AllocateNode(parentIndex, pathHash);
-            parent.Children[pathHash] = newIndex;
-            _nodes[parentIndex] = parent;
-            _pathToIndex[pathHash] = newIndex;
-            return newIndex;
+            RedDotSegment segment = new RedDotSegment(path);
+            int index = AllocateNode(parentIndex, segment, true);
+            AddChild(parentIndex, segment, index);
+            _staticPathToIndex[path] = index;
+            return index;
         }
 
-        public int FindIndex(long pathHash)
+        public bool TryGetStatic(string path, out int index)
         {
-            return _pathToIndex.TryGetValue(pathHash, out int index) ? index : InvalidIndex;
+            if (string.IsNullOrEmpty(path))
+            {
+                index = InvalidIndex;
+                return false;
+            }
+
+            return _staticPathToIndex.TryGetValue(path, out index);
+        }
+
+        public int GetOrAddDynamic(int parentIndex, RedDotSegment segment)
+        {
+            if (TryGetChild(parentIndex, segment, out int existing))
+                return existing;
+
+            int index = AllocateNode(parentIndex, segment, false);
+            AddChild(parentIndex, segment, index);
+            return index;
+        }
+
+        public bool TryGetChild(int parentIndex, RedDotSegment segment, out int childIndex)
+        {
+            childIndex = InvalidIndex;
+            if (!IsValidIndex(parentIndex))
+                return false;
+
+            Dictionary<RedDotSegment, int> children = _nodes[parentIndex].Children;
+            if (children == null)
+                return false;
+
+            return children.TryGetValue(segment, out childIndex);
         }
 
         public int GetParentIndex(int index)
@@ -57,23 +83,27 @@ namespace Game.Core.Internal
             return IsValidIndex(index) ? _nodes[index].ParentIndex : InvalidIndex;
         }
 
-        public long GetPathHash(int index)
+        public bool IsStatic(int index)
         {
-            if (!IsValidIndex(index))
-            {
-                GameLogger.LogError($"[RedDotTrie] GetPathHash: index={index} out of range [0, {_nodes.Count})");
-                return RootPathHash;
-            }
-
-            return _nodes[index].PathHash;
+            return IsValidIndex(index) && _nodes[index].IsStatic;
         }
 
-        public int GetChildCount(int index)
+        public bool IsActiveNode(int index)
         {
-            if (!IsValidIndex(index))
-                return 0;
+            return IsValidIndex(index) && _nodes[index].ParentIndex != InvalidIndex;
+        }
 
-            return _nodes[index].Children?.Count ?? 0;
+        public RedDotSegment GetSegment(int index)
+        {
+            return IsValidIndex(index) ? _nodes[index].Segment : default;
+        }
+
+        public string GetStaticPath(int index)
+        {
+            if (!IsStatic(index))
+                return null;
+
+            return _nodes[index].Segment.Text;
         }
 
         public void GetChildren(int index, List<int> outChildren)
@@ -82,33 +112,34 @@ namespace Game.Core.Internal
             if (!IsValidIndex(index))
                 return;
 
-            Dictionary<long, int> children = _nodes[index].Children;
+            Dictionary<RedDotSegment, int> children = _nodes[index].Children;
             if (children == null)
                 return;
 
-            foreach (KeyValuePair<long, int> pair in children)
+            foreach (KeyValuePair<RedDotSegment, int> pair in children)
                 outChildren.Add(pair.Value);
         }
 
-        public bool TryRemoveNode(long pathHash)
+        public bool TryRemoveDynamic(int index)
         {
-            if (!_pathToIndex.TryGetValue(pathHash, out int index))
+            if (!IsActiveNode(index) || _nodes[index].IsStatic || GetChildCount(index) != 0)
                 return false;
 
             TrieNode node = _nodes[index];
-            if (!node.IsLeaf || node.IsRoot)
-                return false;
-
             int parentIndex = node.ParentIndex;
             if (parentIndex != InvalidIndex)
             {
                 TrieNode parent = _nodes[parentIndex];
-                parent.Children?.Remove(node.PathHash);
-                _nodes[parentIndex] = parent;
+                if (parent.Children != null)
+                {
+                    parent.Children.Remove(node.Segment);
+                    if (parent.Children.Count == 0)
+                        parent.Children = null;
+                    _nodes[parentIndex] = parent;
+                }
             }
 
-            _pathToIndex.Remove(pathHash);
-            _nodes[index] = new TrieNode(InvalidIndex, RootPathHash);
+            _nodes[index] = new TrieNode(InvalidIndex, default, false);
             _freeIndices.Push(index);
             return true;
         }
@@ -116,15 +147,30 @@ namespace Game.Core.Internal
         public void Clear()
         {
             _nodes.Clear();
-            _pathToIndex.Clear();
+            _staticPathToIndex.Clear();
             _freeIndices.Clear();
-            _nodes.Add(new TrieNode(InvalidIndex, RootPathHash));
-            _pathToIndex[RootPathHash] = RootIndex;
+            _nodes.Add(new TrieNode(InvalidIndex, default, false));
         }
 
-        private int AllocateNode(int parentIndex, long pathHash)
+        private int GetChildCount(int index)
         {
-            TrieNode node = new TrieNode(parentIndex, pathHash);
+            if (!IsValidIndex(index))
+                return 0;
+
+            return _nodes[index].Children?.Count ?? 0;
+        }
+
+        private void AddChild(int parentIndex, RedDotSegment segment, int childIndex)
+        {
+            TrieNode parent = _nodes[parentIndex];
+            parent.Children ??= new Dictionary<RedDotSegment, int>();
+            parent.Children[segment] = childIndex;
+            _nodes[parentIndex] = parent;
+        }
+
+        private int AllocateNode(int parentIndex, RedDotSegment segment, bool isStatic)
+        {
+            TrieNode node = new TrieNode(parentIndex, segment, isStatic);
             if (_freeIndices.Count > 0)
             {
                 int freeIndex = _freeIndices.Pop();
@@ -144,18 +190,17 @@ namespace Game.Core.Internal
         private struct TrieNode
         {
             public int ParentIndex;
-            public long PathHash;
-            public Dictionary<long, int> Children;
+            public RedDotSegment Segment;
+            public bool IsStatic;
+            public Dictionary<RedDotSegment, int> Children;
 
-            public TrieNode(int parentIndex, long pathHash)
+            public TrieNode(int parentIndex, RedDotSegment segment, bool isStatic)
             {
                 ParentIndex = parentIndex;
-                PathHash = pathHash;
+                Segment = segment;
+                IsStatic = isStatic;
                 Children = null;
             }
-
-            public readonly bool IsRoot => ParentIndex == InvalidIndex;
-            public readonly bool IsLeaf => Children == null || Children.Count == 0;
         }
     }
 }

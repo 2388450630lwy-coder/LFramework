@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Game.Core.Internal;
 using Microsoft.CSharp;
 using UnityEngine;
 
@@ -9,19 +8,15 @@ namespace Game.Core
     [Serializable]
     public struct RedDotPathEntry
     {
-        [Tooltip("路径字符串，用 / 分隔层级")]
+        [Tooltip("路径字符串，用 _ 分隔层级")]
         public string Path;
-
-        [Tooltip("自动生成的 hash 值（FNV-1a 64-bit）")]
-        public long Hash;
 
         [Tooltip("路径说明")]
         public string Comment;
 
-        public RedDotPathEntry(string path, long hash, string comment = "")
+        public RedDotPathEntry(string path, string comment = "")
         {
             Path = path;
-            Hash = hash;
             Comment = comment;
         }
     }
@@ -58,22 +53,20 @@ namespace Game.Core
             return NormalizePath(path).Replace('-', '_').Replace(' ', '_');
         }
 
-        public void RecalculateHashes()
+        public void NormalizePaths()
         {
             // List<T> 的索引赋值会改变版本号，foreach 会因此抛出 InvalidOperationException。
             for (int i = 0; i < Paths.Count; i++)
             {
                 RedDotPathEntry entry = Paths[i];
                 string normalizedPath = NormalizePath(entry.Path);
-                long hash = RedDotHash.Compute(normalizedPath);
-                Paths[i] = new RedDotPathEntry(normalizedPath, hash, entry.Comment);
+                Paths[i] = new RedDotPathEntry(normalizedPath, entry.Comment);
             }
         }
 
         public bool Validate(out List<string> errors)
         {
             errors = new List<string>();
-            HashSet<long> hashSet = new HashSet<long>();
             HashSet<string> pathSet = new HashSet<string>(StringComparer.Ordinal);
             HashSet<string> constantNames = new HashSet<string>(StringComparer.Ordinal);
             using CSharpCodeProvider codeProvider = new CSharpCodeProvider();
@@ -107,23 +100,6 @@ namespace Game.Core
                     errors.Add($"第 {i + 1} 条路径的常量名无效：'{constantName}'");
                 else if (!constantNames.Add(constantName))
                     errors.Add($"第 {i + 1} 条路径生成了重复常量名：'{constantName}'");
-
-                long expectedHash = RedDotHash.Compute(normalizedPath);
-                if (entry.Hash != expectedHash)
-                {
-                    errors.Add($"Entry {i}: stale hash for path '{normalizedPath}' "
-                        + $"(stored=0x{entry.Hash:X16}, expected=0x{expectedHash:X16})");
-                }
-
-                if (expectedHash == 0L)
-                {
-                    errors.Add($"Entry {i}: hash for path '{normalizedPath}' is reserved zero");
-                }
-
-                if (!hashSet.Add(expectedHash))
-                {
-                    errors.Add($"Entry {i}: hash collision for path '{normalizedPath}' (hash=0x{expectedHash:X16})");
-                }
 
                 string[] segments = normalizedPath.Split('_');
                 for (int j = 0; j < segments.Length; j++)

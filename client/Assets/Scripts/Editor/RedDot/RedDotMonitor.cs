@@ -12,7 +12,6 @@ namespace Game.Editor
     {
         private const string MenuPath = "游戏框架/红点/红点监控";
         private const string WindowTitle = "红点监控";
-        private const string PathDefinitionGuidKey = "RedDot.PathDefinition.GUID";
         private const double RefreshIntervalSeconds = 0.3d;
         private const float RefreshButtonWidth = 50f;
         private const float LiveToggleWidth = 50f;
@@ -32,7 +31,6 @@ namespace Game.Editor
         private static readonly Color ActiveContentColor = new Color(0.9f, 0.2f, 0.2f);
         private static readonly Color InactiveContentColor = new Color(0.35f, 0.35f, 0.35f);
 
-        private readonly Dictionary<long, string> _hashToDisplayName = new();
         private readonly HashSet<string> _collapsedPaths = new();
 
         private Vector2 _scrollPosition;
@@ -42,7 +40,6 @@ namespace Game.Editor
         private TreeNode _treeRoot;
         private int _totalNodeCount;
         private int _activeNodeCount;
-        private RedDotPathDefinition _pathDefinition;
         private string _status = "就绪";
         private string _statusContext = string.Empty;
         private GUIStyle _activeNameStyle;
@@ -90,7 +87,6 @@ namespace Game.Editor
                 return;
             }
 
-            LoadDisplayNames();
             BuildTree();
             _status = "就绪";
             _statusContext = $"节点 {_totalNodeCount}  激活 {_activeNodeCount}  根合计 {GetRootTotalCount()}";
@@ -269,43 +265,6 @@ namespace Game.Editor
             return rootTotal;
         }
 
-        private static RedDotPathDefinition FindPathDefinitionAsset()
-        {
-            string guid = EditorPrefs.GetString(PathDefinitionGuidKey, string.Empty);
-            if (!string.IsNullOrEmpty(guid))
-            {
-                RedDotPathDefinition fromPrefs = AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(
-                    AssetDatabase.GUIDToAssetPath(guid));
-                if (fromPrefs != null)
-                    return fromPrefs;
-            }
-
-            string[] guids = AssetDatabase.FindAssets("t:RedDotPathDefinition");
-            if (guids.Length == 0)
-                return null;
-
-            return AssetDatabase.LoadAssetAtPath<RedDotPathDefinition>(AssetDatabase.GUIDToAssetPath(guids[0]));
-        }
-
-        private void LoadDisplayNames()
-        {
-            if (_pathDefinition == null)
-                _pathDefinition = FindPathDefinitionAsset();
-
-            if (_pathDefinition == null)
-                return;
-
-            _hashToDisplayName.Clear();
-            foreach (RedDotPathEntry entry in _pathDefinition.Paths)
-            {
-                int lastUnderscoreIndex = entry.Path.LastIndexOf('_');
-                string shortName = lastUnderscoreIndex >= 0
-                    ? entry.Path.Substring(lastUnderscoreIndex + 1)
-                    : entry.Path;
-                _hashToDisplayName[entry.Hash] = shortName;
-            }
-        }
-
         private void BuildTree()
         {
             RedDotDataStore dataStore = RedDotCtrl.Instance.Data;
@@ -316,70 +275,68 @@ namespace Game.Editor
             _totalNodeCount = 0;
             _activeNodeCount = 0;
             _treeRoot = new TreeNode { Name = "Root", FullPath = string.Empty, Depth = -1 };
-            Dictionary<long, TreeNode> nodeMap = new Dictionary<long, TreeNode>();
+            Dictionary<int, TreeNode> nodeMap = new Dictionary<int, TreeNode>();
             for (int nodeIndex = 1; nodeIndex < trie.NodeCount; nodeIndex++)
             {
-                long pathHash = trie.GetPathHash(nodeIndex);
-                if (pathHash == 0L)
+                if (!trie.IsActiveNode(nodeIndex))
                     continue;
 
                 _totalNodeCount++;
-                string fullPath = _hashToDisplayName.TryGetValue(pathHash, out string fullName)
-                    ? fullName : $"0x{pathHash:X16}";
-
-                string displayName = fullPath;
-                int lastUnderscoreIndex = displayName.LastIndexOf('_');
-                if (lastUnderscoreIndex >= 0)
-                    displayName = displayName.Substring(lastUnderscoreIndex + 1);
-
+                RedDotSegment segment = trie.GetSegment(nodeIndex);
+                string name = SegmentName(segment, trie.IsStatic(nodeIndex));
                 int totalCount = dataStore.GetTotalCount(nodeIndex);
                 if (totalCount > 0)
                     _activeNodeCount++;
 
-                nodeMap[pathHash] = new TreeNode
+                nodeMap[nodeIndex] = new TreeNode
                 {
-                    Name = displayName,
-                    FullPath = fullPath,
-                    PathHash = pathHash,
-                    Depth = CalculateDepth(trie, nodeIndex),
+                    Name = name,
                     SelfCount = dataStore.GetSelfCount(nodeIndex),
                     TotalCount = totalCount,
                     ListenerCount = dataStore.ListenerCount(nodeIndex),
-                    DisplayType = dataStore.GetHighestType(nodeIndex, pathHash),
-                    IsExpanded = !_collapsedPaths.Contains(fullPath),
+                    DisplayType = dataStore.GetHighestType(nodeIndex, trie.GetStaticPath(nodeIndex)),
+                    IsExpanded = true,
                 };
             }
 
-            foreach (KeyValuePair<long, TreeNode> pair in nodeMap)
+            foreach (KeyValuePair<int, TreeNode> pair in nodeMap)
             {
-                int nodeIndex = trie.FindIndex(pair.Key);
-                int parentIndex = trie.GetParentIndex(nodeIndex);
-                long parentPathHash = parentIndex != RedDotTrie.InvalidIndex ? trie.GetPathHash(parentIndex) : 0L;
-                if (parentPathHash == 0L || !nodeMap.ContainsKey(parentPathHash))
+                int parentIndex = trie.GetParentIndex(pair.Key);
+                if (parentIndex <= 0 || !nodeMap.TryGetValue(parentIndex, out TreeNode parent))
                     _treeRoot.Children.Add(pair.Value);
                 else
-                    nodeMap[parentPathHash].Children.Add(pair.Value);
+                    parent.Children.Add(pair.Value);
             }
+
+            for (int i = 0; i < _treeRoot.Children.Count; i++)
+                FinishPath(_treeRoot.Children[i], string.Empty, 0);
         }
 
-        private static int CalculateDepth(RedDotTrie trie, int nodeIndex)
+        private void FinishPath(TreeNode node, string parentPath, int depth)
         {
-            int depth = 0;
-            while (nodeIndex > 0)
-            {
-                nodeIndex = trie.GetParentIndex(nodeIndex);
-                if (nodeIndex > 0)
-                    depth++;
-            }
+            node.Depth = depth;
+            node.FullPath = string.IsNullOrEmpty(parentPath) ? node.Name : parentPath + "/" + node.Name;
+            node.IsExpanded = !_collapsedPaths.Contains(node.FullPath);
+            for (int i = 0; i < node.Children.Count; i++)
+                FinishPath(node.Children[i], node.FullPath, depth + 1);
+        }
 
-            return depth;
+        private static string SegmentName(RedDotSegment segment, bool isStatic)
+        {
+            if (!segment.IsText)
+                return segment.Number.ToString();
+
+            if (!isStatic)
+                return segment.Text;
+
+            int separator = segment.Text.LastIndexOf('_');
+            return separator >= 0 ? segment.Text.Substring(separator + 1) : segment.Text;
         }
 
         private sealed class TreeNode
         {
             public string Name;
             public string FullPath;
-            public long PathHash;
             public int Depth;
             public int SelfCount;
             public int TotalCount;

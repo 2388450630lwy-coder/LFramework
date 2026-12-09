@@ -1,5 +1,4 @@
 using Game.Core;
-using Game.Core.Internal;
 
 namespace Game.GamePlay.Model
 {
@@ -46,8 +45,7 @@ namespace Game.GamePlay.Model
             if (!AnnouncementModel.Instance.TryGetItem(itemId, out AnnouncementItemViewData item))
                 return;
 
-            long itemKey = RedDotHash.Compute(item.Id);
-            RedDotCtrl.Instance.SetRedDot(RedDotPaths.Root_Announcement, count, RedDotType.Tips, item.TabId, itemKey);
+            RedDotCtrl.Instance.SetRedDot(RedDotPaths.Root_Announcement, count, RedDotType.Tips, item.TabId, item.Id);
         }
     }
 }

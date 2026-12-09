@@ -1,4 +1,3 @@
-using Game.Core.Internal;
 using TMPro;
 using UnityEngine;
 
@@ -9,12 +8,11 @@ namespace Game.Core
     {
         private const string ComponentMenuPath = "Game/RedDot Binder";
         private const int DefaultMaxDisplayNumber = 99;
-        private const long EmptyPathHash = 0L;
 
         [SerializeField]
         [RedDotPathSelector]
-        [Tooltip("RedDotPaths 中的路径 hash")]
-        private long _redDotPathHash;
+        [Tooltip("RedDotPaths 中的路径")]
+        private string _redDotPath;
 
         [SerializeField]
         [Tooltip("超过此数量显示 \"99+\"")]
@@ -27,8 +25,8 @@ namespace Game.Core
         private GameObject _numRedDotObject;
         private TextMeshProUGUI _dotNumberText;
 
-        private long _dynamicRootHash;
-        private long[] _dynamicPathIds;
+        private string _dynamicRootPath;
+        private RedDotSegment[] _dynamicChildren;
 
         private void Awake()
         {
@@ -54,22 +52,29 @@ namespace Game.Core
             RemoveListener();
         }
 
-        public void RegisterRedDotNode(long pathHash, params long[] childIds)
+        public void RegisterRedDotNode(string path)
+        {
+            if (_dynamicChildren == null && path == _redDotPath)
+                return;
+
+            BindStaticNode(path);
+        }
+
+        public void RegisterRedDotNode(string path, params RedDotSegment[] childIds)
         {
             if (childIds == null || childIds.Length == 0)
             {
-                if (_dynamicPathIds == null && pathHash == _redDotPathHash)
-                    return;
-
-                BindStaticNode(pathHash);
+                RegisterRedDotNode(path);
                 return;
             }
 
-            long parentHash = pathHash;
-            for (int i = 0; i < childIds.Length - 1; i++)
-                parentHash = RedDotHash.ComputeDynamic(parentHash, childIds[i]);
+            if (IsSameChildren(path, childIds))
+                return;
 
-            BindDynamicNode(parentHash, childIds[childIds.Length - 1], pathHash, childIds);
+            RemoveListener();
+            _dynamicRootPath = path;
+            _dynamicChildren = childIds;
+            AddListener();
         }
 
         public void UnregisterRedDotNode()
@@ -84,14 +89,14 @@ namespace Game.Core
             if (!isActiveAndEnabled || RedDotCtrl.Instance == null)
                 return;
 
-            if (_dynamicPathIds != null)
+            if (_dynamicChildren != null)
             {
-                if (!RedDotCtrl.Instance.AddListener(_dynamicRootHash, OnRedDotChanged, _dynamicPathIds))
+                if (!RedDotCtrl.Instance.AddListener(_dynamicRootPath, OnRedDotChanged, _dynamicChildren))
                     RefreshUI(RedDotState.Empty);
                 return;
             }
 
-            RedDotCtrl.Instance.AddListener(_redDotPathHash, OnRedDotChanged);
+            RedDotCtrl.Instance.AddListener(_redDotPath, OnRedDotChanged);
         }
 
         private void RemoveListener()
@@ -99,10 +104,10 @@ namespace Game.Core
             if (RedDotCtrl.Instance == null)
                 return;
 
-            if (_dynamicPathIds != null)
-                RedDotCtrl.Instance.RemoveListener(_dynamicRootHash, OnRedDotChanged, _dynamicPathIds);
+            if (_dynamicChildren != null)
+                RedDotCtrl.Instance.RemoveListener(_dynamicRootPath, OnRedDotChanged, _dynamicChildren);
             else
-                RedDotCtrl.Instance.RemoveListener(_redDotPathHash, OnRedDotChanged);
+                RedDotCtrl.Instance.RemoveListener(_redDotPath, OnRedDotChanged);
         }
 
         private void OnRedDotChanged(RedDotState state)
@@ -110,42 +115,33 @@ namespace Game.Core
             RefreshUI(state);
         }
 
-        private void BindStaticNode(long pathHash)
+        private void BindStaticNode(string path)
         {
             RemoveListener();
             ClearData();
-            _redDotPathHash = pathHash;
+            _redDotPath = path;
             AddListener();
         }
 
-        private void BindDynamicNode(long parentHash, long childId, long rootHash, long[] childIds)
+        private bool IsSameChildren(string path, RedDotSegment[] childIds)
         {
-            bool isSameLeaf = _dynamicPathIds != null && _dynamicPathIds[^1] == childId
-                && ResolveDynamicParentHash() == parentHash;
+            if (_dynamicChildren == null || _dynamicRootPath != path || _dynamicChildren.Length != childIds.Length)
+                return false;
 
-            if (isSameLeaf)
-                return;
+            for (int i = 0; i < childIds.Length; i++)
+            {
+                if (!_dynamicChildren[i].Equals(childIds[i]))
+                    return false;
+            }
 
-            RemoveListener();
-            _dynamicRootHash = rootHash;
-            _dynamicPathIds = (long[])childIds.Clone();
-            AddListener();
-        }
-
-        private long ResolveDynamicParentHash()
-        {
-            long parentHash = _dynamicRootHash;
-            for (int i = 0; i < _dynamicPathIds.Length - 1; i++)
-                parentHash = RedDotHash.ComputeDynamic(parentHash, _dynamicPathIds[i]);
-
-            return parentHash;
+            return true;
         }
 
         private void ClearData()
-        { 
-            // _redDotPathHash = EmptyPathHash; 不用清理，需要保存编辑器设置的路径
-            _dynamicRootHash = EmptyPathHash;
-            _dynamicPathIds = null;
+        {
+            // _redDotPath 不用清理，需要保存编辑器设置的路径
+            _dynamicRootPath = null;
+            _dynamicChildren = null;
         }
 
         private void RefreshUI(RedDotState state)

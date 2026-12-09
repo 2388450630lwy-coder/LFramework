@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Game.Core;
-using Game.Core.Internal;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
 using Game.GamePlay.Model;
@@ -236,14 +235,13 @@ namespace Game.GamePlay.UI
             protected override void OnRender(AnnouncementItemViewData data, int index)
             {
                 Title.SetText(data.Title);
-                long itemKey = RedDotHash.Compute(data.Id);
-                if (itemKey == 0L)
+                if (string.IsNullOrEmpty(data.Id))
                 {
                     RedDotBinder.UnregisterRedDotNode();
                     return;
                 }
 
-                RedDotBinder.RegisterRedDotNode(RedDotPaths.Root_Announcement, data.TabId, itemKey);
+                RedDotBinder.RegisterRedDotNode(RedDotPaths.Root_Announcement, data.TabId, data.Id);
             }
         }
     }

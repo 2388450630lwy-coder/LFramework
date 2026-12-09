@@ -130,13 +130,13 @@ namespace Game.Core.Internal
             return _totalTypeFlags[nodeIndex];
         }
 
-        public RedDotType GetHighestType(int nodeIndex, long pathHash)
+        public RedDotType GetHighestType(int nodeIndex, string path)
         {
             RedDotType flags = GetTypeFlags(nodeIndex);
             if (flags == RedDotType.None)
                 return RedDotType.None;
 
-            RedDotType[] order = RedDotTypeHelper.GetPriorityOrder(pathHash);
+            RedDotType[] order = RedDotTypeHelper.GetPriorityOrder(path);
             for (int i = 0; i < order.Length; i++)
             {
                 RedDotType type = order[i];
@@ -147,13 +147,13 @@ namespace Game.Core.Internal
             return RedDotType.None;
         }
 
-        public RedDotState GetState(int nodeIndex, long pathHash)
+        public RedDotState GetState(int nodeIndex, string path)
         {
             if (!IsValidIndex(nodeIndex))
-                return new RedDotState(pathHash, 0, 0, 0, RedDotType.None);
+                return new RedDotState(path, 0, 0, 0, RedDotType.None);
 
-            return new RedDotState(pathHash, _selfCounts[nodeIndex], _totalCounts[nodeIndex],
-                _totalNumberCounts[nodeIndex], GetHighestType(nodeIndex, pathHash));
+            return new RedDotState(path, _selfCounts[nodeIndex], _totalCounts[nodeIndex],
+                _totalNumberCounts[nodeIndex], GetHighestType(nodeIndex, path));
         }
 
         public void AddListener(int nodeIndex, Action<RedDotState> callback)
@@ -208,8 +208,8 @@ namespace Game.Core.Internal
                     }
                     catch (Exception error)
                     {
-                        GameLogger.LogError($"[RedDotDataStore] NotifyListeners failed. PathHash=0x{state.PathHash:X16}, "
-                            + $"Error={error}", Channel.UI);
+                        GameLogger.LogError($"[RedDotDataStore] NotifyListeners failed. Node={nodeIndex}, "
+                            + $"Path={state.Path}, Error={error}", Channel.UI);
                     }
                 }
             }
