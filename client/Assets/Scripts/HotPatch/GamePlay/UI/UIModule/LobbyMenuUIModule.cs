@@ -5,6 +5,8 @@ namespace Game.GamePlay.UI
 {
     public class LobbyMenuUIModule : BaseUIModule<LobbyMenuGUI>
     {
+        protected override bool IsShowMask => true;
+
         public LobbyMenuUIModule(string moduleName) : base(moduleName)
         {
         }

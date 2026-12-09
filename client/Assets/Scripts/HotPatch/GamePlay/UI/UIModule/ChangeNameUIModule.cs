@@ -5,6 +5,8 @@ namespace Game.GamePlay.UI
 {
     public class ChangeNameUIModule : BaseUIModule<ChangeNameGUI>
     {
+        protected override bool IsShowMask => true;
+
         public ChangeNameUIModule(string moduleName) : base(moduleName)
         {
         }

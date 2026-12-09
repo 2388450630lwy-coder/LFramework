@@ -41,6 +41,8 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
+        protected override bool IsShowMask => true;
+
         public MailboxListUIModule(string moduleName) : base(moduleName)
         {
         }

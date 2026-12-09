@@ -10,6 +10,8 @@ namespace Game.GamePlay.UI
 {
     public class LanguageUIModule : BaseUIModule<LanguageGUI>
     {
+        protected override bool IsShowMask => true;
+
         public LanguageUIModule(string moduleName) : base(moduleName)
         {
         }

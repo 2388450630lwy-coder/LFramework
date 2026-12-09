@@ -40,16 +40,15 @@ description: 为当前 Unity 项目生成或修改弹窗、全屏 UGUI prefab，
 
 ```text
 PopupGUI                       FullScreenGUI
-├─ PopupBack（可选）            ├─ Bg（可选）
-└─ Main                        └─ Main
-   └─ Root                        ├─ Top
-      ├─ Bg                       ├─ Content
-      ├─ Title                    └─ Bottom
-      └─ Content
+└─ Main                        ├─ Bg（可选）
+   └─ Root                     └─ Main
+      ├─ Bg                       ├─ Top
+      ├─ Title                    ├─ Content
+      └─ Content                  └─ Bottom
 ```
 
 - **全屏**：有背景时 Bg 必须在 Main 外，与 Main 同级；除这个背景外，其余节点均放在 Main 下。无背景不创建空 Bg。需要按图片比例覆盖父区域时，在 Bg 上添加 AspectRatioFitter 组件，Aspect Mode 选择 Envelope Parent；aspectRatio 根据实际图片宽高设置。这里指组件，不另建名为 AspectRatioFitter 的空物体。让该组件驱动 Bg 尺寸，避免再用其他布局组件同时控制同一尺寸。
-- **弹窗**：`Main/Root` 使用中心锚点和 pivot，默认偏移为零，尺寸按面板内容确定。迁移时保留面板现有视觉偏移和遮罩的关闭行为。项目的可点击遮罩放在 Prefab 根的 `PopupBack`，并排在 `Main` 之前，供 `BaseGUI.BtnPopupBack` 绑定。
+- **弹窗**：`Main/Root` 使用中心锚点和 pivot，默认偏移为零，尺寸按面板内容确定。迁移时保留面板现有视觉偏移。遮罩由 `BaseUIModule.IsShowMask` 在运行时创建，不在 Prefab 上放置 `PopupBack`。
 
 ### 重复元素与表格配置
 

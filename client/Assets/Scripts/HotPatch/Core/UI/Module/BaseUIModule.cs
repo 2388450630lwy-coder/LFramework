@@ -3,6 +3,7 @@ using Game.Core.UI.Internal;
 using Game.Core.UI.View;
 using Game.Logger;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Core.UI.Module
 {
@@ -11,6 +12,10 @@ namespace Game.Core.UI.Module
     /// </summary>
     public abstract partial class BaseUIModule<T> : BaseGUILogic<T>, IUIModule where T : BaseGUI, new()
     {
+        private const string BackMaskNodeName = "BackMask";
+
+        private static readonly Color BackMaskColor = new(0.025f, 0.018f, 0.06f, 0.78f);
+
         private readonly string _moduleName;
 
         private GameObject _loadedInstance;
@@ -28,6 +33,8 @@ namespace Game.Core.UI.Module
         public override bool IsShow => _isShow;
         public override bool IsDestroy => _isDestroyed;
         public virtual float AutoDestroyTime => UIManager.DefaultAutoDestroyTime;
+        protected virtual bool IsShowMask => false;
+        protected virtual bool CloseOnMaskClick => true;
 
         protected BaseUIModule(string moduleName)
         {
@@ -245,8 +252,34 @@ namespace Game.Core.UI.Module
                 return;
 
             OnInit();
-            rootGUI.BtnPopupBack.SetClick(Hide);
+            ApplyBackMask();
             _isInited = true;
+        }
+
+        private void ApplyBackMask()
+        {
+            if (!IsShowMask)
+                return;
+
+            var maskObject = new GameObject(BackMaskNodeName, typeof(RectTransform), typeof(Image))
+            {
+                layer = rootGUI.GameObject.layer
+            };
+            RectTransform rectTransform = (RectTransform)maskObject.transform;
+            rectTransform.SetParent(rootGUI.Transform, false);
+            rectTransform.anchorMin = Vector2.zero;
+            rectTransform.anchorMax = Vector2.one;
+            rectTransform.offsetMin = Vector2.zero;
+            rectTransform.offsetMax = Vector2.zero;
+            rectTransform.SetAsFirstSibling();
+
+            maskObject.GetComponent<Image>().color = BackMaskColor;
+            if (!CloseOnMaskClick)
+                return;
+
+            Button button = maskObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.SetClick(Hide);
         }
 
         private void HideInternal(bool playExitAnim)

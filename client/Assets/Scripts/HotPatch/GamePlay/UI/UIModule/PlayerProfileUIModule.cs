@@ -30,6 +30,8 @@ namespace Game.GamePlay.UI
 
         private PlayerAvatarSubUIModule _playerAvatar;
 
+        protected override bool IsShowMask => true;
+
         public PlayerProfileUIModule(string moduleName) : base(moduleName)
         {
         }

@@ -28,6 +28,8 @@ namespace Game.GamePlay.UI
 
         private Item SelectedItem => _selectedIndex < 0 ? null : _choices[_selectedIndex];
 
+        protected override bool IsShowMask => true;
+
         public PlayerProfileSettingsUIModule(string moduleName) : base(moduleName)
         {
             _onSelectAppearance = SelectAppearance;

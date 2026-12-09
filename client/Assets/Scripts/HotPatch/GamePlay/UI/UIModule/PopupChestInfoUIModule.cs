@@ -17,6 +17,8 @@ namespace Game.GamePlay.UI
             ("ui.common.legendary", "x1", "ItemIconCard2Yellow", new Color32(248, 189, 3, 255)),
         };
 
+        protected override bool IsShowMask => true;
+
         public PopupChestInfoUIModule(string moduleName) : base(moduleName)
         {
         }

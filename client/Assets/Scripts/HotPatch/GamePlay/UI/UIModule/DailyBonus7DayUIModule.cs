@@ -40,6 +40,8 @@ namespace Game.GamePlay.UI
             ("100", false, GemIcon),
         };
 
+        protected override bool IsShowMask => true;
+
         public DailyBonus7DayUIModule(string moduleName) : base(moduleName)
         {
         }

@@ -18,6 +18,8 @@ namespace Game.GamePlay.UI
         private int _selectedTabId;
         private string _selectedItemId;
 
+        protected override bool IsShowMask => true;
+
         public AnnouncementUIModule(string moduleName) : base(moduleName)
         {
         }

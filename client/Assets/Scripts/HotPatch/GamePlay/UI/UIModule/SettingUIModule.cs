@@ -7,6 +7,8 @@ namespace Game.GamePlay.UI
 {
     public class SettingUIModule : BaseUIModule<SettingGUI>
     {
+        protected override bool IsShowMask => true;
+
         public SettingUIModule(string moduleName) : base(moduleName)
         {
         }
