@@ -75,12 +75,10 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnContinue.SetClick(Hide);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnContinue.RemoveClick(Hide);
         }
 
         private sealed class DayRewardRenderer
