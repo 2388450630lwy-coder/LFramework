@@ -88,13 +88,8 @@ namespace Game.GamePlay.UI
             if (item == null)
                 return;
 
-            JumpToAcquirePathAsync(_itemId, item.AcquireJumpIds[index]).Forget();
-        }
-
-        private async UniTask JumpToAcquirePathAsync(int itemId, int jumpId)
-        {
-            if (await JumpCtrl.Instance.TryJumpAsync(jumpId) && IsShow && _itemId == itemId)
-                Hide();
+            var jumpId = item.AcquireJumpIds[index];
+            JumpCtrl.Instance.TryJumpAsync(jumpId).Forget();
         }
 
         private sealed class AcquirePathRenderer : SimpleListView.ItemRenderer<int>

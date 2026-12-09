@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using Game.Core.UI.Internal;
 using Game.Core.UI.View;
 using Game.Logger;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Game.Core.UI.Module
@@ -12,10 +14,6 @@ namespace Game.Core.UI.Module
     /// </summary>
     public abstract partial class BaseUIModule<T> : BaseGUILogic<T>, IUIModule where T : BaseGUI, new()
     {
-        private const string BackMaskNodeName = "BackMask";
-
-        private static readonly Color BackMaskColor = new(0.025f, 0.018f, 0.06f, 0.78f);
-
         private readonly string _moduleName;
 
         private GameObject _loadedInstance;
@@ -104,6 +102,7 @@ namespace Game.Core.UI.Module
             }
             finally
             {
+                ReleaseBackMask();
                 _isShow = false;
                 _isLoaded = false;
                 _isLoading = false;
@@ -139,6 +138,7 @@ namespace Game.Core.UI.Module
             rootGUI.Transform.SetParent(_parent, false);
             rootGUI.Transform.SetActive(true);
             rootGUI.Transform.SetAsLastSibling();
+            PlaceBackMask();
 
             AddShowEventListener();
             OnShow();
@@ -153,6 +153,7 @@ namespace Game.Core.UI.Module
         protected virtual void OnReShow()
         {
             rootGUI.Transform.SetAsLastSibling();
+            PlaceBackMask();
             BroadcastEvent(new UIModuleShownEvent(_moduleName));
         }
 
@@ -252,34 +253,23 @@ namespace Game.Core.UI.Module
                 return;
 
             OnInit();
-            ApplyBackMask();
             _isInited = true;
         }
 
-        private void ApplyBackMask()
+        private void PlaceBackMask()
         {
-            if (!IsShowMask)
+            if (!IsShowMask || rootGUI == null)
                 return;
 
-            var maskObject = new GameObject(BackMaskNodeName, typeof(RectTransform), typeof(Image))
-            {
-                layer = rootGUI.GameObject.layer
-            };
-            RectTransform rectTransform = (RectTransform)maskObject.transform;
-            rectTransform.SetParent(rootGUI.Transform, false);
-            rectTransform.anchorMin = Vector2.zero;
-            rectTransform.anchorMax = Vector2.one;
-            rectTransform.offsetMin = Vector2.zero;
-            rectTransform.offsetMax = Vector2.zero;
-            rectTransform.SetAsFirstSibling();
+            UIBackMask.Show(rootGUI.Transform, CloseOnMaskClick ? Hide : null);
+        }
 
-            maskObject.GetComponent<Image>().color = BackMaskColor;
-            if (!CloseOnMaskClick)
+        private void ReleaseBackMask()
+        {
+            if (rootGUI == null)
                 return;
 
-            Button button = maskObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
-            button.SetClick(Hide);
+            UIBackMask.Hide(rootGUI.Transform);
         }
 
         private void HideInternal(bool playExitAnim)
@@ -301,12 +291,14 @@ namespace Game.Core.UI.Module
                     return;
 
                 _isShow = false;
+                ReleaseBackMask();
                 BroadcastEvent(new UIModuleHiddenEvent(_moduleName));
                 UIManager.Instance?.OnModuleSelfHide(this);
                 return;
             }
 
             _isShow = false;
+            ReleaseBackMask();
             if (_isInited)
                 RunHideLifecycle(playExitAnim);
             else
@@ -352,6 +344,103 @@ namespace Game.Core.UI.Module
             GameObject instance = _loadedInstance;
             _loadedInstance = null;
             UIAssetLoader.ReleaseInstance(instance);
+        }
+    }
+
+    internal static class UIBackMask
+    {
+        private const string NodeName = "BackMask";
+
+        private static readonly Color MaskColor = new(0.025f, 0.018f, 0.06f, 0.85f);
+        private static readonly List<Transform> _owners = new();
+        private static readonly List<UnityAction> _clicks = new();
+
+        private static GameObject _maskObject;
+        private static Button _button;
+        private static UnityAction _boundClick;
+
+        public static void Show(Transform moduleTransform, UnityAction onClick)
+        {
+            int index = _owners.IndexOf(moduleTransform);
+            if (index >= 0)
+            {
+                _owners.RemoveAt(index);
+                _clicks.RemoveAt(index);
+            }
+
+            _owners.Add(moduleTransform);
+            _clicks.Add(onClick);
+            ApplyTop();
+        }
+
+        public static void Hide(Transform moduleTransform)
+        {
+            int index = _owners.IndexOf(moduleTransform);
+            if (index < 0)
+                return;
+
+            _owners.RemoveAt(index);
+            _clicks.RemoveAt(index);
+            ApplyTop();
+        }
+
+        private static void ApplyTop()
+        {
+            if (_owners.Count == 0)
+            {
+                if (_maskObject != null)
+                    _maskObject.SetActive(false);
+
+                BindClick(null);
+                return;
+            }
+
+            Transform moduleTransform = _owners[^1];
+            EnsureMask();
+            RectTransform maskTransform = (RectTransform)_maskObject.transform;
+            Transform parent = moduleTransform.parent;
+            if (maskTransform.parent != parent)
+                maskTransform.SetParent(parent, false);
+
+            int moduleIndex = moduleTransform.GetSiblingIndex();
+            int maskIndex = maskTransform.GetSiblingIndex();
+            int targetIndex = maskIndex < moduleIndex ? moduleIndex - 1 : moduleIndex;
+            if (maskIndex != targetIndex)
+                maskTransform.SetSiblingIndex(targetIndex);
+
+            maskTransform.anchorMin = Vector2.zero;
+            maskTransform.anchorMax = Vector2.one;
+            maskTransform.offsetMin = Vector2.zero;
+            maskTransform.offsetMax = Vector2.zero;
+            _maskObject.layer = moduleTransform.gameObject.layer;
+            _maskObject.SetActive(true);
+            BindClick(_clicks[^1]);
+        }
+
+        private static void EnsureMask()
+        {
+            if (_maskObject != null)
+                return;
+
+            _maskObject = new GameObject(NodeName, typeof(RectTransform), typeof(Image));
+            Image image = _maskObject.GetComponent<Image>();
+            image.color = MaskColor;
+            image.raycastTarget = true;
+            _button = _maskObject.AddComponent<Button>();
+            _button.transition = Selectable.Transition.None;
+        }
+
+        private static void BindClick(UnityAction onClick)
+        {
+            if (_boundClick == onClick)
+                return;
+
+            if (_boundClick != null)
+                _button.RemoveClick(_boundClick);
+
+            _boundClick = onClick;
+            if (_boundClick != null)
+                _button.SetClick(_boundClick);
         }
     }
 }

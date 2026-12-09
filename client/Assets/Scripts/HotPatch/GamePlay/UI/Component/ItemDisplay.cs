@@ -1,6 +1,7 @@
 using cfg;
 using Game.Core;
 using Game.Core.UI.Atlas;
+using Game.Core.UI.Module;
 using Game.GamePlay.Model;
 using TMPro;
 using UnityEngine;
@@ -18,6 +19,20 @@ namespace Game.GamePlay.UI
 
         [SerializeField]
         private TMP_Text _count;
+
+        private Button _button;
+        private int _itemId;
+
+        private void Awake()
+        {
+            _button = GetComponent<Button>();
+            _button.SetClick(OnClick);
+        }
+
+        private void OnDestroy()
+        {
+            _button.RemoveClick(OnClick);
+        }
 
         public void SetItem(Item item)
         {
@@ -39,8 +54,17 @@ namespace Game.GamePlay.UI
 
         private void SetItemVisual(Item item)
         {
+            _itemId = item.Id;
             _qualityFrame.SetSprite(ItemHelper.GetQualityFramePath(item.Quality));
             _icon.SetSprite(item.Icon);
+        }
+
+        private void OnClick()
+        {
+            if (_itemId <= 0)
+                return;
+
+            UIManager.Instance.OpenAbove(UIModuleName.ITEM_DETAIL_MODULE, _itemId);
         }
     }
 }
