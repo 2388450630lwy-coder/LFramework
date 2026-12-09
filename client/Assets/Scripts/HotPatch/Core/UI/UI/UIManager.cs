@@ -125,13 +125,6 @@ namespace Game.Core
             return module;
         }
 
-        // 保留 error 级旧签名，防止 Open(key, true) 静默匹配到 Open<bool>。
-        [Obsolete("Use Open(string, OpenOption) instead.", error: true)]
-        public IUIModule Open(string moduleKey, bool isClearActivates)
-        {
-            return Open(moduleKey, isClearActivates ? OpenOption.ClearStack : OpenOption.Cover);
-        }
-
         public IUIModule OpenAbove(string moduleKey)
         {
             IUIModule module = OpenOverlay(_activeStack, moduleKey);
