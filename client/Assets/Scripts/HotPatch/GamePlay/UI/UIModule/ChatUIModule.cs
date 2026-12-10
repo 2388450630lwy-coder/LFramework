@@ -45,7 +45,7 @@ namespace Game.GamePlay.UI
                 (MessageKind.Sent, "Layerlab", "AM 08:36", "Text", null),
             };
 
-        public ChatUIModule(string prefabAddress) : base(prefabAddress)
+        public ChatUIModule(string guiName) : base(guiName)
         {
         }
 

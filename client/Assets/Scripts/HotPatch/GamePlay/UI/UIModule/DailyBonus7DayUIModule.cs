@@ -42,7 +42,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public DailyBonus7DayUIModule(string prefabAddress) : base(prefabAddress)
+        public DailyBonus7DayUIModule(string guiName) : base(guiName)
         {
         }
 

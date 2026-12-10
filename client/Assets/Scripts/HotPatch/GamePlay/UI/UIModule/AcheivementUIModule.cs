@@ -22,7 +22,7 @@ namespace Game.GamePlay.UI
             "ui.achievement.brave_adventurer",
         };
 
-        public AcheivementUIModule(string prefabAddress) : base(prefabAddress)
+        public AcheivementUIModule(string guiName) : base(guiName)
         {
         }
 

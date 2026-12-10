@@ -9,7 +9,7 @@ namespace Game.GamePlay.UI
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
         private bool _isSubmitting;
-        public LoginUIModule(string prefabAddress) : base(prefabAddress)
+        public LoginUIModule(string guiName) : base(guiName)
         {
         }
 
@@ -66,7 +66,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickAnnouncement()
         {
-            UIManager.Instance.Navigate(UIModuleName.ANNOUNCEMENT_MODULE);
+            UIManager.Instance.Open(UIModuleName.ANNOUNCEMENT_MODULE);
         }
 
         private void OnClickEnterGame()
@@ -87,7 +87,7 @@ namespace Game.GamePlay.UI
                     RefreshUI();
 
                 if (isSuccess)
-                    UIManager.Instance.Navigate(UIModuleName.LOBBY_MODULE);
+                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE);
             }).Forget();
         }
 

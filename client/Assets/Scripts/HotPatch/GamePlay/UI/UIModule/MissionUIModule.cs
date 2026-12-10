@@ -50,7 +50,7 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        public MissionUIModule(string prefabAddress) : base(prefabAddress)
+        public MissionUIModule(string guiName) : base(guiName)
         {
         }
 

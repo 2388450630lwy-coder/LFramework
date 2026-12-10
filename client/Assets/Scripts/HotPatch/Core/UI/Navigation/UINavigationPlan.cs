@@ -18,49 +18,45 @@ namespace Game.Core.UI.Navigation
             Closed.Reverse();
         }
 
-        public static UINavigationPlan BuildOpen(List<UINavigationEntry> current, UINavigationMode mode,
-            UINavigationEntry candidate)
+        public static UINavigationPlan BuildOpen(List<UINavigationEntry> current, UINavigationMode mode, UINavigationEntry candidate)
         {
             int existingIndex = FindExistingSingletonIndex(current, candidate.Route);
             return mode switch
             {
-                UINavigationMode.Push => existingIndex >= 0
-                    ? SliceTo(current, existingIndex)
+                UINavigationMode.Push => existingIndex >= 0 ? SliceTo(current, existingIndex)
                     : Push(current, candidate),
-                UINavigationMode.Replace => existingIndex >= 0
-                    ? SliceTo(current, existingIndex)
+                
+                UINavigationMode.Replace => existingIndex >= 0 ? SliceTo(current, existingIndex)
                     : Replace(current, candidate),
+
                 UINavigationMode.Switch when candidate.Route.Layer == UILayerType.Middle =>
                     ResetKeepingBase(current, candidate, existingIndex),
+                
                 UINavigationMode.Reset =>
                     ResetKeepingBase(current, candidate, existingIndex),
+                    
                 _ => null,
             };
         }
 
         public static UINavigationPlan BuildBack(List<UINavigationEntry> current)
         {
-            if (current.Count < 2 || !current[^1].Route.CanBack)
+            if (current.Count < 2)
                 return null;
 
             int targetIndex = ResolveBackTargetIndex(current);
             return SliceTo(current, targetIndex);
         }
 
-        public static UINavigationPlan BuildPopToRoute(List<UINavigationEntry> current, string routeId)
+        public static UINavigationPlan BuildPopToRoute(List<UINavigationEntry> current, string guiName, long? entryId)
         {
-            int targetIndex = current.FindLastIndex(entry => entry.Route.Id == routeId);
+            int targetIndex = entryId.HasValue ? current.FindLastIndex(entry => entry.Id == entryId.Value)
+                : current.FindLastIndex(entry => entry.Route.GUIName == guiName);
+
             return SliceTo(current, targetIndex);
         }
 
-        public static UINavigationPlan BuildPopToEntry(List<UINavigationEntry> current, long entryId)
-        {
-            int targetIndex = current.FindLastIndex(entry => entry.Id == entryId);
-            return SliceTo(current, targetIndex);
-        }
-
-        public static UINavigationPlan BuildRemove(List<UINavigationEntry> current,
-            Predicate<UINavigationEntry> matches)
+        public static UINavigationPlan BuildRemove(List<UINavigationEntry> current, Predicate<UINavigationEntry> matches)
         {
             var next = current.FindAll(entry => !matches(entry));
             return next.Count == current.Count ? null : new UINavigationPlan(current, next);
@@ -71,7 +67,7 @@ namespace Game.Core.UI.Navigation
             if (route.InstanceMode != UIInstanceMode.Singleton)
                 return -1;
 
-            return current.FindLastIndex(entry => entry.Route.Id == route.Id);
+            return current.FindLastIndex(entry => entry.Route.GUIName == route.GUIName);
         }
 
         private static int ResolveBackTargetIndex(List<UINavigationEntry> current)
@@ -134,15 +130,12 @@ namespace Game.Core.UI.Navigation
                 next[^1] = candidate;
             }
             else
-            {
                 next.Add(candidate);
-            }
 
             return new UINavigationPlan(current, next);
         }
 
-        private static UINavigationPlan ResetKeepingBase(List<UINavigationEntry> current, UINavigationEntry candidate,
-            int existingIndex)
+        private static UINavigationPlan ResetKeepingBase(List<UINavigationEntry> current, UINavigationEntry candidate, int existingIndex)
         {
             var next = new List<UINavigationEntry>();
             if (candidate.Route.Layer != UILayerType.Base)

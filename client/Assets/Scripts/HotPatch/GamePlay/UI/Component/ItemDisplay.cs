@@ -64,7 +64,7 @@ namespace Game.GamePlay.UI
             if (_itemId <= 0)
                 return;
 
-            UIManager.Instance.Navigate(UIModuleName.ITEM_DETAIL_MODULE, _itemId);
+            UIManager.Instance.Open(UIModuleName.ITEM_DETAIL_MODULE, _itemId);
         }
     }
 }

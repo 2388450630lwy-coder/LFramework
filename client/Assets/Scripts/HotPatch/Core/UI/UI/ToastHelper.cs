@@ -59,8 +59,7 @@ namespace Game.Core
             if (string.IsNullOrWhiteSpace(message) || (duration.HasValue && duration.Value <= 0f))
                 return;
 
-            UIManager.Instance?.Navigate(UIModuleName.COMMON_TOAST_MESSAGE_MODULE,
-                new ToastMessage(type, message, duration));
+            UIManager.Instance?.Open(UIModuleName.COMMON_TOAST_MESSAGE_MODULE, new ToastMessage(type, message, duration));
         }
     }
 

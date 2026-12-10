@@ -43,7 +43,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public MailboxListUIModule(string prefabAddress) : base(prefabAddress)
+        public MailboxListUIModule(string guiName) : base(guiName)
         {
         }
 

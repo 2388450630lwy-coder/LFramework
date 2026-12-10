@@ -1,106 +1,53 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Module;
 using Game.Core.UI.Navigation;
-using Game.Logger;
-using Channel = Game.Logger.Channel;
 
 namespace Game.Core
 {
     public sealed partial class UIManager
     {
-        public long? CurrentEntryId => _router.CurrentEntryId;
-
-        public void RegisterModule<TModule>(string routeId, UILayerType layer = UILayerType.Middle,
-            UIInstanceMode instanceMode = UIInstanceMode.Singleton,UINavigationMode defaultMode = UINavigationMode.Push, 
-            UICoverMode coverMode = UICoverMode.BlockInput, bool canBack = true, bool acceptsInput = true)
-            where TModule : IUIModule
+        public void RegisterModule<TModule>(string guiName, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
+            UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None) where TModule : IUIModule
         {
-            var route = new UIRoute(routeId, typeof(TModule), layer, instanceMode, defaultMode, coverMode, canBack,
-                acceptsInput);
+            var route = new UIRoute(guiName, typeof(TModule), layer, instanceMode, navigationMode, coverMode);
             _router.Register(route);
         }
 
-        public void Navigate(string routeId, UINavigationMode? mode = null, long? returnEntryId = null)
+        public void Open(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
         {
-            FireAndForget(NavigateAsync(routeId, mode, returnEntryId), nameof(Navigate), routeId);
+            OpenAsync(guiName, mode, returnEntryId).Forget();
         }
 
-        public void Navigate<TData>(string routeId, TData data, UINavigationMode? mode = null,
-            long? returnEntryId = null)
+        public void Open<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
         {
-            FireAndForget(NavigateAsync(routeId, data, mode, returnEntryId), nameof(Navigate), routeId);
+            OpenAsync(guiName, data, mode, returnEntryId).Forget();
         }
 
-        public UniTask<IUIModule> NavigateAsync(string routeId, UINavigationMode? mode = null,
-            long? returnEntryId = null, CancellationToken cancellationToken = default)
+        public UniTask<IUIModule> OpenAsync(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
         {
-            return _router.NavigateAsync(routeId, mode, returnEntryId, cancellationToken);
+            return _router.NavigateAsync(guiName, mode, returnEntryId);
         }
 
-        public UniTask<IUIModule> NavigateAsync<TData>(string routeId, TData data, UINavigationMode? mode = null,
-            long? returnEntryId = null, CancellationToken cancellationToken = default)
+        public UniTask<IUIModule> OpenAsync<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
         {
-            return _router.NavigateAsync(routeId, data, mode, returnEntryId, cancellationToken);
+            return _router.NavigateAsync(guiName, data, mode, returnEntryId);
         }
 
-        public void Back()
+        public void Close(string guiName, bool shouldPlayExitAnim = true)
         {
-            FireAndForget(BackAsync(), nameof(Back));
-        }
-
-        public UniTask<bool> BackAsync(CancellationToken cancellationToken = default)
-        {
-            return _router.BackAsync(cancellationToken);
-        }
-
-        public void PopTo(string routeId)
-        {
-            FireAndForget(PopToAsync(routeId), nameof(PopTo), routeId);
-        }
-
-        public void PopTo(long entryId)
-        {
-            FireAndForget(PopToAsync(entryId), nameof(PopTo), entryId.ToString());
-        }
-
-        public void PopTo<TData>(string routeId, TData data)
-        {
-            FireAndForget(PopToAsync(routeId, data), nameof(PopTo), routeId);
-        }
-
-        public UniTask<bool> PopToAsync(string routeId, CancellationToken cancellationToken = default)
-        {
-            return _router.PopToAsync(routeId, cancellationToken);
-        }
-
-        public UniTask<bool> PopToAsync(long entryId, CancellationToken cancellationToken = default)
-        {
-            return _router.PopToAsync(entryId, cancellationToken);
-        }
-
-        public UniTask<bool> PopToAsync<TData>(string routeId, TData data,
-            CancellationToken cancellationToken = default)
-        {
-            return _router.PopToAsync(routeId, data, cancellationToken);
-        }
-
-        public void Close(string routeId, bool shouldPlayExitAnim = true)
-        {
-            FireAndForget(CloseAsync(routeId, shouldPlayExitAnim), nameof(Close), routeId);
+            CloseAsync(guiName, shouldPlayExitAnim).Forget();
         }
 
         public void Close(IUIModule module, bool shouldPlayExitAnim = true)
         {
-            string routeId = module == null ? null : _moduleRoutes.GetValueOrDefault(module);
-            FireAndForget(CloseAsync(module, shouldPlayExitAnim), nameof(Close), routeId);
+            CloseAsync(module, shouldPlayExitAnim).Forget();
         }
 
-        public UniTask<bool> CloseAsync(string routeId, bool shouldPlayExitAnim = true)
+        public UniTask<bool> CloseAsync(string guiName, bool shouldPlayExitAnim = true)
         {
-            return _router.CloseAsync(routeId, shouldPlayExitAnim);
+            return _router.CloseAsync(guiName, shouldPlayExitAnim);
         }
 
         public UniTask<bool> CloseAsync(IUIModule module, bool shouldPlayExitAnim = true)
@@ -108,34 +55,24 @@ namespace Game.Core
             return _router.CloseAsync(module, shouldPlayExitAnim);
         }
 
-        public void CloseOverlay(string routeId, bool shouldPlayExitAnim = true)
+        public void CloseAll(bool shouldIncludeFree = false)
         {
-            FireAndForget(CloseOverlayAsync(routeId, shouldPlayExitAnim), nameof(CloseOverlay), routeId);
+            CloseAllAsync(shouldIncludeFree).Forget();
         }
 
-        public UniTask<bool> CloseOverlayAsync(string routeId, bool shouldPlayExitAnim = true)
+        public void CloseAll(string guiName)
         {
-            return _router.CloseOverlayAsync(routeId, shouldPlayExitAnim);
+            CloseAllAsync(guiName).Forget();
         }
 
-        public void CloseAll(bool shouldIncludeOverlays = false)
+        public UniTask<bool> CloseAllAsync(bool shouldIncludeFree = false)
         {
-            FireAndForget(CloseAllAsync(shouldIncludeOverlays), nameof(CloseAll));
+            return _router.CloseAllAsync(shouldIncludeFree);
         }
 
-        public void CloseAll(string routeId)
+        public UniTask<bool> CloseAllAsync(string guiName)
         {
-            FireAndForget(CloseAllAsync(routeId), nameof(CloseAll), routeId);
-        }
-
-        public UniTask<bool> CloseAllAsync(bool shouldIncludeOverlays = false)
-        {
-            return _router.CloseAllAsync(shouldIncludeOverlays);
-        }
-
-        public UniTask<bool> CloseAllAsync(string routeId)
-        {
-            return _router.CloseAllAsync(routeId);
+            return _router.CloseAllAsync(guiName);
         }
 
         public Action CreateCloseCallback(IUIModule module)
@@ -143,9 +80,9 @@ namespace Game.Core
             return _router.CreateCloseCallback(module);
         }
 
-        public bool IsShowing(string routeId)
+        public bool IsShowing(string guiName)
         {
-            return _router.IsShowing(routeId);
+            return _router.IsShowing(guiName);
         }
 
         internal IEnumerable<IUIModule> EnumerateVisibleModules()
@@ -153,13 +90,5 @@ namespace Game.Core
             return _router.EnumerateVisibleModules();
         }
 
-        private static void FireAndForget<T>(UniTask<T> task, string operation, string target = null)
-        {
-            task.Forget(exception =>
-            {
-                string detail = string.IsNullOrEmpty(target) ? string.Empty : $" Target={target},";
-                GameLogger.LogError($"UIManager.{operation} failed.{detail} Error={exception}", Channel.UI);
-            });
-        }
     }
 }

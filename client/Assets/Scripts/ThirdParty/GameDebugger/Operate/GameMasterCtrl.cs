@@ -17,7 +17,7 @@ namespace Debugger
             if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
                 return;
 
-            UIManager.Instance.Navigate(UIModuleName.ITEM_DETAIL_MODULE, 1001);
+            UIManager.Instance.Open(UIModuleName.ITEM_DETAIL_MODULE, 1001);
 #endif
         }
 

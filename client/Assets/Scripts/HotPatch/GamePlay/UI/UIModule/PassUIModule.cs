@@ -25,7 +25,7 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        public PassUIModule(string prefabAddress) : base(prefabAddress)
+        public PassUIModule(string guiName) : base(guiName)
         {
         }
 

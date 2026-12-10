@@ -12,7 +12,7 @@ namespace Game.GamePlay.UI
     {
         protected override bool HasBackMask => true;
 
-        public LanguageUIModule(string prefabAddress) : base(prefabAddress)
+        public LanguageUIModule(string guiName) : base(guiName)
         {
         }
 

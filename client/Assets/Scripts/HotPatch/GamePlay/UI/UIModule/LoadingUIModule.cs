@@ -16,7 +16,7 @@ namespace Game.GamePlay.UI
         private bool _isChange;
         private bool _isSmoothing;
 
-        public LoadingUIModule(string prefabAddress) : base(prefabAddress)
+        public LoadingUIModule(string guiName) : base(guiName)
         {
         }
 

@@ -30,7 +30,7 @@ namespace Game.Core
             if (!AnnouncementModel.Instance.TryPrepareUiFromCache() || !AnnouncementModel.Instance.HasDisplayableData)
                 return;
 
-            UIManager.Instance?.Navigate(UIModuleName.ANNOUNCEMENT_MODULE);
+            UIManager.Instance?.Open(UIModuleName.ANNOUNCEMENT_MODULE);
         }
 
         private async UniTask LoadForLaunchAsync(Action onComplete)

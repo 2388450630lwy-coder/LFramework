@@ -16,7 +16,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public ItemDetailUIModule(string prefabAddress) : base(prefabAddress)
+        public ItemDetailUIModule(string guiName) : base(guiName)
         {
         }
 

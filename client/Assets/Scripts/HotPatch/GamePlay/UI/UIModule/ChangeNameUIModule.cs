@@ -7,7 +7,7 @@ namespace Game.GamePlay.UI
     {
         protected override bool HasBackMask => true;
 
-        public ChangeNameUIModule(string prefabAddress) : base(prefabAddress)
+        public ChangeNameUIModule(string guiName) : base(guiName)
         {
         }
 

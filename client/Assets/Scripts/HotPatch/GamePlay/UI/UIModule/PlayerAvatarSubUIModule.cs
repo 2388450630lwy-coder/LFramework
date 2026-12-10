@@ -59,9 +59,9 @@ namespace Game.GamePlay.UI
 
         private void OnClickPlayerAvatar()
         {
-            string routeId = _showData.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
+            string guiName = _showData.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
                 ? UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE : UIModuleName.PLAYER_PROFILE_MODULE;
-            UIManager.Instance.Navigate(routeId);
+            UIManager.Instance.Open(guiName);
         }
 
         private void RefreshAppearance()

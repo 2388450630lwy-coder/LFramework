@@ -5,7 +5,7 @@ namespace Game.GamePlay.UI
 {
     public class PlayStageSelectUIModule : BaseUIModule<PlayStageSelectGUI>
     {
-        public PlayStageSelectUIModule(string prefabAddress) : base(prefabAddress)
+        public PlayStageSelectUIModule(string guiName) : base(guiName)
         {
         }
 

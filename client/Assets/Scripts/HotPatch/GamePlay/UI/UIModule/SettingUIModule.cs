@@ -9,7 +9,7 @@ namespace Game.GamePlay.UI
     {
         protected override bool HasBackMask => true;
 
-        public SettingUIModule(string prefabAddress) : base(prefabAddress)
+        public SettingUIModule(string guiName) : base(guiName)
         {
         }
 
@@ -48,7 +48,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickLanguage()
         {
-            UIManager.Instance.Navigate(UIModuleName.LANGUAGE_MODULE);
+            UIManager.Instance.Open(UIModuleName.LANGUAGE_MODULE);
         }
 
         private void OnClickSwitchAccount()

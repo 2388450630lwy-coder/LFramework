@@ -30,7 +30,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public PlayerProfileSettingsUIModule(string prefabAddress) : base(prefabAddress)
+        public PlayerProfileSettingsUIModule(string guiName) : base(guiName)
         {
             _onSelectAppearance = SelectAppearance;
         }

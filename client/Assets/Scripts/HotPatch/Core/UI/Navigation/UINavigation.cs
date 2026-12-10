@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Module;
 
@@ -8,9 +7,7 @@ namespace Game.Core.UI.Navigation
 {
     internal sealed class UINavigation
     {
-        private readonly SemaphoreSlim _gate = new(1, 1);
-        private readonly CancellationToken _lifetime;
-        private readonly Action<List<UINavigationEntry>> _refreshPresentation;
+        private readonly Action<List<UINavigationEntry>> _onRefreshPresentation;
         private readonly Action<List<UINavigationEntry>, List<UINavigationEntry>> _onVisibilityChanged;
         private UINavigationEntry _openingEntry;
         private List<UINavigationEntry> _entries = new();
@@ -18,11 +15,10 @@ namespace Game.Core.UI.Navigation
         public List<UINavigationEntry> Entries => _entries;
         public UINavigationEntry Current => _entries.Count > 0 ? _entries[^1] : null;
 
-        public UINavigation(CancellationToken lifetime, Action<List<UINavigationEntry>> refreshPresentation,
+        public UINavigation(Action<List<UINavigationEntry>> onRefreshPresentation,
             Action<List<UINavigationEntry>, List<UINavigationEntry>> onVisibilityChanged)
         {
-            _lifetime = lifetime;
-            _refreshPresentation = refreshPresentation;
+            _onRefreshPresentation = onRefreshPresentation;
             _onVisibilityChanged = onVisibilityChanged;
         }
 
@@ -34,126 +30,99 @@ namespace Game.Core.UI.Navigation
             return _entries.Find(entry => entry.Module == module);
         }
 
-        public bool IsShowing(string routeId)
+        public bool IsShowing(string guiName)
         {
-            return _entries.Exists(entry => entry.Route.Id == routeId && entry.Module.IsShown);
+            return _entries.Exists(entry => entry.Route.GUIName == guiName && entry.Module.IsShown);
         }
 
-        public async UniTask<IUIModule> OpenAsync(UINavigationEntry candidate, UINavigationMode mode,
-            CancellationToken cancellationToken)
+        public async UniTask<IUIModule> OpenAsync(UINavigationEntry candidate, UINavigationMode mode)
         {
             var request = new NavigationRequest(entries => UINavigationPlan.BuildOpen(entries, mode, candidate),
                 refreshArgs: candidate.ApplyArgs, shouldCheckTryEnter: true, shouldPlayExitAnim: false);
-            UINavigationPlan plan = await ExecuteTransactionAsync(request, cancellationToken);
+            UINavigationPlan plan = await ExecuteTransactionAsync(request);
             return plan?.Target?.Module;
         }
 
-        public async UniTask<IUIModule> PopToRouteAsync(string routeId, Action<IUIModule> refreshArgs,
-            CancellationToken cancellationToken)
+        public async UniTask<IUIModule> PopToRouteAsync(string guiName, long? entryId, Action<IUIModule> refreshArgs)
         {
-            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopToRoute(entries, routeId),
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopToRoute(entries, guiName, entryId),
                 refreshArgs: refreshArgs, shouldPlayExitAnim: true);
-            UINavigationPlan plan = await ExecuteTransactionAsync(request, cancellationToken);
+            UINavigationPlan plan = await ExecuteTransactionAsync(request);
             return plan?.Target?.Module;
         }
 
-        public async UniTask<IUIModule> PopToEntryAsync(long entryId, CancellationToken cancellationToken)
-        {
-            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopToEntry(entries, entryId),
-                shouldPlayExitAnim: true);
-            UINavigationPlan plan = await ExecuteTransactionAsync(request, cancellationToken);
-            return plan?.Target?.Module;
-        }
-
-        public async UniTask<bool> BackAsync(Func<bool> isBlockedByOverlay, CancellationToken cancellationToken)
-        {
-            var request = new NavigationRequest(
-                entries => isBlockedByOverlay() ? null : UINavigationPlan.BuildBack(entries),
-                shouldPlayExitAnim: true);
-            return await ExecuteTransactionAsync(request, cancellationToken) != null;
-        }
-
-        public async UniTask<bool> CloseByRouteAsync(string routeId, bool shouldPlayExitAnim = true)
+        public async UniTask<bool> BackAsync(Func<bool> isBlockedByFree)
         {
             var request = new NavigationRequest(entries =>
             {
-                UINavigationEntry target = entries.FindLast(entry => entry.Route.Id == routeId);
-                return target != null ? UINavigationPlan.BuildRemove(entries, entry => entry == target) : null;
+                if (isBlockedByFree())
+                    return null;
+
+                return UINavigationPlan.BuildBack(entries);
+            }, shouldPlayExitAnim: true);
+            return await ExecuteTransactionAsync(request) != null;
+        }
+
+        public async UniTask<bool> CloseByRouteAsync(string guiName, bool shouldPlayExitAnim = true)
+        {
+            var request = new NavigationRequest(entries =>
+            {
+                UINavigationEntry target = entries.FindLast(entry => entry.Route.GUIName == guiName);
+                if (target == null)
+                    return null;
+
+                return UINavigationPlan.BuildRemove(entries, entry => entry == target);
             }, shouldPlayExitAnim: shouldPlayExitAnim);
-            return await ExecuteTransactionAsync(request, default) != null;
+            return await ExecuteTransactionAsync(request) != null;
         }
 
         public async UniTask<bool> CloseEntryAsync(UINavigationEntry target, bool shouldPlayExitAnim = true)
         {
-            var request = new NavigationRequest(
-                entries => UINavigationPlan.BuildRemove(entries, entry => entry == target),
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry == target),
                 shouldPlayExitAnim: shouldPlayExitAnim);
-            return await ExecuteTransactionAsync(request, default) != null;
+            return await ExecuteTransactionAsync(request) != null;
         }
 
-        public async UniTask<bool> CloseAllByRouteAsync(string routeId)
+        public async UniTask<bool> CloseAllByRouteAsync(string guiName)
         {
-            var request = new NavigationRequest(
-                entries => UINavigationPlan.BuildRemove(entries, entry => entry.Route.Id == routeId),
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry.Route.GUIName == guiName),
                 shouldPlayExitAnim: false);
-            return await ExecuteTransactionAsync(request, default) != null;
+                
+            return await ExecuteTransactionAsync(request) != null;
         }
 
         public async UniTask<bool> CloseAllAsync()
         {
             var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, _ => true),
                 shouldPlayExitAnim: false);
-            return await ExecuteTransactionAsync(request, default) != null;
+            return await ExecuteTransactionAsync(request) != null;
         }
 
-        private async UniTask<UINavigationPlan> ExecuteTransactionAsync(NavigationRequest request,
-            CancellationToken cancellationToken)
+        private async UniTask<UINavigationPlan> ExecuteTransactionAsync(NavigationRequest request)
         {
-            using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetime,
-                cancellationToken);
-            CancellationToken token = linkedCts.Token;
-            bool hasLock = false;
-            try
-            {
-                await _gate.WaitAsync(token);
-                hasLock = true;
-
-                UINavigationPlan plan = request.BuildPlan(_entries);
-                if (plan == null)
-                    return null;
-
-                bool isApplied = await ApplyPlanAsync(plan, request, token);
-                return isApplied ? plan : null;
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
+            UINavigationPlan plan = request.BuildPlan(_entries);
+            if (plan == null)
                 return null;
-            }
-            finally
-            {
-                if (hasLock)
-                    _gate.Release();
-            }
+
+            bool isApplied = await ApplyPlanAsync(plan, request);
+            return isApplied ? plan : null;
         }
 
-        private async UniTask<bool> ApplyPlanAsync(UINavigationPlan plan, NavigationRequest request,
-            CancellationToken token)
+        private async UniTask<bool> ApplyPlanAsync(UINavigationPlan plan, NavigationRequest request)
         {
             UINavigationEntry prepared = null;
             bool isCommitted = false;
-            UIManager manager = UIManager.Instance;
             try
             {
-                token.ThrowIfCancellationRequested();
                 UINavigationEntry target = plan.Target;
                 if (target != null && target.Module == null)
                 {
-                    target.Module = manager.Reserve(target.Route);
+                    target.Module = UIManager.Instance.Reserve(target.Route);
                     if (target.Module == null)
                         return false;
 
                     prepared = target;
-                    if (!await manager.PrepareAsync(prepared, token))
+                    if (!await UIManager.Instance.LoadAsync(prepared))
                         return false;
                 }
                 else if (request.ShouldCheckTryEnter && target != null && !target.Module.TryEnter())
@@ -161,56 +130,47 @@ namespace Game.Core.UI.Navigation
                     return false;
                 }
 
-                token.ThrowIfCancellationRequested();
                 var transition = new UINavigationTransition(plan, _entries, prepared, request.RefreshArgs);
-
-                ApplyAndCommit(transition, manager, token);
+                ApplyAndCommit(transition);
                 isCommitted = true;
-                CloseRemovedAndNotify(transition, manager, request.ShouldPlayExitAnim);
+                CloseRemovedAndNotify(transition, request.ShouldPlayExitAnim);
                 return true;
             }
             finally
             {
                 _openingEntry = null;
                 if (!isCommitted && prepared != null)
-                    manager.Discard(prepared);
+                    UIManager.Instance.Discard(prepared);
             }
         }
 
-        private void ApplyAndCommit(UINavigationTransition transition, UIManager manager, CancellationToken token)
+        private void ApplyAndCommit(UINavigationTransition transition)
         {
             transition.CaptureStates();
             _openingEntry = transition.Prepared;
             try
             {
                 foreach (UINavigationEntry entry in transition.Suspended)
-                    entry.Module.SuspendView();
+                    entry.Module.Suspend();
 
                 foreach (UINavigationEntry entry in transition.Revealed)
                 {
                     if (entry == transition.Prepared)
-                        manager.OpenView(entry);
+                        UIManager.Instance.Show(entry);
                     else
-                        entry.Module.ResumeView(entry.SavedState);
+                        entry.Module.Resume(entry.SavedState);
                 }
 
                 transition.RefreshTargetIfNeeded();
-                token.ThrowIfCancellationRequested();
-
                 foreach (UINavigationEntry entry in transition.Plan.Closed)
                     entry.Module.SetInputEnabled(false);
 
-                _refreshPresentation(transition.Plan.Next);
-                token.ThrowIfCancellationRequested();
+                _onRefreshPresentation(transition.Plan.Next);
             }
             catch
             {
-                if (!_lifetime.IsCancellationRequested)
-                {
-                    transition.Rollback();
-                    _refreshPresentation(_entries);
-                }
-
+                transition.Rollback();
+                _onRefreshPresentation(_entries);
                 throw;
             }
 
@@ -218,14 +178,13 @@ namespace Game.Core.UI.Navigation
             _entries = transition.Plan.Next;
         }
 
-        private void CloseRemovedAndNotify(UINavigationTransition transition, UIManager manager,
-            bool shouldPlayExitAnim)
+        private void CloseRemovedAndNotify(UINavigationTransition transition, bool shouldPlayExitAnim)
         {
             List<UINavigationEntry> closed = transition.Plan.Closed;
             bool shouldAnimate = shouldPlayExitAnim && closed.Count == 1;
             foreach (UINavigationEntry entry in closed)
             {
-                manager.CloseView(entry, shouldAnimate);
+                UIManager.Instance.HideView(entry, shouldAnimate);
                 if (shouldAnimate && entry.Module.IsPlayingExitAnim)
                     entry.Module.ViewTransform.SetAsLastSibling();
             }

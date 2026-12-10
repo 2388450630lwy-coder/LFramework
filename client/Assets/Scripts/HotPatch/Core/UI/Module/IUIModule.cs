@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
@@ -18,15 +17,15 @@ namespace Game.Core.UI.Module
 
         void SetParent(Transform parent);
         bool TryEnter();
-        UniTask<bool> PrepareAsync(Transform parent, CancellationToken cancellationToken);
-        void OpenView(Action<IUIModule> applyArgs);
-        void RefreshView(Action<IUIModule> applyArgs);
-        void SuspendView();
-        void ResumeView(object state);
-        void CloseView(bool playExitAnim);
+        UniTask<bool> LoadAsync(Transform parent);
+        void Show(Action<IUIModule> applyArgs);
+        void ReShow(Action<IUIModule> applyArgs);
+        void Suspend();
+        void Resume(object state);
+        void HideView(bool shouldPlayExitAnim);
         void SetInputEnabled(bool isEnabled);
-        object CaptureState();
-        void RestoreState(object state);
+        object CaptureNavigationState();
+        void RestoreNavigationState(object state);
         void Hide();
         void HideImmediately();
         void Dispose();

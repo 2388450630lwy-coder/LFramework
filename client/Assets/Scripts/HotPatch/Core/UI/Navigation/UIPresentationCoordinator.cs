@@ -10,38 +10,35 @@ namespace Game.Core.UI.Navigation
     internal sealed class UIPresentationCoordinator
     {
         private static readonly Color BackMaskColor = new(0.025f, 0.018f, 0.06f, 0.85f);
-
         private readonly List<VisibleEntry> _orderedEntries = new();
         private Image _backMask;
         private Action _onBackMaskClick;
+        public UINavigationEntry BlockingFree { get; private set; }
 
-        public UINavigationEntry BlockingOverlay { get; private set; }
-
-        public void Refresh(List<UINavigationEntry> navigationEntries, IEnumerable<UINavigationEntry> visibleOverlays)
+        public void Refresh(List<UINavigationEntry> navigationEntries, IEnumerable<UINavigationEntry> visibleFree)
         {
-            CollectAndOrderVisibleEntries(navigationEntries, visibleOverlays);
-            UINavigationEntry topModal = UpdateInputAndFocus();
+            CollectAndOrderVisibleEntries(navigationEntries, visibleFree);
+            var topModal = UpdateInputAndFocus();
             UpdateBackMask(topModal?.Module);
         }
 
         public void Release()
         {
             _orderedEntries.Clear();
-            BlockingOverlay = null;
+            BlockingFree = null;
             _onBackMaskClick = null;
             _backMask = null;
         }
 
-        private void CollectAndOrderVisibleEntries(List<UINavigationEntry> navigationEntries,
-            IEnumerable<UINavigationEntry> visibleOverlays)
+        private void CollectAndOrderVisibleEntries(List<UINavigationEntry> navigationEntries, IEnumerable<UINavigationEntry> visibleFree)
         {
             _orderedEntries.Clear();
-            AppendVisibleEntries(navigationEntries, isOverlay: false);
-            AppendVisibleEntries(visibleOverlays, isOverlay: true);
+            AppendVisibleEntries(navigationEntries, isFree: false);
+            AppendVisibleEntries(visibleFree, isFree: true);
             _orderedEntries.Sort((left, right) => CompareRenderOrder(left.Entry, right.Entry));
         }
 
-        private void AppendVisibleEntries(IEnumerable<UINavigationEntry> entries, bool isOverlay)
+        private void AppendVisibleEntries(IEnumerable<UINavigationEntry> entries, bool isFree)
         {
             foreach (UINavigationEntry entry in entries)
             {
@@ -49,17 +46,17 @@ namespace Game.Core.UI.Navigation
                     continue;
 
                 entry.Module.ViewTransform.SetAsLastSibling();
-                _orderedEntries.Add(new VisibleEntry(entry, isOverlay));
+                _orderedEntries.Add(new VisibleEntry(entry, isFree));
             }
         }
 
         private UINavigationEntry UpdateInputAndFocus()
         {
             UINavigationEntry topModal = null;
-            BlockingOverlay = null;
+            BlockingFree = null;
 
             EventSystem eventSystem = EventSystem.current;
-            Transform currentSelection = eventSystem != null ? eventSystem.currentSelectedGameObject?.transform : null;
+            Transform currentSelection = eventSystem != null ? eventSystem.currentSelectedGameObject != null ? eventSystem.currentSelectedGameObject.transform : null : null;
             if (currentSelection != null && !currentSelection.gameObject.activeInHierarchy)
             {
                 eventSystem.SetSelectedGameObject(null);
@@ -68,23 +65,22 @@ namespace Game.Core.UI.Navigation
 
             for (int i = _orderedEntries.Count - 1; i >= 0; i--)
             {
-                VisibleEntry item = _orderedEntries[i];
-                bool isInputEnabled = topModal == null && item.Entry.Route.AcceptsInput;
+                var item = _orderedEntries[i];
+                bool isInputEnabled = topModal == null;
                 item.Entry.Module.SetInputEnabled(isInputEnabled);
 
-                if (!isInputEnabled && currentSelection != null
-                    && currentSelection.IsChildOf(item.Entry.Module.ViewTransform))
+                if (!isInputEnabled && currentSelection != null && currentSelection.IsChildOf(item.Entry.Module.ViewTransform))
                 {
                     eventSystem.SetSelectedGameObject(null);
                     currentSelection = null;
                 }
 
-                if (item.Entry.Route.CoverMode == UICoverMode.None)
+                if (!item.Entry.Module.HasBackMask)
                     continue;
 
                 topModal ??= item.Entry;
-                if (BlockingOverlay == null && item.IsOverlay)
-                    BlockingOverlay = item.Entry;
+                if (BlockingFree == null && item.IsFree)
+                    BlockingFree = item.Entry;
             }
 
             return topModal;
@@ -102,8 +98,8 @@ namespace Game.Core.UI.Navigation
             }
 
             EnsureBackMask();
-            Transform owner = modalModule.ViewTransform;
-            RectTransform maskRect = _backMask.rectTransform;
+            var owner = modalModule.ViewTransform;
+            var maskRect = _backMask.rectTransform;
             PlaceMaskBehind(maskRect, owner);
             StretchFullScreen(maskRect);
 
@@ -121,7 +117,7 @@ namespace Game.Core.UI.Navigation
             var maskObject = new GameObject("BackMask", typeof(RectTransform), typeof(Image), typeof(Button));
             _backMask = maskObject.GetComponent<Image>();
 
-            Button button = maskObject.GetComponent<Button>();
+            var button = maskObject.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.navigation = default;
             button.onClick.AddListener(OnBackMaskClicked);
@@ -134,8 +130,8 @@ namespace Game.Core.UI.Navigation
 
         private static int CompareRenderOrder(UINavigationEntry left, UINavigationEntry right)
         {
-            Transform leftView = left.Module.ViewTransform;
-            Transform rightView = right.Module.ViewTransform;
+            var leftView = left.Module.ViewTransform;
+            var rightView = right.Module.ViewTransform;
             if (leftView.parent == rightView.parent)
                 return leftView.GetSiblingIndex().CompareTo(rightView.GetSiblingIndex());
 
@@ -162,12 +158,12 @@ namespace Game.Core.UI.Navigation
         private readonly struct VisibleEntry
         {
             public UINavigationEntry Entry { get; }
-            public bool IsOverlay { get; }
+            public bool IsFree { get; }
 
-            public VisibleEntry(UINavigationEntry entry, bool isOverlay)
+            public VisibleEntry(UINavigationEntry entry, bool isFree)
             {
                 Entry = entry;
-                IsOverlay = isOverlay;
+                IsFree = isFree;
             }
         }
     }

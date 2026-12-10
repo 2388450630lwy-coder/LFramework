@@ -4,26 +4,22 @@ namespace Game.Core.UI.Navigation
 {
     internal sealed class UIRoute
     {
-        public string Id { get; }
+        public string GUIName { get; }
         public Type ModuleType { get; }
         public UILayerType Layer { get; }
         public UIInstanceMode InstanceMode { get; }
-        public UINavigationMode DefaultMode { get; }
+        public UINavigationMode NavigationMode { get; }
         public UICoverMode CoverMode { get; }
-        public bool CanBack { get; }
-        public bool AcceptsInput { get; }
 
-        public UIRoute(string id, Type moduleType, UILayerType layer, UIInstanceMode instanceMode,
-            UINavigationMode defaultMode, UICoverMode coverMode, bool canBack, bool acceptsInput = true)
+        public UIRoute(string guiName, Type moduleType, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
+            UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None)
         {
-            Id = id;
+            GUIName = guiName;
             ModuleType = moduleType;
             Layer = layer;
             InstanceMode = instanceMode;
-            DefaultMode = defaultMode;
+            NavigationMode = navigationMode;
             CoverMode = coverMode;
-            CanBack = canBack;
-            AcceptsInput = acceptsInput;
         }
     }
 }

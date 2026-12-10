@@ -20,7 +20,7 @@ namespace Game.GamePlay.UI
         private PlayerAvatarSubUIModule _playerAvatar;
         public ResourceBarRequest ResourceBar { get; private set; }
 
-        public LobbyUIModule(string prefabAddress) : base(prefabAddress)
+        public LobbyUIModule(string guiName) : base(guiName)
         {
         }
 
@@ -166,22 +166,22 @@ namespace Game.GamePlay.UI
 
         private void OnClickChatMessage()
         {
-            UIManager.Instance.Navigate(UIModuleName.CHAT_MODULE);
+            UIManager.Instance.Open(UIModuleName.CHAT_MODULE);
         }
 
         private void OnClickChestReward()
         {
-            UIManager.Instance.Navigate(UIModuleName.POPUP_CHEST_INFO_MODULE);
+            UIManager.Instance.Open(UIModuleName.POPUP_CHEST_INFO_MODULE);
         }
 
         private void OnClickCrownPass()
         {
-            UIManager.Instance.Navigate(UIModuleName.PASS_MODULE);
+            UIManager.Instance.Open(UIModuleName.PASS_MODULE);
         }
 
         private void OnClickClan()
         {
-            UIManager.Instance.Navigate(UIModuleName.CLAN_MODULE);
+            UIManager.Instance.Open(UIModuleName.CLAN_MODULE);
         }
 
         private void OnClickFriends()
@@ -191,22 +191,22 @@ namespace Game.GamePlay.UI
 
         private void OnClickMenu()
         {
-            UIManager.Instance.Navigate(UIModuleName.LOBBY_MENU_MODULE);
+            UIManager.Instance.Open(UIModuleName.LOBBY_MENU_MODULE);
         }
 
         private void OnClickRanking()
         {
-            UIManager.Instance.Navigate(UIModuleName.RANKING_MODULE);
+            UIManager.Instance.Open(UIModuleName.RANKING_MODULE);
         }
 
         private void OnClickStartBattle()
         {
-            UIManager.Instance.Navigate(UIModuleName.PLAY_STAGE_SELECT_MODULE);
+            UIManager.Instance.Open(UIModuleName.PLAY_STAGE_SELECT_MODULE);
         }
 
         private void OnClickTask()
         {
-            UIManager.Instance.Navigate(UIModuleName.MISSION_MODULE);
+            UIManager.Instance.Open(UIModuleName.MISSION_MODULE);
         }
     }
 }

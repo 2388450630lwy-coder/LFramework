@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Module;
 using Game.Logger;
@@ -11,86 +10,57 @@ namespace Game.Core.UI.Navigation
     internal sealed class UIRouter
     {
         private readonly Dictionary<string, UIRoute> _routes = new();
-        private readonly CancellationTokenSource _lifetime = new();
         private readonly UIPresentationCoordinator _presentation = new();
         private readonly UINavigation _navigation;
-        private readonly UIOverlay _overlays;
+        private readonly UIFree _free;
 
         private long _lastEntryId;
-
-        internal long? CurrentEntryId => _navigation.Current?.Id;
+        private bool _isReleased;
 
         internal UIRouter()
         {
-            _navigation = new UINavigation(_lifetime.Token, RefreshPresentation, OnNavigationChanged);
-            _overlays = new UIOverlay(_lifetime.Token, OnOverlayChanged);
+            _navigation = new UINavigation(RefreshPresentation, OnNavigationChanged);
+            _free = new UIFree(OnFreeChanged);
         }
 
         internal void Release()
         {
-            _lifetime.Cancel();
-            _lifetime.Dispose();
+            _isReleased = true;
             _presentation.Release();
             _routes.Clear();
         }
 
         internal void Register(UIRoute route)
         {
-            if (!_routes.TryAdd(route.Id, route))
-                GameLogger.LogWarning($"UIRouter.Register duplicate route. Route={route.Id}", Channel.UI);
+            if (!_routes.TryAdd(route.GUIName, route))
+                GameLogger.LogWarning($"UIRouter.Register duplicate route. Route={route.GUIName}", Channel.UI);
         }
 
-        internal UniTask<IUIModule> NavigateAsync(string routeId, UINavigationMode? mode, long? returnEntryId,
-            CancellationToken cancellationToken)
+        internal UniTask<IUIModule> NavigateAsync(string guiName, UINavigationMode? mode, long? returnEntryId)
         {
-            return NavigateCoreAsync(routeId, mode, returnEntryId, null, null, cancellationToken);
+            return NavigateCoreAsync(guiName, mode, returnEntryId, null, null);
         }
 
-        internal UniTask<IUIModule> NavigateAsync<TData>(string routeId, TData data, UINavigationMode? mode,
-            long? returnEntryId, CancellationToken cancellationToken)
+        internal UniTask<IUIModule> NavigateAsync<TData>(string guiName, TData data, UINavigationMode? mode,
+            long? returnEntryId)
         {
-            return NavigateCoreAsync(routeId, mode, returnEntryId, typeof(IShowHandler<TData>), BindArgs(data),
-                cancellationToken);
+            return NavigateCoreAsync(guiName, mode, returnEntryId, typeof(IShowHandler<TData>), BindArgs(data));
         }
 
-        internal UniTask<bool> BackAsync(CancellationToken cancellationToken)
+        internal UniTask<bool> BackAsync()
         {
-            UINavigationEntry blockingOverlay = _presentation.BlockingOverlay;
-            if (blockingOverlay != null)
-            {
-                bool canCloseOverlay = blockingOverlay.Route.CanBack && !cancellationToken.IsCancellationRequested;
-                return canCloseOverlay
-                    ? _overlays.CloseEntryAsync(blockingOverlay, shouldPlayExitAnim: true)
-                    : UniTask.FromResult(false);
-            }
+            if (_presentation.BlockingFree != null)
+                return UniTask.FromResult(false);
 
-            return _navigation.BackAsync(() => _presentation.BlockingOverlay != null, cancellationToken);
+            return _navigation.BackAsync(() => _presentation.BlockingFree != null);
         }
 
-        internal async UniTask<bool> PopToAsync(string routeId, CancellationToken cancellationToken)
+        internal async UniTask<bool> CloseAsync(string guiName, bool shouldPlayExitAnim)
         {
-            return await _navigation.PopToRouteAsync(routeId, null, cancellationToken) != null;
-        }
-
-        internal async UniTask<bool> PopToAsync(long entryId, CancellationToken cancellationToken)
-        {
-            return await _navigation.PopToEntryAsync(entryId, cancellationToken) != null;
-        }
-
-        internal async UniTask<bool> PopToAsync<TData>(string routeId, TData data, CancellationToken cancellationToken)
-        {
-            if (!TryGetRoute(routeId, typeof(IShowHandler<TData>), out _))
-                return false;
-
-            return await _navigation.PopToRouteAsync(routeId, BindArgs(data), cancellationToken) != null;
-        }
-
-        internal async UniTask<bool> CloseAsync(string routeId, bool shouldPlayExitAnim)
-        {
-            if (await _navigation.CloseByRouteAsync(routeId, shouldPlayExitAnim))
+            if (await _navigation.CloseByRouteAsync(guiName, shouldPlayExitAnim))
                 return true;
 
-            return await _overlays.CloseByRouteAsync(routeId, shouldPlayExitAnim);
+            return await _free.CloseByRouteAsync(guiName, shouldPlayExitAnim);
         }
 
         internal UniTask<bool> CloseAsync(IUIModule module, bool shouldPlayExitAnim)
@@ -99,30 +69,25 @@ namespace Game.Core.UI.Navigation
             if (entry != null)
                 return _navigation.CloseEntryAsync(entry, shouldPlayExitAnim);
 
-            UINavigationEntry overlay = _overlays.Find(module);
-            return _overlays.CloseEntryAsync(overlay, shouldPlayExitAnim);
+            UINavigationEntry freeEntry = _free.Find(module);
+            return _free.CloseEntryAsync(freeEntry, shouldPlayExitAnim);
         }
 
-        internal UniTask<bool> CloseOverlayAsync(string routeId, bool shouldPlayExitAnim)
-        {
-            return _overlays.CloseByRouteAsync(routeId, shouldPlayExitAnim);
-        }
-
-        internal async UniTask<bool> CloseAllAsync(bool shouldIncludeOverlays)
+        internal async UniTask<bool> CloseAllAsync(bool shouldIncludeFree)
         {
             bool hasClosedNavigation = await _navigation.CloseAllAsync();
-            if (!shouldIncludeOverlays)
+            if (!shouldIncludeFree)
                 return hasClosedNavigation;
 
-            bool hasClosedOverlays = await _overlays.CloseAllAsync();
-            return hasClosedNavigation || hasClosedOverlays;
+            bool hasClosedFree = await _free.CloseAllAsync();
+            return hasClosedNavigation || hasClosedFree;
         }
 
-        internal async UniTask<bool> CloseAllAsync(string routeId)
+        internal async UniTask<bool> CloseAllAsync(string guiName)
         {
-            bool hasClosedNavigation = await _navigation.CloseAllByRouteAsync(routeId);
-            bool hasClosedOverlays = await _overlays.CloseAllByRouteAsync(routeId);
-            return hasClosedNavigation || hasClosedOverlays;
+            bool hasClosedNavigation = await _navigation.CloseAllByRouteAsync(guiName);
+            bool hasClosedFree = await _free.CloseAllByRouteAsync(guiName);
+            return hasClosedNavigation || hasClosedFree;
         }
 
         internal Action CreateCloseCallback(IUIModule module)
@@ -131,24 +96,24 @@ namespace Game.Core.UI.Navigation
             if (entry != null)
             {
                 return () => _navigation.CloseEntryAsync(entry, shouldPlayExitAnim: true).Forget(exception =>
-                    GameLogger.LogError($"UIRouter.CreateCloseCallback failed. Route={entry.Route.Id}: {exception}",
+                    GameLogger.LogError($"UIRouter.CreateCloseCallback failed. Route={entry.Route.GUIName}: {exception}",
                         Channel.UI));
             }
 
-            UINavigationEntry overlay = _overlays.Find(module);
-            if (overlay != null)
+            UINavigationEntry freeEntry = _free.Find(module);
+            if (freeEntry != null)
             {
-                return () => _overlays.CloseEntryAsync(overlay, shouldPlayExitAnim: true).Forget(exception =>
-                    GameLogger.LogError($"UIRouter.CreateCloseCallback failed. Route={overlay.Route.Id}: {exception}",
+                return () => _free.CloseEntryAsync(freeEntry, shouldPlayExitAnim: true).Forget(exception =>
+                    GameLogger.LogError($"UIRouter.CreateCloseCallback failed. Route={freeEntry.Route.GUIName}: {exception}",
                         Channel.UI));
             }
 
             return null;
         }
 
-        internal bool IsShowing(string routeId)
+        internal bool IsShowing(string guiName)
         {
-            return _navigation.IsShowing(routeId) || _overlays.IsShowing(routeId);
+            return _navigation.IsShowing(guiName) || _free.IsShowing(guiName);
         }
 
         internal IEnumerable<IUIModule> EnumerateVisibleModules()
@@ -159,45 +124,44 @@ namespace Game.Core.UI.Navigation
                     yield return entry.Module;
             }
 
-            foreach (UINavigationEntry entry in _overlays.Visible)
+            foreach (UINavigationEntry entry in _free.Visible)
                 yield return entry.Module;
         }
 
-        private async UniTask<IUIModule> NavigateCoreAsync(string routeId, UINavigationMode? mode,
-            long? returnEntryId, Type showHandlerType, Action<IUIModule> applyArgs,
-            CancellationToken cancellationToken)
+        private async UniTask<IUIModule> NavigateCoreAsync(string guiName, UINavigationMode? mode,
+            long? returnEntryId, Type showHandlerType, Action<IUIModule> applyArgs)
         {
+            bool isPopToEntry = mode == UINavigationMode.PopTo && returnEntryId.HasValue;
             UIRoute route = null;
-            if (mode != UINavigationMode.Pop && !TryGetRoute(routeId, showHandlerType, out route))
+            if (mode != UINavigationMode.Pop && !isPopToEntry && !TryGetRoute(guiName, showHandlerType, out route))
                 return null;
 
-            UINavigationMode effectiveMode = mode ?? route.DefaultMode;
+            UINavigationMode effectiveMode = mode ?? route.NavigationMode;
             switch (effectiveMode)
             {
                 case UINavigationMode.Pop:
-                    return await BackAsync(cancellationToken) ? _navigation.Current?.Module : null;
+                    return await BackAsync() ? _navigation.Current?.Module : null;
                 case UINavigationMode.PopTo:
-                    return await _navigation.PopToRouteAsync(routeId, applyArgs, cancellationToken);
-                case UINavigationMode.Overlay:
-                    return await _overlays.OpenAsync(CreateEntry(route, returnEntryId, applyArgs), cancellationToken);
+                    return await _navigation.PopToRouteAsync(guiName, returnEntryId, applyArgs);
+                case UINavigationMode.Free:
+                    return await _free.OpenAsync(CreateEntry(route, returnEntryId, applyArgs));
                 default:
-                    return await _navigation.OpenAsync(CreateEntry(route, returnEntryId, applyArgs), effectiveMode,
-                        cancellationToken);
+                    return await _navigation.OpenAsync(CreateEntry(route, returnEntryId, applyArgs), effectiveMode);
             }
         }
 
-        private bool TryGetRoute(string routeId, Type showHandlerType, out UIRoute route)
+        private bool TryGetRoute(string guiName, Type showHandlerType, out UIRoute route)
         {
             route = null;
-            if (string.IsNullOrEmpty(routeId) || !_routes.TryGetValue(routeId, out route))
+            if (string.IsNullOrEmpty(guiName) || !_routes.TryGetValue(guiName, out route))
             {
-                GameLogger.LogWarning($"UIRouter route is unavailable. Route={routeId}", Channel.UI);
+                GameLogger.LogWarning($"UIRouter route is unavailable. Route={guiName}", Channel.UI);
                 return false;
             }
 
             if (showHandlerType != null && !showHandlerType.IsAssignableFrom(route.ModuleType))
             {
-                GameLogger.LogWarning($"UIRouter invalid args. Route={routeId}, Handler={showHandlerType}", Channel.UI);
+                GameLogger.LogWarning($"UIRouter invalid args. Route={guiName}, Handler={showHandlerType}", Channel.UI);
                 return false;
             }
 
@@ -216,22 +180,22 @@ namespace Game.Core.UI.Navigation
 
         private void RefreshPresentation(List<UINavigationEntry> navigationEntries)
         {
-            _presentation.Refresh(navigationEntries, _overlays.Visible);
+            _presentation.Refresh(navigationEntries, _free.Visible);
         }
 
-        private void OnOverlayChanged(UINavigationEntry entry, bool isShown)
+        private void OnFreeChanged(UINavigationEntry entry, bool isShown)
         {
-            if (_lifetime.IsCancellationRequested)
+            if (_isReleased)
                 return;
 
             RefreshPresentation(_navigation.Entries);
-            if (!_lifetime.IsCancellationRequested)
+            if (!_isReleased)
                 BroadcastVisibility(EventManager.Instance, entry, isShown);
         }
 
         private void OnNavigationChanged(List<UINavigationEntry> shown, List<UINavigationEntry> hidden)
         {
-            if (_lifetime.IsCancellationRequested)
+            if (_isReleased)
                 return;
 
             EventManager eventManager = EventManager.Instance;
@@ -248,9 +212,9 @@ namespace Game.Core.UI.Navigation
                 return;
 
             if (isShown)
-                eventManager.BroadcastEvent(new UIModuleShownEvent(entry.Route.Id));
+                eventManager.BroadcastEvent(new UIModuleShownEvent(entry.Route.GUIName));
             else
-                eventManager.BroadcastEvent(new UIModuleHiddenEvent(entry.Route.Id));
+                eventManager.BroadcastEvent(new UIModuleHiddenEvent(entry.Route.GUIName));
         }
     }
 }

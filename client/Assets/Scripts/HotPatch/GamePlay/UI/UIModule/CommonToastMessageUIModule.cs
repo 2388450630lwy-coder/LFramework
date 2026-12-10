@@ -28,7 +28,7 @@ namespace Game.GamePlay.UI
         private Stack<ToastItem>[] _pools;
         private int _flushTimerId;
 
-        public CommonToastMessageUIModule(string prefabAddress) : base(prefabAddress)
+        public CommonToastMessageUIModule(string guiName) : base(guiName)
         {
         }
 

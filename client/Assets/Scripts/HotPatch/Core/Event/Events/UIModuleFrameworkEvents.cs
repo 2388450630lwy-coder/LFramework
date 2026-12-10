@@ -3,22 +3,22 @@ namespace Game.Core
     /// <summary>界面导航或浮层提交显示后触发（含刷新）。</summary>
     public readonly struct UIModuleShownEvent
     {
-        public string RouteId { get; }
+        public string GUIName { get; }
 
-        public UIModuleShownEvent(string routeId)
+        public UIModuleShownEvent(string guiName)
         {
-            RouteId = routeId;
+            GUIName = guiName;
         }
     }
 
     /// <summary>界面导航或浮层提交隐藏后触发。</summary>
     public readonly struct UIModuleHiddenEvent
     {
-        public string RouteId { get; }
+        public string GUIName { get; }
 
-        public UIModuleHiddenEvent(string routeId)
+        public UIModuleHiddenEvent(string guiName)
         {
-            RouteId = routeId;
+            GUIName = guiName;
         }
     }
 }

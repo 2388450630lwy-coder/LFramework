@@ -5,7 +5,7 @@ namespace Game.GamePlay.UI
 {
     public class SaveModeUIModule : BaseUIModule<SaveModeGUI>
     {
-        public SaveModeUIModule(string prefabAddress) : base(prefabAddress)
+        public SaveModeUIModule(string guiName) : base(guiName)
         {
         }
 

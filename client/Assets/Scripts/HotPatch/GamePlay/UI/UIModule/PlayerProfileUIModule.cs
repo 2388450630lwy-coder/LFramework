@@ -32,7 +32,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public PlayerProfileUIModule(string prefabAddress) : base(prefabAddress)
+        public PlayerProfileUIModule(string guiName) : base(guiName)
         {
         }
 
@@ -83,7 +83,7 @@ namespace Game.GamePlay.UI
 
         private void OnClickChangeName()
         {
-            UIManager.Instance.Navigate(UIModuleName.CHANGE_NAME_MODULE);
+            UIManager.Instance.Open(UIModuleName.CHANGE_NAME_MODULE);
         }
 
         private void OnClickUidCopy()

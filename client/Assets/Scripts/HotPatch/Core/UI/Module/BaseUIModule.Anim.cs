@@ -1,5 +1,6 @@
 using System;
 using Game.Core.UI.View;
+using Mono.Cecil.Cil;
 using UIComponents.UIAnim;
 using UnityEngine;
 
@@ -14,15 +15,13 @@ namespace Game.Core.UI.Module
 
         private void CacheAnimationTriggers(Transform root)
         {
-            Transform main = _rootGUI.Main;
-            // 子控件会自行播放 OnEnable 动画，面板动效只由根节点或 Main 上的触发器接管。
             _animationTriggers = Array.FindAll(root.GetComponentsInChildren<UIAnimationCommonTrigger>(true),
-                trigger => trigger.transform == root || trigger.transform == main);
+                trigger => trigger.transform == root || trigger.transform == _rootGUI.Main);
         }
 
         private bool TryPlayExitAnim()
         {
-            foreach (UIAnimationCommonTrigger animTrigger in _animationTriggers)
+            foreach (var animTrigger in _animationTriggers)
             {
                 if (!animTrigger.HasDisableAnim())
                     continue;
@@ -47,7 +46,7 @@ namespace Game.Core.UI.Module
         private void StopExitAnim()
         {
             _pendingExitAnimCount = 0;
-            foreach (UIAnimationCommonTrigger animTrigger in _animationTriggers)
+            foreach (var animTrigger in _animationTriggers)
             {
                 if (animTrigger.HasDisableAnim())
                     animTrigger.FinishAll(CommonTriggerType.OnDisable);
@@ -56,7 +55,7 @@ namespace Game.Core.UI.Module
 
         private void PlayEnterAnim()
         {
-            foreach (UIAnimationCommonTrigger animTrigger in _animationTriggers)
+            foreach (var animTrigger in _animationTriggers)
             {
                 if (animTrigger.HasEnableAnim())
                     animTrigger.PlayEnableAnims();

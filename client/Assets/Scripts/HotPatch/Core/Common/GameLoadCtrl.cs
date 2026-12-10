@@ -36,7 +36,7 @@ namespace Game.Core
 
         public void StartGame()
         {
-            UIManager.Instance.Navigate(UIModuleName.LOADING_MODULE);
+            UIManager.Instance.Open(UIModuleName.LOADING_MODULE);
             _workQueue = new WorkQueue();
             _buildLoadTasks?.Invoke(_workQueue);
             _workQueue.StartLoad(OnLoadComplete, OnProgressChange);
@@ -47,12 +47,12 @@ namespace Game.Core
             _gameContext.OnLaunchOver();
             EventManager.Instance.RegisterEvent<LoginStateChangedEvent>(this, OnLoginStateChanged);
             EventManager.Instance.RegisterEvent<UIModuleShownEvent>(this, OnLoginShown);
-            UIManager.Instance.Navigate(UIModuleName.LOGIN_MODULE);
+            UIManager.Instance.Open(UIModuleName.LOGIN_MODULE);
         }
 
         private void OnLoginShown(UIModuleShownEvent evt)
         {
-            if (evt.RouteId != UIModuleName.LOGIN_MODULE)
+            if (evt.GUIName != UIModuleName.LOGIN_MODULE)
                 return;
 
             EventManager.Instance.UnregisterEvent<UIModuleShownEvent>(OnLoginShown);
@@ -63,9 +63,9 @@ namespace Game.Core
         private void OnLoginStateChanged(LoginStateChangedEvent change)
         {
             if (change.State == LoginState.Reconnecting)
-                UIManager.Instance.Navigate(UIModuleName.RECONNECT_MODULE);
+                UIManager.Instance.Open(UIModuleName.RECONNECT_MODULE);
             else
-                UIManager.Instance.CloseOverlay(UIModuleName.RECONNECT_MODULE);
+                UIManager.Instance.Close(UIModuleName.RECONNECT_MODULE);
 
             if (change.State == LoginState.SessionExpired)
                 ToastHelper.WarningKey("ui.network.session_expired", duration: 5f);
@@ -87,7 +87,7 @@ namespace Game.Core
 
         private static void CloseLoading()
         {
-            UIManager.Instance?.CloseOverlay(UIModuleName.LOADING_MODULE);
+            UIManager.Instance?.Close(UIModuleName.LOADING_MODULE);
         }
 
         public void Release()

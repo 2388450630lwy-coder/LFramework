@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.View;
 using Game.Logger;
@@ -10,7 +9,7 @@ namespace Game.Core.UI.Module
 {
     public abstract partial class BaseUIModule<T> : UIViewModule<T>, IUIModule where T : BaseGUI, new()
     {
-        private readonly string _prefabAddress;
+        private readonly string _guiName;
 
         private GameObject _loadedInstance;
         private Transform _parent;
@@ -32,9 +31,9 @@ namespace Game.Core.UI.Module
         bool IUIModule.HasBackMask => HasBackMask;
         Action IUIModule.BackMaskClick => HasBackMask && ShouldCloseOnMaskClick ? Hide : null;
 
-        protected BaseUIModule(string prefabAddress)
+        protected BaseUIModule(string guiName)
         {
-            _prefabAddress = prefabAddress;
+            _guiName = guiName;
         }
 
         public void SetParent(Transform parent)
@@ -88,17 +87,16 @@ namespace Game.Core.UI.Module
             }
         }
 
-        async UniTask<bool> IUIModule.PrepareAsync(Transform parent, CancellationToken cancellationToken)
+        async UniTask<bool> IUIModule.LoadAsync(Transform parent)
         {
             if (IsLoaded)
                 return true;
 
-            GameObject content = await UIAssetLoader.InstantiatePrefabAsync(_prefabAddress, parent);
-            // YooAsset 加载完成后仍需领取并释放取消请求的实例。
-            if (_isDestroyed || cancellationToken.IsCancellationRequested)
+            GameObject content = await UIAssetLoader.InstantiatePrefabAsync(_guiName, parent);
+            // 加载完成时界面已销毁，释放刚创建的实例。
+            if (_isDestroyed)
             {
                 UIAssetLoader.ReleaseInstance(content);
-                cancellationToken.ThrowIfCancellationRequested();
                 return false;
             }
 
@@ -109,7 +107,7 @@ namespace Game.Core.UI.Module
             return true;
         }
 
-        void IUIModule.OpenView(Action<IUIModule> applyArgs)
+        void IUIModule.Show(Action<IUIModule> applyArgs)
         {
             applyArgs?.Invoke(this);
             _isShown = true;
@@ -130,13 +128,13 @@ namespace Game.Core.UI.Module
             PlayEnterAnim();
         }
 
-        void IUIModule.RefreshView(Action<IUIModule> applyArgs)
+        void IUIModule.ReShow(Action<IUIModule> applyArgs)
         {
             applyArgs?.Invoke(this);
             OnReShow();
         }
 
-        void IUIModule.SuspendView()
+        void IUIModule.Suspend()
         {
             _isShown = false;
             ApplyInputEnabled(false);
@@ -145,7 +143,7 @@ namespace Game.Core.UI.Module
             OnSuspend();
         }
 
-        void IUIModule.ResumeView(object state)
+        void IUIModule.Resume(object state)
         {
             _isShown = true;
             _rootGUI.Transform.SetActive(true);
@@ -154,9 +152,9 @@ namespace Game.Core.UI.Module
             OnResume();
         }
 
-        void IUIModule.CloseView(bool playExitAnim)
+        void IUIModule.HideView(bool shouldPlayExitAnim)
         {
-            bool shouldAnimate = _isShown && playExitAnim;
+            bool shouldAnimate = _isShown && shouldPlayExitAnim;
             _isShown = false;
             ApplyInputEnabled(false);
             try
@@ -169,7 +167,7 @@ namespace Game.Core.UI.Module
             }
             catch (Exception exception)
             {
-                GameLogger.LogError($"BaseUIModule.CloseView failed. Prefab={_prefabAddress}: {exception}", Channel.UI);
+                GameLogger.LogError($"BaseUIModule.HideView failed. Prefab={_guiName}: {exception}", Channel.UI);
                 ClearExitAnimTracking();
             }
 
@@ -182,12 +180,12 @@ namespace Game.Core.UI.Module
             ApplyInputEnabled(isEnabled);
         }
 
-        object IUIModule.CaptureState()
+        object IUIModule.CaptureNavigationState()
         {
             return CaptureNavigationState();
         }
 
-        void IUIModule.RestoreState(object state)
+        void IUIModule.RestoreNavigationState(object state)
         {
             RestoreNavigationState(state);
         }
@@ -204,7 +202,7 @@ namespace Game.Core.UI.Module
             content.SetActive(false);
 
             Transform view = content.transform;
-            view.name = ExtractObjectName(_prefabAddress);
+            view.name = ExtractObjectName(_guiName);
             view.localScale = Vector3.one;
 
             BindGui(view);

@@ -27,7 +27,7 @@ namespace Game.GamePlay.UI
             ("shalby", NoClan, "5037", "ProfileFrame01BorderDecoRed"),
         };
 
-        public ClanUIModule(string prefabAddress) : base(prefabAddress)
+        public ClanUIModule(string guiName) : base(guiName)
         {
         }
 

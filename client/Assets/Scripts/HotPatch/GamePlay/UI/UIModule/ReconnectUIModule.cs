@@ -4,7 +4,7 @@ namespace Game.GamePlay.UI
 {
     public class ReconnectUIModule : BaseUIModule<ReconnectGUI>
     {
-        public ReconnectUIModule(string prefabAddress) : base(prefabAddress)
+        public ReconnectUIModule(string guiName) : base(guiName)
         {
         }
 

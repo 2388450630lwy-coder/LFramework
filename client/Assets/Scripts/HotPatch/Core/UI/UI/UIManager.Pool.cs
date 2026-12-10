@@ -21,24 +21,23 @@ namespace Game.Core
                 return;
             }
 
-            if (!TryAddToPoolList(module, out string routeId, out int idleCount))
+            if (!TryAddToPoolList(module, out string guiName, out int idleCount))
                 return;
 
             module.SetParent(_layers.GetLayer(UILayerType.UIPool));
-            // AutoDestroyTime < 0 时每个路由保留 1 份常驻池中，多例超出部分按默认时长延迟销毁。
             if (autoDestroyTime < 0f && idleCount == 1)
                 return;
 
             float destroyDelay = autoDestroyTime < 0f ? DefaultAutoDestroyTime : autoDestroyTime;
-            SchedulePoolExpiry(module, routeId, destroyDelay);
+            SchedulePoolExpiry(module, guiName, destroyDelay);
         }
 
-        private void SchedulePoolExpiry(IUIModule module, string routeId, float destroyDelay)
+        private void SchedulePoolExpiry(IUIModule module, string guiName, float destroyDelay)
         {
             TimerManager timerManager = TimerManager.Instance;
             if (timerManager == null)
             {
-                GameLogger.LogWarning($"UIManager.RecycleToPool timer unavailable, destroying immediately. Route={routeId}",
+                GameLogger.LogWarning($"UIManager.RecycleToPool timer unavailable, destroying immediately. Route={guiName}",
                     Channel.UI);
                 DestroyPooledModule(module);
                 return;
@@ -51,10 +50,10 @@ namespace Game.Core
                 DestroyPooledModule(module);
         }
 
-        private bool TryPeekPooledModule(string routeId, bool canReuseExitingModule, out IUIModule module)
+        private bool TryPeekPooledModule(string guiName, bool canReuseExitingModule, out IUIModule module)
         {
             module = null;
-            if (!_pooledModules.TryGetValue(routeId, out List<IUIModule> idleList))
+            if (!_pooledModules.TryGetValue(guiName, out List<IUIModule> idleList))
                 return false;
 
             int index = 0;
@@ -78,7 +77,7 @@ namespace Game.Core
             }
 
             if (idleList.Count == 0)
-                _pooledModules.Remove(routeId);
+                _pooledModules.Remove(guiName);
 
             return false;
         }
@@ -98,15 +97,11 @@ namespace Game.Core
         private void OnPoolExpired(IUIModule module)
         {
             _poolTimerIds.Remove(module);
-            if (!_moduleRoutes.TryGetValue(module, out string routeId))
+            if (!_moduleRoutes.TryGetValue(module, out string guiName))
                 return;
 
-            if (module.AutoDestroyTime < 0f
-                && _pooledModules.TryGetValue(routeId, out List<IUIModule> idleList)
-                && idleList.Count <= 1)
-            {
+            if (module.AutoDestroyTime < 0f && _pooledModules.TryGetValue(guiName, out List<IUIModule> idleList) && idleList.Count <= 1)
                 return;
-            }
 
             DestroyPooledModule(module);
         }
@@ -123,16 +118,16 @@ namespace Game.Core
                 TimerManager.Instance?.Remove(timerId);
         }
 
-        private bool TryAddToPoolList(IUIModule module, out string routeId, out int idleCount)
+        private bool TryAddToPoolList(IUIModule module, out string guiName, out int idleCount)
         {
             idleCount = 0;
-            if (!_moduleRoutes.TryGetValue(module, out routeId))
+            if (!_moduleRoutes.TryGetValue(module, out guiName))
                 return false;
 
-            if (!_pooledModules.TryGetValue(routeId, out List<IUIModule> idleList))
+            if (!_pooledModules.TryGetValue(guiName, out List<IUIModule> idleList))
             {
                 idleList = new List<IUIModule>();
-                _pooledModules[routeId] = idleList;
+                _pooledModules[guiName] = idleList;
             }
 
             idleList.Add(module);
@@ -142,15 +137,15 @@ namespace Game.Core
 
         private void RemoveFromPool(IUIModule module)
         {
-            if (!_moduleRoutes.TryGetValue(module, out string routeId))
+            if (!_moduleRoutes.TryGetValue(module, out string guiName))
                 return;
 
-            if (!_pooledModules.TryGetValue(routeId, out List<IUIModule> idleList))
+            if (!_pooledModules.TryGetValue(guiName, out List<IUIModule> idleList))
                 return;
 
             idleList.Remove(module);
             if (idleList.Count == 0)
-                _pooledModules.Remove(routeId);
+                _pooledModules.Remove(guiName);
         }
     }
 }

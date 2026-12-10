@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Atlas;
 using Game.Core.UI.Module;
@@ -22,11 +21,9 @@ namespace Game.Core
 #endif
 
         private const string UiRootAddress = "UIRoot";
-
         private readonly UILayers _layers = new();
         private readonly Dictionary<IUIModule, string> _moduleRoutes = new();
         private readonly HashSet<string> _reservedSingletonRoutes = new();
-
         private GameObject _uiRootInstance;
         private ResourceComponent _resourceComponent;
         private UIRouter _router;
@@ -92,9 +89,9 @@ namespace Game.Core
         internal IUIModule Reserve(UIRoute route)
         {
             bool isSingleton = route.InstanceMode == UIInstanceMode.Singleton;
-            if (isSingleton && !_reservedSingletonRoutes.Add(route.Id))
+            if (isSingleton && !_reservedSingletonRoutes.Add(route.GUIName))
             {
-                GameLogger.LogWarning($"UIManager.Reserve singleton already in use. Route={route.Id}", Channel.UI);
+                GameLogger.LogWarning($"UIManager.Reserve singleton already in use. Route={route.GUIName}", Channel.UI);
                 return null;
             }
 
@@ -104,11 +101,11 @@ namespace Game.Core
             try
             {
                 // 先探测再在 TryEnter 通过后移出池，避免进入失败时重新入池并重置定时器。
-                isFromPool = TryPeekPooledModule(route.Id, canReuseExitingModule: isSingleton, out module);
+                isFromPool = TryPeekPooledModule(route.GUIName, canReuseExitingModule: isSingleton, out module);
                 if (!isFromPool)
                 {
-                    module = (IUIModule)Activator.CreateInstance(route.ModuleType, route.Id);
-                    _moduleRoutes.Add(module, route.Id);
+                    module = (IUIModule)Activator.CreateInstance(route.ModuleType, route.GUIName);
+                    _moduleRoutes.Add(module, route.GUIName);
                 }
 
                 if (!module.TryEnter())
@@ -123,27 +120,27 @@ namespace Game.Core
             finally
             {
                 if (!isAccepted && isSingleton)
-                    _reservedSingletonRoutes.Remove(route.Id);
+                    _reservedSingletonRoutes.Remove(route.GUIName);
 
                 if (!isAccepted && !isFromPool && module != null)
                     DisposeModule(module);
             }
         }
 
-        internal UniTask<bool> PrepareAsync(UINavigationEntry entry, CancellationToken cancellationToken)
+        internal UniTask<bool> LoadAsync(UINavigationEntry entry)
         {
-            return entry.Module.PrepareAsync(_layers.GetLayer(UILayerType.UIPool), cancellationToken);
+            return entry.Module.LoadAsync(_layers.GetLayer(UILayerType.UIPool));
         }
 
-        internal void OpenView(UINavigationEntry entry)
+        internal void Show(UINavigationEntry entry)
         {
             entry.Module.SetParent(_layers.GetLayer(entry.Route.Layer));
-            entry.Module.OpenView(entry.ApplyArgs);
+            entry.Module.Show(entry.ApplyArgs);
         }
 
-        internal void CloseView(UINavigationEntry entry, bool shouldPlayExitAnim)
+        internal void HideView(UINavigationEntry entry, bool shouldPlayExitAnim)
         {
-            entry.Module.CloseView(shouldPlayExitAnim);
+            entry.Module.HideView(shouldPlayExitAnim);
             ReleaseSingletonReservation(entry);
             RecycleToPool(entry.Module);
         }
@@ -157,12 +154,12 @@ namespace Game.Core
         private void ReleaseSingletonReservation(UINavigationEntry entry)
         {
             if (entry.Route.InstanceMode == UIInstanceMode.Singleton && _moduleRoutes.ContainsKey(entry.Module))
-                _reservedSingletonRoutes.Remove(entry.Route.Id);
+                _reservedSingletonRoutes.Remove(entry.Route.GUIName);
         }
 
         private void DisposeModule(IUIModule module)
         {
-            if (!_moduleRoutes.Remove(module, out string routeId) || module.IsDestroyed)
+            if (!_moduleRoutes.Remove(module, out string guiName) || module.IsDestroyed)
                 return;
 
             try
@@ -171,7 +168,7 @@ namespace Game.Core
             }
             catch (Exception exception)
             {
-                GameLogger.LogError($"UIManager.DisposeModule failed. Route={routeId}: {exception}", Channel.UI);
+                GameLogger.LogError($"UIManager.DisposeModule failed. Route={guiName}: {exception}", Channel.UI);
             }
         }
 

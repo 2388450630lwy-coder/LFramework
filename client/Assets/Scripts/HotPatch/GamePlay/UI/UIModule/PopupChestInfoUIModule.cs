@@ -19,7 +19,7 @@ namespace Game.GamePlay.UI
 
         protected override bool HasBackMask => true;
 
-        public PopupChestInfoUIModule(string prefabAddress) : base(prefabAddress)
+        public PopupChestInfoUIModule(string guiName) : base(guiName)
         {
         }
 

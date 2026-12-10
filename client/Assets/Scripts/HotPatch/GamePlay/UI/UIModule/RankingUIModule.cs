@@ -41,7 +41,7 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        public RankingUIModule(string prefabAddress) : base(prefabAddress)
+        public RankingUIModule(string guiName) : base(guiName)
         {
         }
 

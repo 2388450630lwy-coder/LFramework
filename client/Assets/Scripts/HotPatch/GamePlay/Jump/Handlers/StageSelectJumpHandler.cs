@@ -19,7 +19,7 @@ namespace Game.GamePlay.Jump.Handlers
 
         public async UniTask<bool> ExecuteAsync(JumpParam param)
         {
-            return await UIManager.Instance.NavigateAsync(UIModuleName.PLAY_STAGE_SELECT_MODULE) != null;
+            return await UIManager.Instance.OpenAsync(UIModuleName.PLAY_STAGE_SELECT_MODULE) != null;
         }
     }
 }

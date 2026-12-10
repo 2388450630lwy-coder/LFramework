@@ -16,8 +16,7 @@ namespace Game.Core.UI.Navigation
         public List<UINavigationEntry> Revealed { get; }
         public List<UINavigationEntry> Hidden { get; }
 
-        public UINavigationTransition(UINavigationPlan plan, List<UINavigationEntry> current,
-            UINavigationEntry prepared, Action<IUIModule> refreshArgs)
+        public UINavigationTransition(UINavigationPlan plan, List<UINavigationEntry> current, UINavigationEntry prepared, Action<IUIModule> refreshArgs)
         {
             Plan = plan;
             Prepared = prepared;
@@ -30,10 +29,10 @@ namespace Game.Core.UI.Navigation
         public void CaptureStates()
         {
             foreach (UINavigationEntry entry in Suspended)
-                _capturedStates.Add(entry, entry.Module.CaptureState());
+                _capturedStates.Add(entry, entry.Module.CaptureNavigationState());
 
             if (_refreshArgs != null)
-                _capturedStates.Add(Plan.Target, Plan.Target.Module.CaptureState());
+                _capturedStates.Add(Plan.Target, Plan.Target.Module.CaptureNavigationState());
         }
 
         public void RefreshTargetIfNeeded()
@@ -42,7 +41,7 @@ namespace Game.Core.UI.Navigation
                 return;
 
             _hasRefreshed = true;
-            Plan.Target.Module.RefreshView(_refreshArgs);
+            Plan.Target.Module.ReShow(_refreshArgs);
         }
 
         public void Commit()
@@ -58,20 +57,20 @@ namespace Game.Core.UI.Navigation
         {
             if (_hasRefreshed)
             {
-                Plan.Target.Module.RefreshView(Plan.Target.ApplyArgs);
-                Plan.Target.Module.RestoreState(_capturedStates[Plan.Target]);
+                Plan.Target.Module.ReShow(Plan.Target.ApplyArgs);
+                Plan.Target.Module.RestoreNavigationState(_capturedStates[Plan.Target]);
             }
 
             foreach (UINavigationEntry entry in Revealed)
             {
                 if (entry != Prepared && entry.Module.IsShown)
-                    entry.Module.SuspendView();
+                    entry.Module.Suspend();
             }
 
             foreach (UINavigationEntry entry in Suspended)
             {
                 if (!entry.Module.IsShown)
-                    entry.Module.ResumeView(_capturedStates[entry]);
+                    entry.Module.Resume(_capturedStates[entry]);
             }
         }
 

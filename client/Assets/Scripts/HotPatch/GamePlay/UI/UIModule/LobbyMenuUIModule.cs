@@ -7,7 +7,7 @@ namespace Game.GamePlay.UI
     {
         protected override bool HasBackMask => true;
 
-        public LobbyMenuUIModule(string prefabAddress) : base(prefabAddress)
+        public LobbyMenuUIModule(string guiName) : base(guiName)
         {
         }
 
@@ -39,27 +39,27 @@ namespace Game.GamePlay.UI
 
         private void OnClickSetting()
         {
-            UIManager.Instance.Navigate(UIModuleName.SETTING_MODULE);
+            UIManager.Instance.Open(UIModuleName.SETTING_MODULE);
         }
 
         private void OnClickAchievement()
         {
-            UIManager.Instance.Navigate(UIModuleName.ACHIEVEMENT_MODULE);
+            UIManager.Instance.Open(UIModuleName.ACHIEVEMENT_MODULE);
         }
 
         private void OnClickDailyLogin()
         {
-            UIManager.Instance.Navigate(UIModuleName.DAILY_LOGIN_MODULE);
+            UIManager.Instance.Open(UIModuleName.DAILY_LOGIN_MODULE);
         }
 
         private void OnClickInBox()
         {
-            UIManager.Instance.Navigate(UIModuleName.INBOX_MODULE);
+            UIManager.Instance.Open(UIModuleName.INBOX_MODULE);
         }
 
         private void OnClickSaveMode()
         {
-            UIManager.Instance.Navigate(UIModuleName.SAVE_MODE_MODULE);
+            UIManager.Instance.Open(UIModuleName.SAVE_MODE_MODULE);
         }
 
         protected override void OnHide()
