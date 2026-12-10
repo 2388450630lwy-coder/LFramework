@@ -5,9 +5,9 @@ namespace Game.GamePlay.UI
 {
     public class ChangeNameUIModule : BaseUIModule<ChangeNameGUI>
     {
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public ChangeNameUIModule(string moduleName) : base(moduleName)
+        public ChangeNameUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -29,12 +29,12 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnClose.SetClick(Hide);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnClose.RemoveClick(Hide);
         }
     }
 }

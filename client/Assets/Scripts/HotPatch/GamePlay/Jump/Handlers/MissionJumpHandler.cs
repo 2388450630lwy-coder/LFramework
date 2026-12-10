@@ -11,16 +11,15 @@ namespace Game.GamePlay.Jump.Handlers
 
         public JumpCheckResult Check(in JumpParam param)
         {
-            if (UIManager.Instance == null || !UIManager.Instance.IsReady)
+            if (UIManager.Instance?.IsReady != true)
                 return JumpCheckResult.Fail();
 
             return JumpCheckResult.Ok;
         }
 
-        public UniTask<bool> ExecuteAsync(JumpParam param)
+        public async UniTask<bool> ExecuteAsync(JumpParam param)
         {
-            IUIModule module = UIManager.Instance.Open(UIModuleName.MISSION_MODULE);
-            return UniTask.FromResult(module != null);
+            return await UIManager.Instance.NavigateAsync(UIModuleName.MISSION_MODULE) != null;
         }
     }
 }

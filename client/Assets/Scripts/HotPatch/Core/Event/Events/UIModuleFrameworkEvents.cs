@@ -1,24 +1,24 @@
 namespace Game.Core
 {
-    /// <summary>界面 GUI 已显示（含 ReShow）。</summary>
+    /// <summary>界面导航或浮层提交显示后触发（含刷新）。</summary>
     public readonly struct UIModuleShownEvent
     {
-        public string ModuleKey { get; }
+        public string RouteId { get; }
 
-        public UIModuleShownEvent(string moduleKey)
+        public UIModuleShownEvent(string routeId)
         {
-            ModuleKey = moduleKey;
+            RouteId = routeId;
         }
     }
 
-    /// <summary>界面 GUI 已隐藏（Deactivate 前/动画路径中触发）。</summary>
+    /// <summary>界面导航或浮层提交隐藏后触发。</summary>
     public readonly struct UIModuleHiddenEvent
     {
-        public string ModuleKey { get; }
+        public string RouteId { get; }
 
-        public UIModuleHiddenEvent(string moduleKey)
+        public UIModuleHiddenEvent(string routeId)
         {
-            ModuleKey = moduleKey;
+            RouteId = routeId;
         }
     }
 }

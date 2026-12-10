@@ -5,7 +5,7 @@ namespace Game.GamePlay.UI
 {
     public class PlayStageSelectUIModule : BaseUIModule<PlayStageSelectGUI>
     {
-        public PlayStageSelectUIModule(string moduleName) : base(moduleName)
+        public PlayStageSelectUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -27,18 +27,18 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.BtnNextStage.SetClick(OnClickUnavailable);
-            rootGUI.BtnPreviousStage.SetClick(OnClickUnavailable);
-            rootGUI.BtnStart.SetClick(OnClickUnavailable);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.BtnNextStage.SetClick(OnClickUnavailable);
+            _rootGUI.BtnPreviousStage.SetClick(OnClickUnavailable);
+            _rootGUI.BtnStart.SetClick(OnClickUnavailable);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.BtnNextStage.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnPreviousStage.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnStart.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.BtnNextStage.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnPreviousStage.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnStart.RemoveClick(OnClickUnavailable);
         }
 
         private void OnClickUnavailable()

@@ -17,9 +17,9 @@ namespace Game.GamePlay.UI
         private int _selectedTabId;
         private string _selectedItemId;
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public AnnouncementUIModule(string moduleName) : base(moduleName)
+        public AnnouncementUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -34,17 +34,17 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(OnClickClose);
-            rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
+            _rootGUI.BtnClose.SetClick(OnClickClose);
+            _rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
+            _rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
             RegisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(null);
-            rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
-            rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
+            _rootGUI.BtnClose.SetClick(null);
+            _rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
+            _rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
             UnregisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
         }
 
@@ -58,7 +58,7 @@ namespace Game.GamePlay.UI
 
         private void OnAnnouncementDataChanged(AnnouncementDataChangedEvent evt)
         {
-            if (!IsShow || evt.ReadItemId != null)
+            if (!IsShown || evt.ReadItemId != null)
                 return;
 
             RefreshLists(shouldPreserveSelection: true);
@@ -66,7 +66,7 @@ namespace Game.GamePlay.UI
 
         private void OnTabSelectChanged(int index)
         {
-            var tabRenderer = rootGUI.SimpleListViewTabClass.GetItemRenderer<AnnouncementTabData>(index);
+            var tabRenderer = _rootGUI.SimpleListViewTabClass.GetItemRenderer<AnnouncementTabData>(index);
             AnnouncementTabData tab = tabRenderer.ItemData;
             if (tab.Id == _selectedTabId)
                 return;
@@ -77,7 +77,7 @@ namespace Game.GamePlay.UI
 
         private void OnItemSelectChanged(int index)
         {
-            var itemRenderer = rootGUI.SimpleListViewTabList.GetItemRenderer<AnnouncementItemViewData>(index);
+            var itemRenderer = _rootGUI.SimpleListViewTabList.GetItemRenderer<AnnouncementItemViewData>(index);
             AnnouncementItemViewData item = itemRenderer.ItemData;
             if (item.Id == _selectedItemId)
                 return;
@@ -94,12 +94,12 @@ namespace Game.GamePlay.UI
         private void RefreshLists(bool shouldPreserveSelection)
         {
             IReadOnlyList<AnnouncementTabData> tabs = AnnouncementModel.Instance.GetVisibleTabs();
-            rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs.Count > 1);
-            rootGUI.SimpleListViewTabClass.SetListDataSource<AnnouncementTabRenderer, AnnouncementTabData>(tabs);
+            _rootGUI.SimpleListViewTabClass.gameObject.SetSelfActive(tabs.Count > 1);
+            _rootGUI.SimpleListViewTabClass.SetListDataSource<AnnouncementTabRenderer, AnnouncementTabData>(tabs);
             if (tabs.Count == 0)
             {
                 _selectedTabId = default;
-                SimpleListView itemList = rootGUI.SimpleListViewTabList;
+                SimpleListView itemList = _rootGUI.SimpleListViewTabList;
                 AnnouncementItemViewData[] emptyItems = Array.Empty<AnnouncementItemViewData>();
                 itemList.SetListDataSource<AnnouncementItemRenderer, AnnouncementItemViewData>(emptyItems);
                 ClearDetail();
@@ -120,14 +120,14 @@ namespace Game.GamePlay.UI
             }
 
             _selectedTabId = tabs[selectedIndex].Id;
-            rootGUI.SimpleListViewTabClass.SelectIndexWithoutNotification(selectedIndex);
+            _rootGUI.SimpleListViewTabClass.SelectIndexWithoutNotification(selectedIndex);
             RefreshItemList(shouldPreserveSelection);
         }
 
         private void RefreshItemList(bool shouldPreserveSelection)
         {
             IReadOnlyList<AnnouncementItemViewData> items = AnnouncementModel.Instance.GetItems(_selectedTabId);
-            rootGUI.SimpleListViewTabList.SetListDataSource<AnnouncementItemRenderer, AnnouncementItemViewData>(items);
+            _rootGUI.SimpleListViewTabList.SetListDataSource<AnnouncementItemRenderer, AnnouncementItemViewData>(items);
             if (items.Count == 0)
             {
                 ClearDetail();
@@ -149,7 +149,7 @@ namespace Game.GamePlay.UI
 
             AnnouncementItemViewData selectedItem = items[selectedIndex];
             _selectedItemId = selectedItem.Id;
-            rootGUI.SimpleListViewTabList.SelectIndexWithoutNotification(selectedIndex);
+            _rootGUI.SimpleListViewTabList.SelectIndexWithoutNotification(selectedIndex);
             RefreshDetailAsync(selectedItem).Forget();
         }
 
@@ -157,15 +157,15 @@ namespace Game.GamePlay.UI
         {
             try
             {
-                rootGUI.TxtContent.SetRichText(true);
-                rootGUI.TxtContent.SetText(item.Content);
-                rootGUI.ImageFitterSpriteBanner.ApplySprite(null);
+                _rootGUI.TxtContent.SetRichText(true);
+                _rootGUI.TxtContent.SetText(item.Content);
+                _rootGUI.ImageFitterSpriteBanner.ApplySprite(null);
 
                 Sprite sprite = await AnnouncementModel.Instance.GetDetailSpriteAsync(item.Id);
-                if (!IsShow || item.Id != _selectedItemId)
+                if (!IsShown || item.Id != _selectedItemId)
                     return;
 
-                rootGUI.ImageFitterSpriteBanner.ApplySprite(sprite);
+                _rootGUI.ImageFitterSpriteBanner.ApplySprite(sprite);
                 AnnouncementModel.Instance.MarkRead(item.Id);
             }
             catch (OperationCanceledException)
@@ -181,8 +181,8 @@ namespace Game.GamePlay.UI
         private void ClearDetail()
         {
             _selectedItemId = null;
-            rootGUI.TxtContent.SetText(string.Empty);
-            rootGUI.ImageFitterSpriteBanner.ApplySprite(null);
+            _rootGUI.TxtContent.SetText(string.Empty);
+            _rootGUI.ImageFitterSpriteBanner.ApplySprite(null);
         }
 
         private abstract class AnnouncementRowRenderer<T> : SimpleListView.ItemRenderer<T>

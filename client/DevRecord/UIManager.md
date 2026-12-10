@@ -1,59 +1,33 @@
-# UIManager（L3 UI 框架）
+# UIManager 与 UI 导航
 
 ## 职责
 
-- **L3 统一管理（单实例）**：`Game.Core.UIManager`（`UIManager.cs` / `UIManager.Stack.cs` / `UIManager.Pool.cs`）— UIRoot 生命周期、`UILayers` 分层、模块注册（支持 `UIInstanceMode.Singleton` / `Multiple`）、栈界面 / 自由浮层调度与按 Key 分组的 `TimerManager` 延迟销毁闲置池。
-- **View / UIModule**：`BaseGUI` / `BaseGUILogic<T>` / `BaseUIModule<T>`（含 `BaseUIModule.Anim.cs`） / `SubUIModule<T>`；模块名即 YooAsset Prefab 地址（`Prefabs/UI/`）。
+| 组件 | 职责 |
+|---|---|
+| `UIManager` / `UILayers` / `UIAssetLoader` | 提供统一的业务接口，加载 UIRoot，准备、挂载、关闭及回收模块，管理渲染容器与 UI 资源加载。 |
+| `UIRouter` / `UIModuleRegistry` | 在框架内部登记和解析路由配置，将请求交给普通导航或浮层通道，并在提交后广播显示/隐藏事件。 |
+| `UINavigation` / `UINavigationPlan` / `UINavigationTransition` | 记录全局访问顺序，计算返回路径、可见投影与状态过渡，串行处理普通导航事务与失败回滚。 |
+| `UIOverlay` / `UIPresentationCoordinator` | 独立调度浮层，按渲染顺序排列可见节点、分配交互并维护模态遮罩。 |
+| `BaseGUI` / `UIViewModule<T>` / `BaseUIModule<T>` / `SubUIModule<T>` | 负责 GUI 绑定、对称事件监听、业务生命周期、子模块与进出场动效。 |
 
-## 关键路径
+核心文件位于 `Assets/Scripts/HotPatch/Core/UI/` 下的 `UI/`、`View/`、`Module/` 和 `Navigation/`。跨模块显示通知使用 `UIModuleShownEvent` / `UIModuleHiddenEvent`（携带 `RouteId`）。
 
-| 区域 | 路径 |
-|------|------|
-| L3 管理与分层 | `Assets/Scripts/HotPatch/Core/UI/UI/`（`UIManager.cs`、`UIManager.Stack.cs`、`UIManager.Pool.cs`、`UILayers.cs`、`UILayerType.cs`、`UIInstanceMode.cs`、`OpenOption.cs`） |
-| View 基类与适配 | `Assets/Scripts/HotPatch/Core/UI/UI/`（`BaseGUI.cs`、`BaseGUILogic.cs`、`MatchScreen.cs`、`ToastHelper.cs`） |
-| 模块框架 | `Assets/Scripts/HotPatch/Core/UI/Module/`（`IUIModule.cs`、`ISubUIModule.cs`、`IShowHandler.cs`、`BaseUIModule.cs`、`BaseUIModule.Anim.cs`、`SubUIModule.cs`、`UIAssetLoader.cs`） |
-| 注册与模块名 | `Assets/Scripts/HotPatch/Core/UI/Module/`（`UIModuleRegistry.cs`、`UIModuleName.cs`） |
-| 图集运行时 | `Assets/Scripts/HotPatch/Core/UI/Atlas/` |
-| 跨模块事件 | `Assets/Scripts/HotPatch/Core/Event/Events/UIModuleFrameworkEvents.cs`（`UIModuleShownEvent`、`UIModuleHiddenEvent`） |
-| 第三方 UI 控件/动画 | `Assets/Scripts/ThirdParty/UIComponents/`（`UI/`、`UIAnim/`、`UIExtensions/`） |
+## 业务入口
 
-## 命名空间
+- 通过 `UIManager.Instance` 使用导航接口。`RegisterModule<TModule>()` 登记路由，无需等待结果时直接调用 `Navigate` / `Back` / `PopTo` / `Close` / `CloseOverlay` / `CloseAll`（由 `UIManager` 统一处理 fire-and-forget 异常日志）；需要等待结果或传 `CancellationToken` 时调用对应的 `*Async` 方法。`Navigate` / `NavigateAsync` 默认使用路由的 `defaultMode`，也支持通过 `mode` 指定 `Push`、`Replace`、`Reset`、`Switch` 或 `Overlay`。
+- `BackAsync()` 优先处理模态浮层，再按普通导航节点的返回目标或历史返回。`CurrentEntryId` 可用于指定 `returnEntryId`。`PopToAsync` 支持路由 ID 或节点 ID，同路由多例用节点 ID 精确定位。
+- `CloseAsync(module)` 精确关闭指定实例，`CloseAsync(routeId)` 关闭普通导航或浮层中最近匹配的一项，`CloseOverlayAsync(routeId)` 仅关闭浮层。`CloseAllAsync(includeOverlays)` 清空普通栈（按需包含浮层），`CloseAllAsync(routeId)` 关闭该路由全部实例。模块内部使用 `Hide()` 关闭当前实例。
+- 延迟关闭使用 `CreateCloseCallback(module)`。回调绑定本次访问，模块入池再复用后旧回调失效。
+- `IsShowing(routeId)` 统一查询普通导航与浮层中是否存在已显示的对应路由实例。浮层统一通过 `Overlay` 路由与 `CloseOverlayAsync(routeId)` 驱动。
 
-| 用途 | 命名空间 |
-|------|----------|
-| 管理与 Canvas 层 | `Game.Core`（`UIManager`、`UILayers`、`UILayerType`、`UIInstanceMode`、`OpenOption`、`ToastHelper`） |
-| 模块与注册 | `Game.Core.UI.Module` |
-| View 基类 | `Game.Core.UI.View` |
-| 图集 | `Game.Core.UI.Atlas` |
-| 加载内部 | `Game.Core.UI.Internal` |
-| 跨模块生命周期广播 | `Game.Core` + `EventManager`（`UIModuleFrameworkEvents`） |
+## 显示和返回
 
-## 对外 API（业务统一走 `UIManager.Instance`）
+- 不透明全屏页用 `HidePrevious` 挂起底层 UI，返回时恢复历史中的原实例。需要透出底层的页面使用 `BlockInput`。最近的 Middle 界定普通 Popup 的可见范围，从道具弹窗跳入任务再返回时会恢复同一个弹窗和原道具参数。
+- `Push` 命中历史单例时复用原节点并移除上方页面。多例每次打开获得新的访问记录，实例优先从该路由的闲置池复用。
+- `Replace` 替换当前节点。`Reset` 进入 Base 时清除旧路径，进入其他页面时保留最近的 Base。`Switch` 保留 Base 并切换到指定的一级 Middle 页面。
+- Toast 使用 Top 层，启动加载和断线重连使用 Loading 层。模态浮层可阻止下层点击和返回。`UILayers` 绑定既有 UIRoot 层节点，并在缺少 UIPool 层时创建全屏容器。
+- 普通导航先异步准备目标，再执行可见性和交互变化。准备失败或取消时保持原路径。取消过程中已经发出的 YooAsset 请求在底层完成后释放资源。
+- 模块挂起时保留实例与原参数，按需覆写 `OnSuspend`、`OnResume`、`CaptureNavigationState` 和 `RestoreNavigationState`。显式传入新参数时，刷新走 `IShowHandler<TData>` 和 `OnReShow`。
+- `AutoDestroyTime == 0` 关闭后销毁，`> 0` 由 `TimerManager` 延时销毁，`< 0` 每个路由保留一个常驻闲置实例。进池实例挂到 UIPool 层。游戏会话释放时取消导航和池定时器，释放实例与 UIRoot。
 
-- `Open(..., OpenOption = Cover)` / `OpenAbove` / `OpenFree` / `Close(string)` / `Close(IUIModule)` / `CloseFree` / `CloseAll()` / `CloseAll(string)`
-- 延迟关闭时，在打开后调用 `CreateCloseCallback(module)` 并保存返回的回调。模块关闭后旧回调失效，后续池复用也不会恢复其有效性。
-- `IsShowing` / `IsFreeShowing` / `GetLayer` / `RootUiLayer`
-- `RegisterModule(..., UIInstanceMode = Singleton)` / `IsModuleRegistered` / `UIModuleRegistry.RegisterAll(UIManager)`
-- `IsReady` — UIRoot 加载失败时为 `false`，Open / Close 等会拒绝并打日志
-
-## Canvas 分层（UIRoot）
-
-| `UILayerType` | Prefab 节点 |
-|---------------|-------------|
-| Base … Loading | BaseLayer … LoadingLayer |
-| UIPool | UIPoolLayer（进池模块挂载，不参与射线） |
-
-## 约定
-
-- `UILayers` 与全部模块注册/栈/浮层/对象池状态均归 `UIManager` 实例持有，登出重建 `GameCenter` 时随 `OnRelease()` 自动清理。
-- **单例 / 多例两态管理**：活跃实例（`_activeStack` / `_activeFreeModules`）与按 `moduleKey` 分组的闲置对象池（`_pooledModules`）分离，覆盖恢复表以 `IUIModule` 实例引用追踪并维护严格向下的无环依赖（节点移除或上移时自动透传覆盖链）。`Singleton` 跨栈与 Free 通道全局唯一并复用置顶；`Multiple` 全通道（`Open` / `OpenAbove` / `OpenFree`）每次打开独立实例，优先从闲置池 FIFO 复用（跳过仍在播放退场动画的实例），池空才新建；`Close(string)` / `CloseFree(string)` 关闭对应通道该 Key 最顶层实例，`Close(IUIModule)` 精确关闭指定实例，`CloseAll(string)` 关闭该 Key 全部活跃实例。
-- 关闭并进池时 `UIManager` 将模块挂到 `UILayerType.UIPool` 并按 `AutoDestroyTime` 处理（`== 0` 立即销毁；`< 0` 每个 Key 保留 1 份常驻闲置池，多例超出部分按 `DefaultAutoDestroyTime` 延迟销毁；`> 0` 由 `TimerManager` 定时销毁）；再次复用时出池并取消定时器。
-- 模块自关闭（`Hide` / `HideImmediately`）直接回调 `UIManager.Instance?.OnModuleSelfHide(this)`，管理器主动关闭时通过 `_closingModule` 守卫跳过重复回调；对外跨系统通知通过 `EventManager` 广播 `UIModuleShownEvent` / `UIModuleHiddenEvent`。
-- `BaseUIModule<T>` 与 `SubUIModule<T>` 生命周期钩子均为 `virtual` 空实现，业务按需覆写即可。
-- 日志通道：`Game.Logger.Channel.UI`。
-- MVSC：View 不直接 Open 其它模块；System 不引用 `UIManager`。
-
-## 已知限制（Phase 2）
-
-- `PopupManager`、业务 MVS 竖切面板待建。
-- 异步加载无 cancel token；快速 Close 依赖模块内 `_isShow` / `_isLoading` 分支。
+[已审阅设计](../docs/superpowers/specs/2026-12-10-ui-navigation-design.md)

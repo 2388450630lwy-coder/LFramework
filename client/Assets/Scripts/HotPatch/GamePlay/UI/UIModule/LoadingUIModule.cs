@@ -16,7 +16,7 @@ namespace Game.GamePlay.UI
         private bool _isChange;
         private bool _isSmoothing;
 
-        public LoadingUIModule(string moduleName) : base(moduleName)
+        public LoadingUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -30,10 +30,10 @@ namespace Game.GamePlay.UI
             _isChange = false;
             _targetProgress = 0f;
             _origProgress = 0f;
-            if (rootGUI != null)
+            if (_rootGUI != null)
             {
-                rootGUI.SliderProgress.SetValue(0f);
-                rootGUI.TxtProgress.SetText("0%");
+                _rootGUI.SliderProgress.SetValue(0f);
+                _rootGUI.TxtProgress.SetText("0%");
             }
 
             if (_isSmoothing)
@@ -72,8 +72,8 @@ namespace Game.GamePlay.UI
             if (progress < _origProgress)
             {
                 _origProgress = progress;
-                if (rootGUI != null)
-                    rootGUI.SliderProgress.SetValue(progress);
+                if (_rootGUI != null)
+                    _rootGUI.SliderProgress.SetValue(progress);
             }
 
             _targetProgress = progress;
@@ -82,9 +82,9 @@ namespace Game.GamePlay.UI
 
         private async UniTaskVoid SmoothProgressAsync()
         {
-            while (_isSmoothing && IsShow)
+            while (_isSmoothing && IsShown)
             {
-                if (rootGUI != null && _isChange)
+                if (_rootGUI != null && _isChange)
                 {
                     _origProgress = Mathf.Lerp(_origProgress, _targetProgress, ProgressLerpFactor);
                     if (_targetProgress >= 1f && _origProgress >= ProgressCompleteThreshold)
@@ -98,8 +98,8 @@ namespace Game.GamePlay.UI
                         _isChange = false;
                     }
 
-                    rootGUI.SliderProgress.SetValue(_origProgress);
-                    rootGUI.TxtProgress.SetText(_origProgress >= 1f ? "100%" : $"{_origProgress * 100f:0}%");
+                    _rootGUI.SliderProgress.SetValue(_origProgress);
+                    _rootGUI.TxtProgress.SetText(_origProgress >= 1f ? "100%" : $"{_origProgress * 100f:0}%");
                 }
 
                 await UniTask.Yield(PlayerLoopTiming.Update);

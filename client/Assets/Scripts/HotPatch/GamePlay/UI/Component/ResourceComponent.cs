@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Game.Core;
-using Game.Core.UI.Internal;
 using Game.Core.UI.Module;
 using Game.Core.UI.SimpleListView;
 using UnityEngine;
@@ -66,17 +65,14 @@ namespace Game.GamePlay.UI
 
         private void OnItemClicked(ResourceBarItemClickedEvent evt)
         {
-            UIManager.Instance.OpenAbove(UIModuleName.ITEM_DETAIL_MODULE, evt.ItemId);
+            UIManager.Instance.Navigate(UIModuleName.ITEM_DETAIL_MODULE, evt.ItemId);
         }
 
         private void Refresh()
         {
             ResourceBarRequest request = null;
-            foreach (IUIModule module in UIManager.Instance.EnumerateModules())
+            foreach (IUIModule module in UIManager.Instance.EnumerateVisibleModules())
             {
-                if (module.IsDestroy || !module.IsShow)
-                    continue;
-
                 ResourceBarRequest current = (module as IResourceBarOwner)?.ResourceBar;
                 Transform anchor = current?.Anchor;
                 // 挂载点临时隐藏时，仍在显示的模块保留资源条归属。

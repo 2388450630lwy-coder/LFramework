@@ -41,27 +41,27 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public MailboxListUIModule(string moduleName) : base(moduleName)
+        public MailboxListUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            _listSprites = rootGUI.Transform.Find("Main/ListSprites");
-            LoopListView2 list = rootGUI.LoopListView2MailList;
+            _listSprites = _rootGUI.Transform.Find("Main/ListSprites");
+            LoopListView2 list = _rootGUI.LoopListView2MailList;
             list.InitListView(Messages.Length, OnGetItem);
-            rootGUI.ObjEmptyState.SetActive(Messages.Length == 0);
+            _rootGUI.ObjEmptyState.SetActive(Messages.Length == 0);
 
-            SimpleListView tabs = rootGUI.SimpleListViewTabs;
+            SimpleListView tabs = _rootGUI.SimpleListViewTabs;
             tabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
         }
 
         protected override void OnShow()
         {
-            rootGUI.UITabControlTabs.RefreshTabs(false);
-            rootGUI.UITabControlTabs.SelectTab(NoticeTabIndex, isCall: false);
+            _rootGUI.UITabControlTabs.RefreshTabs(false);
+            _rootGUI.UITabControlTabs.SelectTab(NoticeTabIndex, isCall: false);
             ResetScrollViews();
         }
 
@@ -75,18 +75,18 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClaimAll.SetClick(OnClickUnavailable);
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.BtnDeleteRead.SetClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
+            _rootGUI.BtnClaimAll.SetClick(OnClickUnavailable);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnDeleteRead.SetClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClaimAll.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.BtnDeleteRead.RemoveClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
+            _rootGUI.BtnClaimAll.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnDeleteRead.RemoveClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
         private void OnTabSelected(UITab tab)
@@ -96,7 +96,7 @@ namespace Game.GamePlay.UI
 
         private void ResetScrollViews()
         {
-            LoopListView2 list = rootGUI.LoopListView2MailList;
+            LoopListView2 list = _rootGUI.LoopListView2MailList;
             list.ResetListView();
             list.MovePanelToItemIndex(0, 0f);
         }

@@ -20,14 +20,14 @@ namespace Game.GamePlay.UI
         private PlayerAvatarSubUIModule _playerAvatar;
         public ResourceBarRequest ResourceBar { get; private set; }
 
-        public LobbyUIModule(string moduleName) : base(moduleName)
+        public LobbyUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main);
-            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+            ResourceBar = ResourceBarRequest.ShowWallet(_rootGUI.Main);
+            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(_rootGUI.TransPlayerAvatar);
         }
 
         protected override void OnShow()
@@ -38,39 +38,39 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnCampaign.SetClick(OnClickCampaign);
-            rootGUI.BtnChatMessage.SetClick(OnClickChatMessage);
-            rootGUI.BtnChestReward.SetClick(OnClickChestReward);
-            rootGUI.BtnCrownPass.SetClick(OnClickCrownPass);
-            rootGUI.BtnClan.SetClick(OnClickClan);
-            rootGUI.BtnFriends.SetClick(OnClickFriends);
-            rootGUI.BtnMenu.SetClick(OnClickMenu);
-            rootGUI.BtnRanking.SetClick(OnClickRanking);
-            rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
-            rootGUI.BtnTask.SetClick(OnClickTask);
-            rootGUI.UITabControlBaseMenuTabs.AddPreSelectListener(OnPreSelectTab);
-            rootGUI.UITabControlBaseMenuTabs.AddSelectListener(OnTabSelected);
-            for (int i = 0; i < rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
-                rootGUI.UITabControlBaseMenuTabs.TabList[i].AddReclickListener(OnTabReclick);
+            _rootGUI.BtnCampaign.SetClick(OnClickCampaign);
+            _rootGUI.BtnChatMessage.SetClick(OnClickChatMessage);
+            _rootGUI.BtnChestReward.SetClick(OnClickChestReward);
+            _rootGUI.BtnCrownPass.SetClick(OnClickCrownPass);
+            _rootGUI.BtnClan.SetClick(OnClickClan);
+            _rootGUI.BtnFriends.SetClick(OnClickFriends);
+            _rootGUI.BtnMenu.SetClick(OnClickMenu);
+            _rootGUI.BtnRanking.SetClick(OnClickRanking);
+            _rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
+            _rootGUI.BtnTask.SetClick(OnClickTask);
+            _rootGUI.UITabControlBaseMenuTabs.AddPreSelectListener(OnPreSelectTab);
+            _rootGUI.UITabControlBaseMenuTabs.AddSelectListener(OnTabSelected);
+            for (int i = 0; i < _rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
+                _rootGUI.UITabControlBaseMenuTabs.TabList[i].AddReclickListener(OnTabReclick);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnCampaign.RemoveClick(OnClickCampaign);
-            rootGUI.BtnChatMessage.RemoveClick(OnClickChatMessage);
-            rootGUI.BtnChestReward.RemoveClick(OnClickChestReward);
-            rootGUI.BtnCrownPass.RemoveClick(OnClickCrownPass);
-            rootGUI.BtnClan.RemoveClick(OnClickClan);
-            rootGUI.BtnFriends.RemoveClick(OnClickFriends);
-            rootGUI.BtnMenu.RemoveClick(OnClickMenu);
-            rootGUI.BtnRanking.RemoveClick(OnClickRanking);
-            rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
-            rootGUI.BtnTask.RemoveClick(OnClickTask);
-            rootGUI.UITabControlBaseMenuTabs.RemovePreSelectListener(OnPreSelectTab);
-            rootGUI.UITabControlBaseMenuTabs.RemoveSelectListener(OnTabSelected);
-            for (int i = 0; i < rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
-                rootGUI.UITabControlBaseMenuTabs.TabList[i].RemoveReclickListener(OnTabReclick);
+            _rootGUI.BtnCampaign.RemoveClick(OnClickCampaign);
+            _rootGUI.BtnChatMessage.RemoveClick(OnClickChatMessage);
+            _rootGUI.BtnChestReward.RemoveClick(OnClickChestReward);
+            _rootGUI.BtnCrownPass.RemoveClick(OnClickCrownPass);
+            _rootGUI.BtnClan.RemoveClick(OnClickClan);
+            _rootGUI.BtnFriends.RemoveClick(OnClickFriends);
+            _rootGUI.BtnMenu.RemoveClick(OnClickMenu);
+            _rootGUI.BtnRanking.RemoveClick(OnClickRanking);
+            _rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
+            _rootGUI.BtnTask.RemoveClick(OnClickTask);
+            _rootGUI.UITabControlBaseMenuTabs.RemovePreSelectListener(OnPreSelectTab);
+            _rootGUI.UITabControlBaseMenuTabs.RemoveSelectListener(OnTabSelected);
+            for (int i = 0; i < _rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
+                _rootGUI.UITabControlBaseMenuTabs.TabList[i].RemoveReclickListener(OnTabReclick);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
@@ -90,7 +90,7 @@ namespace Game.GamePlay.UI
 
         private void RefreshUI()
         {
-            if (rootGUI == null)
+            if (_rootGUI == null)
                 return;
 
             RefreshPlayerInfo();
@@ -98,8 +98,8 @@ namespace Game.GamePlay.UI
 
         private void RefreshPlayerInfo()
         {
-            rootGUI.TxtPlayerName.SetText(PlayerModel.Instance.Nickname);
-            rootGUI.TxtPlayerLevel.SetText("{0}", PlayerModel.Instance.Level);
+            _rootGUI.TxtPlayerName.SetText(PlayerModel.Instance.Nickname);
+            _rootGUI.TxtPlayerLevel.SetText("{0}", PlayerModel.Instance.Level);
 
             _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfile, 
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
@@ -124,16 +124,16 @@ namespace Game.GamePlay.UI
 
         private void OnTabSelected(UITab tab)
         {
-            Transform subRoot = rootGUI.TransSubRoot;
+            Transform subRoot = _rootGUI.TransSubRoot;
             if (tab == null || subRoot == null)
                 return;
 
             bool isOpened = (MenuTab)tab.Index switch
             {
-                MenuTab.Shop => SwitchSubUIModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
-                MenuTab.Collection => SwitchSubUIModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
-                MenuTab.PreBattle => SwitchSubUIModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
-                MenuTab.Bag => SwitchSubUIModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
+                MenuTab.Shop => SwitchSubModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
+                MenuTab.Collection => SwitchSubModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
+                MenuTab.PreBattle => SwitchSubModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
+                MenuTab.Bag => SwitchSubModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
                 _ => false,
             };
             
@@ -151,12 +151,12 @@ namespace Game.GamePlay.UI
         private void ReturnToLobby()
         {
             CloseSubPage();
-            rootGUI.UITabControlBaseMenuTabs.UnSelectTab(false);
+            _rootGUI.UITabControlBaseMenuTabs.UnSelectTab(false);
         }
 
         private void SetMainContentVisible(bool isVisible)
         {
-            rootGUI.Main.gameObject.SetActive(isVisible);
+            _rootGUI.Main.gameObject.SetActive(isVisible);
         }
 
         private void OnClickCampaign()
@@ -166,22 +166,22 @@ namespace Game.GamePlay.UI
 
         private void OnClickChatMessage()
         {
-            UIManager.Instance.Open(UIModuleName.CHAT_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.CHAT_MODULE);
         }
 
         private void OnClickChestReward()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.POPUP_CHEST_INFO_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.POPUP_CHEST_INFO_MODULE);
         }
 
         private void OnClickCrownPass()
         {
-            UIManager.Instance.Open(UIModuleName.PASS_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.PASS_MODULE);
         }
 
         private void OnClickClan()
         {
-            UIManager.Instance.Open(UIModuleName.CLAN_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.CLAN_MODULE);
         }
 
         private void OnClickFriends()
@@ -191,22 +191,22 @@ namespace Game.GamePlay.UI
 
         private void OnClickMenu()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.LOBBY_MENU_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.LOBBY_MENU_MODULE);
         }
 
         private void OnClickRanking()
         {
-            UIManager.Instance.Open(UIModuleName.RANKING_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.RANKING_MODULE);
         }
 
         private void OnClickStartBattle()
         {
-            UIManager.Instance.Open(UIModuleName.PLAY_STAGE_SELECT_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.PLAY_STAGE_SELECT_MODULE);
         }
 
         private void OnClickTask()
         {
-            UIManager.Instance.Open(UIModuleName.MISSION_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.MISSION_MODULE);
         }
     }
 }

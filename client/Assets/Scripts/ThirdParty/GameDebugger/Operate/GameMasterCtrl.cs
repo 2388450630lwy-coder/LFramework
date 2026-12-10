@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Core;
+using Game.Core.UI.Module;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,26 +17,7 @@ namespace Debugger
             if (Keyboard.current == null || !Keyboard.current.eKey.wasPressedThisFrame)
                 return;
 
-            LocalizationManager manager = LocalizationManager.Instance;
-            if (manager == null || !manager.IsReady)
-                return;
-
-            IReadOnlyList<GameLanguage> languages = manager.SupportedLanguages;
-            if (languages == null || languages.Count == 0)
-                return;
-
-            GameLanguage current = manager.CurrentLanguage;
-            int index = 0;
-            for (int i = 0; i < languages.Count; i++)
-            {
-                if (languages[i] == current)
-                {
-                    index = (i + 1) % languages.Count;
-                    break;
-                }
-            }
-
-            manager.SetLanguage(languages[index]);
+            UIManager.Instance.Navigate(UIModuleName.ITEM_DETAIL_MODULE, 1001);
 #endif
         }
 

@@ -40,22 +40,22 @@ namespace Game.GamePlay.UI
             ("100", false, GemIcon),
         };
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public DailyBonus7DayUIModule(string moduleName) : base(moduleName)
+        public DailyBonus7DayUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
-            SimpleListView dailyRewards = rootGUI.SimpleListViewDailyRewards;
+            Transform sprites = _rootGUI.Transform.Find("Main/ListSprites");
+            SimpleListView dailyRewards = _rootGUI.SimpleListViewDailyRewards;
             dailyRewards.SetListDataSource<DayRewardRenderer,
                 (string DayKey, string Amount, RewardState State, Sprite Icon)>(
                 Array.ConvertAll(DailyRewards, reward =>
                     (reward.DayKey, reward.Amount, reward.State, sprites.FindComponent<Image>(reward.Icon).sprite)));
 
-            SimpleListView milestones = rootGUI.SimpleListViewMilestoneRewards;
+            SimpleListView milestones = _rootGUI.SimpleListViewMilestoneRewards;
             milestones.SetListDataSource<MilestoneRenderer, (string Amount, bool IsClaimed, Sprite Icon)>(
                 Array.ConvertAll(MilestoneRewards, reward =>
                     (reward.Amount, reward.IsClaimed, sprites.FindComponent<Image>(reward.Icon).sprite)));

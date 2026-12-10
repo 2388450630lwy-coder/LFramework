@@ -45,13 +45,13 @@ namespace Game.GamePlay.UI
                 (MessageKind.Sent, "Layerlab", "AM 08:36", "Text", null),
             };
 
-        public ChatUIModule(string moduleName) : base(moduleName)
+        public ChatUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            rootGUI.LoopListView2MessageList.InitListView(SampleMessages.Length, OnGetMessageItem);
+            _rootGUI.LoopListView2MessageList.InitListView(SampleMessages.Length, OnGetMessageItem);
         }
 
         protected override void OnShow()
@@ -70,27 +70,27 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.BtnSend.SetClick(OnClickUnavailable);
-            rootGUI.BtnEmoji.SetClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
-            rootGUI.InputInputMessage.onSubmit.AddListener(OnSubmitMessage);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.BtnSend.SetClick(OnClickUnavailable);
+            _rootGUI.BtnEmoji.SetClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
+            _rootGUI.InputInputMessage.onSubmit.AddListener(OnSubmitMessage);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.BtnSend.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnEmoji.RemoveClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
-            rootGUI.InputInputMessage.onSubmit.RemoveListener(OnSubmitMessage);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.BtnSend.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnEmoji.RemoveClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
+            _rootGUI.InputInputMessage.onSubmit.RemoveListener(OnSubmitMessage);
         }
 
         private void RefreshTabs()
         {
-            rootGUI.SimpleListViewTabs.SetListDataSource<ChatTabRenderer, string>(ChatTabKeys);
-            rootGUI.UITabControlTabs.RefreshTabs(false);
-            rootGUI.UITabControlTabs.SelectTab(0, isCall: false);
+            _rootGUI.SimpleListViewTabs.SetListDataSource<ChatTabRenderer, string>(ChatTabKeys);
+            _rootGUI.UITabControlTabs.RefreshTabs(false);
+            _rootGUI.UITabControlTabs.SelectTab(0, isCall: false);
         }
 
         private void OnTabSelected(UITab tab)
@@ -100,7 +100,7 @@ namespace Game.GamePlay.UI
 
         private void ResetMessageList()
         {
-            LoopListView2 list = rootGUI.LoopListView2MessageList;
+            LoopListView2 list = _rootGUI.LoopListView2MessageList;
             list.ResetListView();
             list.MovePanelToItemIndex(0, 0f);
         }

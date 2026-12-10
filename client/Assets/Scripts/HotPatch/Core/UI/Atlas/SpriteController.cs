@@ -1,6 +1,5 @@
 using System;
 using Game.Core;
-using Game.Core.UI.Internal;
 using Game.Logger;
 using UnityEngine;
 using UnityEngine.UI;

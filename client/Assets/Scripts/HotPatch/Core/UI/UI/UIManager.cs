@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Game.Core.UI.Atlas;
 using Game.Core.UI.Module;
+using Game.Core.UI.Navigation;
 using Game.GamePlay.UI;
 using Game.Logger;
 using UnityEngine;
+using Channel = Game.Logger.Channel;
 using Object = UnityEngine.Object;
 
 namespace Game.Core
@@ -19,30 +23,15 @@ namespace Game.Core
 
         private const string UiRootAddress = "UIRoot";
 
-        private readonly struct ModuleRegistration
-        {
-            public Type ModuleType { get; }
-            public UILayerType Layer { get; }
-            public UIInstanceMode InstanceMode { get; }
-
-            public ModuleRegistration(Type moduleType, UILayerType layer, UIInstanceMode instanceMode)
-            {
-                ModuleType = moduleType;
-                Layer = layer;
-                InstanceMode = instanceMode;
-            }
-        }
-
         private readonly UILayers _layers = new();
-        private readonly Dictionary<string, ModuleRegistration> _registrations = new();
-        private readonly Dictionary<IUIModule, Action> _closeCallbacks = new();
+        private readonly Dictionary<IUIModule, string> _moduleRoutes = new();
+        private readonly HashSet<string> _reservedSingletonRoutes = new();
 
         private GameObject _uiRootInstance;
         private ResourceComponent _resourceComponent;
-        private bool _isReady;
+        private UIRouter _router;
 
-        public bool IsReady => _isReady;
-
+        public bool IsReady { get; private set; }
         public RectTransform RootUiLayer => _layers.RootUiLayer;
 
         protected override void OnInit()
@@ -56,29 +45,25 @@ namespace Game.Core
 
         protected override void OnRelease()
         {
+            IsReady = false;
             _resourceComponent?.Dispose();
             _resourceComponent = null;
+            _router?.Release();
+            _router = null;
+
             CancelAllPoolTimers();
-            DisposeAllModules();
-            _registrations.Clear();
+            foreach (IUIModule module in new List<IUIModule>(_moduleRoutes.Keys))
+                DisposeModule(module);
+
+            _pooledModules.Clear();
+            _reservedSingletonRoutes.Clear();
             _layers.Unbind();
-
-            if (_uiRootInstance != null)
-            {
-                if (ResourceManager.Instance != null)
-                    ResourceManager.Instance.ReleaseInstance(_uiRootInstance);
-                else
-                    Object.Destroy(_uiRootInstance);
-
-                _uiRootInstance = null;
-            }
-
-            _isReady = false;
+            ReleaseUiRoot();
         }
 
         public void Load(Action onComplete)
         {
-            if (_isReady)
+            if (IsReady)
             {
                 onComplete?.Invoke();
                 return;
@@ -86,143 +71,17 @@ namespace Game.Core
 
             if (!EnsureUiRoot())
             {
-                GameLogger.LogError("UIManager.Load failed, UI root could not be created.", Channel.UI);
                 onComplete?.Invoke();
                 return;
             }
 
             _layers.BindUiRoot(_uiRootInstance);
+            _router = new UIRouter();
             UIModuleRegistry.RegisterAll(this);
+            IsReady = true;
             _resourceComponent = new ResourceComponent();
             _uiRootInstance.GetOrAddComponent<SpriteAtlasLoader>();
-            _isReady = true;
             onComplete?.Invoke();
-        }
-
-        public void RegisterModule(string moduleKey, Type moduleType, UILayerType layer = UILayerType.Middle,
-            UIInstanceMode instanceMode = UIInstanceMode.Singleton)
-        {
-            if (!_registrations.TryAdd(moduleKey, new ModuleRegistration(moduleType, layer, instanceMode)))
-                GameLogger.LogWarning($"UIManager.RegisterModule duplicate key, ignored. Key={moduleKey}", Channel.UI);
-        }
-
-        public bool IsModuleRegistered(string moduleKey)
-        {
-            return _registrations.ContainsKey(moduleKey);
-        }
-
-        public IUIModule Open(string moduleKey, OpenOption option = OpenOption.Cover)
-        {
-            IUIModule module = OpenStack(moduleKey, option);
-            module?.Show();
-            return module;
-        }
-
-        public IUIModule Open<TData>(string moduleKey, TData data, OpenOption option = OpenOption.Cover)
-        {
-            IUIModule module = OpenStack(moduleKey, option);
-            module?.Show(data);
-            return module;
-        }
-
-        public IUIModule OpenAbove(string moduleKey)
-        {
-            IUIModule module = OpenOverlay(_activeStack, moduleKey);
-            module?.Show();
-            return module;
-        }
-
-        public IUIModule OpenAbove<TData>(string moduleKey, TData data)
-        {
-            IUIModule module = OpenOverlay(_activeStack, moduleKey);
-            module?.Show(data);
-            return module;
-        }
-
-        public IUIModule OpenFree(string moduleKey)
-        {
-            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey);
-            module?.Show();
-            return module;
-        }
-
-        public IUIModule OpenFree<TData>(string moduleKey, TData data)
-        {
-            IUIModule module = OpenOverlay(_activeFreeModules, moduleKey);
-            module?.Show(data);
-            return module;
-        }
-
-        public void Close(string moduleKey)
-        {
-            IUIModule module = FindLastActiveModule(_activeStack, moduleKey);
-            if (module == null)
-            {
-                GameLogger.LogWarning($"UIManager.Close failed, module not open. Key={moduleKey}", Channel.UI);
-                return;
-            }
-
-            CloseStackModule(module);
-        }
-
-        /// <summary>关闭当前活跃的模块对象。延迟关闭请使用 CreateCloseCallback。</summary>
-        public void Close(IUIModule module)
-        {
-            if (module == null)
-                return;
-
-            if (!CloseStackModule(module))
-                CloseFreeModule(module);
-        }
-
-        public void CloseFree(string moduleKey)
-        {
-            IUIModule module = FindLastActiveModule(_activeFreeModules, moduleKey);
-            if (module != null)
-                CloseFreeModule(module);
-        }
-
-        public void CloseAll()
-        {
-            HideActiveStack(clearStack: true);
-        }
-
-        public void CloseAll(string moduleKey)
-        {
-            CloseAllStackModules(moduleKey);
-            CloseAllFreeModules(moduleKey);
-        }
-
-        /// <summary>为当前活跃周期创建关闭回调。模块关闭后，即使对象被池复用，旧回调也会失效。</summary>
-        public Action CreateCloseCallback(IUIModule module)
-        {
-            if (module == null || module.IsDestroy
-                || (!_activeStack.Contains(module) && !_activeFreeModules.Contains(module)))
-            {
-                return null;
-            }
-
-            if (_closeCallbacks.TryGetValue(module, out Action existing))
-                return existing;
-
-            Action callback = null;
-            callback = () =>
-            {
-                if (_closeCallbacks.TryGetValue(module, out Action current) && ReferenceEquals(current, callback))
-                    Close(module);
-            };
-            _closeCallbacks.Add(module, callback);
-            return callback;
-        }
-
-        public bool IsShowing(string moduleKey)
-        {
-            return HasShowingModule(_activeStack, moduleKey);
-        }
-
-        public bool IsFreeShowing(string moduleKey)
-        {
-            return HasShowingModule(_activeFreeModules, moduleKey);
         }
 
         public RectTransform GetLayer(UILayerType layer)
@@ -230,27 +89,120 @@ namespace Game.Core
             return _layers.GetLayer(layer);
         }
 
+        internal IUIModule Reserve(UIRoute route)
+        {
+            bool isSingleton = route.InstanceMode == UIInstanceMode.Singleton;
+            if (isSingleton && !_reservedSingletonRoutes.Add(route.Id))
+            {
+                GameLogger.LogWarning($"UIManager.Reserve singleton already in use. Route={route.Id}", Channel.UI);
+                return null;
+            }
+
+            IUIModule module = null;
+            bool isFromPool = false;
+            bool isAccepted = false;
+            try
+            {
+                // 先探测再在 TryEnter 通过后移出池，避免进入失败时重新入池并重置定时器。
+                isFromPool = TryPeekPooledModule(route.Id, canReuseExitingModule: isSingleton, out module);
+                if (!isFromPool)
+                {
+                    module = (IUIModule)Activator.CreateInstance(route.ModuleType, route.Id);
+                    _moduleRoutes.Add(module, route.Id);
+                }
+
+                if (!module.TryEnter())
+                    return null;
+
+                if (isFromPool)
+                    CommitTakeFromPool(module);
+
+                isAccepted = true;
+                return module;
+            }
+            finally
+            {
+                if (!isAccepted && isSingleton)
+                    _reservedSingletonRoutes.Remove(route.Id);
+
+                if (!isAccepted && !isFromPool && module != null)
+                    DisposeModule(module);
+            }
+        }
+
+        internal UniTask<bool> PrepareAsync(UINavigationEntry entry, CancellationToken cancellationToken)
+        {
+            return entry.Module.PrepareAsync(_layers.GetLayer(UILayerType.UIPool), cancellationToken);
+        }
+
+        internal void OpenView(UINavigationEntry entry)
+        {
+            entry.Module.SetParent(_layers.GetLayer(entry.Route.Layer));
+            entry.Module.OpenView(entry.ApplyArgs);
+        }
+
+        internal void CloseView(UINavigationEntry entry, bool shouldPlayExitAnim)
+        {
+            entry.Module.CloseView(shouldPlayExitAnim);
+            ReleaseSingletonReservation(entry);
+            RecycleToPool(entry.Module);
+        }
+
+        internal void Discard(UINavigationEntry entry)
+        {
+            ReleaseSingletonReservation(entry);
+            DisposeModule(entry.Module);
+        }
+
+        private void ReleaseSingletonReservation(UINavigationEntry entry)
+        {
+            if (entry.Route.InstanceMode == UIInstanceMode.Singleton && _moduleRoutes.ContainsKey(entry.Module))
+                _reservedSingletonRoutes.Remove(entry.Route.Id);
+        }
+
+        private void DisposeModule(IUIModule module)
+        {
+            if (!_moduleRoutes.Remove(module, out string routeId) || module.IsDestroyed)
+                return;
+
+            try
+            {
+                module.Dispose();
+            }
+            catch (Exception exception)
+            {
+                GameLogger.LogError($"UIManager.DisposeModule failed. Route={routeId}: {exception}", Channel.UI);
+            }
+        }
+
         private bool EnsureUiRoot()
         {
             if (_uiRootInstance != null)
                 return true;
 
-            if (ResourceManager.Instance == null)
-            {
-                GameLogger.LogError("UIManager failed to create UI root, ResourceManager is not ready.", Channel.UI);
-                return false;
-            }
-
-            _uiRootInstance = ResourceManager.Instance.InstantiateSync(UiRootAddress);
+            _uiRootInstance = ResourceManager.Instance?.InstantiateSync(UiRootAddress);
             if (_uiRootInstance == null)
             {
-                GameLogger.LogError($"UIManager failed to instantiate UI root. Location={UiRootAddress}", Channel.UI);
+                GameLogger.LogError($"UIManager could not instantiate {UiRootAddress}.", Channel.UI);
                 return false;
             }
 
             _uiRootInstance.name = UiRootAddress;
             Object.DontDestroyOnLoad(_uiRootInstance);
             return true;
+        }
+
+        private void ReleaseUiRoot()
+        {
+            if (_uiRootInstance == null)
+                return;
+
+            if (ResourceManager.Instance != null)
+                ResourceManager.Instance.ReleaseInstance(_uiRootInstance);
+            else
+                Object.Destroy(_uiRootInstance);
+
+            _uiRootInstance = null;
         }
     }
 }

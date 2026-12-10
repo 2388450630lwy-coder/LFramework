@@ -7,9 +7,9 @@ namespace Game.GamePlay.UI
 {
     public class SettingUIModule : BaseUIModule<SettingGUI>
     {
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public SettingUIModule(string moduleName) : base(moduleName)
+        public SettingUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -32,23 +32,23 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnLanguage.SetClick(OnClickLanguage);
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.BtnLogout.SetClick(OnClickSwitchAccount);
+            _rootGUI.BtnLanguage.SetClick(OnClickLanguage);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnLogout.SetClick(OnClickSwitchAccount);
             RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnLanguage.RemoveClick(OnClickLanguage);
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.BtnLogout.RemoveClick(OnClickSwitchAccount);
+            _rootGUI.BtnLanguage.RemoveClick(OnClickLanguage);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnLogout.RemoveClick(OnClickSwitchAccount);
             UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         private void OnClickLanguage()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.LANGUAGE_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.LANGUAGE_MODULE);
         }
 
         private void OnClickSwitchAccount()
@@ -63,10 +63,10 @@ namespace Game.GamePlay.UI
 
         private void RefreshLanguageLabel()
         {
-            if (rootGUI?.TxtLanguage == null || LocalizationManager.Instance == null)
+            if (_rootGUI?.TxtLanguage == null || LocalizationManager.Instance == null)
                 return;
 
-            rootGUI.TxtLanguage.SetText(LocalizationManager.Instance.CurrentLanguage.GetDisplayName());
+            _rootGUI.TxtLanguage.SetText(LocalizationManager.Instance.CurrentLanguage.GetDisplayName());
         }
     }
 }

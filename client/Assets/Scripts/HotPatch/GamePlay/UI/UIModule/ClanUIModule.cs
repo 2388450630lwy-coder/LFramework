@@ -27,13 +27,13 @@ namespace Game.GamePlay.UI
             ("shalby", NoClan, "5037", "ProfileFrame01BorderDecoRed"),
         };
 
-        public ClanUIModule(string moduleName) : base(moduleName)
+        public ClanUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            LoopListView2 list = rootGUI.LoopListView2MemberList;
+            LoopListView2 list = _rootGUI.LoopListView2MemberList;
             list.InitListView(Members.Length, OnGetItem);
         }
 
@@ -52,25 +52,25 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnAction2.SetClick(OnClickUnavailable);
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.BtnInfo.SetClick(OnClickUnavailable);
-            rootGUI.BtnLeave.SetClick(OnClickUnavailable);
-            rootGUI.BtnSearch.SetClick(OnClickUnavailable);
+            _rootGUI.BtnAction2.SetClick(OnClickUnavailable);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
+            _rootGUI.BtnLeave.SetClick(OnClickUnavailable);
+            _rootGUI.BtnSearch.SetClick(OnClickUnavailable);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnAction2.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnLeave.RemoveClick(OnClickUnavailable);
-            rootGUI.BtnSearch.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnAction2.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnLeave.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnSearch.RemoveClick(OnClickUnavailable);
         }
 
         private void ResetScrollViews()
         {
-            LoopListView2 list = rootGUI.LoopListView2MemberList;
+            LoopListView2 list = _rootGUI.LoopListView2MemberList;
             list.ResetListView();
             list.MovePanelToItemIndex(0, 0f);
         }

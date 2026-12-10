@@ -1,18 +1,24 @@
 using System.Collections.Generic;
 using Game.Logger;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Core
 {
     public sealed class UILayers
     {
+        private const string BaseLayerName = "BaseLayer";
+        private const string MiddleLayerName = "MiddleLayer";
+        private const string PopupLayerName = "PopupLayer";
+        private const string TopLayerName = "TopLayer";
+        private const string GuideLayerName = "GuideLayer";
+        private const string LoadingLayerName = "LoadingLayer";
+        private const string PoolLayerName = "UIPoolLayer";
+
         private RectTransform _rootUiLayer;
-        private Canvas _canvas;
         private Dictionary<UILayerType, RectTransform> _layers;
 
         public RectTransform RootUiLayer => _rootUiLayer;
-
-        public Canvas Canvas => _canvas;
 
         public void BindUiRoot(GameObject uiRootInstance)
         {
@@ -32,19 +38,21 @@ namespace Game.Core
                 rootRect.localScale = Vector3.one;
 
             _rootUiLayer = rootRect;
-            _canvas = rootRect.GetComponent<Canvas>();
 
-            RectTransform middleLayer = FindLayer("MiddleLayer", null);
+            RectTransform middleLayer = FindLayer(MiddleLayerName, fallback: null);
+            RectTransform poolLayer = _rootUiLayer.Find(PoolLayerName) as RectTransform ?? CreateLayer(PoolLayerName);
+            poolLayer.gameObject.SetActive(false);
+
             _layers = new Dictionary<UILayerType, RectTransform>
             {
                 [UILayerType.Root] = _rootUiLayer,
-                [UILayerType.Base] = FindLayer("BaseLayer", middleLayer),
+                [UILayerType.Base] = FindLayer(BaseLayerName, middleLayer),
                 [UILayerType.Middle] = middleLayer,
-                [UILayerType.Popup] = FindLayer("PopupLayer", middleLayer),
-                [UILayerType.Top] = FindLayer("TopLayer", middleLayer),
-                [UILayerType.Guide] = FindLayer("GuideLayer", middleLayer),
-                [UILayerType.Loading] = FindLayer("LoadingLayer", middleLayer),
-                [UILayerType.UIPool] = FindLayer("UIPoolLayer", middleLayer),
+                [UILayerType.Popup] = FindLayer(PopupLayerName, middleLayer),
+                [UILayerType.Top] = FindLayer(TopLayerName, middleLayer),
+                [UILayerType.Guide] = FindLayer(GuideLayerName, middleLayer),
+                [UILayerType.Loading] = FindLayer(LoadingLayerName, middleLayer),
+                [UILayerType.UIPool] = poolLayer,
             };
         }
 
@@ -60,7 +68,6 @@ namespace Game.Core
         {
             _layers = null;
             _rootUiLayer = null;
-            _canvas = null;
         }
 
         private RectTransform FindLayer(string childName, RectTransform fallback)
@@ -68,8 +75,23 @@ namespace Game.Core
             if (_rootUiLayer.Find(childName) is RectTransform layer)
                 return layer;
 
-            GameLogger.LogWarning($"UILayers missing node {childName}, fallback to MiddleLayer.", Channel.UI);
+            string fallbackHint = fallback != null ? $"fallback to {fallback.name}" : "no fallback available";
+            GameLogger.LogWarning($"UILayers missing node {childName}, {fallbackHint}.", Channel.UI);
             return fallback;
+        }
+
+        private RectTransform CreateLayer(string layerName)
+        {
+            var layer = new GameObject(layerName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            layer.layer = _rootUiLayer.gameObject.layer;
+
+            var rect = (RectTransform)layer.transform;
+            rect.SetParent(_rootUiLayer, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return rect;
         }
     }
 }

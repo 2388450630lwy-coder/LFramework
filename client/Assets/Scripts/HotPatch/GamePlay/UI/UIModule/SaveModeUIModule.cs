@@ -5,7 +5,7 @@ namespace Game.GamePlay.UI
 {
     public class SaveModeUIModule : BaseUIModule<SaveModeGUI>
     {
-        public SaveModeUIModule(string moduleName) : base(moduleName)
+        public SaveModeUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -27,12 +27,12 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnExit.SetClick(Hide);
+            _rootGUI.BtnExit.SetClick(Hide);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnExit.RemoveClick(Hide);
+            _rootGUI.BtnExit.RemoveClick(Hide);
         }
     }
 }

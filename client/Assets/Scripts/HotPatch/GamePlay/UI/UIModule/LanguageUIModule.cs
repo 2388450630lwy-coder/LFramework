@@ -10,9 +10,9 @@ namespace Game.GamePlay.UI
 {
     public class LanguageUIModule : BaseUIModule<LanguageGUI>
     {
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public LanguageUIModule(string moduleName) : base(moduleName)
+        public LanguageUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -27,15 +27,15 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.SimpleListViewItemGroup.SetSelectChangedListener(OnLanguageSelectChanged);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.SimpleListViewItemGroup.SetSelectChangedListener(OnLanguageSelectChanged);
             RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.SimpleListViewItemGroup.OnSelectChanged.RemoveListener(OnLanguageSelectChanged);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.SimpleListViewItemGroup.OnSelectChanged.RemoveListener(OnLanguageSelectChanged);
             UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
@@ -49,7 +49,7 @@ namespace Game.GamePlay.UI
 
         private void OnLanguageSelectChanged(int index)
         {
-            var languageRenderer = rootGUI.SimpleListViewItemGroup.GetItemRenderer<GameLanguage>(index);
+            var languageRenderer = _rootGUI.SimpleListViewItemGroup.GetItemRenderer<GameLanguage>(index);
             LocalizationManager.Instance.SetLanguage(languageRenderer.ItemData);
         }
 
@@ -61,7 +61,7 @@ namespace Game.GamePlay.UI
         private void RefreshList(GameLanguage current)
         {
             IReadOnlyList<GameLanguage> languages = LocalizationManager.Instance.SupportedLanguages;
-            rootGUI.SimpleListViewItemGroup.SetListDataSource<LanguageItemRenderer, GameLanguage>(languages);
+            _rootGUI.SimpleListViewItemGroup.SetListDataSource<LanguageItemRenderer, GameLanguage>(languages);
 
             int selectedIndex = 0;
             for (int index = 0; index < languages.Count; index++)
@@ -73,7 +73,7 @@ namespace Game.GamePlay.UI
                 break;
             }
 
-            rootGUI.SimpleListViewItemGroup.SelectIndexWithoutNotification(selectedIndex);
+            _rootGUI.SimpleListViewItemGroup.SelectIndexWithoutNotification(selectedIndex);
         }
 
         private sealed class LanguageItemRenderer : SimpleListView.ItemRenderer<GameLanguage>

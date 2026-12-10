@@ -9,15 +9,15 @@ namespace Game.GamePlay.UI
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
         private bool _isSubmitting;
-        public LoginUIModule(string moduleName) : base(moduleName)
+        public LoginUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
             var isTestMode = Application.isEditor;
-            rootGUI.ObjDirectLogin.SetActive(isTestMode);
-            rootGUI.ObjChannelLogin.SetActive(!isTestMode);
+            _rootGUI.ObjDirectLogin.SetActive(isTestMode);
+            _rootGUI.ObjChannelLogin.SetActive(!isTestMode);
         }
 
         protected override void OnShow()
@@ -25,23 +25,23 @@ namespace Game.GamePlay.UI
             string account = LoginModel.Instance.Account;
             if (string.IsNullOrEmpty(account))
                 account = LoginModel.Instance.LastAccount;
-            rootGUI.InputAccount.SetTextWithoutNotify(account);
+            _rootGUI.InputAccount.SetTextWithoutNotify(account);
             RefreshUI();
         }
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
-            rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
-            rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
+            _rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
+            _rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
+            _rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
             RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnAnnouncement.SetClick(null);
-            rootGUI.BtnEnterGame.SetClick(null);
-            rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
+            _rootGUI.BtnAnnouncement.SetClick(null);
+            _rootGUI.BtnEnterGame.SetClick(null);
+            _rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
             UnregisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
         }
 
@@ -60,21 +60,21 @@ namespace Game.GamePlay.UI
 
         private void OnLoginStateChanged(LoginStateChangedEvent evt)
         {
-            if (IsShow && rootGUI != null)
+            if (IsShown && _rootGUI != null)
                 RefreshUI();
         }
 
         private void OnClickAnnouncement()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.ANNOUNCEMENT_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.ANNOUNCEMENT_MODULE);
         }
 
         private void OnClickEnterGame()
         {
-            if (_isSubmitting || !rootGUI.ObjDirectLogin.activeSelf || LoginModel.Instance.State == LoginState.LoggingIn)
+            if (_isSubmitting || !_rootGUI.ObjDirectLogin.activeSelf || LoginModel.Instance.State == LoginState.LoggingIn)
                 return;
 
-            string account = rootGUI.InputAccount.text.Trim();
+            string account = _rootGUI.InputAccount.text.Trim();
             if (string.IsNullOrEmpty(account))
                 return;
 
@@ -83,11 +83,11 @@ namespace Game.GamePlay.UI
             LoginModel.Instance.LoginAsync(account).ContinueWith(isSuccess =>
             {
                 _isSubmitting = false;
-                if (IsShow && !IsDestroy)
+                if (IsShown && !IsDestroyed)
                     RefreshUI();
 
                 if (isSuccess)
-                    UIManager.Instance.Open(UIModuleName.LOBBY_MODULE, OpenOption.ClearStack);
+                    UIManager.Instance.Navigate(UIModuleName.LOBBY_MODULE);
             }).Forget();
         }
 
@@ -102,8 +102,8 @@ namespace Game.GamePlay.UI
             LoginState state = LoginModel.Instance.State;
             bool isBusy = _isSubmitting || state == LoginState.LoggingIn;
             bool canLogin = !isBusy && state != LoginState.Succeeded;
-            rootGUI.InputAccount.interactable = canLogin;
-            rootGUI.BtnEnterGame.interactable = canLogin;
+            _rootGUI.InputAccount.interactable = canLogin;
+            _rootGUI.BtnEnterGame.interactable = canLogin;
         }
     }
 }

@@ -28,11 +28,10 @@ namespace Game.GamePlay.UI
         private Stack<ToastItem>[] _pools;
         private int _flushTimerId;
 
-        public CommonToastMessageUIModule(string moduleName) : base(moduleName)
+        public CommonToastMessageUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
-        // 条目自己有位移和淡出，面板再播默认动效会叠在一起。
         void IShowHandler<ToastMessage>.OnShowData(ToastMessage message)
         {
             if (_pendingMessages.Count == MaxVisibleItems)
@@ -45,8 +44,8 @@ namespace Game.GamePlay.UI
         {
             _styles = new[]
             {
-                rootGUI.RectTransformInfo, rootGUI.RectTransformWarning,
-                rootGUI.RectTransformError, rootGUI.RectTransformFatalError,
+                _rootGUI.RectTransformInfo, _rootGUI.RectTransformWarning,
+                _rootGUI.RectTransformError, _rootGUI.RectTransformFatalError,
             };
             _pools = new Stack<ToastItem>[_styles.Length];
             for (int index = 0; index < _styles.Length; index++)

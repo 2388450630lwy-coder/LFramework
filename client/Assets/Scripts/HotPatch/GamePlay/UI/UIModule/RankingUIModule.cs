@@ -41,25 +41,25 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        public RankingUIModule(string moduleName) : base(moduleName)
+        public RankingUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            _listSprites = rootGUI.Transform.Find("Main/ListSprites");
-            LoopListView2 list = rootGUI.LoopListView2RankingList;
+            _listSprites = _rootGUI.Transform.Find("Main/ListSprites");
+            LoopListView2 list = _rootGUI.LoopListView2RankingList;
             list.InitListView(Rankings.Length, OnGetItem);
-            rootGUI.ObjEmptyState.SetActive(Rankings.Length == 0);
+            _rootGUI.ObjEmptyState.SetActive(Rankings.Length == 0);
 
-            SimpleListView tabs = rootGUI.SimpleListViewTabs;
+            SimpleListView tabs = _rootGUI.SimpleListViewTabs;
             tabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
         }
 
         protected override void OnShow()
         {
-            rootGUI.UITabControlTabs.RefreshTabs(false);
-            rootGUI.UITabControlTabs.SelectTab(ClanTabIndex, isCall: false);
+            _rootGUI.UITabControlTabs.RefreshTabs(false);
+            _rootGUI.UITabControlTabs.SelectTab(ClanTabIndex, isCall: false);
             ResetScrollViews();
         }
 
@@ -73,16 +73,16 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.BtnInfo.SetClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
-            rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
+            _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
         private void OnTabSelected(UITab tab)
@@ -92,7 +92,7 @@ namespace Game.GamePlay.UI
 
         private void ResetScrollViews()
         {
-            LoopListView2 list = rootGUI.LoopListView2RankingList;
+            LoopListView2 list = _rootGUI.LoopListView2RankingList;
             list.ResetListView();
             list.MovePanelToItemIndex(0, 0f);
         }

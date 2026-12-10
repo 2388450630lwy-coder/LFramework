@@ -43,12 +43,12 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnPlayerAvatar.SetClick(OnClickPlayerAvatar);
+            _rootGUI.BtnPlayerAvatar.SetClick(OnClickPlayerAvatar);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnPlayerAvatar.RemoveClick(OnClickPlayerAvatar);
+            _rootGUI.BtnPlayerAvatar.RemoveClick(OnClickPlayerAvatar);
         }
 
         void IShowHandler<PlayerAvatarShowData>.OnShowData(PlayerAvatarShowData showData)
@@ -59,19 +59,19 @@ namespace Game.GamePlay.UI
 
         private void OnClickPlayerAvatar()
         {
-            string moduleName = _showData.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
+            string routeId = _showData.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
                 ? UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE : UIModuleName.PLAYER_PROFILE_MODULE;
-            UIManager.Instance.OpenAbove(moduleName);
+            UIManager.Instance.Navigate(routeId);
         }
 
         private void RefreshAppearance()
         {
-            if (rootGUI == null)
+            if (_rootGUI == null)
                 return;
 
             var config = ConfigDataManager.Instance;
-            SetIcon(rootGUI.ImgPlayerAvatar, config.TbAvatar.GetOrDefault(_showData.AvatarId)?.Icon);
-            SetIcon(rootGUI.ImgPlayerAvatarFrame, config.TbAvatarFrame.GetOrDefault(_showData.AvatarFrameId)?.Icon);
+            SetIcon(_rootGUI.ImgPlayerAvatar, config.TbAvatar.GetOrDefault(_showData.AvatarId)?.Icon);
+            SetIcon(_rootGUI.ImgPlayerAvatarFrame, config.TbAvatarFrame.GetOrDefault(_showData.AvatarFrameId)?.Icon);
         }
 
         private static void SetIcon(Image image, string path)

@@ -22,7 +22,7 @@ namespace Game.GamePlay.UI
             "ui.achievement.brave_adventurer",
         };
 
-        public AcheivementUIModule(string moduleName) : base(moduleName)
+        public AcheivementUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -46,20 +46,20 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.SimpleListViewTabs.SetSelectChangedListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.SimpleListViewTabs.OnSelectChanged.RemoveListener(OnTabSelected);
         }
 
         private void RefreshTabs()
         {
-            rootGUI.SimpleListViewTabs.SetListDataSource<AchievementTabRenderer, string>(AchievementNameKeys);
-            rootGUI.SimpleListViewTabs.SelectIndexWithoutNotification(0);
+            _rootGUI.SimpleListViewTabs.SetListDataSource<AchievementTabRenderer, string>(AchievementNameKeys);
+            _rootGUI.SimpleListViewTabs.SelectIndexWithoutNotification(0);
         }
 
         private void OnTabSelected(int index)
@@ -69,12 +69,12 @@ namespace Game.GamePlay.UI
 
         private void RefreshList(bool shouldResetPosition)
         {
-            LoopGridView grid = rootGUI.LoopGridViewAcheivementList;
+            LoopGridView grid = _rootGUI.LoopGridViewAcheivementList;
             if (grid == null)
                 return;
 
             int itemCount = AchievementNameKeys.Length;
-            rootGUI.ObjEmptyState.SetActive(itemCount == 0);
+            _rootGUI.ObjEmptyState.SetActive(itemCount == 0);
             if (!grid.IsListViewInited)
             {
                 grid.InitGridView(itemCount, OnGetAchievementItem);

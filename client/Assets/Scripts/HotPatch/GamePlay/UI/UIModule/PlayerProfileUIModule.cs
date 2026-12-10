@@ -30,23 +30,23 @@ namespace Game.GamePlay.UI
 
         private PlayerAvatarSubUIModule _playerAvatar;
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public PlayerProfileUIModule(string moduleName) : base(moduleName)
+        public PlayerProfileUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(_rootGUI.TransPlayerAvatar);
 
-            Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
-            SimpleListView statSummary = rootGUI.SimpleListViewStatSummary;
+            Transform sprites = _rootGUI.Transform.Find("Main/ListSprites");
+            SimpleListView statSummary = _rootGUI.SimpleListViewStatSummary;
             statSummary.SetListDataSource<SummaryRenderer, (string Value, Color32 Color, Sprite Icon)>(
                 Array.ConvertAll(Summary, stat =>
                     (stat.Value, stat.Color, sprites.FindComponent<Image>(stat.Icon).sprite)));
 
-            SimpleListView playerStats = rootGUI.SimpleListViewPlayerStats;
+            SimpleListView playerStats = _rootGUI.SimpleListViewPlayerStats;
             playerStats.SetListDataSource<StatRenderer, (string Key, string Value, Sprite Icon)>(
                 Array.ConvertAll(Stats, stat =>
                     (stat.Key, stat.Value, sprites.FindComponent<Image>(stat.Icon).sprite)));
@@ -67,23 +67,23 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnChangeName.SetClick(OnClickChangeName);
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.BtnUidCopy.SetClick(OnClickUidCopy);
+            _rootGUI.BtnChangeName.SetClick(OnClickChangeName);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnUidCopy.SetClick(OnClickUidCopy);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnChangeName.RemoveClick(OnClickChangeName);
-            rootGUI.BtnUidCopy.RemoveClick(OnClickUidCopy);
-            rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnChangeName.RemoveClick(OnClickChangeName);
+            _rootGUI.BtnUidCopy.RemoveClick(OnClickUidCopy);
+            _rootGUI.BtnClose.RemoveClick(Hide);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
         private void OnClickChangeName()
         {
-            UIManager.Instance.OpenAbove(UIModuleName.CHANGE_NAME_MODULE);
+            UIManager.Instance.Navigate(UIModuleName.CHANGE_NAME_MODULE);
         }
 
         private void OnClickUidCopy()
@@ -99,8 +99,8 @@ namespace Game.GamePlay.UI
 
         private void RefreshPlayerInfo()
         {
-            rootGUI.TxtUserName.SetText(PlayerModel.Instance.Nickname);
-            rootGUI.TxtUID.SetText($"Player ID : {PlayerModel.Instance.PlayerId}");
+            _rootGUI.TxtUserName.SetText(PlayerModel.Instance.Nickname);
+            _rootGUI.TxtUID.SetText($"Player ID : {PlayerModel.Instance.PlayerId}");
             _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfileSettings,
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }

@@ -28,9 +28,9 @@ namespace Game.GamePlay.UI
 
         private Item SelectedItem => _selectedIndex < 0 ? null : _choices[_selectedIndex];
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public PlayerProfileSettingsUIModule(string moduleName) : base(moduleName)
+        public PlayerProfileSettingsUIModule(string prefabAddress) : base(prefabAddress)
         {
             _onSelectAppearance = SelectAppearance;
         }
@@ -43,13 +43,13 @@ namespace Game.GamePlay.UI
                 .Select(group => group.First())
                 .ToArray();
 
-            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(rootGUI.TransPlayerAvatar);
+            _playerAvatar = AddSubModule<PlayerAvatarSubUIModule>(_rootGUI.TransPlayerAvatar);
         }
 
         protected override void OnShow()
         {
-            rootGUI.UITabControlTabs.RefreshTabs(false);
-            rootGUI.UITabControlTabs.SelectTab(0);
+            _rootGUI.UITabControlTabs.RefreshTabs(false);
+            _rootGUI.UITabControlTabs.SelectTab(0);
             LoadAppearanceAsync().Forget();
         }
 
@@ -63,17 +63,17 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.BtnChoose.SetClick(OnClickChoose);
-            rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnChoose.SetClick(OnClickChoose);
+            _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
             RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.BtnChoose.RemoveClick(OnClickChoose);
-            rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnChoose.RemoveClick(OnClickChoose);
+            _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
@@ -103,7 +103,7 @@ namespace Game.GamePlay.UI
 
         private void UpdateShownItemSelection(int index, bool isSelected)
         {
-            LoopGridViewItem item = rootGUI.LoopGridViewAppearanceList.GetShownItemByItemIndex(index);
+            LoopGridViewItem item = _rootGUI.LoopGridViewAppearanceList.GetShownItemByItemIndex(index);
             if (item?.Item is AppearanceItemView view)
                 view.SetSelected(isSelected);
         }
@@ -121,7 +121,7 @@ namespace Game.GamePlay.UI
         private async UniTask LoadAppearanceAsync()
         {
             await PlayerModel.Instance.LoadAsync();
-            if (IsShow && !IsDestroy)
+            if (IsShown && !IsDestroyed)
                 RefreshSelection();
         }
 
@@ -135,7 +135,7 @@ namespace Game.GamePlay.UI
             }
 
             bool isSuccess = await PlayerModel.Instance.SetAppearanceAsync(item.ItemType, item.RelationId);
-            if (!IsShow || IsDestroy)
+            if (!IsShown || IsDestroyed)
                 return;
 
             RefreshSelection();
@@ -151,15 +151,15 @@ namespace Game.GamePlay.UI
 
         private void RefreshChoices(bool shouldResetPosition)
         {
-            if (!rootGUI.LoopGridViewAppearanceList.IsListViewInited)
-                rootGUI.LoopGridViewAppearanceList.InitGridView(_choices.Length, OnGetAppearanceItem);
+            if (!_rootGUI.LoopGridViewAppearanceList.IsListViewInited)
+                _rootGUI.LoopGridViewAppearanceList.InitGridView(_choices.Length, OnGetAppearanceItem);
             else
             {
-                rootGUI.LoopGridViewAppearanceList.SetListItemCount(_choices.Length, shouldResetPosition);
-                rootGUI.LoopGridViewAppearanceList.RefreshAllShownItem();
+                _rootGUI.LoopGridViewAppearanceList.SetListItemCount(_choices.Length, shouldResetPosition);
+                _rootGUI.LoopGridViewAppearanceList.RefreshAllShownItem();
                 
                 if (shouldResetPosition && _choices.Length > 0)
-                    rootGUI.LoopGridViewAppearanceList.MovePanelToItemByRowColumn(0, 0);
+                    _rootGUI.LoopGridViewAppearanceList.MovePanelToItemByRowColumn(0, 0);
             }
 
             RefreshSelection();
@@ -190,9 +190,9 @@ namespace Game.GamePlay.UI
             _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfileSettings,
                 avatarId, frameId));
 
-            rootGUI.TxtAppearanceName.gameObject.SetActive(item != null);
+            _rootGUI.TxtAppearanceName.gameObject.SetActive(item != null);
             if (item != null)
-                rootGUI.TxtAppearanceName.SetKey(item.NameKey);
+                _rootGUI.TxtAppearanceName.SetKey(item.NameKey);
         }
 
         private sealed class AppearanceItemView : LoopListViewItem2.BaseItem

@@ -14,9 +14,9 @@ namespace Game.GamePlay.UI
     {
         private int _itemId;
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public ItemDetailUIModule(string moduleName) : base(moduleName)
+        public ItemDetailUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -42,15 +42,15 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.SimpleListViewAcquirePaths.SetSelectChangedListener(OnAcquirePathSelected);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.SimpleListViewAcquirePaths.SetSelectChangedListener(OnAcquirePathSelected);
             RegisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.SimpleListViewAcquirePaths.OnSelectChanged.RemoveListener(OnAcquirePathSelected);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.SimpleListViewAcquirePaths.OnSelectChanged.RemoveListener(OnAcquirePathSelected);
             UnregisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
         }
 
@@ -63,12 +63,12 @@ namespace Game.GamePlay.UI
                 return;
             }
 
-            rootGUI.TxtItemName.SetKey(item.NameKey);
-            rootGUI.TxtDescription.SetKey(item.DescKey);
-            rootGUI.ItemDisplayItem.SetItem(item);
+            _rootGUI.TxtItemName.SetKey(item.NameKey);
+            _rootGUI.TxtDescription.SetKey(item.DescKey);
+            _rootGUI.ItemDisplayItem.SetItem(item);
 
-            rootGUI.ObjAcquire.SetActive(item.AcquireJumpIds.Count > 0);
-            rootGUI.SimpleListViewAcquirePaths.SetListDataSource<AcquirePathRenderer, int>(item.AcquireJumpIds);
+            _rootGUI.ObjAcquire.SetActive(item.AcquireJumpIds.Count > 0);
+            _rootGUI.SimpleListViewAcquirePaths.SetListDataSource<AcquirePathRenderer, int>(item.AcquireJumpIds);
         }
 
         private void OnItemDataChanged(ItemDataChangedEvent evt)
@@ -79,7 +79,7 @@ namespace Game.GamePlay.UI
         private void RefreshOwnedCount()
         {
             long count = ItemModel.Instance.GetItemCount(_itemId);
-            rootGUI.TxtOwned.SetKey(LocalizationKey.UiItemDetailOwned, count.ToString());
+            _rootGUI.TxtOwned.SetKey(LocalizationKey.UiItemDetailOwned, count.ToString());
         }
 
         private void OnAcquirePathSelected(int index)

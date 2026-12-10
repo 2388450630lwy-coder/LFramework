@@ -25,14 +25,14 @@ namespace Game.GamePlay.UI
 
         private Transform _listSprites;
 
-        public PassUIModule(string moduleName) : base(moduleName)
+        public PassUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
         protected override void OnInit()
         {
-            _listSprites = rootGUI.Transform.Find("Main/ListSprites");
-            LoopListView2 list = rootGUI.LoopListView2TierList;
+            _listSprites = _rootGUI.Transform.Find("Main/ListSprites");
+            LoopListView2 list = _rootGUI.LoopListView2TierList;
             list.InitListView(Tiers.Length, OnGetItem);
         }
 
@@ -51,19 +51,19 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnBack.SetClick(Hide);
-            rootGUI.BtnInfo.SetClick(OnClickUnavailable);
+            _rootGUI.BtnBack.SetClick(Hide);
+            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnBack.RemoveClick(Hide);
-            rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnBack.RemoveClick(Hide);
+            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
         }
 
         private void ResetScrollViews()
         {
-            LoopListView2 list = rootGUI.LoopListView2TierList;
+            LoopListView2 list = _rootGUI.LoopListView2TierList;
             list.ResetListView();
             list.MovePanelToItemIndex(0, 0f);
         }

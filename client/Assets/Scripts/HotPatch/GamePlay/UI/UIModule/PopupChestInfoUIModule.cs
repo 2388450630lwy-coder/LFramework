@@ -17,9 +17,9 @@ namespace Game.GamePlay.UI
             ("ui.common.legendary", "x1", "ItemIconCard2Yellow", new Color32(248, 189, 3, 255)),
         };
 
-        protected override bool IsShowMask => true;
+        protected override bool HasBackMask => true;
 
-        public PopupChestInfoUIModule(string moduleName) : base(moduleName)
+        public PopupChestInfoUIModule(string prefabAddress) : base(prefabAddress)
         {
         }
 
@@ -27,9 +27,9 @@ namespace Game.GamePlay.UI
 
         protected override void OnInit()
         {
-            ResourceBar = ResourceBarRequest.ShowWallet(rootGUI.Main ?? rootGUI.Transform);
-            Transform sprites = rootGUI.Transform.Find("Main/ListSprites");
-            SimpleListView cardRewards = rootGUI.SimpleListViewCardRewards;
+            ResourceBar = ResourceBarRequest.ShowWallet(_rootGUI.Main ?? _rootGUI.Transform);
+            Transform sprites = _rootGUI.Transform.Find("Main/ListSprites");
+            SimpleListView cardRewards = _rootGUI.SimpleListViewCardRewards;
             cardRewards.SetListDataSource<CardRewardRenderer,
                 (string RarityKey, string Amount, Color32 Color, Sprite Icon)>(
                 Array.ConvertAll(CardRewards, reward =>
@@ -50,14 +50,14 @@ namespace Game.GamePlay.UI
 
         protected override void AddShowEventListener()
         {
-            rootGUI.BtnClose.SetClick(Hide);
-            rootGUI.BtnConfirm.SetClick(Hide);
+            _rootGUI.BtnClose.SetClick(Hide);
+            _rootGUI.BtnConfirm.SetClick(Hide);
         }
 
         protected override void RemoveShowEventListener()
         {
-            rootGUI.BtnClose.RemoveClick(Hide);
-            rootGUI.BtnConfirm.RemoveClick(Hide);
+            _rootGUI.BtnClose.RemoveClick(Hide);
+            _rootGUI.BtnConfirm.RemoveClick(Hide);
         }
 
         private sealed class CardRewardRenderer
