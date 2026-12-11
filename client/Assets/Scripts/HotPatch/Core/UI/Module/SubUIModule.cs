@@ -73,7 +73,7 @@ namespace Game.Core.UI.Module
             }
 
             handler.OnShowData(data);
-            if (IsShown)
+            if (_isEffectiveShown)
                 OnShow();
             else
                 Show();

@@ -54,6 +54,7 @@ GameObject:
   - component: {fileID: 9053945976840095067}
   - component: {fileID: 372576343432314217}
   - component: {fileID: 1480317073315422239}
+  - component: {fileID: 7798781471083799822}
   m_Layer: 0
   m_Name: AtlasInfo
   m_TagString: Untagged
@@ -86,7 +87,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
   key: UI_Battle
   pngNames:
@@ -1546,4 +1547,25 @@ MonoBehaviour:
   - Tutorial_Focus
   - Tutorial_Hand
   md5: 796c6fcf6e26ebdeeab25f4aa4d9cadc55495f5475746f7269616c34
+  hasCheckModify: 1
+--- !u!114 &7798781471083799822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4281559686651786437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f297e15925d3bab4d90e01d43f5b667b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.Atlas.SpriteAtlasInfoSaver
+  key: UI_Dungeon
+  pngNames:
+  - DungeonModeArena
+  - DungeonModeClock
+  - DungeonModeDragon
+  - DungeonModeIsland
+  - DungeonModeTreasure
+  md5: 0c3eb92f67e087db3b7934ca9b85dad555495f44756e67656f6e3130
   hasCheckModify: 1

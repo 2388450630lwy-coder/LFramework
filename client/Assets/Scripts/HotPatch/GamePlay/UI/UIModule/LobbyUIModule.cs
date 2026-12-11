@@ -48,7 +48,6 @@ namespace Game.GamePlay.UI
             _rootGUI.BtnRanking.SetClick(OnClickRanking);
             _rootGUI.BtnStartBattle.SetClick(OnClickStartBattle);
             _rootGUI.BtnTask.SetClick(OnClickTask);
-            _rootGUI.UITabControlBaseMenuTabs.AddPreSelectListener(OnPreSelectTab);
             _rootGUI.UITabControlBaseMenuTabs.AddSelectListener(OnTabSelected);
             for (int i = 0; i < _rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
                 _rootGUI.UITabControlBaseMenuTabs.TabList[i].AddReclickListener(OnTabReclick);
@@ -67,7 +66,6 @@ namespace Game.GamePlay.UI
             _rootGUI.BtnRanking.RemoveClick(OnClickRanking);
             _rootGUI.BtnStartBattle.RemoveClick(OnClickStartBattle);
             _rootGUI.BtnTask.RemoveClick(OnClickTask);
-            _rootGUI.UITabControlBaseMenuTabs.RemovePreSelectListener(OnPreSelectTab);
             _rootGUI.UITabControlBaseMenuTabs.RemoveSelectListener(OnTabSelected);
             for (int i = 0; i < _rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
                 _rootGUI.UITabControlBaseMenuTabs.TabList[i].RemoveReclickListener(OnTabReclick);
@@ -111,17 +109,6 @@ namespace Game.GamePlay.UI
             SetMainContentVisible(true);
         }
 
-        private bool OnPreSelectTab(UITab tab)
-        {
-            if (tab != null && (MenuTab)tab.Index == MenuTab.Dungeon)
-            {
-                ToastHelper.Info("副本功能即将开放");
-                return false;
-            }
-
-            return true;
-        }
-
         private void OnTabSelected(UITab tab)
         {
             Transform subRoot = _rootGUI.TransSubRoot;
@@ -134,6 +121,7 @@ namespace Game.GamePlay.UI
                 MenuTab.Collection => SwitchSubModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
                 MenuTab.PreBattle => SwitchSubModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
                 MenuTab.Bag => SwitchSubModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
+                MenuTab.Dungeon => SwitchSubModule<DungeonUIModule>(UIModuleName.DUNGEON_MODULE, subRoot) != null,
                 _ => false,
             };
             

@@ -30,5 +30,6 @@ namespace Game.Core.UI.Module
         public const string EQUIPMENT_MODULE = "EquipmentGUI";
         public const string COLLECTION_MODULE = "CollectionListGUI";
         public const string BAG_MODULE = "BagGUI";
+        public const string DUNGEON_MODULE = "DungeonGUI";
     }
 }

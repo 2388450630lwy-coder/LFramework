@@ -136,6 +136,7 @@ namespace Game.Core.UI.Module
             _rootGUI.Transform.SetActive(false);
             StopListening();
             OnSuspend();
+            NotifySubModulesParentVisibility();
         }
 
         void IUIModule.Resume(object state)
@@ -145,6 +146,7 @@ namespace Game.Core.UI.Module
             RestoreNavigationState(state);
             StartListening();
             OnResume();
+            NotifySubModulesParentVisibility();
         }
 
         void IUIModule.HideView(bool shouldPlayExitAnim)
