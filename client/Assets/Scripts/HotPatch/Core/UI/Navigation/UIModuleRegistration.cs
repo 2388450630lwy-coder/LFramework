@@ -2,7 +2,7 @@ using System;
 
 namespace Game.Core.UI.Navigation
 {
-    internal sealed class UIRoute
+    internal sealed class UIModuleRegistration
     {
         public string GUIName { get; }
         public Type ModuleType { get; }
@@ -11,7 +11,7 @@ namespace Game.Core.UI.Navigation
         public UINavigationMode NavigationMode { get; }
         public UICoverMode CoverMode { get; }
 
-        public UIRoute(string guiName, Type moduleType, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
+        public UIModuleRegistration(string guiName, Type moduleType, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
             UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None)
         {
             GUIName = guiName;

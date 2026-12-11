@@ -1,5 +1,18 @@
 namespace Game.Core
 {
+    public enum UIInstanceMode
+    {
+        /// <summary>
+        /// 同名界面只保留一个实例。已打开时回到该实例。
+        /// </summary>
+        Singleton,
+
+        /// <summary>
+        /// 每次打开都创建新实例。
+        /// </summary>
+        Multiple,
+    }
+
     public enum UINavigationMode
     {
         /// <summary>
@@ -18,7 +31,7 @@ namespace Game.Core
         Pop,
 
         /// <summary>
-        /// 退回到栈中已有的路由。传入 returnEntryId 时退回到该入栈记录。
+        /// 退回到栈中指定的界面。传入 returnEntryId 时退回到该入栈记录。
         /// </summary>
         PopTo,
 
@@ -36,5 +49,18 @@ namespace Game.Core
         /// 在导航栈外打开，不参与返回。
         /// </summary>
         Free,
+    }
+
+    public enum UICoverMode
+    {
+        /// <summary>
+        /// 不做任何操作。
+        /// </summary>
+        None,
+
+        /// <summary>
+        /// 隐藏下层界面。
+        /// </summary>
+        HidePrevious,
     }
 }

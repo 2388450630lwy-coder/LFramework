@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core.UI.Module;
 using Game.Logger;
+using UnityEngine;
 
 namespace Game.Core
 {
@@ -20,7 +21,7 @@ namespace Game.Core
                 return;
             }
 
-            if (!_moduleRoutes.TryGetValue(module, out string guiName))
+            if (!_moduleNames.TryGetValue(module, out string guiName))
                 return;
 
             if (!_pooledModules.TryGetValue(guiName, out List<IUIModule> idleList))
@@ -30,7 +31,9 @@ namespace Game.Core
             }
 
             idleList.Add(module);
-            module.SetParent(_layers.GetLayer(UILayerType.UIPool));
+            if (_layers.TryGetLayer(UILayerType.UIPool, out RectTransform poolLayer))
+                module.SetParent(poolLayer);
+                
             if (module.AutoDestroyTime < 0f && idleList.Count == 1)
                 return;
 
@@ -72,7 +75,7 @@ namespace Game.Core
 
         private void RemoveFromPool(IUIModule module)
         {
-            if (!_moduleRoutes.TryGetValue(module, out string guiName))
+            if (!_moduleNames.TryGetValue(module, out string guiName))
                 return;
 
             if (!_pooledModules.TryGetValue(guiName, out List<IUIModule> idleList))
@@ -93,7 +96,7 @@ namespace Game.Core
         {
             if (TimerManager.Instance == null)
             {
-                GameLogger.LogWarning($"UIManager.RecycleToPool timer unavailable, destroying immediately. Route={guiName}", Channel.UI);
+                GameLogger.LogWarning($"UIManager.RecycleToPool timer unavailable, destroying immediately. GUIName={guiName}", Channel.UI);
                 DestroyPooledModule(module);
                 return;
             }
@@ -108,7 +111,7 @@ namespace Game.Core
         private void OnPoolExpired(IUIModule module)
         {
             _poolTimerIds.Remove(module);
-            if (!_moduleRoutes.TryGetValue(module, out string guiName))
+            if (!_moduleNames.TryGetValue(module, out string guiName))
                 return;
 
             if (module.AutoDestroyTime < 0f && _pooledModules.TryGetValue(guiName, out List<IUIModule> idleList) && idleList.Count <= 1)

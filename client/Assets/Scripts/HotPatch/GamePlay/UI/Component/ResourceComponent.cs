@@ -99,8 +99,11 @@ namespace Game.GamePlay.UI
                 return;
             }
 
-            Transform anchor = isVisible ? request.Anchor : UIManager.Instance.GetLayer(UILayerType.UIPool);
-            if (_rootView.parent != anchor)
+            Transform anchor = isVisible ? request.Anchor : null;
+            if (!isVisible && UIManager.Instance.TryGetLayer(UILayerType.UIPool, out RectTransform poolLayer))
+                anchor = poolLayer;
+
+            if (anchor != null && _rootView.parent != anchor)
                 _rootView.SetParent(anchor, false);
 
             if (_rootView.gameObject.activeSelf != isVisible)

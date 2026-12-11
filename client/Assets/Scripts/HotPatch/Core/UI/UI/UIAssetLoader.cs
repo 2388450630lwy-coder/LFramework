@@ -14,8 +14,7 @@ namespace Game.Core
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed, ResourceManager unavailable. Location={location}",
-                    Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed, ResourceManager unavailable. Location={location}", Channel.UI);
                 return null;
             }
 
@@ -25,8 +24,7 @@ namespace Game.Core
             }
             catch (Exception exception)
             {
-                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed. Location={location}, Error={exception}",
-                    Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed. Location={location}, Error={exception}", Channel.UI);
                 return null;
             }
         }
@@ -76,8 +74,7 @@ namespace Game.Core
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.{operation} failed, ResourceManager unavailable. Location={location}",
-                    Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.{operation} failed, ResourceManager unavailable. Location={location}", Channel.UI);
                 onComplete?.Invoke(null, ResHandle.Invalid);
                 return;
             }

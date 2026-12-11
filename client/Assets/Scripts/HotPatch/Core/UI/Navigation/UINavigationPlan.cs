@@ -21,7 +21,7 @@ namespace Game.Core.UI.Navigation
 
         public static UINavigationPlan BuildOpen(List<UINavigationEntry> current, UINavigationMode mode, UINavigationEntry candidate)
         {
-            int existingIndex = FindExistingSingletonIndex(current, candidate.Route);
+            int existingIndex = FindExistingSingletonIndex(current, candidate.Registration);
             return mode switch
             {
                 UINavigationMode.Push => existingIndex >= 0
@@ -30,7 +30,7 @@ namespace Game.Core.UI.Navigation
                 UINavigationMode.Replace => existingIndex >= 0
                     ? SliceTo(current, existingIndex)
                     : Replace(current, candidate),
-                UINavigationMode.Switch when candidate.Route.Layer == UILayerType.Middle =>
+                UINavigationMode.Switch when candidate.Registration.Layer == UILayerType.Middle =>
                     ResetKeepingBase(current, candidate, existingIndex),
                 UINavigationMode.Reset => ResetKeepingBase(current, candidate, existingIndex),
                 _ => null,
@@ -46,7 +46,7 @@ namespace Game.Core.UI.Navigation
             return SliceTo(current, targetIndex);
         }
 
-        public static UINavigationPlan BuildPopToRoute(List<UINavigationEntry> current, string guiName, long? entryId)
+        public static UINavigationPlan BuildPopTo(List<UINavigationEntry> current, string guiName, long? entryId)
         {
             int targetIndex = entryId.HasValue ? FindLastId(current, entryId.Value) : FindLastGuiName(current, guiName);
             return SliceTo(current, targetIndex);
@@ -81,12 +81,12 @@ namespace Game.Core.UI.Navigation
             return new UINavigationPlan(next, closed);
         }
 
-        private static int FindExistingSingletonIndex(List<UINavigationEntry> current, UIRoute route)
+        private static int FindExistingSingletonIndex(List<UINavigationEntry> current, UIModuleRegistration registration)
         {
-            if (route.InstanceMode != UIInstanceMode.Singleton)
+            if (registration.InstanceMode != UIInstanceMode.Singleton)
                 return -1;
 
-            return FindLastGuiName(current, route.GUIName);
+            return FindLastGuiName(current, registration.GUIName);
         }
 
         private static int ResolveBackTargetIndex(List<UINavigationEntry> current)
@@ -117,7 +117,7 @@ namespace Game.Core.UI.Navigation
         {
             for (int i = entries.Count - 1; i >= 0; i--)
             {
-                if (entries[i].Route.GUIName == guiName)
+                if (entries[i].Registration.GUIName == guiName)
                     return i;
             }
 
@@ -131,7 +131,7 @@ namespace Game.Core.UI.Navigation
             int lastMiddleIndex = -1;
             for (int i = 0; i < stack.Count; i++)
             {
-                UILayerType layer = stack[i].Route.Layer;
+                UILayerType layer = stack[i].Registration.Layer;
                 if (layer == UILayerType.Base)
                     lastBaseIndex = i;
                 else if (layer == UILayerType.Middle)
@@ -149,19 +149,19 @@ namespace Game.Core.UI.Navigation
 
             int hidePreviousIndex = -1;
             int visibleIndex = 0;
-            if (includeBase && stack[lastBaseIndex].Route.CoverMode == UICoverMode.HidePrevious)
+            if (includeBase && stack[lastBaseIndex].Registration.CoverMode == UICoverMode.HidePrevious)
                 hidePreviousIndex = visibleIndex;
             if (includeBase)
                 visibleIndex++;
 
-            if (includeMiddle && stack[lastMiddleIndex].Route.CoverMode == UICoverMode.HidePrevious)
+            if (includeMiddle && stack[lastMiddleIndex].Registration.CoverMode == UICoverMode.HidePrevious)
                 hidePreviousIndex = visibleIndex;
             if (includeMiddle)
                 visibleIndex++;
 
             for (int i = popupStartIndex; i < stack.Count; i++)
             {
-                if (stack[i].Route.CoverMode == UICoverMode.HidePrevious)
+                if (stack[i].Registration.CoverMode == UICoverMode.HidePrevious)
                     hidePreviousIndex = visibleIndex;
                 visibleIndex++;
             }
@@ -243,7 +243,7 @@ namespace Game.Core.UI.Navigation
         private static UINavigationPlan ResetKeepingBase(List<UINavigationEntry> current, UINavigationEntry candidate, int existingIndex)
         {
             UINavigationEntry keptBase = null;
-            if (candidate.Route.Layer != UILayerType.Base)
+            if (candidate.Registration.Layer != UILayerType.Base)
                 keptBase = FindLastBase(current);
 
             UINavigationEntry keptTarget = existingIndex >= 0 ? current[existingIndex] : candidate;
@@ -260,7 +260,7 @@ namespace Game.Core.UI.Navigation
         {
             for (int i = current.Count - 1; i >= 0; i--)
             {
-                if (current[i].Route.Layer == UILayerType.Base)
+                if (current[i].Registration.Layer == UILayerType.Base)
                     return current[i];
             }
 

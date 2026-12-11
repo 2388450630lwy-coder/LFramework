@@ -13,9 +13,6 @@ namespace Game.Core.UI.Module
 
         private GameObject _loadedInstance;
         private Transform _parent;
-        private CanvasGroup _inputGroup;
-        private bool _defaultBlocksRaycasts;
-        private bool _defaultInteractable;
         private bool _isShown;
         private bool _isInited;
         private bool _isDestroyed;
@@ -76,7 +73,6 @@ namespace Game.Core.UI.Module
                 _isDestroyed = true;
                 ResetAnimState();
                 ClearGui();
-                _inputGroup = null;
 
                 GameObject instance = _loadedInstance;
                 _loadedInstance = null;
@@ -137,7 +133,6 @@ namespace Game.Core.UI.Module
         void IUIModule.Suspend()
         {
             _isShown = false;
-            ApplyInputEnabled(false);
             _rootGUI.Transform.SetActive(false);
             StopListening();
             OnSuspend();
@@ -156,7 +151,6 @@ namespace Game.Core.UI.Module
         {
             bool shouldAnimate = _isShown && shouldPlayExitAnim;
             _isShown = false;
-            ApplyInputEnabled(false);
             try
             {
                 StopListening();
@@ -173,11 +167,6 @@ namespace Game.Core.UI.Module
 
             if (!IsPlayingExitAnim)
                 DeactivateView();
-        }
-
-        void IUIModule.SetInputEnabled(bool isEnabled)
-        {
-            ApplyInputEnabled(isEnabled);
         }
 
         object IUIModule.CaptureNavigationState()
@@ -208,17 +197,6 @@ namespace Game.Core.UI.Module
             BindGui(view);
             ApplyFullScreenMatch();
             CacheAnimationTriggers(view);
-
-            _inputGroup = view.GetOrAddComponent<CanvasGroup>();
-            _defaultInteractable = _inputGroup.interactable;
-            _defaultBlocksRaycasts = _inputGroup.blocksRaycasts;
-            ApplyInputEnabled(false);
-        }
-
-        private void ApplyInputEnabled(bool isEnabled)
-        {
-            _inputGroup.interactable = isEnabled && _defaultInteractable;
-            _inputGroup.blocksRaycasts = isEnabled && _defaultBlocksRaycasts;
         }
 
         private void DeactivateView()

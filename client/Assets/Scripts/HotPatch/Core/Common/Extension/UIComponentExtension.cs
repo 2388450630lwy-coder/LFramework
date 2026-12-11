@@ -469,5 +469,20 @@ namespace Game.Core
         }
 
         #endregion
+
+        #region RectTransform
+
+        public static void StretchFullScreen(this RectTransform rectTransform)
+        {
+            if (rectTransform == null)
+                return;
+
+            rectTransform.anchorMin = Vector2.zero;
+            rectTransform.anchorMax = Vector2.one;
+            rectTransform.offsetMin = Vector2.zero;
+            rectTransform.offsetMax = Vector2.zero;
+        }
+
+        #endregion
     }
 }

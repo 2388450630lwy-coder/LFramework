@@ -23,24 +23,24 @@ namespace Game.Core
 
         private void OnFreeChanged(UINavigationEntry entry, bool isShown)
         {
-            _presentation.Refresh(_navigationEntries, EnumerateVisibleFree());
+            RefreshBackMask();
             
             if (isShown)
-                EventManager.Instance?.BroadcastEvent(new UIModuleShownEvent(entry.Route.GUIName));
+                EventManager.Instance?.BroadcastEvent(new UIModuleShownEvent(entry.Registration.GUIName));
             else
-                EventManager.Instance?.BroadcastEvent(new UIModuleHiddenEvent(entry.Route.GUIName));
+                EventManager.Instance?.BroadcastEvent(new UIModuleHiddenEvent(entry.Registration.GUIName));
         }
 
         private UniTask<IUIModule> OpenFreeAsync(UINavigationEntry request)
         {
-            if (request.Route.InstanceMode == UIInstanceMode.Singleton)
+            if (request.Registration.InstanceMode == UIInstanceMode.Singleton)
             {
-                FreeSlot existing = _freeSlots.FindLast(slot => slot.Entry.Route.GUIName == request.Route.GUIName);
+                FreeSlot existing = _freeSlots.FindLast(slot => slot.Entry.Registration.GUIName == request.Registration.GUIName);
                 if (existing != null)
                     return RefreshExistingFreeAsync(existing, request.ApplyArgs);
             }
 
-            request.Module = Reserve(request.Route);
+            request.Module = Reserve(request.Registration);
             if (request.Module == null)
                 return UniTask.FromResult<IUIModule>(null);
 
@@ -97,9 +97,9 @@ namespace Game.Core
             return entry.Module;
         }
 
-        private UniTask<bool> CloseFreeByRouteAsync(string guiName, bool shouldPlayExitAnim)
+        private UniTask<bool> CloseFreeByNameAsync(string guiName, bool shouldPlayExitAnim)
         {
-            return CloseFreeSlotAsync(_freeSlots.FindLast(slot => slot.Entry.Route.GUIName == guiName),
+            return CloseFreeSlotAsync(_freeSlots.FindLast(slot => slot.Entry.Registration.GUIName == guiName),
                 shouldPlayExitAnim);
         }
 
@@ -111,9 +111,9 @@ namespace Game.Core
             return CloseFreeSlotAsync(_freeSlots.FindLast(candidate => candidate.Entry == entry), shouldPlayExitAnim);
         }
 
-        private UniTask<bool> CloseFreeAllByRouteAsync(string guiName)
+        private UniTask<bool> CloseFreeAllByNameAsync(string guiName)
         {
-            return CloseCollectedFreeAsync(_freeSlots.FindAll(slot => slot.Entry.Route.GUIName == guiName));
+            return CloseCollectedFreeAsync(_freeSlots.FindAll(slot => slot.Entry.Registration.GUIName == guiName));
         }
 
         private UniTask<bool> CloseFreeAllAsync()

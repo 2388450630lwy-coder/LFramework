@@ -6,7 +6,7 @@
 
 ## 调用方向
 
-业务、`ToastHelper` 和跳转处理走 `UIManager` 的公开方法。导航、浮层、路由、模块和池都是 `UIManager` 的分部实现，不再反过来查找 `UIManager.Instance`。
+业务、`ToastHelper` 和跳转处理走 `UIManager` 的公开方法。导航、浮层、请求分发、模块和池都是 `UIManager` 的分部实现，不再反过来查找 `UIManager.Instance`。
 
 `UIModuleRegistry.RegisterAll(this)` 由 `Load` 自上而下传入管理器，不是模块自己去取单例。
 
@@ -22,19 +22,19 @@
 
 1. 用地址 `UIRoot` 同步实例化根节点，失败则打错误日志并回调。成功后 `DontDestroyOnLoad`。
 2. `UILayers.BindUiRoot` 绑定各层。缺层时回退到 `MiddleLayer`；没有 `UIPoolLayer` 时创建一个全屏、默认关闭的容器。
-3. `InitializeNavigation` 换一份新的导航栈和表现协调器，并初始化浮层槽。不清理路由表，也不把入栈 Id 归零。
-4. `UIModuleRegistry.RegisterAll` 登记全部业务模块。重复路由名只打警告，不覆盖。
+3. `InitializeNavigation` 换一份新的导航栈和表现协调器，并初始化浮层槽。不清理模块注册表，也不把入栈 Id 归零。
+4. `UIModuleRegistry.RegisterAll` 登记全部业务模块。重复界面名只打警告，不覆盖。
 5. 置 `IsReady`，创建 `ResourceComponent`，并在根上挂 `SpriteAtlasLoader`。
 
-`OnRelease` 先丢掉资源条，再 `ReleaseNavigation`：标记导航已释放、释放表现协调器、清空路由、释放浮层槽、清空并丢掉导航栈、入栈 Id 归零。然后取消全部池定时器，销毁仍登记着的模块，清空空闲列表和单例占用，解绑层级并释放 `UIRoot`。
+`OnRelease` 先丢掉资源条，再 `ReleaseNavigation`：标记导航已释放、释放表现协调器、清空模块注册表、释放浮层槽、清空并丢掉导航栈、入栈 Id 归零。然后取消全部池定时器，销毁仍登记着的模块，清空空闲列表和单例占用，解绑层级并释放 `UIRoot`。
 
 导航已释放之后，栈内显隐不再广播。浮层的 `OnFreeChanged` 不看这个标记。
 
 ## 打开
 
-`Open` / `OpenAsync` 进入 `NavigateAsync`。`Pop` 不查路由。`PopTo` 带了返回目标 Id 时也不查路由。其余模式先按界面名取路由；带数据时还要求模块类型实现 `IShowHandler<TData>`，否则打警告并返回 `null`。
+`Open` / `OpenAsync` 进入 `NavigateAsync`。`Pop` 不查模块注册表。`PopTo` 带了返回目标 Id 时也不查模块注册表。其余模式先按界面名查找模块注册记录；带数据时还要求模块类型实现 `IShowHandler<TData>`，否则打警告并返回 `null`。
 
-未指定模式时用路由上的默认 `NavigationMode`。
+未指定模式时用注册时指定的默认 `NavigationMode`。
 
 ```mermaid
 flowchart TD
@@ -105,7 +105,7 @@ flowchart TD
 
 `Close(界面名)` 先关栈里同名的最后一条，没有再关浮层里同名的最后一条。`Close(模块)` 按实例找，打开过程中的栈顶记录也能对上。
 
-`CloseAll()` 清空导航栈，默认不关浮层。`shouldIncludeFree` 为真时再关全部浮层。`CloseAll(界面名)` 同时关掉该路由在栈里和浮层里的全部实例，都不播退场。
+`CloseAll()` 清空导航栈，默认不关浮层。`shouldIncludeFree` 为真时再关全部浮层。`CloseAll(界面名)` 同时关掉该界面在栈里和浮层里的全部实例，都不播退场。
 
 `Pop` 在有带遮罩的可见浮层时直接失败。计划函数里还会再查一次，因为请求在执行前同步求值。栈里不足两条时 `BuildBack` 返回 `null`。栈顶记了 `ReturnEntryId` 且该 Id 还在更下层时，退到那一条；否则退到倒数第二条。
 
@@ -137,8 +137,8 @@ flowchart TD
 |---|---|---|
 | `Push` | 压到栈顶 | 切到该记录，丢掉它上面的界面，不新建 |
 | `Replace` | 替换栈顶。新记录没有返回目标时继承原栈顶的 `ReturnEntryId` | 与 `Push` 相同，切回已有记录 |
-| `Pop` | 关掉栈顶，或退到 `ReturnEntryId` | 不查路由 |
-| `PopTo` | 退到同名路由的最后一条，或退到指定入栈 Id | 不新建。可带刷新参数 |
+| `Pop` | 关掉栈顶，或退到 `ReturnEntryId` | 不查模块注册表 |
+| `PopTo` | 退到同名界面在栈中的最后一条记录，或退到指定入栈 Id | 不新建。可带刷新参数 |
 | `Reset` | 清空栈。目标不是 Base 时保留最近的 Base | 复用已有记录，否则用这次候选 |
 | `Switch` | 仅当目标层是 Middle 时与 `Reset` 相同 | 与 `Reset` 相同 |
 | `Free` | 不进导航栈 | 刷新已有槽，不 `Reserve` |
@@ -149,10 +149,10 @@ flowchart TD
 
 | 方法 | 作用 |
 |---|---|
-| `RegisterModule<TModule>` | 登记路由：界面名、层级、实例模式、默认导航模式、遮挡模式。重复名字只警告 |
-| `Open` / `OpenAsync` | 按路由名打开。可传数据、导航模式和返回目标 Id。异步方法返回模块，失败为 `null` |
+| `RegisterModule<TModule>` | 登记模块，包含界面名、层级、实例模式、默认导航模式、遮挡模式。重复名字只警告 |
+| `Open` / `OpenAsync` | 按界面名打开。可传数据、导航模式和返回目标 Id。异步方法返回模块，失败为 `null` |
 | `Close` / `CloseAsync` | 按界面名或模块实例关闭。先栈后浮层。返回是否关到了 |
-| `CloseAll` / `CloseAllAsync` | 清空导航栈。`shouldIncludeFree` 连浮层一起关。传入界面名时关掉该路由的全部实例 |
+| `CloseAll` / `CloseAllAsync` | 清空导航栈。`shouldIncludeFree` 连浮层一起关。传入界面名时关掉该界面的全部实例 |
 | `CreateCloseCallback` | 生成只关闭这一次访问的回调 |
 | `IsShowing` | 导航栈或可见浮层里，该界面名是否正在显示 |
 | `GetLayer` | 取某一层的 `RectTransform`。层没绑上时返回根 |
@@ -172,11 +172,11 @@ flowchart TD
 | 文件 | 作用 |
 |---|---|
 | `UIManager` | 门面。持有 `UIRoot` 和层级，公开打开、关闭、注册。释放时拆导航、定时器和模块 |
-| `UIManager.Route` | 路由表。按名字取出 `UIRoute`，校验可选的 `IShowHandler`，再按模式分发 |
+| `UIManager.Dispatch` | 按界面名查询 `UIModuleRegistration`，校验可选的 `IShowHandler`，再按模式分发 |
 | `UIManager.Navigation` | 导航栈、`NavigationRequest`、计划执行、过渡提交、回滚和显隐广播 |
 | `UIManager.Free` | 栈外浮层槽。打开、刷新、关闭，以及打开过程中被关掉时的等待 |
 | `UIManager.Module` | `Reserve`、`LoadAsync`、`Show`、`HideView`、`Discard`。单例用名字占位 |
-| `UIManager.Pool` | 按路由存放空闲模块，并用 `TimerManager` 到期销毁 |
+| `UIManager.Pool` | 按界面名存放空闲模块，并用 `TimerManager` 到期销毁 |
 
 ### 导航数据
 
@@ -184,12 +184,13 @@ flowchart TD
 
 | 类型 | 作用 |
 |---|---|
-| `UIRoute` | 一条注册：界面名、模块类型、层级、实例模式、默认导航模式、遮挡模式 |
-| `UINavigationEntry` | 一次打开：递增 Id、路由、返回目标、模块、显示参数、挂起时的状态 |
+| `UIModuleRegistration` | 模块注册记录，包含界面名、模块类型、层级、实例模式、默认导航模式、遮挡模式 |
+| `UINavigationEntry` | 一次打开：递增 Id、模块注册记录、返回目标、模块、显示参数、挂起时的状态 |
 | `UINavigationPlan` | 纯计算。给出 `Next`、`Visible`、`Closed` 和栈顶 `Target`。不加载、不改当前栈 |
 | `UINavigationTransition` | 从计划和当前栈筛出 `Hidden`、`Suspended`、`Revealed`。提交前记状态，失败时回滚 |
 | `UIPresentationCoordinator` | 排可见界面，控制输入和全屏遮罩，记录挡住返回的浮层 |
 | `NavigationRequest` | `UIManager` 内的只读结构。带着计划函数、刷新参数，以及是否 `TryEnter`、是否播退场 |
+| `UIModuleOptions.cs` | 定义 `UIInstanceMode`、`UINavigationMode` 和 `UICoverMode` |
 | `UINavigationMode` | `Push`、`Replace`、`Pop`、`PopTo`、`Reset`、`Switch`、`Free` |
 | `UICoverMode` | `None` 或 `HidePrevious` |
 | `UIInstanceMode` | `Singleton` 或 `Multiple` |
@@ -203,7 +204,7 @@ flowchart TD
 | `BaseUIModule<T>` | 加载预制体、播放进出场、管理输入。`Hide` 请求 `UIManager` 关闭 |
 | `UIViewModule<T>` | 事件注册、子界面、监听生命周期 |
 | `SubUIModule<T>` | 挂在主界面下的子界面，不单独占导航记录 |
-| `UIModuleRegistry` | `Load` 时把具体业务模块注册进路由表 |
+| `UIModuleRegistry` | `Load` 时把具体业务模块登记到模块注册表 |
 | `UIModuleName` | 界面名常量，与预制体名一致 |
 | `BaseGUI` | 绑定预制体根，并找到名为 `Main` 的子节点 |
 | `UILayers` | 绑定 `UIRoot` 下的各层。缺少 `UIPoolLayer` 时创建全屏容器并关掉 |
@@ -213,7 +214,7 @@ flowchart TD
 | `SimpleListView` | 列表渲染，不参与导航 |
 | `ToastHelper` | 业务提示。`Info` / `Warning` / `Error` / `FatalError` 及其 `*Key`，内部 `Open` 提示模块 |
 
-`UIPool` 是加载和空闲实例的停放层，不参与导航可见集。显示时 `Show` 把模块父节点改到路由声明的那一层。
+`UIPool` 是加载和空闲实例的停放层，不参与导航可见集。显示时 `Show` 把模块父节点改到模块注册时指定的层。
 
 ## 模块池
 
@@ -223,11 +224,11 @@ flowchart TD
 |---|---|
 | `0` | 立刻 `Dispose`，不进池 |
 | 大于 `0` | 进空闲列表，到时销毁 |
-| 小于 `0` | 进池。同路由只剩一份时不排销毁；多出来的用默认等待时间。到期时若仍只剩一份，也不销毁 |
+| 小于 `0` | 进池。同名界面只剩一份时不排销毁；多出来的用默认等待时间。到期时若仍只剩一份，也不销毁 |
 
 从池里取出时先探测，不马上移出。`TryEnter` 成功后才移出空闲列表并取消定时器，避免进入失败把实例重新入池并重置等待。单例可以复用正在播退场的实例，多次实例跳过仍在退场的实例。池里已销毁的实例在探测时剔除。
 
-`Reserve` 对单例先占名字。占用失败直接返回 `null`。新实例用路由上的模块类型和界面名构造。进入失败时释放单例占用；若是新建的，再 `Dispose`。
+`Reserve` 对单例先占名字。占用失败直接返回 `null`。新实例用注册记录里的模块类型和界面名构造。进入失败时释放单例占用；若是新建的，再 `Dispose`。
 
 `HideView` 隐藏视图、释放单例占用，然后入池。`Discard` 释放占用并直接销毁，不入池。加载失败和加载中被关掉的浮层走 `Discard`。
 
@@ -238,7 +239,7 @@ flowchart TD
 - 计划先于副作用。栈要不要变，在加载视图之前就定了。
 - 过渡提交和回滚成对。异常不会把半更新的栈留在字段上。
 - 浮层和导航栈分开。提示、重连、加载不参与返回。
-- 模块实例按路由复用，单例还有占用标记，避免同名界面叠两份。
+- 模块实例按界面名复用，单例还有占用标记，避免同名界面叠两份。
 - 关闭回调绑定具体入栈记录，池里换了下一次访问也不会关错。
 
 当前的代价：
@@ -246,5 +247,5 @@ flowchart TD
 - `UIManager` 仍是一个类型上的六块实现，门面和执行细节还在同一类里。
 - 一次栈操作会新建计划、下一栈、关闭列表、可见列表、过渡对象，以及 `Hidden`、`Suspended`、`Revealed`。加载和显示回调都可以重入，这些列表不能做成共享草稿。
 - 表现协调器释放时只丢掉遮罩引用，不销毁那个 `GameObject`。
-- 路由表由 `UIModuleRegistry.RegisterAll` 手写。新增界面要改这一处，并在 `UIModuleName` 增加名字。
+- 模块注册表由 `UIModuleRegistry.RegisterAll` 手写。新增界面要改这一处，并在 `UIModuleName` 增加名字。
 - `BaseUIModule` 和 `MatchScreen` 仍直接读 `UIManager`。这是保留的耦合，不是业务调用。

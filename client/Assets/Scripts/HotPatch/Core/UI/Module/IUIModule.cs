@@ -23,7 +23,6 @@ namespace Game.Core.UI.Module
         void Suspend();
         void Resume(object state);
         void HideView(bool shouldPlayExitAnim);
-        void SetInputEnabled(bool isEnabled);
         object CaptureNavigationState();
         void RestoreNavigationState(object state);
         void Hide();

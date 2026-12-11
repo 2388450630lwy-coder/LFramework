@@ -8,7 +8,6 @@ namespace Game.Core
 {
     public sealed partial class UIManager
     {
-        private UIPresentationCoordinator _presentation;
         private List<UINavigationEntry> _navigationEntries = new();
         private UINavigationEntry _openingEntry;
         private long _lastEntryId;
@@ -20,17 +19,15 @@ namespace Game.Core
         {
             _isNavigationReleased = false;
             _navigationEntries = new List<UINavigationEntry>();
-            _presentation = new UIPresentationCoordinator();
             InitializeFreeSlots();
         }
 
         private void ReleaseNavigation()
         {
             _isNavigationReleased = true;
-            _presentation?.Release();
-            _presentation = null;
+            ReleaseBackMask();
             
-            _routes.Clear();
+            _registrations.Clear();
             ReleaseFreeSlots();
 
             _navigationEntries?.Clear();
@@ -42,26 +39,28 @@ namespace Game.Core
         {
             var request = new NavigationRequest(entries => UINavigationPlan.BuildOpen(entries, mode, candidate),
                 refreshArgs: candidate.ApplyArgs, shouldCheckTryEnter: true, shouldPlayExitAnim: false);
+                
             UINavigationPlan plan = await ApplyNavigationRequestAsync(request);
             return plan?.Target?.Module;
         }
 
-        private async UniTask<IUIModule> PopToRouteAsync(string guiName, long? entryId, Action<IUIModule> refreshArgs)
+        private async UniTask<IUIModule> PopToAsync(string guiName, long? entryId, Action<IUIModule> refreshArgs)
         {
-            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopToRoute(entries, guiName, entryId),
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopTo(entries, guiName, entryId),
                 refreshArgs: refreshArgs, shouldPlayExitAnim: true);
+
             UINavigationPlan plan = await ApplyNavigationRequestAsync(request);
             return plan?.Target?.Module;
         }
 
         private async UniTask<bool> PopAsync()
         {
-            if (_presentation.BlockingFree != null)
+            if (BlockingFree != null)
                 return false;
 
             var request = new NavigationRequest(entries =>
             {
-                if (_presentation.BlockingFree != null)
+                if (BlockingFree != null)
                     return null;
 
                 return UINavigationPlan.BuildBack(entries);
@@ -69,11 +68,11 @@ namespace Game.Core
             return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        private async UniTask<bool> CloseNavigationByRouteAsync(string guiName, bool shouldPlayExitAnim)
+        private async UniTask<bool> CloseNavigationByNameAsync(string guiName, bool shouldPlayExitAnim)
         {
             var request = new NavigationRequest(entries =>
             {
-                UINavigationEntry target = entries.FindLast(entry => entry.Route.GUIName == guiName);
+                UINavigationEntry target = entries.FindLast(entry => entry.Registration.GUIName == guiName);
                 if (target == null)
                     return null;
 
@@ -90,9 +89,9 @@ namespace Game.Core
             return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        private async UniTask<bool> CloseNavigationAllByRouteAsync(string guiName)
+        private async UniTask<bool> CloseNavigationAllByNameAsync(string guiName)
         {
-            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry.Route.GUIName == guiName),
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry.Registration.GUIName == guiName),
                 shouldPlayExitAnim: false);
             
             return await ApplyNavigationRequestAsync(request) != null;
@@ -125,7 +124,7 @@ namespace Game.Core
                 UINavigationEntry target = plan.Target;
                 if (target != null && target.Module == null)
                 {
-                    target.Module = Reserve(target.Route);
+                    target.Module = Reserve(target.Registration);
                     if (target.Module == null)
                         return false;
 
@@ -154,6 +153,7 @@ namespace Game.Core
         {
             transition.CaptureStates();
             _openingEntry = transition.Prepared;
+            List<UINavigationEntry> previousEntries = _navigationEntries;
             try
             {
                 foreach (UINavigationEntry entry in transition.Suspended)
@@ -168,20 +168,18 @@ namespace Game.Core
                 }
 
                 transition.RefreshTargetIfNeeded();
-                foreach (UINavigationEntry entry in transition.Plan.Closed)
-                    entry.Module.SetInputEnabled(false);
-
-                _presentation.Refresh(transition.Plan.Next, EnumerateVisibleFree());
+                _navigationEntries = transition.Plan.Next;
+                RefreshBackMask();
             }
             catch
             {
                 transition.Rollback();
-                _presentation.Refresh(_navigationEntries, EnumerateVisibleFree());
+                _navigationEntries = previousEntries;
+                RefreshBackMask();
                 throw;
             }
 
             transition.Commit();
-            _navigationEntries = transition.Plan.Next;
         }
 
         private void HideClosedAndNotify(UINavigationTransition transition, bool shouldPlayExitAnim)
@@ -212,10 +210,10 @@ namespace Game.Core
                 return;
 
             foreach (UINavigationEntry entry in hidden)
-                EventManager.Instance?.BroadcastEvent(new UIModuleHiddenEvent(entry.Route.GUIName));
+                EventManager.Instance?.BroadcastEvent(new UIModuleHiddenEvent(entry.Registration.GUIName));
 
             foreach (UINavigationEntry entry in shown)
-                EventManager.Instance?.BroadcastEvent(new UIModuleShownEvent(entry.Route.GUIName));
+                EventManager.Instance?.BroadcastEvent(new UIModuleShownEvent(entry.Registration.GUIName));
         }
 
         private readonly struct NavigationRequest

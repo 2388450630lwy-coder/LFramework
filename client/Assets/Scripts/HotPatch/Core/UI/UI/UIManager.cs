@@ -45,11 +45,11 @@ namespace Game.Core
             ReleaseNavigation();
 
             CancelAllPoolTimers();
-            foreach (IUIModule module in new List<IUIModule>(_moduleRoutes.Keys))
+            foreach (IUIModule module in new List<IUIModule>(_moduleNames.Keys))
                 DisposeModule(module);
 
             _pooledModules.Clear();
-            _reservedSingletonRoutes.Clear();
+            _reservedSingletonNames.Clear();
             _layers.Unbind();
             ReleaseUiRoot();
         }
@@ -77,17 +77,17 @@ namespace Game.Core
             onComplete?.Invoke();
         }
 
-        public RectTransform GetLayer(UILayerType layer)
+        public bool TryGetLayer(UILayerType layer, out RectTransform rectTransform)
         {
-            return _layers.GetLayer(layer);
+            return _layers.TryGetLayer(layer, out rectTransform);
         }
 
         public void RegisterModule<TModule>(string guiName, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
             UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None) where TModule : IUIModule
         {
-            var route = new UIRoute(guiName, typeof(TModule), layer, instanceMode, navigationMode, coverMode);
-            if (!_routes.TryAdd(route.GUIName, route))
-                GameLogger.LogWarning($"UIManager.RegisterModule duplicate route. Route={route.GUIName}", Channel.UI);
+            var registration = new UIModuleRegistration(guiName, typeof(TModule), layer, instanceMode, navigationMode, coverMode);
+            if (!_registrations.TryAdd(registration.GUIName, registration))
+                GameLogger.LogWarning($"UIManager.RegisterModule duplicate registration. GUIName={registration.GUIName}", Channel.UI);
         }
 
         public void Open(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
@@ -122,10 +122,10 @@ namespace Game.Core
 
         public async UniTask<bool> CloseAsync(string guiName, bool shouldPlayExitAnim = true)
         {
-            if (await CloseNavigationByRouteAsync(guiName, shouldPlayExitAnim))
+            if (await CloseNavigationByNameAsync(guiName, shouldPlayExitAnim))
                 return true;
 
-            return await CloseFreeByRouteAsync(guiName, shouldPlayExitAnim);
+            return await CloseFreeByNameAsync(guiName, shouldPlayExitAnim);
         }
 
         public UniTask<bool> CloseAsync(IUIModule module, bool shouldPlayExitAnim = true)
@@ -160,36 +160,15 @@ namespace Game.Core
 
         public async UniTask<bool> CloseAllAsync(string guiName)
         {
-            bool hasClosedNavigation = await CloseNavigationAllByRouteAsync(guiName);
-            bool hasClosedFree = await CloseFreeAllByRouteAsync(guiName);
+            bool hasClosedNavigation = await CloseNavigationAllByNameAsync(guiName);
+            bool hasClosedFree = await CloseFreeAllByNameAsync(guiName);
             return hasClosedNavigation || hasClosedFree;
-        }
-
-        public Action CreateCloseCallback(IUIModule module)
-        {
-            UINavigationEntry entry = FindNavigationEntry(module);
-            if (entry != null)
-            {
-                return () => CloseNavigationEntryAsync(entry, shouldPlayExitAnim: true).Forget(exception =>
-                    GameLogger.LogError($"UIManager.CreateCloseCallback failed. Route={entry.Route.GUIName}: {exception}",
-                        Channel.UI));
-            }
-
-            UINavigationEntry freeEntry = _freeSlots.FindLast(slot => slot.Entry.Module == module)?.Entry;
-            if (freeEntry != null)
-            {
-                return () => CloseFreeEntryAsync(freeEntry, shouldPlayExitAnim: true).Forget(exception =>
-                    GameLogger.LogError($"UIManager.CreateCloseCallback failed. Route={freeEntry.Route.GUIName}: {exception}",
-                        Channel.UI));
-            }
-
-            return null;
         }
 
         public bool IsShowing(string guiName)
         {
-            return _navigationEntries.Exists(entry => entry.Route.GUIName == guiName && entry.Module.IsShown)
-                || _freeSlots.Exists(slot => slot.IsVisible && slot.Entry.Route.GUIName == guiName && slot.Entry.Module.IsShown);
+            return _navigationEntries.Exists(entry => entry.Registration.GUIName == guiName && entry.Module.IsShown)
+                || _freeSlots.Exists(slot => slot.IsVisible && slot.Entry.Registration.GUIName == guiName && slot.Entry.Module.IsShown);
         }
 
         internal IEnumerable<IUIModule> EnumerateVisibleModules()
