@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using cfg;
 using Cysharp.Threading.Tasks;
 using Game.GamePlay.Jump;
+using Game.GamePlay.UI;
 using Game.Logger;
 using LogChannel = Game.Logger.Channel;
 

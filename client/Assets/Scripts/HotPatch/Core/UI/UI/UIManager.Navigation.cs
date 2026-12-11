@@ -8,87 +8,231 @@ namespace Game.Core
 {
     public sealed partial class UIManager
     {
-        public void RegisterModule<TModule>(string guiName, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
-            UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None) where TModule : IUIModule
+        private UIPresentationCoordinator _presentation;
+        private List<UINavigationEntry> _navigationEntries = new();
+        private UINavigationEntry _openingEntry;
+        private long _lastEntryId;
+        private bool _isNavigationReleased;
+
+        private UINavigationEntry CurrentNavigationEntry => _navigationEntries.Count > 0 ? _navigationEntries[^1] : null;
+
+        private void InitializeNavigation()
         {
-            var route = new UIRoute(guiName, typeof(TModule), layer, instanceMode, navigationMode, coverMode);
-            _router.Register(route);
+            _isNavigationReleased = false;
+            _navigationEntries = new List<UINavigationEntry>();
+            _presentation = new UIPresentationCoordinator();
+            InitializeFreeSlots();
         }
 
-        public void Open(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
+        private void ReleaseNavigation()
         {
-            OpenAsync(guiName, mode, returnEntryId).Forget();
+            _isNavigationReleased = true;
+            _presentation?.Release();
+            _presentation = null;
+            
+            _routes.Clear();
+            ReleaseFreeSlots();
+
+            _navigationEntries?.Clear();
+            _navigationEntries = null;
+            _lastEntryId = 0;
         }
 
-        public void Open<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
+        private async UniTask<IUIModule> OpenNavigationAsync(UINavigationEntry candidate, UINavigationMode mode)
         {
-            OpenAsync(guiName, data, mode, returnEntryId).Forget();
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildOpen(entries, mode, candidate),
+                refreshArgs: candidate.ApplyArgs, shouldCheckTryEnter: true, shouldPlayExitAnim: false);
+            UINavigationPlan plan = await ApplyNavigationRequestAsync(request);
+            return plan?.Target?.Module;
         }
 
-        public UniTask<IUIModule> OpenAsync(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
+        private async UniTask<IUIModule> PopToRouteAsync(string guiName, long? entryId, Action<IUIModule> refreshArgs)
         {
-            return _router.NavigateAsync(guiName, mode, returnEntryId);
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildPopToRoute(entries, guiName, entryId),
+                refreshArgs: refreshArgs, shouldPlayExitAnim: true);
+            UINavigationPlan plan = await ApplyNavigationRequestAsync(request);
+            return plan?.Target?.Module;
         }
 
-        public UniTask<IUIModule> OpenAsync<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
+        private async UniTask<bool> PopAsync()
         {
-            return _router.NavigateAsync(guiName, data, mode, returnEntryId);
+            if (_presentation.BlockingFree != null)
+                return false;
+
+            var request = new NavigationRequest(entries =>
+            {
+                if (_presentation.BlockingFree != null)
+                    return null;
+
+                return UINavigationPlan.BuildBack(entries);
+            }, shouldPlayExitAnim: true);
+            return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        public void Close(string guiName, bool shouldPlayExitAnim = true)
+        private async UniTask<bool> CloseNavigationByRouteAsync(string guiName, bool shouldPlayExitAnim)
         {
-            CloseAsync(guiName, shouldPlayExitAnim).Forget();
+            var request = new NavigationRequest(entries =>
+            {
+                UINavigationEntry target = entries.FindLast(entry => entry.Route.GUIName == guiName);
+                if (target == null)
+                    return null;
+
+                return UINavigationPlan.BuildRemove(entries, entry => entry == target);
+            }, shouldPlayExitAnim: shouldPlayExitAnim);
+            return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        public void Close(IUIModule module, bool shouldPlayExitAnim = true)
+        private async UniTask<bool> CloseNavigationEntryAsync(UINavigationEntry target, bool shouldPlayExitAnim)
         {
-            CloseAsync(module, shouldPlayExitAnim).Forget();
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry == target),
+                shouldPlayExitAnim: shouldPlayExitAnim);
+
+            return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        public UniTask<bool> CloseAsync(string guiName, bool shouldPlayExitAnim = true)
+        private async UniTask<bool> CloseNavigationAllByRouteAsync(string guiName)
         {
-            return _router.CloseAsync(guiName, shouldPlayExitAnim);
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, entry => entry.Route.GUIName == guiName),
+                shouldPlayExitAnim: false);
+            
+            return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        public UniTask<bool> CloseAsync(IUIModule module, bool shouldPlayExitAnim = true)
+        private async UniTask<bool> CloseNavigationAllAsync()
         {
-            return _router.CloseAsync(module, shouldPlayExitAnim);
+            var request = new NavigationRequest(entries => UINavigationPlan.BuildRemove(entries, _ => true),
+                shouldPlayExitAnim: false);
+
+            return await ApplyNavigationRequestAsync(request) != null;
         }
 
-        public void CloseAll(bool shouldIncludeFree = false)
+        private async UniTask<UINavigationPlan> ApplyNavigationRequestAsync(NavigationRequest request)
         {
-            CloseAllAsync(shouldIncludeFree).Forget();
+            UINavigationPlan plan = request.BuildPlan(_navigationEntries);
+            if (plan == null)
+                return null;
+
+            bool isApplied = await ApplyPlanAsync(plan, request);
+            return isApplied ? plan : null;
         }
 
-        public void CloseAll(string guiName)
+        private async UniTask<bool> ApplyPlanAsync(UINavigationPlan plan, NavigationRequest request)
         {
-            CloseAllAsync(guiName).Forget();
+            UINavigationEntry prepared = null;
+            bool isCommitted = false;
+            try
+            {
+                UINavigationEntry target = plan.Target;
+                if (target != null && target.Module == null)
+                {
+                    target.Module = Reserve(target.Route);
+                    if (target.Module == null)
+                        return false;
+
+                    prepared = target;
+                    if (!await LoadAsync(prepared))
+                        return false;
+                }
+                else if (request.ShouldCheckTryEnter && target != null && !target.Module.TryEnter())
+                    return false;
+
+                var transition = new UINavigationTransition(plan, _navigationEntries, prepared, request.RefreshArgs);
+                ApplyTransition(transition);
+                isCommitted = true;
+                HideClosedAndNotify(transition, request.ShouldPlayExitAnim);
+                return true;
+            }
+            finally
+            {
+                _openingEntry = null;
+                if (!isCommitted && prepared != null)
+                    Discard(prepared);
+            }
         }
 
-        public UniTask<bool> CloseAllAsync(bool shouldIncludeFree = false)
+        private void ApplyTransition(UINavigationTransition transition)
         {
-            return _router.CloseAllAsync(shouldIncludeFree);
+            transition.CaptureStates();
+            _openingEntry = transition.Prepared;
+            try
+            {
+                foreach (UINavigationEntry entry in transition.Suspended)
+                    entry.Module.Suspend();
+
+                foreach (UINavigationEntry entry in transition.Revealed)
+                {
+                    if (entry == transition.Prepared)
+                        Show(entry);
+                    else
+                        entry.Module.Resume(entry.SavedState);
+                }
+
+                transition.RefreshTargetIfNeeded();
+                foreach (UINavigationEntry entry in transition.Plan.Closed)
+                    entry.Module.SetInputEnabled(false);
+
+                _presentation.Refresh(transition.Plan.Next, EnumerateVisibleFree());
+            }
+            catch
+            {
+                transition.Rollback();
+                _presentation.Refresh(_navigationEntries, EnumerateVisibleFree());
+                throw;
+            }
+
+            transition.Commit();
+            _navigationEntries = transition.Plan.Next;
         }
 
-        public UniTask<bool> CloseAllAsync(string guiName)
+        private void HideClosedAndNotify(UINavigationTransition transition, bool shouldPlayExitAnim)
         {
-            return _router.CloseAllAsync(guiName);
+            List<UINavigationEntry> closed = transition.Plan.Closed;
+            bool shouldAnimate = shouldPlayExitAnim && closed.Count == 1;
+            foreach (UINavigationEntry entry in closed)
+            {
+                HideView(entry, shouldAnimate);
+                if (shouldAnimate && entry.Module.IsPlayingExitAnim)
+                    entry.Module.ViewTransform.SetAsLastSibling();
+            }
+
+            NotifyNavigationVisibility(transition.CollectShownEntries(), transition.Hidden);
         }
 
-        public Action CreateCloseCallback(IUIModule module)
+        private UINavigationEntry FindNavigationEntry(IUIModule module)
         {
-            return _router.CreateCloseCallback(module);
+            if (_openingEntry?.Module == module)
+                return _openingEntry;
+
+            return _navigationEntries.Find(entry => entry.Module == module);
         }
 
-        public bool IsShowing(string guiName)
+        private void NotifyNavigationVisibility(List<UINavigationEntry> shown, List<UINavigationEntry> hidden)
         {
-            return _router.IsShowing(guiName);
+            if (_isNavigationReleased)
+                return;
+
+            foreach (UINavigationEntry entry in hidden)
+                EventManager.Instance?.BroadcastEvent(new UIModuleHiddenEvent(entry.Route.GUIName));
+
+            foreach (UINavigationEntry entry in shown)
+                EventManager.Instance?.BroadcastEvent(new UIModuleShownEvent(entry.Route.GUIName));
         }
 
-        internal IEnumerable<IUIModule> EnumerateVisibleModules()
+        private readonly struct NavigationRequest
         {
-            return _router.EnumerateVisibleModules();
-        }
+            public Func<List<UINavigationEntry>, UINavigationPlan> BuildPlan { get; }
+            public Action<IUIModule> RefreshArgs { get; }
+            public bool ShouldCheckTryEnter { get; }
+            public bool ShouldPlayExitAnim { get; }
 
+            public NavigationRequest(Func<List<UINavigationEntry>, UINavigationPlan> buildPlan,
+                Action<IUIModule> refreshArgs = null, bool shouldCheckTryEnter = false, bool shouldPlayExitAnim = true)
+            {
+                BuildPlan = buildPlan;
+                RefreshArgs = refreshArgs;
+                ShouldCheckTryEnter = shouldCheckTryEnter;
+                ShouldPlayExitAnim = shouldPlayExitAnim;
+            }
+        }
     }
 }

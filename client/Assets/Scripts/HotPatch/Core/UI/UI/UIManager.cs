@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Atlas;
@@ -22,11 +22,8 @@ namespace Game.Core
 
         private const string UiRootAddress = "UIRoot";
         private readonly UILayers _layers = new();
-        private readonly Dictionary<IUIModule, string> _moduleRoutes = new();
-        private readonly HashSet<string> _reservedSingletonRoutes = new();
         private GameObject _uiRootInstance;
         private ResourceComponent _resourceComponent;
-        private UIRouter _router;
 
         public bool IsReady { get; private set; }
         public RectTransform RootUiLayer => _layers.RootUiLayer;
@@ -45,8 +42,7 @@ namespace Game.Core
             IsReady = false;
             _resourceComponent?.Dispose();
             _resourceComponent = null;
-            _router?.Release();
-            _router = null;
+            ReleaseNavigation();
 
             CancelAllPoolTimers();
             foreach (IUIModule module in new List<IUIModule>(_moduleRoutes.Keys))
@@ -73,7 +69,7 @@ namespace Game.Core
             }
 
             _layers.BindUiRoot(_uiRootInstance);
-            _router = new UIRouter();
+            InitializeNavigation();
             UIModuleRegistry.RegisterAll(this);
             IsReady = true;
             _resourceComponent = new ResourceComponent();
@@ -86,90 +82,126 @@ namespace Game.Core
             return _layers.GetLayer(layer);
         }
 
-        internal IUIModule Reserve(UIRoute route)
+        public void RegisterModule<TModule>(string guiName, UILayerType layer, UIInstanceMode instanceMode = UIInstanceMode.Singleton,
+            UINavigationMode navigationMode = UINavigationMode.Push, UICoverMode coverMode = UICoverMode.None) where TModule : IUIModule
         {
-            bool isSingleton = route.InstanceMode == UIInstanceMode.Singleton;
-            if (isSingleton && !_reservedSingletonRoutes.Add(route.GUIName))
+            var route = new UIRoute(guiName, typeof(TModule), layer, instanceMode, navigationMode, coverMode);
+            if (!_routes.TryAdd(route.GUIName, route))
+                GameLogger.LogWarning($"UIManager.RegisterModule duplicate route. Route={route.GUIName}", Channel.UI);
+        }
+
+        public void Open(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
+        {
+            OpenAsync(guiName, mode, returnEntryId).Forget();
+        }
+
+        public void Open<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
+        {
+            OpenAsync(guiName, data, mode, returnEntryId).Forget();
+        }
+
+        public UniTask<IUIModule> OpenAsync(string guiName, UINavigationMode? mode = null, long? returnEntryId = null)
+        {
+            return NavigateAsync(guiName, mode, returnEntryId, null, null);
+        }
+
+        public UniTask<IUIModule> OpenAsync<TData>(string guiName, TData data, UINavigationMode? mode = null, long? returnEntryId = null)
+        {
+            return NavigateAsync(guiName, data, mode, returnEntryId);
+        }
+
+        public void Close(string guiName, bool shouldPlayExitAnim = true)
+        {
+            CloseAsync(guiName, shouldPlayExitAnim).Forget();
+        }
+
+        public void Close(IUIModule module, bool shouldPlayExitAnim = true)
+        {
+            CloseAsync(module, shouldPlayExitAnim).Forget();
+        }
+
+        public async UniTask<bool> CloseAsync(string guiName, bool shouldPlayExitAnim = true)
+        {
+            if (await CloseNavigationByRouteAsync(guiName, shouldPlayExitAnim))
+                return true;
+
+            return await CloseFreeByRouteAsync(guiName, shouldPlayExitAnim);
+        }
+
+        public UniTask<bool> CloseAsync(IUIModule module, bool shouldPlayExitAnim = true)
+        {
+            UINavigationEntry entry = FindNavigationEntry(module);
+            if (entry != null)
+                return CloseNavigationEntryAsync(entry, shouldPlayExitAnim);
+
+            UINavigationEntry freeEntry = _freeSlots.FindLast(slot => slot.Entry.Module == module)?.Entry;
+            return CloseFreeEntryAsync(freeEntry, shouldPlayExitAnim);
+        }
+
+        public void CloseAll(bool shouldIncludeFree = false)
+        {
+            CloseAllAsync(shouldIncludeFree).Forget();
+        }
+
+        public void CloseAll(string guiName)
+        {
+            CloseAllAsync(guiName).Forget();
+        }
+
+        public async UniTask<bool> CloseAllAsync(bool shouldIncludeFree = false)
+        {
+            bool hasClosedNavigation = await CloseNavigationAllAsync();
+            if (!shouldIncludeFree)
+                return hasClosedNavigation;
+
+            bool hasClosedFree = await CloseFreeAllAsync();
+            return hasClosedNavigation || hasClosedFree;
+        }
+
+        public async UniTask<bool> CloseAllAsync(string guiName)
+        {
+            bool hasClosedNavigation = await CloseNavigationAllByRouteAsync(guiName);
+            bool hasClosedFree = await CloseFreeAllByRouteAsync(guiName);
+            return hasClosedNavigation || hasClosedFree;
+        }
+
+        public Action CreateCloseCallback(IUIModule module)
+        {
+            UINavigationEntry entry = FindNavigationEntry(module);
+            if (entry != null)
             {
-                GameLogger.LogWarning($"UIManager.Reserve singleton already in use. Route={route.GUIName}", Channel.UI);
-                return null;
+                return () => CloseNavigationEntryAsync(entry, shouldPlayExitAnim: true).Forget(exception =>
+                    GameLogger.LogError($"UIManager.CreateCloseCallback failed. Route={entry.Route.GUIName}: {exception}",
+                        Channel.UI));
             }
 
-            IUIModule module = null;
-            bool isFromPool = false;
-            bool isAccepted = false;
-            try
+            UINavigationEntry freeEntry = _freeSlots.FindLast(slot => slot.Entry.Module == module)?.Entry;
+            if (freeEntry != null)
             {
-                // 先探测再在 TryEnter 通过后移出池，避免进入失败时重新入池并重置定时器。
-                isFromPool = TryPeekPooledModule(route.GUIName, canReuseExitingModule: isSingleton, out module);
-                if (!isFromPool)
-                {
-                    module = (IUIModule)Activator.CreateInstance(route.ModuleType, route.GUIName);
-                    _moduleRoutes.Add(module, route.GUIName);
-                }
-
-                if (!module.TryEnter())
-                    return null;
-
-                if (isFromPool)
-                    CommitTakeFromPool(module);
-
-                isAccepted = true;
-                return module;
+                return () => CloseFreeEntryAsync(freeEntry, shouldPlayExitAnim: true).Forget(exception =>
+                    GameLogger.LogError($"UIManager.CreateCloseCallback failed. Route={freeEntry.Route.GUIName}: {exception}",
+                        Channel.UI));
             }
-            finally
+
+            return null;
+        }
+
+        public bool IsShowing(string guiName)
+        {
+            return _navigationEntries.Exists(entry => entry.Route.GUIName == guiName && entry.Module.IsShown)
+                || _freeSlots.Exists(slot => slot.IsVisible && slot.Entry.Route.GUIName == guiName && slot.Entry.Module.IsShown);
+        }
+
+        internal IEnumerable<IUIModule> EnumerateVisibleModules()
+        {
+            foreach (UINavigationEntry entry in _navigationEntries)
             {
-                if (!isAccepted && isSingleton)
-                    _reservedSingletonRoutes.Remove(route.GUIName);
-
-                if (!isAccepted && !isFromPool && module != null)
-                    DisposeModule(module);
+                if (entry.Module.IsShown)
+                    yield return entry.Module;
             }
-        }
 
-        internal UniTask<bool> LoadAsync(UINavigationEntry entry)
-        {
-            return entry.Module.LoadAsync(_layers.GetLayer(UILayerType.UIPool));
-        }
-
-        internal void Show(UINavigationEntry entry)
-        {
-            entry.Module.SetParent(_layers.GetLayer(entry.Route.Layer));
-            entry.Module.Show(entry.ApplyArgs);
-        }
-
-        internal void HideView(UINavigationEntry entry, bool shouldPlayExitAnim)
-        {
-            entry.Module.HideView(shouldPlayExitAnim);
-            ReleaseSingletonReservation(entry);
-            RecycleToPool(entry.Module);
-        }
-
-        internal void Discard(UINavigationEntry entry)
-        {
-            ReleaseSingletonReservation(entry);
-            DisposeModule(entry.Module);
-        }
-
-        private void ReleaseSingletonReservation(UINavigationEntry entry)
-        {
-            if (entry.Route.InstanceMode == UIInstanceMode.Singleton && _moduleRoutes.ContainsKey(entry.Module))
-                _reservedSingletonRoutes.Remove(entry.Route.GUIName);
-        }
-
-        private void DisposeModule(IUIModule module)
-        {
-            if (!_moduleRoutes.Remove(module, out string guiName) || module.IsDestroyed)
-                return;
-
-            try
-            {
-                module.Dispose();
-            }
-            catch (Exception exception)
-            {
-                GameLogger.LogError($"UIManager.DisposeModule failed. Route={guiName}: {exception}", Channel.UI);
-            }
+            foreach (UINavigationEntry entry in EnumerateVisibleFree())
+                yield return entry.Module;
         }
 
         private bool EnsureUiRoot()

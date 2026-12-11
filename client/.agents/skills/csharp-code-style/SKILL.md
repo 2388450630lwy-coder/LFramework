@@ -34,6 +34,7 @@ Apply correctness first, readability second, and formatting consistency third. P
 - Order members as constants, static fields, instance fields, properties, constructors, lifecycle methods, public methods, event wiring, core private methods, then helpers.
 - Prefer one responsibility per file. Put stateless helpers in static classes and stateful behavior in explicit services or models.
 - Avoid adding more responsibilities to oversized `partial` classes; extract collaborators where practical.
+- Do not over-encapsulate. Do not overuse lambdas, especially when they waste memory.
 
 ## Lifecycle, async, and failures
 
@@ -66,3 +67,4 @@ Before completing C# work, check:
 - Logs include useful context.
 - Comments explain only necessary `why` information.
 - Relevant compilation or tests have been run.
+- No over-encapsulation, and no lambdas that allocate unnecessarily.

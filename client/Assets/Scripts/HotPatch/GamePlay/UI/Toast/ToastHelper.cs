@@ -1,6 +1,7 @@
+using Game.Core;
 using Game.Core.UI.Module;
 
-namespace Game.Core
+namespace Game.GamePlay.UI
 {
     public static class ToastHelper
     {

@@ -5,6 +5,7 @@ using cfg;
 using Cysharp.Threading.Tasks;
 using Fantasy.Network.Interface;
 using Game.Core;
+using Game.GamePlay.UI;
 
 namespace Game.Core.Network
 {
