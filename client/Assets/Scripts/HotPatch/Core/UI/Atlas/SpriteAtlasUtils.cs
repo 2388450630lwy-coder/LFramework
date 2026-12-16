@@ -13,15 +13,11 @@ namespace Game.Core.UI.Atlas
         private const string AtlasInfoFile = "AtlasInfo";
 
         private static Dictionary<string, string> _atlasDic;
-        private static bool _isAtlasInfoLoaded;
 
         public static void EnsureAtlasInfoLoaded()
         {
-            if (_isAtlasInfoLoaded)
+            if (_atlasDic != null)
                 return;
-
-            _isAtlasInfoLoaded = true;
-            _atlasDic = new Dictionary<string, string>();
 
             if (ResourceManager.Instance == null)
             {
@@ -36,6 +32,7 @@ namespace Game.Core.UI.Atlas
                 return;
             }
 
+            _atlasDic = new Dictionary<string, string>();
             SpriteAtlasInfoSaver[] savers = infoObj.GetComponents<SpriteAtlasInfoSaver>();
             foreach (SpriteAtlasInfoSaver saver in savers)
             {
@@ -51,7 +48,6 @@ namespace Game.Core.UI.Atlas
 
         public static void SetSprite(this Image img, string path, Action<bool> onComplete = null)
         {
-            EnsureAtlasInfoLoaded();
             if (img == null)
             {
                 onComplete?.Invoke(false);
@@ -65,6 +61,7 @@ namespace Game.Core.UI.Atlas
                 return;
             }
 
+            EnsureAtlasInfoLoaded();
             SpriteController controller = img.gameObject.GetOrAddComponent<SpriteController>();
             if (_atlasDic != null && _atlasDic.TryGetValue(path, out string atlasName))
             {

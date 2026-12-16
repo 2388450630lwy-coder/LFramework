@@ -16,12 +16,9 @@ namespace Game.GamePlay.UI
         private bool _isChange;
         private bool _isSmoothing;
 
-        public LoadingUIModule(string guiName) : base(guiName)
-        {
-        }
+        protected override bool BlocksInputBelow => true;
 
-        // 加载界面要立刻盖住场景，不播默认淡入。
-        protected override void OnInit()
+        public LoadingUIModule(string guiName) : base(guiName)
         {
         }
 

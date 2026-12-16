@@ -11,14 +11,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void OnInit()
-        {
-        }
-
-        protected override void OnShow()
-        {
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnSetting.SetClick(OnClickSetting);
@@ -60,14 +52,6 @@ namespace Game.GamePlay.UI
         private void OnClickSaveMode()
         {
             UIManager.Instance.Open(UIModuleName.SAVE_MODE_MODULE);
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
         }
     }
 }

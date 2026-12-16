@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
@@ -13,6 +14,10 @@ namespace Game.Core.UI.Module
         float AutoDestroyTime { get; }
         Transform ViewTransform { get; }
         bool HasBackMask { get; }
+        bool BlocksInputBelow { get; }
+        bool IsInputBlocked { get; }
+        bool IsListening { get; }
+        IReadOnlyList<ISubUIModule> SubModules { get; }
         Action BackMaskClick { get; }
 
         void SetParent(Transform parent);
@@ -20,13 +25,12 @@ namespace Game.Core.UI.Module
         UniTask<bool> LoadAsync(Transform parent);
         void Show(Action<IUIModule> applyArgs);
         void ReShow(Action<IUIModule> applyArgs);
+        void SetInputBlocked(bool isBlocked);
+        bool TryHandleBack();
         void Suspend();
-        void Resume(object state);
+        void Resume();
         void HideView(bool shouldPlayExitAnim);
-        object CaptureNavigationState();
-        void RestoreNavigationState(object state);
         void Hide();
-        void HideImmediately();
         void Dispose();
     }
 }

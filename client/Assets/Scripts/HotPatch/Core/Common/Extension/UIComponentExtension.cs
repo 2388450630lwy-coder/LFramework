@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core.UI.SimpleListView;
 using Game.GamePlay.UI.Component;
+using SuperScrollView;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -418,6 +419,12 @@ namespace Game.Core
         }
 
         #endregion
+
+        public static void ResetToTop(this LoopListView2 list)
+        {
+            list.ResetListView();
+            list.MovePanelToItemIndex(0, 0f);
+        }
 
         #region SimpleListView
 

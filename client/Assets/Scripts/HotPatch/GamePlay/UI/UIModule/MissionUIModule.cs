@@ -1,6 +1,5 @@
 using Game.Core;
 using Game.Core.UI.Module;
-using Game.Core.UI.SimpleListView;
 using SuperScrollView;
 using TMPro;
 using UIComponents;
@@ -68,53 +67,38 @@ namespace Game.GamePlay.UI
         {
             _rootGUI.UITabControlTabs.RefreshTabs(false);
             _rootGUI.UITabControlTabs.SelectTab(WeeklyTabIndex, isCall: false);
-            ResetScrollViews();
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            _rootGUI.LoopListView2MissionList.ResetToTop();
         }
 
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnBack.SetClick(Hide);
-            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.SetClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
             _rootGUI.BtnBack.RemoveClick(Hide);
-            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
         private void OnTabSelected(UITab tab)
         {
-            ResetScrollViews();
+            _rootGUI.LoopListView2MissionList.ResetToTop();
         }
 
-        private void ResetScrollViews()
-        {
-            LoopListView2 list = _rootGUI.LoopListView2MissionList;
-            list.ResetListView();
-            list.MovePanelToItemIndex(0, 0f);
-        }
-
-private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
+        private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
         {
             LoopListViewItem2 item = list.NewListViewItem(MissionItemName);
             RectTransform itemRect = item.CachedRectTransform;
             var row = (RectTransform)itemRect.GetChild(0);
             if (!item.IsInitHandlerCalled)
             {
-                row.FindComponent<Button>("Go").SetClick(OnClickUnavailable);
-                row.FindComponent<Button>("Claim").SetClick(OnClickUnavailable);
-                row.FindComponent<Button>("Watch").SetClick(OnClickUnavailable);
+                row.FindComponent<Button>("Go").SetClick(ToastHelper.ShowFeatureUnavailable);
+                row.FindComponent<Button>("Claim").SetClick(ToastHelper.ShowFeatureUnavailable);
+                row.FindComponent<Button>("Watch").SetClick(ToastHelper.ShowFeatureUnavailable);
                 item.IsInitHandlerCalled = true;
             }
 
@@ -154,11 +138,6 @@ private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
             row.Find("Go").gameObject.SetActive(mission.State == MissionState.InProgress);
             row.Find("Check").gameObject.SetActive(isClaimed);
             row.Find("Dim").gameObject.SetActive(isClaimed);
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

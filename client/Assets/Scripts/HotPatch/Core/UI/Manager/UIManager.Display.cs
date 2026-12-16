@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Game.Core.UI.Navigation;
 using UnityEngine;
@@ -9,78 +8,91 @@ namespace Game.Core
     public sealed partial class UIManager
     {
         private static readonly Color BackMaskColor = new(0.025f, 0.018f, 0.06f, 0.8f);
-        private readonly List<VisibleEntry> _orderedEntries = new();
+        private readonly List<UINavigationEntry> _orderedEntries = new();
         private Image _backMask;
-        private Action _onBackMaskClick;
-        private UINavigationEntry BlockingFree { get; set; }
+        private UINavigationEntry _maskOwner;
+        private UINavigationEntry BlockingOverlay { get; set; }
 
-        private void RefreshBackMask()
+        // 栈内页面和 Free 浮层按实际显示顺序共同决定谁能接收输入、遮罩放在哪一层。
+        private void RefreshDisplayState()
         {
             CollectAndOrderVisibleEntries();
+            UpdateInputBlocking();
             UpdateBackMask();
         }
 
-        private void ReleaseBackMask()
+        private void ReleaseDisplayState()
         {
             _orderedEntries.Clear();
-            BlockingFree = null;
-            _onBackMaskClick = null;
+            _maskOwner = null;
+            BlockingOverlay = null;
             _backMask = null;
         }
 
         private void CollectAndOrderVisibleEntries()
         {
             _orderedEntries.Clear();
-            AppendVisibleEntries(_navigationEntries, isFree: false);
-            AppendVisibleEntries(EnumerateVisibleFree(), isFree: true);
-            _orderedEntries.Sort((left, right) => CompareRenderOrder(left.Entry, right.Entry));
+            foreach (UINavigationEntry entry in _navigationEntries)
+            {
+                if (entry.Module.IsShown)
+                    AddVisibleEntry(entry);
+            }
+
+            foreach (FreeEntry overlay in _freeEntries)
+            {
+                if (overlay.IsVisible && overlay.Module.IsShown)
+                    AddVisibleEntry(overlay);
+            }
+
+            _orderedEntries.Sort(CompareRenderOrder);
         }
 
-        private void AppendVisibleEntries(IEnumerable<UINavigationEntry> entries, bool isFree)
+        private void AddVisibleEntry(UINavigationEntry entry)
         {
-            foreach (UINavigationEntry entry in entries)
+            entry.Module.ViewTransform.SetAsLastSibling();
+            _orderedEntries.Add(entry);
+        }
+
+        private void UpdateInputBlocking()
+        {
+            _maskOwner = null;
+            BlockingOverlay = null;
+            bool isBlocked = false;
+            for (int i = _orderedEntries.Count - 1; i >= 0; i--)
             {
-                if (!entry.Module.IsShown)
+                UINavigationEntry entry = _orderedEntries[i];
+                var module = entry.Module;
+                module.SetInputBlocked(isBlocked);
+                if (module.HasBackMask)
+                    _maskOwner ??= entry;
+
+                if (!module.BlocksInputBelow)
                     continue;
 
-                entry.Module.ViewTransform.SetAsLastSibling();
-                _orderedEntries.Add(new VisibleEntry(entry, isFree));
+                isBlocked = true;
+                if (entry is FreeEntry)
+                    BlockingOverlay ??= entry;
             }
         }
 
         private void UpdateBackMask()
         {
-            UINavigationEntry maskOwner = null;
-            BlockingFree = null;
-            for (int i = _orderedEntries.Count - 1; i >= 0; i--)
-            {
-                VisibleEntry item = _orderedEntries[i];
-                if (!item.Entry.Module.HasBackMask)
-                    continue;
-
-                maskOwner ??= item.Entry;
-                if (BlockingFree == null && item.IsFree)
-                    BlockingFree = item.Entry;
-            }
-
-            if (maskOwner == null)
+            if (_maskOwner == null)
             {
                 if (_backMask != null)
                     _backMask.gameObject.SetActive(false);
 
-                _onBackMaskClick = null;
                 return;
             }
 
             EnsureBackMask();
-            var owner = maskOwner.Module.ViewTransform;
+            var owner = _maskOwner.Module.ViewTransform;
             var maskRect = _backMask.rectTransform;
             PlaceMaskBehind(maskRect, owner);
             maskRect.StretchFullScreen();
 
             _backMask.gameObject.layer = owner.gameObject.layer;
-            _backMask.color = BackMaskColor;
-            _onBackMaskClick = maskOwner.Module.BackMaskClick;
+            _backMask.raycastTarget = !_maskOwner.Module.IsInputBlocked && _maskOwner.Module.BlocksInputBelow;
             _backMask.gameObject.SetActive(true);
         }
 
@@ -91,6 +103,7 @@ namespace Game.Core
 
             var maskObject = new GameObject("BackMask", typeof(RectTransform), typeof(Image), typeof(Button));
             _backMask = maskObject.GetComponent<Image>();
+            _backMask.color = BackMaskColor;
 
             var button = maskObject.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
@@ -100,7 +113,7 @@ namespace Game.Core
 
         private void OnBackMaskClicked()
         {
-            _onBackMaskClick?.Invoke();
+            _maskOwner?.Module.BackMaskClick?.Invoke();
         }
 
         private static int CompareRenderOrder(UINavigationEntry left, UINavigationEntry right)
@@ -120,18 +133,6 @@ namespace Game.Core
             // 遮罩已在目标前面时，移出自身会让目标索引左移 1 位。
             int targetIndex = maskRect.GetSiblingIndex() < ownerIndex ? ownerIndex - 1 : ownerIndex;
             maskRect.SetSiblingIndex(targetIndex);
-        }
-
-        private readonly struct VisibleEntry
-        {
-            public UINavigationEntry Entry { get; }
-            public bool IsFree { get; }
-
-            public VisibleEntry(UINavigationEntry entry, bool isFree)
-            {
-                Entry = entry;
-                IsFree = isFree;
-            }
         }
     }
 }

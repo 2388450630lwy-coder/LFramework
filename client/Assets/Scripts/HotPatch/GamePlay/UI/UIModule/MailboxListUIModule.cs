@@ -1,6 +1,5 @@
 using Game.Core;
 using Game.Core.UI.Module;
-using Game.Core.UI.SimpleListView;
 using SuperScrollView;
 using TMPro;
 using UIComponents;
@@ -54,51 +53,35 @@ namespace Game.GamePlay.UI
             list.InitListView(Messages.Length, OnGetItem);
             _rootGUI.ObjEmptyState.SetActive(Messages.Length == 0);
 
-            SimpleListView tabs = _rootGUI.SimpleListViewTabs;
-            tabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
+            _rootGUI.SimpleListViewTabs.SetListDataSource<LocalizedTabRenderer, string>(TabKeys);
         }
 
         protected override void OnShow()
         {
             _rootGUI.UITabControlTabs.RefreshTabs(false);
             _rootGUI.UITabControlTabs.SelectTab(NoticeTabIndex, isCall: false);
-            ResetScrollViews();
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            _rootGUI.LoopListView2MailList.ResetToTop();
         }
 
         protected override void AddShowEventListener()
         {
-            _rootGUI.BtnClaimAll.SetClick(OnClickUnavailable);
+            _rootGUI.BtnClaimAll.SetClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.BtnClose.SetClick(Hide);
-            _rootGUI.BtnDeleteRead.SetClick(OnClickUnavailable);
+            _rootGUI.BtnDeleteRead.SetClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
         }
 
         protected override void RemoveShowEventListener()
         {
-            _rootGUI.BtnClaimAll.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnClaimAll.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.BtnClose.RemoveClick(Hide);
-            _rootGUI.BtnDeleteRead.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnDeleteRead.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
         }
 
         private void OnTabSelected(UITab tab)
         {
-            ResetScrollViews();
-        }
-
-        private void ResetScrollViews()
-        {
-            LoopListView2 list = _rootGUI.LoopListView2MailList;
-            list.ResetListView();
-            list.MovePanelToItemIndex(0, 0f);
+            _rootGUI.LoopListView2MailList.ResetToTop();
         }
 
         private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
@@ -110,9 +93,9 @@ namespace Game.GamePlay.UI
             Button claimed = itemRect.FindComponent<Button>("Claimed");
             if (!item.IsInitHandlerCalled)
             {
-                watchClaim.SetClick(OnClickUnavailable);
-                claim.SetClick(OnClickUnavailable);
-                claimed.SetClick(OnClickUnavailable);
+                watchClaim.SetClick(ToastHelper.ShowFeatureUnavailable);
+                claim.SetClick(ToastHelper.ShowFeatureUnavailable);
+                claimed.SetClick(ToastHelper.ShowFeatureUnavailable);
                 item.IsInitHandlerCalled = true;
             }
 
@@ -135,11 +118,6 @@ namespace Game.GamePlay.UI
             itemRect.anchoredPosition = new Vector2(0f, -top);
             itemRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, itemRect.rect.height + top + bottom);
             return item;
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

@@ -9,6 +9,7 @@ namespace Game.GamePlay.UI
     public class LoginUIModule : BaseUIModule<LoginGUI>
     {
         private bool _isSubmitting;
+
         public LoginUIModule(string guiName) : base(guiName)
         {
         }
@@ -29,6 +30,11 @@ namespace Game.GamePlay.UI
             RefreshUI();
         }
 
+        protected override void OnResume()
+        {
+            RefreshUI();
+        }
+
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
@@ -39,18 +45,10 @@ namespace Game.GamePlay.UI
 
         protected override void RemoveShowEventListener()
         {
-            _rootGUI.BtnAnnouncement.SetClick(null);
-            _rootGUI.BtnEnterGame.SetClick(null);
+            _rootGUI.BtnAnnouncement.RemoveClick(OnClickAnnouncement);
+            _rootGUI.BtnEnterGame.RemoveClick(OnClickEnterGame);
             _rootGUI.InputAccount.onSubmit.RemoveListener(OnAccountSubmit);
             UnregisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
         }
 
         public async UniTask<bool> RegisterAsync(string account)
@@ -95,7 +93,6 @@ namespace Game.GamePlay.UI
         {
             OnClickEnterGame();
         }
-
 
         private void RefreshUI()
         {

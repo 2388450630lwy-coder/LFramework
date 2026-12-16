@@ -17,6 +17,11 @@ namespace Game.GamePlay.UI
             ShowKey(ToastType.Info, key, duration);
         }
 
+        internal static void ShowFeatureUnavailable()
+        {
+            InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
+        }
+
         public static void Warning(string message, float? duration = null)
         {
             Show(ToastType.Warning, message, duration);

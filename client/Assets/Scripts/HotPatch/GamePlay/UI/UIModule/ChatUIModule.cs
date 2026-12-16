@@ -1,6 +1,5 @@
 using Game.Core;
 using Game.Core.UI.Module;
-using Game.Core.UI.SimpleListView;
 using SuperScrollView;
 using TMPro;
 using UIComponents;
@@ -57,22 +56,14 @@ namespace Game.GamePlay.UI
         protected override void OnShow()
         {
             RefreshTabs();
-            ResetMessageList();
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            _rootGUI.LoopListView2MessageList.ResetToTop();
         }
 
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnBack.SetClick(Hide);
-            _rootGUI.BtnSend.SetClick(OnClickUnavailable);
-            _rootGUI.BtnEmoji.SetClick(OnClickUnavailable);
+            _rootGUI.BtnSend.SetClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnEmoji.SetClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
             _rootGUI.InputInputMessage.onSubmit.AddListener(OnSubmitMessage);
         }
@@ -80,29 +71,22 @@ namespace Game.GamePlay.UI
         protected override void RemoveShowEventListener()
         {
             _rootGUI.BtnBack.RemoveClick(Hide);
-            _rootGUI.BtnSend.RemoveClick(OnClickUnavailable);
-            _rootGUI.BtnEmoji.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnSend.RemoveClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnEmoji.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.UITabControlTabs.RemoveSelectListener(OnTabSelected);
             _rootGUI.InputInputMessage.onSubmit.RemoveListener(OnSubmitMessage);
         }
 
         private void RefreshTabs()
         {
-            _rootGUI.SimpleListViewTabs.SetListDataSource<ChatTabRenderer, string>(ChatTabKeys);
+            _rootGUI.SimpleListViewTabs.SetListDataSource<LocalizedTabRenderer, string>(ChatTabKeys);
             _rootGUI.UITabControlTabs.RefreshTabs(false);
             _rootGUI.UITabControlTabs.SelectTab(0, isCall: false);
         }
 
         private void OnTabSelected(UITab tab)
         {
-            ResetMessageList();
-        }
-
-        private void ResetMessageList()
-        {
-            LoopListView2 list = _rootGUI.LoopListView2MessageList;
-            list.ResetListView();
-            list.MovePanelToItemIndex(0, 0f);
+            _rootGUI.LoopListView2MessageList.ResetToTop();
         }
 
         private LoopListViewItem2 OnGetMessageItem(LoopListView2 list, int itemIndex)
@@ -112,7 +96,7 @@ namespace Game.GamePlay.UI
             if (!item.IsInitHandlerCalled)
             {
                 Button claim = itemTransform.FindComponent<Button>("Reward/BubbleFrame02Blue/GameObject/Claim");
-                claim.SetClick(OnClickUnavailable);
+                claim.SetClick(ToastHelper.ShowFeatureUnavailable);
                 item.IsInitHandlerCalled = true;
             }
 
@@ -141,30 +125,7 @@ namespace Game.GamePlay.UI
         private void OnSubmitMessage(string message)
         {
             if (!string.IsNullOrWhiteSpace(message))
-                OnClickUnavailable();
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
-        }
-
-        private sealed class ChatTabRenderer : SimpleListView.ItemRenderer<string>
-        {
-            private LocalizeText _selectedLabel;
-            private LocalizeText _normalLabel;
-
-            protected override void OnInit()
-            {
-                _selectedLabel = Transform.FindComponent<LocalizeText>("Selected/Label");
-                _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
-            }
-
-            protected override void OnRender(string data, int index)
-            {
-                _selectedLabel.SetKey(data);
-                _normalLabel.SetKey(data);
-            }
+                ToastHelper.ShowFeatureUnavailable();
         }
     }
 }

@@ -3,29 +3,40 @@ using Cysharp.Threading.Tasks;
 using Game.Core.UI.View;
 using Game.Logger;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using Channel = Game.Logger.Channel;
 
 namespace Game.Core.UI.Module
 {
+    /// <summary>
+    /// 由 UIManager 管理的独立页面。打开和关闭走 OnShow / OnHide，留在栈内的页面挂起和恢复走 OnSuspend / OnResume。
+    /// </summary>
     public abstract partial class BaseUIModule<T> : UIViewModule<T>, IUIModule where T : BaseGUI, new()
     {
         private readonly string _guiName;
 
-        private GameObject _loadedInstance;
-        private Transform _parent;
+        private Transform _targetParent;
         private bool _isShown;
-        private bool _isInited;
-        private bool _isDestroyed;
+        private CanvasGroup _blockedGroup;
+        private bool _savedInteractable;
+        private bool _savedBlocksRaycasts;
 
-        public bool IsLoaded => _loadedInstance != null;
+        public bool IsLoaded => LoadedInstance != null;
         public override bool IsShown => _isShown;
-        public override bool IsDestroyed => _isDestroyed;
+
+        /// <summary>
+        /// 关闭后在池中保留的秒数。0 表示立即销毁，负值表示常驻一个空闲实例。
+        /// </summary>
         public virtual float AutoDestroyTime => UIManager.DefaultAutoDestroyTime;
+
         protected virtual bool HasBackMask => false;
+        protected virtual bool BlocksInputBelow => HasBackMask;
         protected virtual bool ShouldCloseOnMaskClick => true;
 
         Transform IUIModule.ViewTransform => _rootGUI.Transform;
         bool IUIModule.HasBackMask => HasBackMask;
+        bool IUIModule.BlocksInputBelow => BlocksInputBelow;
+        bool IUIModule.IsInputBlocked => _blockedGroup != null;
         Action IUIModule.BackMaskClick => HasBackMask && ShouldCloseOnMaskClick ? Hide : null;
 
         protected BaseUIModule(string guiName)
@@ -33,16 +44,16 @@ namespace Game.Core.UI.Module
             _guiName = guiName;
         }
 
-        public void SetParent(Transform parent)
-        {
-            _parent = parent;
-            if (IsLoaded && !IsPlayingExitAnim && _rootGUI.Transform.parent != parent)
-                _rootGUI.Transform.SetParent(parent, false);
-        }
-
+        /// <summary>打开或重新进入已有页面前检查是否允许进入。返回 false 时保留原栈。</summary>
         public virtual bool TryEnter()
         {
             return true;
+        }
+
+        /// <summary>栈顶页面可先处理返回，例如退出当前页签。返回 true 时不再出栈。</summary>
+        public virtual bool TryHandleBack()
+        {
+            return false;
         }
 
         public override void Hide()
@@ -50,37 +61,46 @@ namespace Game.Core.UI.Module
             UIManager.Instance?.Close(this);
         }
 
-        public virtual void HideImmediately()
+        /// <summary>已有页面应用新的打开参数后刷新。若页面原先挂起，先恢复再刷新。</summary>
+        protected virtual void OnReShow() { }
+
+        /// <summary>暂时离开可见范围。此时已停用视图并移除显示期间的监听，保留页签和页面状态。</summary>
+        protected virtual void OnSuspend() { }
+
+        /// <summary>栈内页面重新可见并恢复监听后，补刷挂起期间可能变化的数据。</summary>
+        protected virtual void OnResume() { }
+
+        public void SetParent(Transform parent)
         {
-            UIManager.Instance?.Close(this, shouldPlayExitAnim: false);
+            // 退出动画需要在原图层播放，结束后再移到回收层。
+            _targetParent = parent;
+            if (IsLoaded && !IsPlayingExitAnim && _rootGUI.Transform.parent != parent)
+                _rootGUI.Transform.SetParent(parent, false);
         }
 
-        public override void Dispose()
+        public void SetInputBlocked(bool isBlocked)
         {
-            try
+            if (isBlocked == (_blockedGroup != null))
+                return;
+
+            if (!isBlocked)
             {
-                StopListening();
-                UnregisterAllEvents();
-                if (_isInited)
-                    OnDispose();
-
-                DisposeSubModules();
+                _blockedGroup.interactable = _savedInteractable;
+                _blockedGroup.blocksRaycasts = _savedBlocksRaycasts;
+                _blockedGroup = null;
+                return;
             }
-            finally
-            {
-                _isShown = false;
-                _isInited = false;
-                _isDestroyed = true;
-                ResetAnimState();
-                ClearGui();
 
-                GameObject instance = _loadedInstance;
-                _loadedInstance = null;
-                if (instance != null)
-                    instance.SetActive(false);
+            _blockedGroup = LoadedInstance.GetOrAddComponent<CanvasGroup>();
+            _savedInteractable = _blockedGroup.interactable;
+            _savedBlocksRaycasts = _blockedGroup.blocksRaycasts;
+            _blockedGroup.interactable = false;
+            _blockedGroup.blocksRaycasts = false;
 
-                UIAssetLoader.ReleaseInstance(instance);
-            }
+            EventSystem system = EventSystem.current;
+            GameObject selected = system?.currentSelectedGameObject;
+            if (selected != null && selected.transform.IsChildOf(_rootGUI.Transform))
+                system.SetSelectedGameObject(null);
         }
 
         async UniTask<bool> IUIModule.LoadAsync(Transform parent)
@@ -88,18 +108,11 @@ namespace Game.Core.UI.Module
             if (IsLoaded)
                 return true;
 
-            GameObject content = await UIAssetLoader.InstantiatePrefabAsync(_guiName, parent);
-            // 加载完成时界面已销毁，释放刚创建的实例。
-            if (_isDestroyed)
-            {
-                UIAssetLoader.ReleaseInstance(content);
-                return false;
-            }
-
-            if (content == null)
+            GameObject content = await InstantiateViewAsync(_guiName, parent);
+            if (!TryBindLoadedView(content, _guiName))
                 return false;
 
-            InitializeLoadedInstance(content);
+            CacheAnimationTriggers(content.transform);
             return true;
         }
 
@@ -107,18 +120,19 @@ namespace Game.Core.UI.Module
         {
             applyArgs?.Invoke(this);
             _isShown = true;
-            if (!_isInited)
+            if (!IsInitialized)
             {
                 OnInit();
-                _isInited = true;
+                IsInitialized = true;
             }
 
             if (IsPlayingExitAnim)
                 StopExitAnim();
 
-            _rootGUI.Transform.SetParent(_parent, false);
+            SetInputBlocked(false);
+            _rootGUI.Transform.SetParent(_targetParent, false);
             _rootGUI.Transform.SetActive(true);
-            StartListening();
+            SetListening(true);
             OnShow();
             NotifySubModulesParentVisibility();
             PlayEnterAnim();
@@ -132,79 +146,57 @@ namespace Game.Core.UI.Module
 
         void IUIModule.Suspend()
         {
+            SetInputBlocked(true);
             _isShown = false;
             _rootGUI.Transform.SetActive(false);
-            StopListening();
+            SetListening(false);
             OnSuspend();
             NotifySubModulesParentVisibility();
         }
 
-        void IUIModule.Resume(object state)
+        void IUIModule.Resume()
         {
             _isShown = true;
             _rootGUI.Transform.SetActive(true);
-            RestoreNavigationState(state);
-            StartListening();
+            SetListening(true);
             OnResume();
             NotifySubModulesParentVisibility();
         }
 
         void IUIModule.HideView(bool shouldPlayExitAnim)
         {
+            SetInputBlocked(true);
             bool shouldAnimate = _isShown && shouldPlayExitAnim;
             _isShown = false;
             try
             {
-                StopListening();
+                SetListening(false);
                 OnHide();
                 NotifySubModulesParentVisibility();
                 if (shouldAnimate)
-                    TryPlayExitAnim();
+                    PlayExitAnim();
             }
             catch (Exception exception)
             {
                 GameLogger.LogError($"BaseUIModule.HideView failed. Prefab={_guiName}: {exception}", Channel.UI);
-                ClearExitAnimTracking();
+                _pendingExitAnimCount = 0;
             }
 
             if (!IsPlayingExitAnim)
                 DeactivateView();
         }
 
-        object IUIModule.CaptureNavigationState()
+        protected override void ResetViewState()
         {
-            return CaptureNavigationState();
-        }
-
-        void IUIModule.RestoreNavigationState(object state)
-        {
-            RestoreNavigationState(state);
-        }
-
-        protected virtual void OnReShow() { }
-        protected virtual void OnSuspend() { }
-        protected virtual void OnResume() { }
-        protected virtual object CaptureNavigationState() => null;
-        protected virtual void RestoreNavigationState(object state) { }
-
-        private void InitializeLoadedInstance(GameObject content)
-        {
-            _loadedInstance = content;
-            content.SetActive(false);
-
-            Transform view = content.transform;
-            view.name = ExtractObjectName(_guiName);
-            view.localScale = Vector3.one;
-
-            BindGui(view);
-            ApplyFullScreenMatch();
-            CacheAnimationTriggers(view);
+            _isShown = false;
+            _blockedGroup = null;
+            ResetAnimState();
         }
 
         private void DeactivateView()
         {
             _rootGUI.Transform.SetActive(false);
-            SetParent(_parent);
+            SetParent(_targetParent);
         }
     }
 }

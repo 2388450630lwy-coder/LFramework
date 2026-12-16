@@ -63,7 +63,6 @@ namespace Game.GamePlay.UI
         protected override void OnReShow()
         {
             ScheduleFlush();
-            base.OnReShow();
         }
 
         protected override void OnHide()

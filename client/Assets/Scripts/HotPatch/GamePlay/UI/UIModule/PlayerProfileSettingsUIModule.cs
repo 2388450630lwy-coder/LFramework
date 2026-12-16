@@ -53,12 +53,9 @@ namespace Game.GamePlay.UI
             LoadAppearanceAsync().Forget();
         }
 
-        protected override void OnHide()
+        protected override void OnResume()
         {
-        }
-
-        protected override void OnDispose()
-        {
+            RefreshChoices(shouldResetPosition: false);
         }
 
         protected override void AddShowEventListener()

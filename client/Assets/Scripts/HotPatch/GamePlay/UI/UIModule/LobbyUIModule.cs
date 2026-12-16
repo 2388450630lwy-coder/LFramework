@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using Game.Core;
 using Game.Core.UI.Module;
 using Game.GamePlay.Model;
@@ -18,6 +19,7 @@ namespace Game.GamePlay.UI
         }
 
         private PlayerAvatarSubUIModule _playerAvatar;
+        private int _shownTabIndex = -1;
         public ResourceBarRequest ResourceBar { get; private set; }
 
         public LobbyUIModule(string guiName) : base(guiName)
@@ -32,8 +34,13 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            RefreshUI();
+            RefreshPlayerInfo();
             ReturnToLobby();
+        }
+
+        protected override void OnResume()
+        {
+            RefreshPlayerInfo();
         }
 
         protected override void AddShowEventListener()
@@ -77,20 +84,8 @@ namespace Game.GamePlay.UI
             ReturnToLobby();
         }
 
-        protected override void OnDispose()
-        {
-        }
-
         private void OnPlayerDataChanged(PlayerDataChangedEvent change)
         {
-            RefreshPlayerInfo();
-        }
-
-        private void RefreshUI()
-        {
-            if (_rootGUI == null)
-                return;
-
             RefreshPlayerInfo();
         }
 
@@ -103,32 +98,48 @@ namespace Game.GamePlay.UI
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
         }
 
-        private void CloseSubPage()
+        public override bool TryHandleBack()
         {
-            HideSingleSubModule();
-            SetMainContentVisible(true);
+            if (_rootGUI.UITabControlBaseMenuTabs.CurTabIdx < 0)
+                return false;
+
+            ReturnToLobby();
+            return true;
         }
 
         private void OnTabSelected(UITab tab)
         {
-            Transform subRoot = _rootGUI.TransSubRoot;
-            if (tab == null || subRoot == null)
-                return;
+            if (tab != null)
+                SelectTabAsync(tab.Index).Forget();
+        }
 
-            bool isOpened = (MenuTab)tab.Index switch
+        private async UniTask SelectTabAsync(int index)
+        {
+            Transform root = _rootGUI.TransSubRoot;
+            SwitchResult result = await ((MenuTab)index switch
             {
-                MenuTab.Shop => SwitchSubModule<ShopUIModule>(UIModuleName.SHOP_MODULE, subRoot) != null,
-                MenuTab.Collection => SwitchSubModule<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, subRoot) != null,
-                MenuTab.PreBattle => SwitchSubModule<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, subRoot) != null,
-                MenuTab.Bag => SwitchSubModule<BagUIModule>(UIModuleName.BAG_MODULE, subRoot) != null,
-                MenuTab.Dungeon => SwitchSubModule<DungeonUIModule>(UIModuleName.DUNGEON_MODULE, subRoot) != null,
-                _ => false,
-            };
-            
-            if (!isOpened)
+                MenuTab.Shop => SwitchSubModuleAsync<ShopUIModule>(UIModuleName.SHOP_MODULE, root),
+                MenuTab.Collection => SwitchSubModuleAsync<CollectionListUIModule>(UIModuleName.COLLECTION_MODULE, root),
+                MenuTab.PreBattle => SwitchSubModuleAsync<EquipmentUIModule>(UIModuleName.EQUIPMENT_MODULE, root),
+                MenuTab.Bag => SwitchSubModuleAsync<BagUIModule>(UIModuleName.BAG_MODULE, root),
+                MenuTab.Dungeon => SwitchSubModuleAsync<DungeonUIModule>(UIModuleName.DUNGEON_MODULE, root),
+                _ => UniTask.FromResult(SwitchResult.Failed),
+            });
+
+            if (result == SwitchResult.Superseded)
                 return;
 
-            SetMainContentVisible(false);
+            if (result == SwitchResult.Failed)
+            {
+                if (_shownTabIndex < 0)
+                    _rootGUI.UITabControlBaseMenuTabs.UnSelectTab(false);
+                else
+                    _rootGUI.UITabControlBaseMenuTabs.SelectTab(_shownTabIndex, isCall: false, judge: false);
+                return;
+            }
+
+            _shownTabIndex = index;
+            _rootGUI.Main.gameObject.SetActive(false);
         }
 
         private void OnTabReclick(UITab tab)
@@ -138,13 +149,10 @@ namespace Game.GamePlay.UI
 
         private void ReturnToLobby()
         {
-            CloseSubPage();
+            _shownTabIndex = -1;
+            HideSelectedSubModule();
+            _rootGUI.Main.gameObject.SetActive(true);
             _rootGUI.UITabControlBaseMenuTabs.UnSelectTab(false);
-        }
-
-        private void SetMainContentVisible(bool isVisible)
-        {
-            _rootGUI.Main.gameObject.SetActive(isVisible);
         }
 
         private void OnClickCampaign()

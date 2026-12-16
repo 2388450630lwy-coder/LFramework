@@ -8,7 +8,7 @@ namespace Game.Core
         Singleton,
 
         /// <summary>
-        /// 每次打开都创建新实例。
+        /// 允许同时打开多个同名页面，优先复用池中的空闲实例。
         /// </summary>
         Multiple,
     }
@@ -46,7 +46,7 @@ namespace Game.Core
         Switch,
 
         /// <summary>
-        /// 在导航栈外打开，不参与返回。
+        /// 在导航栈外独立开关。阻挡下层输入时也会拦截返回。
         /// </summary>
         Free,
     }
@@ -54,12 +54,12 @@ namespace Game.Core
     public enum UICoverMode
     {
         /// <summary>
-        /// 不做任何操作。
+        /// 按图层规则决定下层页面是否可见。
         /// </summary>
         None,
 
         /// <summary>
-        /// 隐藏下层界面。
+        /// 挂起下层页面，保留它们在导航栈中的记录。
         /// </summary>
         HidePrevious,
     }

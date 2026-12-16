@@ -1,6 +1,5 @@
 using Game.Core;
 using Game.Core.UI.Module;
-using Game.Core.UI.SimpleListView;
 using SuperScrollView;
 using UIComponents;
 using UnityEngine;
@@ -26,22 +25,10 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void OnInit()
-        {
-        }
-
         protected override void OnShow()
         {
             RefreshTabs();
-            RefreshList(true);
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            RefreshList();
         }
 
         protected override void AddShowEventListener()
@@ -64,10 +51,10 @@ namespace Game.GamePlay.UI
 
         private void OnTabSelected(int index)
         {
-            RefreshList(true);
+            RefreshList();
         }
 
-        private void RefreshList(bool shouldResetPosition)
+        private void RefreshList()
         {
             LoopGridView grid = _rootGUI.LoopGridViewAcheivementList;
             if (grid == null)
@@ -81,9 +68,9 @@ namespace Game.GamePlay.UI
                 return;
             }
 
-            grid.SetListItemCount(itemCount, shouldResetPosition);
+            grid.SetListItemCount(itemCount, true);
             grid.RefreshAllShownItem();
-            if (shouldResetPosition && itemCount > 0)
+            if (itemCount > 0)
                 grid.MovePanelToItemByRowColumn(0, 0);
         }
 
@@ -108,29 +95,15 @@ namespace Game.GamePlay.UI
             return item;
         }
 
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
-        }
-
-        private sealed class AchievementTabRenderer : SimpleListView.ItemRenderer<string>
+        private sealed class AchievementTabRenderer : LocalizedTabRenderer
         {
             private UITab _tab;
-            private LocalizeText _selectedLabel;
-            private LocalizeText _normalLabel;
 
             protected override void OnInit()
             {
+                base.OnInit();
                 _tab = Transform.GetComponent<UITab>();
-                _selectedLabel = Transform.FindComponent<LocalizeText>("Selected/Label");
-                _normalLabel = Transform.FindComponent<LocalizeText>("Normal/Label");
                 _tab.AddClickListener(OnClick);
-            }
-
-            protected override void OnRender(string data, int index)
-            {
-                _selectedLabel.SetKey(data);
-                _normalLabel.SetKey(data);
             }
 
             protected override void OnSelectedChanged(bool isSelected)

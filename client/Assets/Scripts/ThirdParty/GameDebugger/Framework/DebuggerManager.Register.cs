@@ -74,6 +74,7 @@ namespace Debugger
             RegisterDebuggerWindow("Profiler/Memory/ScriptableObject", _runtimeMemoryScriptableObjectInformationWindow);
             RegisterDebuggerWindow("Profiler/Object Pool", _objectPoolInformationWindow);
             RegisterDebuggerWindow("Profiler/Resource", _resourceInformationWindow);
+            RegisterDebuggerWindow("Profiler/UI", new UIInformationWindow());
             RegisterDebuggerWindow("Profiler/Localization", _localizationInformationWindow);
             RegisterDebuggerWindow("Other/Settings", _settingsWindow);
             RegisterDebuggerWindow("Other/Operations", _operationsWindow);

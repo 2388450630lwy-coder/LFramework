@@ -10,8 +10,7 @@ namespace Game.Core.UI.Atlas
     {
         private Image _image;
         private ResHandle _handle;
-        private string _atlasName;
-        private string _spriteName;
+        private int _loadVersion;
 
         private void Awake()
         {
@@ -25,41 +24,26 @@ namespace Game.Core.UI.Atlas
 
         public void DoLoad(string texturePath, Action<bool> onComplete)
         {
-            _atlasName = null;
-            _spriteName = texturePath;
+            int version = ++_loadVersion;
             string location = SpriteAtlasUtils.SpriteRootPath + texturePath;
             UIAssetLoader.LoadSprite(location, (sprite, handle) =>
             {
-                if (!IsCurrentLoad(null, texturePath, handle, onComplete))
-                    return;
-
-                Apply(sprite, handle, onComplete);
+                if (IsCurrentLoad(version, handle, onComplete))
+                    Apply(sprite, handle, onComplete);
             });
         }
 
         public void DoLoad(string atlasName, string spriteName, Action<bool> onComplete)
         {
-            _atlasName = atlasName;
-            _spriteName = spriteName;
+            int version = ++_loadVersion;
             UIAssetLoader.LoadAtlas(atlasName, (atlas, handle) =>
             {
-                if (!IsCurrentLoad(atlasName, spriteName, handle, onComplete))
+                if (!IsCurrentLoad(version, handle, onComplete))
                     return;
 
-                if (atlas == null || !handle.IsValid)
-                {
-                    onComplete?.Invoke(false);
-                    return;
-                }
-
-                Sprite sprite = atlas.GetSprite(spriteName);
-                if (sprite == null)
-                {
+                Sprite sprite = atlas != null ? atlas.GetSprite(spriteName) : null;
+                if (atlas != null && sprite == null)
                     GameLogger.LogError($"Sprite missing in atlas. Atlas={atlasName}, Sprite={spriteName}", Channel.UI);
-                    UIAssetLoader.Release(handle);
-                    onComplete?.Invoke(false);
-                    return;
-                }
 
                 Apply(sprite, handle, onComplete);
             });
@@ -67,21 +51,17 @@ namespace Game.Core.UI.Atlas
 
         public void UnLoad()
         {
-            _atlasName = null;
-            _spriteName = null;
-            if (_handle.IsValid)
-            {
-                UIAssetLoader.Release(_handle);
-                _handle = ResHandle.Invalid;
-            }
+            _loadVersion++;
+            UIAssetLoader.Release(_handle);
+            _handle = ResHandle.Invalid;
 
             if (_image != null)
                 _image.sprite = null;
         }
 
-        private bool IsCurrentLoad(string atlasName, string spriteName, ResHandle handle, Action<bool> onComplete)
+        private bool IsCurrentLoad(int version, ResHandle handle, Action<bool> onComplete)
         {
-            if (atlasName == _atlasName && spriteName == _spriteName && this != null)
+            if (this != null && version == _loadVersion && handle.IsValid)
                 return true;
 
             UIAssetLoader.Release(handle);
@@ -91,15 +71,14 @@ namespace Game.Core.UI.Atlas
 
         private void Apply(Sprite sprite, ResHandle handle, Action<bool> onComplete)
         {
-            if (sprite == null || !handle.IsValid)
+            if (sprite == null)
             {
+                UIAssetLoader.Release(handle);
                 onComplete?.Invoke(false);
                 return;
             }
 
-            if (_handle.IsValid)
-                UIAssetLoader.Release(_handle);
-
+            UIAssetLoader.Release(_handle);
             _handle = handle;
             if (_image != null)
                 _image.sprite = sprite;

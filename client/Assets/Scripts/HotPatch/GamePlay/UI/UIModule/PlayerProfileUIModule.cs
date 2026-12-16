@@ -57,12 +57,9 @@ namespace Game.GamePlay.UI
             RefreshPlayerInfo();
         }
 
-        protected override void OnHide()
+        protected override void OnResume()
         {
-        }
-
-        protected override void OnDispose()
-        {
+            RefreshPlayerInfo();
         }
 
         protected override void AddShowEventListener()

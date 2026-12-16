@@ -38,37 +38,22 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            ResetScrollViews();
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            _rootGUI.LoopListView2TierList.ResetToTop();
         }
 
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnBack.SetClick(Hide);
-            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.SetClick(ToastHelper.ShowFeatureUnavailable);
         }
 
         protected override void RemoveShowEventListener()
         {
             _rootGUI.BtnBack.RemoveClick(Hide);
-            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.RemoveClick(ToastHelper.ShowFeatureUnavailable);
         }
 
-        private void ResetScrollViews()
-        {
-            LoopListView2 list = _rootGUI.LoopListView2TierList;
-            list.ResetListView();
-            list.MovePanelToItemIndex(0, 0f);
-        }
-
-private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
+        private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
         {
             LoopListViewItem2 item = list.NewListViewItem(TierItemName);
             RectTransform itemRect = item.CachedRectTransform;
@@ -116,11 +101,6 @@ private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
             row.Find("FreeReward/Check").gameObject.SetActive(isFirstTier);
             row.Find("FreeReward/Light").gameObject.SetActive(isCurrent);
             row.Find("FreeReward/Glow").gameObject.SetActive(isCurrent);
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

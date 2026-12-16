@@ -30,14 +30,14 @@ namespace Game.GamePlay.UI
         protected override void AddShowEventListener()
         {
             foreach (Button button in _modeButtons)
-                button.SetClick(OnClickUnavailable);
+                button.SetClick(ToastHelper.ShowFeatureUnavailable);
             RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
         protected override void RemoveShowEventListener()
         {
             foreach (Button button in _modeButtons)
-                button.RemoveClick(OnClickUnavailable);
+                button.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             UnregisterEvent<LanguageChangedEvent>(OnLanguageChanged);
         }
 
@@ -51,11 +51,6 @@ namespace Game.GamePlay.UI
             int language = (int)LocalizationManager.Instance.CurrentLanguage;
             for (int i = 0; i < _modeButtons.Length; i++)
                 _modeButtons[i].GetComponentInChildren<TMP_Text>().text = ModeNames[i][language];
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

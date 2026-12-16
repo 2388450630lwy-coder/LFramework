@@ -3,7 +3,7 @@ using Game.Core.UI.SimpleListView;
 
 namespace Game.GamePlay.UI
 {
-    internal sealed class LocalizedTabRenderer : SimpleListView.ItemRenderer<string>
+    internal class LocalizedTabRenderer : SimpleListView.ItemRenderer<string>
     {
         private LocalizeText _selectedLabel;
         private LocalizeText _normalLabel;

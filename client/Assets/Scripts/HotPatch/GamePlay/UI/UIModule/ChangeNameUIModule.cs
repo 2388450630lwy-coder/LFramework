@@ -11,22 +11,6 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void OnInit()
-        {
-        }
-
-        protected override void OnShow()
-        {
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(Hide);

@@ -1,41 +1,79 @@
 using System;
-using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using Game.Core.UI.View;
 using Game.Logger;
 using UnityEngine;
+using Channel = Game.Logger.Channel;
 
 namespace Game.Core.UI.Module
 {
-    public abstract class UIViewModule<T> where T : BaseGUI, new()
+    /// <summary>
+    /// 页面和子模块共用的视图基类，负责绑定 GUI、管理可见期间的监听并释放视图。
+    /// </summary>
+    public abstract partial class UIViewModule<T> where T : BaseGUI, new()
     {
-        protected const string SubRootName = "SubRoot";
-
         protected T _rootGUI;
 
-        private List<ISubUIModule> _subModules;
-        private ISubUIModule _singleSubModule;
-        private bool _isListening;
-
+        protected GameObject LoadedInstance { get; private set; }
+        protected bool IsInitialized { get; set; }
+        public bool IsListening { get; private set; }
+        public bool IsDestroyed { get; protected set; }
         public abstract bool IsShown { get; }
-        public abstract bool IsDestroyed { get; }
 
         public abstract void Hide();
 
-        public abstract void Dispose();
+        public virtual void Dispose()
+        {
+            IsDestroyed = true;
+            try
+            {
+                SetListening(false);
+                UnregisterAllEvents();
+                if (IsInitialized)
+                    OnDispose();
+
+                DisposeSubModules();
+            }
+            finally
+            {
+                IsInitialized = false;
+                ResetViewState();
+                _rootGUI = null;
+
+                GameObject instance = LoadedInstance;
+                LoadedInstance = null;
+                if (instance != null)
+                    instance.SetActive(false);
+
+                UIAssetLoader.ReleaseInstance(instance);
+            }
+        }
+
+        /// <summary>绑定 GUI 后初始化一次。从池中复用实例时跳过此回调。</summary>
+        protected virtual void OnInit() { }
+
+        /// <summary>页面打开时设置初始状态。子模块随父页面重新可见时也会调用。</summary>
+        protected virtual void OnShow() { }
+
+        /// <summary>页面关闭时清理本次打开的状态。子模块随父页面隐藏时也会调用。</summary>
+        protected virtual void OnHide() { }
+
+        /// <summary>已初始化的实例最终销毁时释放资源，进入回收池时不会调用。</summary>
+        protected virtual void OnDispose() { }
+
+        // 可见时订阅，挂起或关闭时取消。只被遮罩挡住输入的页面仍继续监听。
+        protected virtual void AddShowEventListener() { }
+        protected virtual void RemoveShowEventListener() { }
+
+        protected abstract void ResetViewState();
 
         public void RegisterEvent<TEvent>(Action<TEvent> handler)
         {
-            if (handler == null)
-                return;
-
             EventManager.Instance?.RegisterEvent(this, handler);
         }
 
         public void UnregisterEvent<TEvent>(Action<TEvent> handler)
         {
-            if (handler == null)
-                return;
-
             EventManager.Instance?.UnregisterEvent(handler);
         }
 
@@ -49,12 +87,10 @@ namespace Game.Core.UI.Module
             EventManager.Instance?.BroadcastEvent(eventData);
         }
 
-        protected virtual void OnInit() { }
-        protected virtual void OnShow() { }
-        protected virtual void OnHide() { }
-        protected virtual void OnDispose() { }
-        protected virtual void AddShowEventListener() { }
-        protected virtual void RemoveShowEventListener() { }
+        protected virtual UniTask<GameObject> InstantiateViewAsync(string address, Transform parent)
+        {
+            return UIAssetLoader.InstantiatePrefabAsync(address, parent);
+        }
 
         protected void BindGui(Transform guiTransform)
         {
@@ -62,207 +98,47 @@ namespace Game.Core.UI.Module
             _rootGUI.Bind(guiTransform);
         }
 
-        protected void ClearGui()
+        protected bool TryBindLoadedView(GameObject instance, string address, Transform subRoot = null)
         {
-            _rootGUI = null;
-        }
-
-        protected void ApplyFullScreenMatch()
-        {
-            if (_rootGUI?.Main == null)
-                return;
-
-            MatchScreen matchScreen = _rootGUI.Main.GetOrAddComponent<MatchScreen>();
-            matchScreen.Mode = StretchMode.FullScreen;
-            matchScreen.ConvertScreen(StretchMode.FullScreen);
-        }
-
-        protected void StartListening()
-        {
-            if (_isListening)
-                return;
-
-            _isListening = true;
-            AddShowEventListener();
-        }
-
-        protected void StopListening()
-        {
-            if (!_isListening)
-                return;
-
-            _isListening = false;
-            RemoveShowEventListener();
-        }
-
-        protected TSub AddSubModule<TSub>(Transform subRoot, bool isSelfShown = true)
-            where TSub : class, ISubUIModule, new()
-        {
-            if (subRoot == null)
+            // 异步加载完成时，原页面或页签可能已被关闭。
+            if (IsDestroyed)
             {
-                GameLogger.LogError($"{GetType().Name}.AddSubModule failed, subRoot is null.", Channel.UI);
-                return null;
+                UIAssetLoader.ReleaseInstance(instance);
+                return false;
             }
 
-            if (!CanAddSubModule())
-                return null;
+            if (instance == null)
+                return false;
 
-            var subModule = new TSub();
-            subModule.Setup(subRoot, IsShown, isSelfShown);
-            RegisterSubModule(subModule);
-            return subModule;
-        }
-
-        protected TSub AddSubModule<TSub>(string prefabAddress, Transform parent, bool isAutoLoad = true)
-            where TSub : class, ISubUIModule, new()
-        {
-            if (string.IsNullOrEmpty(prefabAddress) || parent == null)
-            {
-                GameLogger.LogError($"{GetType().Name}.AddSubModule failed, invalid prefabAddress or parent.", Channel.UI);
-                return null;
-            }
-
-            if (!CanAddSubModule())
-                return null;
-
-            var subModule = new TSub();
-            subModule.Setup(prefabAddress, parent, IsShown, isAutoLoad);
-            RegisterSubModule(subModule);
-            return subModule;
-        }
-
-        protected TSub SwitchSubModule<TSub>(string prefabAddress, Transform subRoot = null)
-            where TSub : class, ISubUIModule, new()
-        {
-            if (_singleSubModule is TSub current)
-                return current;
-
-            HideSingleSubModule();
-            TSub existing = FindSubModule<TSub>();
-            if (existing != null)
-            {
-                existing.Show();
-                _singleSubModule = existing;
-                return existing;
-            }
-
-            Transform container = subRoot != null ? subRoot : GetOrCreateSubRoot();
-            if (container == null)
-                return null;
-
-            TSub created = AddSubModule<TSub>(prefabAddress, container);
-            _singleSubModule = created;
-            return created;
-        }
-
-        protected void HideSingleSubModule()
-        {
-            ISubUIModule subModule = _singleSubModule;
-            if (subModule == null)
-                return;
-
-            _singleSubModule = null;
-            subModule.Hide();
-        }
-
-        protected void RemoveSubModule(ISubUIModule subModule)
-        {
-            if (subModule == null)
-                return;
-
-            if (_singleSubModule == subModule)
-                _singleSubModule = null;
-
-            _subModules?.Remove(subModule);
-        }
-
-        protected void DisposeSubModules()
-        {
-            _singleSubModule = null;
-            if (_subModules == null)
-                return;
-
-            foreach (ISubUIModule subModule in _subModules)
-                subModule.Dispose();
-
-            _subModules.Clear();
-            _subModules = null;
-        }
-
-        protected void NotifySubModulesParentVisibility()
-        {
-            if (_subModules == null)
-                return;
-
-            for (int i = 0; i < _subModules.Count; i++)
-                _subModules[i].OnParentVisibilityChanged(IsShown);
-        }
-
-        protected static string ExtractObjectName(string prefabAddress)
-        {
-            int slashIndex = prefabAddress.LastIndexOf('/');
-            return slashIndex < 0 ? prefabAddress : prefabAddress.Substring(slashIndex + 1);
-        }
-
-        protected static void StretchToFillParent(RectTransform rectTransform)
-        {
-            rectTransform.anchorMin = Vector2.zero;
-            rectTransform.anchorMax = Vector2.one;
-            rectTransform.offsetMin = Vector2.zero;
-            rectTransform.offsetMax = Vector2.zero;
-        }
-
-        private TSub FindSubModule<TSub>() where TSub : class, ISubUIModule
-        {
-            if (_subModules == null)
-                return null;
-
-            for (int i = 0; i < _subModules.Count; i++)
-            {
-                if (_subModules[i] is TSub subModule)
-                    return subModule;
-            }
-
-            return null;
-        }
-
-        private bool CanAddSubModule()
-        {
-            if (!IsDestroyed)
-                return true;
-
-            GameLogger.LogError($"{GetType().Name}.AddSubModule failed, parent module is destroyed.", Channel.UI);
-            return false;
-        }
-
-        private void RegisterSubModule(ISubUIModule subModule)
-        {
-            _subModules ??= new List<ISubUIModule>();
-            _subModules.Add(subModule);
-        }
-
-        private Transform GetOrCreateSubRoot()
-        {
-            Transform main = _rootGUI?.Main;
-            if (main == null)
-            {
-                GameLogger.LogError($"{GetType().Name}.SwitchSubModule failed, Main node is missing.", Channel.UI);
-                return null;
-            }
-
-            Transform subRoot = main.Find(SubRootName);
+            LoadedInstance = instance;
+            instance.SetActive(false);
+            Transform view = instance.transform;
+            view.name = address.Substring(address.LastIndexOf('/') + 1);
+            view.localScale = Vector3.one;
             if (subRoot != null)
-                return subRoot;
+            {
+                view.SetParent(subRoot, false);
+                if (view is RectTransform rect)
+                    rect.StretchFullScreen();
+            }
 
-            var subRootObject = new GameObject(SubRootName, typeof(RectTransform));
-            subRootObject.layer = main.gameObject.layer;
-            subRoot = subRootObject.transform;
-            subRoot.SetParent(main, false);
-            subRoot.SetAsLastSibling();
-            if (subRoot is RectTransform rectTransform)
-                StretchToFillParent(rectTransform);
+            BindGui(view);
+            if (_rootGUI.Main != null)
+                _rootGUI.Main.GetOrAddComponent<MatchScreen>().ConvertScreen(StretchMode.FullScreen);
 
-            return subRoot;
+            return true;
+        }
+
+        protected void SetListening(bool isListening)
+        {
+            if (IsListening == isListening)
+                return;
+
+            IsListening = isListening;
+            if (isListening)
+                AddShowEventListener();
+            else
+                RemoveShowEventListener();
         }
     }
 }

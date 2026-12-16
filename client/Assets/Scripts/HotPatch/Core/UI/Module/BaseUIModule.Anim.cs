@@ -1,6 +1,5 @@
 using System;
 using Game.Core.UI.View;
-using Mono.Cecil.Cil;
 using UIComponents.UIAnim;
 using UnityEngine;
 
@@ -19,7 +18,7 @@ namespace Game.Core.UI.Module
                 trigger => trigger.transform == root || trigger.transform == _rootGUI.Main);
         }
 
-        private bool TryPlayExitAnim()
+        private void PlayExitAnim()
         {
             foreach (var animTrigger in _animationTriggers)
             {
@@ -29,8 +28,6 @@ namespace Game.Core.UI.Module
                 _pendingExitAnimCount++;
                 animTrigger.PlayDisableAnims(OnExitAnimFinished);
             }
-
-            return IsPlayingExitAnim;
         }
 
         private void OnExitAnimFinished()
@@ -60,11 +57,6 @@ namespace Game.Core.UI.Module
                 if (animTrigger.HasEnableAnim())
                     animTrigger.PlayEnableAnims();
             }
-        }
-
-        private void ClearExitAnimTracking()
-        {
-            _pendingExitAnimCount = 0;
         }
 
         private void ResetAnimState()

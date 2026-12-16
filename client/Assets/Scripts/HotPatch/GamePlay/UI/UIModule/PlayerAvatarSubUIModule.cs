@@ -29,13 +29,6 @@ namespace Game.GamePlay.UI
     {
         private PlayerAvatarShowData _showData;
 
-        protected override void OnInit()
-        {
-        }
-
-        protected override void OnDispose()
-        {
-        }
         protected override void OnHide()
         {
             _showData = default;
@@ -79,7 +72,5 @@ namespace Game.GamePlay.UI
             image.enabled = !string.IsNullOrEmpty(path);
             image.SetSprite(path);
         }
-
-        
     }
 }

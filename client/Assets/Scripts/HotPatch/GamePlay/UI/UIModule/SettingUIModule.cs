@@ -13,21 +13,14 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void OnInit()
-        {
-        }
-
         protected override void OnShow()
         {
             RefreshLanguageLabel();
         }
 
-        protected override void OnHide()
+        protected override void OnResume()
         {
-        }
-
-        protected override void OnDispose()
-        {
+            RefreshLanguageLabel();
         }
 
         protected override void AddShowEventListener()

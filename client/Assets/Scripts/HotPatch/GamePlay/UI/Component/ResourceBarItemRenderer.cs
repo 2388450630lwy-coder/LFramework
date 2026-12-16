@@ -17,6 +17,7 @@ namespace Game.GamePlay.UI
         protected override void OnInit()
         {
             _imgIcon = Transform.FindComponent<Image>("Icon");
+            _imgIcon.enabled = false;
             _btnItem = Transform.FindComponent<Button>("Icon");
             _txtCount = Transform.FindComponent<TMP_Text>("Count");
             _btnAdd = Transform.FindComponent<Button>("Button_Add");

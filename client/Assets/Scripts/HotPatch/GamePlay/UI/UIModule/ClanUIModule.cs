@@ -39,43 +39,28 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            ResetScrollViews();
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
+            _rootGUI.LoopListView2MemberList.ResetToTop();
         }
 
         protected override void AddShowEventListener()
         {
-            _rootGUI.BtnAction2.SetClick(OnClickUnavailable);
+            _rootGUI.BtnAction2.SetClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.BtnBack.SetClick(Hide);
-            _rootGUI.BtnInfo.SetClick(OnClickUnavailable);
-            _rootGUI.BtnLeave.SetClick(OnClickUnavailable);
-            _rootGUI.BtnSearch.SetClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.SetClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnLeave.SetClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnSearch.SetClick(ToastHelper.ShowFeatureUnavailable);
         }
 
         protected override void RemoveShowEventListener()
         {
-            _rootGUI.BtnAction2.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnAction2.RemoveClick(ToastHelper.ShowFeatureUnavailable);
             _rootGUI.BtnBack.RemoveClick(Hide);
-            _rootGUI.BtnInfo.RemoveClick(OnClickUnavailable);
-            _rootGUI.BtnLeave.RemoveClick(OnClickUnavailable);
-            _rootGUI.BtnSearch.RemoveClick(OnClickUnavailable);
+            _rootGUI.BtnInfo.RemoveClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnLeave.RemoveClick(ToastHelper.ShowFeatureUnavailable);
+            _rootGUI.BtnSearch.RemoveClick(ToastHelper.ShowFeatureUnavailable);
         }
 
-        private void ResetScrollViews()
-        {
-            LoopListView2 list = _rootGUI.LoopListView2MemberList;
-            list.ResetListView();
-            list.MovePanelToItemIndex(0, 0f);
-        }
-
-private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
+        private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
         {
             LoopListViewItem2 item = list.NewListViewItem(MemberItemName);
             RectTransform itemRect = item.CachedRectTransform;
@@ -106,11 +91,6 @@ private LoopListViewItem2 OnGetItem(LoopListView2 list, int index)
             row.anchoredPosition = new Vector2(0f, -top);
             itemRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, row.rect.height + top + bottom);
             return item;
-        }
-
-        private void OnClickUnavailable()
-        {
-            ToastHelper.InfoKey(LocalizationKey.UiCommonFeatureUnavailable);
         }
     }
 }

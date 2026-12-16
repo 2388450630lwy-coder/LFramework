@@ -23,13 +23,14 @@ namespace Game.GamePlay.UI
         {
         }
 
-        protected override void OnInit()
-        {
-        }
-
         protected override void OnShow()
         {
             RefreshLists(shouldPreserveSelection: false);
+        }
+
+        protected override void OnResume()
+        {
+            RefreshLists(shouldPreserveSelection: true);
         }
 
         protected override void AddShowEventListener()
@@ -42,18 +43,10 @@ namespace Game.GamePlay.UI
 
         protected override void RemoveShowEventListener()
         {
-            _rootGUI.BtnClose.SetClick(null);
+            _rootGUI.BtnClose.RemoveClick(OnClickClose);
             _rootGUI.SimpleListViewTabClass.OnSelectChanged.RemoveListener(OnTabSelectChanged);
             _rootGUI.SimpleListViewTabList.OnSelectChanged.RemoveListener(OnItemSelectChanged);
             UnregisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
         }
 
         private void OnAnnouncementDataChanged(AnnouncementDataChangedEvent evt)

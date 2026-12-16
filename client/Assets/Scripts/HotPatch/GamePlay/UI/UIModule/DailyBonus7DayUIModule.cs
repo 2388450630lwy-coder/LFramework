@@ -61,26 +61,6 @@ namespace Game.GamePlay.UI
                     (reward.Amount, reward.IsClaimed, sprites.FindComponent<Image>(reward.Icon).sprite)));
         }
 
-        protected override void OnShow()
-        {
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
-        }
-
-        protected override void AddShowEventListener()
-        {
-        }
-
-        protected override void RemoveShowEventListener()
-        {
-        }
-
         private sealed class DayRewardRenderer
             : SimpleListView.ItemRenderer<(string DayKey, string Amount, RewardState State, Sprite Icon)>
         {

@@ -25,10 +25,6 @@ namespace Game.GamePlay.UI
             _itemId = itemId;
         }
 
-        protected override void OnInit()
-        {
-        }
-
         protected override void OnShow()
         {
             RefreshItem();
@@ -37,7 +33,11 @@ namespace Game.GamePlay.UI
         protected override void OnReShow()
         {
             RefreshItem();
-            base.OnReShow();
+        }
+
+        protected override void OnResume()
+        {
+            RefreshOwnedCount();
         }
 
         protected override void AddShowEventListener()
@@ -66,6 +66,7 @@ namespace Game.GamePlay.UI
             _rootGUI.TxtItemName.SetKey(item.NameKey);
             _rootGUI.TxtDescription.SetKey(item.DescKey);
             _rootGUI.ItemDisplayItem.SetItem(item);
+            RefreshOwnedCount();
 
             _rootGUI.ObjAcquire.SetActive(item.AcquireJumpIds.Count > 0);
             _rootGUI.SimpleListViewAcquirePaths.SetListDataSource<AcquirePathRenderer, int>(item.AcquireJumpIds);

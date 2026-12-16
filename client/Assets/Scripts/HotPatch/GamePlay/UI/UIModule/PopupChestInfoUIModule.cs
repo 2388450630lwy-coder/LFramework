@@ -36,18 +36,6 @@ namespace Game.GamePlay.UI
                     (reward.RarityKey, reward.Amount, reward.Color, sprites.FindComponent<Image>(reward.Icon).sprite)));
         }
 
-        protected override void OnShow()
-        {
-        }
-
-        protected override void OnHide()
-        {
-        }
-
-        protected override void OnDispose()
-        {
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(Hide);

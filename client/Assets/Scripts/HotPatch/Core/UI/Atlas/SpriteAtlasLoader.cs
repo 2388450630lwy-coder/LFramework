@@ -8,7 +8,7 @@ namespace Game.Core.UI.Atlas
     public class SpriteAtlasLoader : MonoBehaviour
     {
         private readonly Dictionary<string, ResHandle> _atlasHandles = new();
-        private readonly Dictionary<string, List<Action<SpriteAtlas>>> _pendingRequests = new();
+        private readonly Dictionary<string, Action<SpriteAtlas>> _pendingRequests = new();
 
         private void Awake()
         {
@@ -33,19 +33,19 @@ namespace Game.Core.UI.Atlas
                 return;
             }
 
-            if (_pendingRequests.TryGetValue(tag, out List<Action<SpriteAtlas>> callbacks))
+            if (_pendingRequests.TryGetValue(tag, out Action<SpriteAtlas> callbacks))
             {
-                callbacks.Add(action);
+                _pendingRequests[tag] = callbacks + action;
                 return;
             }
 
-            _pendingRequests.Add(tag, new List<Action<SpriteAtlas>> { action });
+            _pendingRequests.Add(tag, action);
             UIAssetLoader.LoadAtlas(tag, (loadedAtlas, handle) => OnAtlasLoaded(tag, loadedAtlas, handle));
         }
 
         private void OnAtlasLoaded(string tag, SpriteAtlas atlas, ResHandle handle)
         {
-            if (!_pendingRequests.Remove(tag, out List<Action<SpriteAtlas>> callbacks))
+            if (!_pendingRequests.Remove(tag, out Action<SpriteAtlas> callbacks))
             {
                 UIAssetLoader.Release(handle);
                 return;
@@ -54,8 +54,7 @@ namespace Game.Core.UI.Atlas
             if (handle.IsValid)
                 _atlasHandles[tag] = handle;
 
-            foreach (Action<SpriteAtlas> callback in callbacks)
-                callback?.Invoke(atlas);
+            callbacks?.Invoke(atlas);
         }
     }
 }

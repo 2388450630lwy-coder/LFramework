@@ -3,38 +3,50 @@ using System.Collections.Generic;
 
 namespace Game.Core.UI.Navigation
 {
+    /// <summary>
+    /// 只计算下一份导航栈和页面可见性。栈与可见列表从底到顶，关闭列表从顶到底。
+    /// </summary>
     internal sealed class UINavigationPlan
     {
         private static readonly List<UINavigationEntry> EmptyEntries = new();
 
-        public List<UINavigationEntry> Next { get; }
-        public List<UINavigationEntry> Visible { get; }
-        public List<UINavigationEntry> Closed { get; }
-        public UINavigationEntry Target => Next.Count > 0 ? Next[^1] : null;
+        public List<UINavigationEntry> NextStack { get; }
+        public List<UINavigationEntry> VisibleEntries { get; }
+        public List<UINavigationEntry> ClosedEntries { get; }
+        public UINavigationEntry TopEntry => NextStack.Count > 0 ? NextStack[^1] : null;
 
         private UINavigationPlan(List<UINavigationEntry> next, List<UINavigationEntry> closed)
         {
-            Next = next;
-            Visible = ResolveVisible(next);
-            Closed = closed;
+            NextStack = next;
+            VisibleEntries = ResolveVisible(next);
+            ClosedEntries = closed;
         }
 
-        public static UINavigationPlan BuildOpen(List<UINavigationEntry> current, UINavigationMode mode, UINavigationEntry candidate)
+        public static UINavigationPlan BuildOpen(List<UINavigationEntry> current, UINavigationMode mode,
+            UINavigationEntry candidate)
         {
-            int existingIndex = FindExistingSingletonIndex(current, candidate.Registration);
-            return mode switch
+            UIModuleRegistration registration = candidate.Registration;
+            int existingIndex = registration.IsSingleton
+                ? current.FindLastIndex(entry => entry.Registration.GUIName == registration.GUIName)
+                : -1;
+
+            switch (mode)
             {
-                UINavigationMode.Push => existingIndex >= 0
-                    ? SliceTo(current, existingIndex)
-                    : Push(current, candidate),
-                UINavigationMode.Replace => existingIndex >= 0
-                    ? SliceTo(current, existingIndex)
-                    : Replace(current, candidate),
-                UINavigationMode.Switch when candidate.Registration.Layer == UILayerType.Middle =>
-                    ResetKeepingBase(current, candidate, existingIndex),
-                UINavigationMode.Reset => ResetKeepingBase(current, candidate, existingIndex),
-                _ => null,
-            };
+                case UINavigationMode.Push:
+                case UINavigationMode.Replace:
+                    if (existingIndex >= 0)
+                        return SliceTo(current, existingIndex);
+
+                    return PushOrReplace(current, candidate, shouldReplace: mode == UINavigationMode.Replace);
+
+                case UINavigationMode.Switch when registration.Layer == UILayerType.Middle:
+                case UINavigationMode.Reset:
+                    UINavigationEntry target = existingIndex >= 0 ? current[existingIndex] : candidate;
+                    return ResetKeepingBase(current, target);
+
+                default:
+                    return null;
+            }
         }
 
         public static UINavigationPlan BuildBack(List<UINavigationEntry> current)
@@ -42,159 +54,72 @@ namespace Game.Core.UI.Navigation
             if (current.Count < 2)
                 return null;
 
-            int targetIndex = ResolveBackTargetIndex(current);
-            return SliceTo(current, targetIndex);
+            int topIndex = current.Count - 1;
+            if (current[topIndex].ReturnEntryId is long returnId)
+            {
+                int returnIndex = current.FindLastIndex(entry => entry.Id == returnId);
+                if (returnIndex >= 0 && returnIndex < topIndex)
+                    return SliceTo(current, returnIndex);
+            }
+
+            // 指定的返回页可能已被关闭，此时仍允许逐层返回。
+            return SliceTo(current, topIndex - 1);
         }
 
         public static UINavigationPlan BuildPopTo(List<UINavigationEntry> current, string guiName, long? entryId)
         {
-            int targetIndex = entryId.HasValue ? FindLastId(current, entryId.Value) : FindLastGuiName(current, guiName);
-            return SliceTo(current, targetIndex);
+            int index = entryId.HasValue
+                ? current.FindLastIndex(entry => entry.Id == entryId.Value)
+                : current.FindLastIndex(entry => entry.Registration.GUIName == guiName);
+            return SliceTo(current, index);
         }
 
-        public static UINavigationPlan BuildRemove(List<UINavigationEntry> current, Predicate<UINavigationEntry> matches)
+        public static UINavigationPlan BuildRemove(List<UINavigationEntry> current,
+            Predicate<UINavigationEntry> matches, bool lastOnly = false)
         {
-            int removedCount = 0;
-            for (int i = 0; i < current.Count; i++)
-            {
-                if (matches(current[i]))
-                    removedCount++;
-            }
-
-            if (removedCount == 0)
+            int firstMatch = lastOnly ? current.FindLastIndex(matches) : current.FindIndex(matches);
+            if (firstMatch < 0)
                 return null;
 
-            var next = new List<UINavigationEntry>(current.Count - removedCount);
-            var closed = new List<UINavigationEntry>(removedCount);
-            for (int i = 0; i < current.Count; i++)
+            var next = current.GetRange(0, firstMatch);
+            var closed = new List<UINavigationEntry> { current[firstMatch] };
+            for (int i = firstMatch + 1; i < current.Count; i++)
             {
-                if (!matches(current[i]))
+                if (!lastOnly && matches(current[i]))
+                    closed.Add(current[i]);
+                else
                     next.Add(current[i]);
             }
 
-            for (int i = current.Count - 1; i >= 0; i--)
-            {
-                if (matches(current[i]))
-                    closed.Add(current[i]);
-            }
-
+            closed.Reverse();
             return new UINavigationPlan(next, closed);
-        }
-
-        private static int FindExistingSingletonIndex(List<UINavigationEntry> current, UIModuleRegistration registration)
-        {
-            if (registration.InstanceMode != UIInstanceMode.Singleton)
-                return -1;
-
-            return FindLastGuiName(current, registration.GUIName);
-        }
-
-        private static int ResolveBackTargetIndex(List<UINavigationEntry> current)
-        {
-            long? returnEntryId = current[^1].ReturnEntryId;
-            if (returnEntryId.HasValue)
-            {
-                int explicitIndex = FindLastId(current, returnEntryId.Value);
-                if (explicitIndex >= 0 && explicitIndex < current.Count - 1)
-                    return explicitIndex;
-            }
-
-            return current.Count - 2;
-        }
-
-        private static int FindLastId(List<UINavigationEntry> entries, long entryId)
-        {
-            for (int i = entries.Count - 1; i >= 0; i--)
-            {
-                if (entries[i].Id == entryId)
-                    return i;
-            }
-
-            return -1;
-        }
-
-        private static int FindLastGuiName(List<UINavigationEntry> entries, string guiName)
-        {
-            for (int i = entries.Count - 1; i >= 0; i--)
-            {
-                if (entries[i].Registration.GUIName == guiName)
-                    return i;
-            }
-
-            return -1;
         }
 
         private static List<UINavigationEntry> ResolveVisible(List<UINavigationEntry> stack)
         {
-            // 仅显示最近的 Base、其后的最近 Middle 以及边界之后的 Popup；遇到 HidePrevious 时隐藏更下层界面。
-            int lastBaseIndex = -1;
-            int lastMiddleIndex = -1;
-            for (int i = 0; i < stack.Count; i++)
-            {
-                UILayerType layer = stack[i].Registration.Layer;
-                if (layer == UILayerType.Base)
-                    lastBaseIndex = i;
-                else if (layer == UILayerType.Middle)
-                    lastMiddleIndex = i;
-            }
-
-            int popupStartIndex = Math.Max(lastBaseIndex, lastMiddleIndex) + 1;
-            bool includeBase = lastBaseIndex >= 0;
-            bool includeMiddle = lastMiddleIndex > lastBaseIndex;
-            int visibleCount = stack.Count - popupStartIndex;
-            if (includeBase)
-                visibleCount++;
-            if (includeMiddle)
-                visibleCount++;
-
-            int hidePreviousIndex = -1;
-            int visibleIndex = 0;
-            if (includeBase && stack[lastBaseIndex].Registration.CoverMode == UICoverMode.HidePrevious)
-                hidePreviousIndex = visibleIndex;
-            if (includeBase)
-                visibleIndex++;
-
-            if (includeMiddle && stack[lastMiddleIndex].Registration.CoverMode == UICoverMode.HidePrevious)
-                hidePreviousIndex = visibleIndex;
-            if (includeMiddle)
-                visibleIndex++;
-
-            for (int i = popupStartIndex; i < stack.Count; i++)
-            {
-                if (stack[i].Registration.CoverMode == UICoverMode.HidePrevious)
-                    hidePreviousIndex = visibleIndex;
-                visibleIndex++;
-            }
-
-            // 可见序列与栈一致时直接复用，避免再分配。
-            if (hidePreviousIndex <= 0 && visibleCount == stack.Count)
+            int rangeStart = stack.FindLastIndex(entry =>
+                entry.Registration.Layer is UILayerType.Base or UILayerType.Middle
+                || entry.Registration.CoverMode == UICoverMode.HidePrevious);
+            if (rangeStart <= 0)
                 return stack;
 
-            if (hidePreviousIndex > 0)
-                visibleCount -= hidePreviousIndex;
+            // Middle 可以露出最近的 Base，但不能露出两者之间的旧页面。
+            UIModuleRegistration boundary = stack[rangeStart].Registration;
+            int baseIndex = -1;
+            if (boundary.Layer == UILayerType.Middle && boundary.CoverMode != UICoverMode.HidePrevious)
+                baseIndex = stack.FindLastIndex(rangeStart - 1, entry => entry.Registration.Layer == UILayerType.Base);
 
-            var visible = new List<UINavigationEntry>(visibleCount);
-            visibleIndex = 0;
-            if (includeBase)
-            {
-                if (hidePreviousIndex <= 0 || visibleIndex >= hidePreviousIndex)
-                    visible.Add(stack[lastBaseIndex]);
-                visibleIndex++;
-            }
+            int rangeCount = stack.Count - rangeStart;
+            if (baseIndex < 0)
+                return stack.GetRange(rangeStart, rangeCount);
 
-            if (includeMiddle)
-            {
-                if (hidePreviousIndex <= 0 || visibleIndex >= hidePreviousIndex)
-                    visible.Add(stack[lastMiddleIndex]);
-                visibleIndex++;
-            }
+            int visibleCount = rangeCount + 1;
+            if (visibleCount == stack.Count)
+                return stack;
 
-            for (int i = popupStartIndex; i < stack.Count; i++)
-            {
-                if (hidePreviousIndex <= 0 || visibleIndex >= hidePreviousIndex)
-                    visible.Add(stack[i]);
-                visibleIndex++;
-            }
+            var visible = new List<UINavigationEntry>(visibleCount) { stack[baseIndex] };
+            for (int i = rangeStart; i < stack.Count; i++)
+                visible.Add(stack[i]);
 
             return visible;
         }
@@ -215,81 +140,37 @@ namespace Game.Core.UI.Navigation
             return new UINavigationPlan(next, closed);
         }
 
-        private static UINavigationPlan Push(List<UINavigationEntry> current, UINavigationEntry candidate)
+        private static UINavigationPlan PushOrReplace(List<UINavigationEntry> current, UINavigationEntry candidate,
+            bool shouldReplace)
         {
             var next = new List<UINavigationEntry>(current.Count + 1);
             next.AddRange(current);
-            next.Add(candidate);
-            return new UINavigationPlan(next, EmptyEntries);
-        }
-
-        private static UINavigationPlan Replace(List<UINavigationEntry> current, UINavigationEntry candidate)
-        {
-            int capacity = current.Count > 0 ? current.Count : 1;
-            var next = new List<UINavigationEntry>(capacity);
-            next.AddRange(current);
-            if (next.Count == 0)
+            if (!shouldReplace || next.Count == 0)
             {
                 next.Add(candidate);
                 return new UINavigationPlan(next, EmptyEntries);
             }
 
             UINavigationEntry replaced = next[^1];
+            // 替换栈顶时沿用原页面的返回目标，除非调用方指定了新目标。
             candidate.ReturnEntryId ??= replaced.ReturnEntryId;
             next[^1] = candidate;
-            return new UINavigationPlan(next, new List<UINavigationEntry>(1) { replaced });
+            return new UINavigationPlan(next, new List<UINavigationEntry> { replaced });
         }
 
-        private static UINavigationPlan ResetKeepingBase(List<UINavigationEntry> current, UINavigationEntry candidate, int existingIndex)
+        private static UINavigationPlan ResetKeepingBase(List<UINavigationEntry> current, UINavigationEntry target)
         {
-            UINavigationEntry keptBase = null;
-            if (candidate.Registration.Layer != UILayerType.Base)
-                keptBase = FindLastBase(current);
-
-            UINavigationEntry keptTarget = existingIndex >= 0 ? current[existingIndex] : candidate;
-            int nextCount = keptBase != null ? 2 : 1;
-            var next = new List<UINavigationEntry>(nextCount);
+            UINavigationEntry keptBase = target.Registration.Layer == UILayerType.Base
+                ? null
+                : current.FindLast(entry => entry.Registration.Layer == UILayerType.Base);
+            var next = new List<UINavigationEntry>(2);
             if (keptBase != null)
                 next.Add(keptBase);
 
-            next.Add(keptTarget);
-            return new UINavigationPlan(next, CollectRemoved(current, keptBase, keptTarget));
-        }
-
-        private static UINavigationEntry FindLastBase(List<UINavigationEntry> current)
-        {
-            for (int i = current.Count - 1; i >= 0; i--)
-            {
-                if (current[i].Registration.Layer == UILayerType.Base)
-                    return current[i];
-            }
-
-            return null;
-        }
-
-        private static List<UINavigationEntry> CollectRemoved(List<UINavigationEntry> current,
-            UINavigationEntry firstKept, UINavigationEntry secondKept)
-        {
-            int removedCount = 0;
-            for (int i = 0; i < current.Count; i++)
-            {
-                UINavigationEntry entry = current[i];
-                if (entry != firstKept && entry != secondKept)
-                    removedCount++;
-            }
-
-            if (removedCount == 0)
-                return EmptyEntries;
-
-            var closed = new List<UINavigationEntry>(removedCount);
-            for (int i = current.Count - 1; i >= 0; i--)
-            {
-                UINavigationEntry entry = current[i];
-                if (entry != firstKept && entry != secondKept)
-                    closed.Add(entry);
-            }
-
-            return closed;
+            next.Add(target);
+            var closed = current.FindAll(entry => entry != keptBase && entry != target);
+            closed.Reverse();
+            return new UINavigationPlan(next, closed);
         }
     }
 }
