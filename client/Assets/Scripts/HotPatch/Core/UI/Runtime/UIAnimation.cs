@@ -1,24 +1,29 @@
 using System;
-using Game.Core.UI.View;
 using UIComponents.UIAnim;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public abstract partial class BaseUIModule<T> where T : BaseGUI, new()
+    internal sealed class UIAnimation
     {
+        private readonly Action _onExitFinished;
         private UIAnimationCommonTrigger[] _animationTriggers = Array.Empty<UIAnimationCommonTrigger>();
         private int _pendingExitAnimCount;
 
-        public bool IsPlayingExitAnim => _pendingExitAnimCount > 0;
+        public bool IsPlayingExit => _pendingExitAnimCount > 0;
 
-        private void CacheAnimationTriggers(Transform root)
+        public UIAnimation(Action onExitFinished)
         {
-            _animationTriggers = Array.FindAll(root.GetComponentsInChildren<UIAnimationCommonTrigger>(true),
-                trigger => trigger.transform == root || trigger.transform == _rootGUI.Main);
+            _onExitFinished = onExitFinished;
         }
 
-        private void PlayExitAnim()
+        public void Bind(Transform root, Transform main)
+        {
+            _animationTriggers = Array.FindAll(root.GetComponentsInChildren<UIAnimationCommonTrigger>(true),
+                trigger => trigger.transform == root || trigger.transform == main);
+        }
+
+        public void PlayExit()
         {
             foreach (var animTrigger in _animationTriggers)
             {
@@ -30,17 +35,7 @@ namespace Game.Core.UI.Module
             }
         }
 
-        private void OnExitAnimFinished()
-        {
-            if (!IsPlayingExitAnim)
-                return;
-
-            _pendingExitAnimCount--;
-            if (!IsPlayingExitAnim)
-                DeactivateView();
-        }
-
-        private void StopExitAnim()
+        public void StopExit()
         {
             _pendingExitAnimCount = 0;
             foreach (var animTrigger in _animationTriggers)
@@ -50,7 +45,7 @@ namespace Game.Core.UI.Module
             }
         }
 
-        private void PlayEnterAnim()
+        public void PlayEnter()
         {
             foreach (var animTrigger in _animationTriggers)
             {
@@ -59,10 +54,20 @@ namespace Game.Core.UI.Module
             }
         }
 
-        private void ResetAnimState()
+        public void Clear()
         {
             _animationTriggers = Array.Empty<UIAnimationCommonTrigger>();
             _pendingExitAnimCount = 0;
+        }
+
+        private void OnExitAnimFinished()
+        {
+            if (!IsPlayingExit)
+                return;
+
+            _pendingExitAnimCount--;
+            if (!IsPlayingExit)
+                _onExitFinished();
         }
     }
 }

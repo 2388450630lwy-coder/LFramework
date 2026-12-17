@@ -1,17 +1,22 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Game.Core.UI.Atlas
 {
     public class SpriteAtlasInfoSaver : MonoBehaviour
     {
-        public string key;
+        [FormerlySerializedAs("key")]
+        public string Key;
 
-        public string[] pngNames;
+        [FormerlySerializedAs("pngNames")]
+        public string[] PngNames;
 
         [HideInInspector]
-        public string md5;
+        [FormerlySerializedAs("md5")]
+        public string Md5;
 
         [HideInInspector]
-        public bool hasCheckModify;
+        [FormerlySerializedAs("hasCheckModify")]
+        public bool HasCheckedForChanges;
     }
 }

@@ -144,15 +144,15 @@ namespace Game.Editor.BuildAtlas
             _curAtlasInfoByKey = new DictionaryList<string, SpriteAtlasInfoSaver>();
             foreach (var saver in infoSavers)
             {
-                if (saver == null || string.IsNullOrEmpty(saver.key))
+                if (saver == null || string.IsNullOrEmpty(saver.Key))
                 {
                     GameObject.DestroyImmediate(saver);
                     continue;
                 }
 
-                //全部图集重打，则hasCheckModify=true，代表已被对比
-                saver.hasCheckModify = false;
-                _curAtlasInfoByKey.Add(saver.key, saver);
+                // 每轮扫描重新标记，未检查到的图集可能已被删除。
+                saver.HasCheckedForChanges = false;
+                _curAtlasInfoByKey.Add(saver.Key, saver);
             }
         }
 
@@ -171,8 +171,7 @@ namespace Game.Editor.BuildAtlas
                     CompareFoldMD5(selectFolder, isForceRebuild);
                     index++;
                     if (!_isJenkinsBuild)
-                        EditorUtility.DisplayProgressBar("对比MD5", "正在对比图集MD5: " + selectFolder.Name,
-                            index / folderPaths.Length);
+                        EditorUtility.DisplayProgressBar("对比MD5", "正在对比图集MD5: " + selectFolder.Name, index / folderPaths.Length);
                 }
 
                 DoPackAllFinish(isAllCreate);
@@ -230,9 +229,7 @@ namespace Game.Editor.BuildAtlas
             StreamWriter sw = fi.CreateText();
 
             // 切片、压缩等导入设置也会影响打包结果。
-            FileInfo[] hashFiles = allPicFileLt
-                .SelectMany(file => new[] { file, new FileInfo(file.FullName + ".meta") })
-                .OrderBy(file => file.Name, StringComparer.Ordinal).ToArray();
+            FileInfo[] hashFiles = allPicFileLt .SelectMany(file => new[] { file, new FileInfo(file.FullName + ".meta") }) .OrderBy(file => file.Name, StringComparer.Ordinal).ToArray();
             CalculateFilesMD5(hashFiles, path, sw);
 
             sw.Close();
@@ -289,7 +286,7 @@ namespace Game.Editor.BuildAtlas
             if (_curAtlasInfoByKey.TryGetValue(atlasName, out SpriteAtlasInfoSaver infoData))
             {
                 _changedAtlasFolders.Add(atlasName, md5);
-                infoData.hasCheckModify = true;
+                infoData.HasCheckedForChanges = true;
                 return;
             }
 
@@ -302,10 +299,10 @@ namespace Game.Editor.BuildAtlas
             for (int i = 0, max = _curAtlasInfoByKey.Count; i < max; i++)
             {
                 var data = _curAtlasInfoByKey.GetValueAt(i);
-                if (!data.hasCheckModify && _scannedFolderNames.Contains(data.key))
-                    result.Add(data.key);
-                else if (isAllCreate && !data.hasCheckModify)
-                    result.Add(data.key);
+                if (!data.HasCheckedForChanges && _scannedFolderNames.Contains(data.Key))
+                    result.Add(data.Key);
+                else if (isAllCreate && !data.HasCheckedForChanges)
+                    result.Add(data.Key);
             }
             if (isAllCreate)
             {
@@ -350,9 +347,8 @@ namespace Game.Editor.BuildAtlas
 
         private static FileInfo[] GetAtlasSourceFiles(string folderPath)
         {
-            return new DirectoryInfo(folderPath).GetFiles()
-                .Where(file => file.Extension != ".meta"
-                    && AssetImporter.GetAtPath(DataPathToAssetPath(file.FullName.Replace('\\', '/'))) is TextureImporter)
+            return new DirectoryInfo(folderPath).GetFiles().Where(file => file.Extension != ".meta"
+                && AssetImporter.GetAtPath(DataPathToAssetPath(file.FullName.Replace('\\', '/'))) is TextureImporter)
                 .OrderBy(file => file.Name, StringComparer.Ordinal).ToArray();
         }
 
@@ -477,12 +473,12 @@ namespace Game.Editor.BuildAtlas
             if (!_curAtlasInfoByKey.TryGetValue(name, out SpriteAtlasInfoSaver saver))
             {
                 saver = _atlasInfoRoot.AddComponent<SpriteAtlasInfoSaver>();
-                saver.key = name;
+                saver.Key = name;
                 _curAtlasInfoByKey.Add(name, saver);
             }
-            saver.pngNames = pngNames;
-            saver.md5 = _changedAtlasFolders[name];
-            saver.hasCheckModify = true;
+            saver.PngNames = pngNames;
+            saver.Md5 = _changedAtlasFolders[name];
+            saver.HasCheckedForChanges = true;
         }
 
         /// <summary>
@@ -627,13 +623,13 @@ namespace Game.Editor.BuildAtlas
             bool result = false;
             if (_curAtlasInfoByKey.TryGetValue(key, out SpriteAtlasInfoSaver infoData))
             {
-                if (HaveModify(curMD5, infoData.md5))
+                if (HaveModify(curMD5, infoData.Md5))
                 {
                     _changedAtlasFolders.Add(key, curMD5);
                     result = true;
                 }
 
-                infoData.hasCheckModify = true;
+                infoData.HasCheckedForChanges = true;
             }
             else
             {

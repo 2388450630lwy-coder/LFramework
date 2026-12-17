@@ -65,7 +65,7 @@ namespace Game.GamePlay.UI
 
         private void OnItemClicked(ResourceBarItemClickedEvent evt)
         {
-            UIManager.Instance.Open(UIModuleName.ITEM_DETAIL_MODULE, evt.ItemId);
+            UIManager.Instance.Open(UIModuleName.ITEM_DETAIL_MODULE, new ItemDetailData(evt.ItemId));
         }
 
         private void Refresh()

@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace Game.GamePlay.UI
 {
-    public sealed class CommonToastMessageUIModule : BaseUIModule<CommonToastMessageGUI>, IShowHandler<ToastMessage>
+    public sealed class CommonToastMessageUIModule : BaseUIModule<CommonToastMessageGUI>
     {
         private const int MaxVisibleItems = 3;
         private const float DisplayOffsetY = 600f;
@@ -32,12 +32,9 @@ namespace Game.GamePlay.UI
         {
         }
 
-        void IShowHandler<ToastMessage>.OnShowData(ToastMessage message)
+        public override bool TryEnter(IUIData data)
         {
-            if (_pendingMessages.Count == MaxVisibleItems)
-                _pendingMessages.Dequeue();
-
-            _pendingMessages.Enqueue(message);
+            return data is ToastMessage;
         }
 
         protected override void OnInit()
@@ -57,11 +54,10 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            ScheduleFlush();
-        }
+            if (_pendingMessages.Count == MaxVisibleItems)
+                _pendingMessages.Dequeue();
 
-        protected override void OnReShow()
-        {
+            _pendingMessages.Enqueue((ToastMessage)UIData);
             ScheduleFlush();
         }
 

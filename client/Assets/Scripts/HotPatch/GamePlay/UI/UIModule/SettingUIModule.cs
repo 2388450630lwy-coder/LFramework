@@ -18,17 +18,12 @@ namespace Game.GamePlay.UI
             RefreshLanguageLabel();
         }
 
-        protected override void OnResume()
-        {
-            RefreshLanguageLabel();
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnLanguage.SetClick(OnClickLanguage);
             _rootGUI.BtnClose.SetClick(Hide);
             _rootGUI.BtnLogout.SetClick(OnClickSwitchAccount);
-            RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
+            BindModelEvent<LanguageChangedEvent>(OnLanguageChanged, RefreshLanguageLabel);
         }
 
         protected override void RemoveShowEventListener()

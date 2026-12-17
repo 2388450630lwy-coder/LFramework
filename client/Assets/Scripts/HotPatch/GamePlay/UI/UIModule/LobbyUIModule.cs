@@ -38,11 +38,6 @@ namespace Game.GamePlay.UI
             ReturnToLobby();
         }
 
-        protected override void OnResume()
-        {
-            RefreshPlayerInfo();
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnCampaign.SetClick(OnClickCampaign);
@@ -58,7 +53,7 @@ namespace Game.GamePlay.UI
             _rootGUI.UITabControlBaseMenuTabs.AddSelectListener(OnTabSelected);
             for (int i = 0; i < _rootGUI.UITabControlBaseMenuTabs.TabList.Count; i++)
                 _rootGUI.UITabControlBaseMenuTabs.TabList[i].AddReclickListener(OnTabReclick);
-            RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
+            BindModelEvent<PlayerDataChangedEvent>(OnPlayerDataChanged, RefreshPlayerInfo);
         }
 
         protected override void RemoveShowEventListener()
@@ -79,11 +74,6 @@ namespace Game.GamePlay.UI
             UnregisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
         }
 
-        protected override void OnHide()
-        {
-            ReturnToLobby();
-        }
-
         private void OnPlayerDataChanged(PlayerDataChangedEvent change)
         {
             RefreshPlayerInfo();
@@ -96,15 +86,6 @@ namespace Game.GamePlay.UI
 
             _playerAvatar.Show(new PlayerAvatarShowData(PlayerAvatarShowData.OpenTarget.PlayerProfile, 
                 PlayerModel.Instance.AvatarId, PlayerModel.Instance.AvatarFrameId));
-        }
-
-        public override bool TryHandleBack()
-        {
-            if (_rootGUI.UITabControlBaseMenuTabs.CurTabIdx < 0)
-                return false;
-
-            ReturnToLobby();
-            return true;
         }
 
         private void OnTabSelected(UITab tab)

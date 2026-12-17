@@ -1,25 +1,34 @@
 using System;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.View;
-using Game.Logger;
 using UnityEngine;
-using Channel = Game.Logger.Channel;
 
 namespace Game.Core.UI.Module
 {
-    /// <summary>
-    /// 页面和子模块共用的视图基类，负责绑定 GUI、管理可见期间的监听并释放视图。
-    /// </summary>
-    public abstract partial class UIViewModule<T> where T : BaseGUI, new()
+    public abstract class UIViewModule<T> where T : BaseGUI, new()
     {
+        private UISubModuleGroup _children;
         protected T _rootGUI;
 
+        protected IUIData UIData { get; set; }
         protected GameObject LoadedInstance { get; private set; }
         protected bool IsInitialized { get; set; }
-        public bool IsListening { get; private set; }
+        private protected bool IsListening { get; private set; }
         public bool IsDestroyed { get; protected set; }
         public abstract bool IsShown { get; }
 
+        protected virtual void OnInit() { }
+        protected virtual void OnShow() { }
+        protected virtual void OnHide() { }
+
+        /// <summary>回池时不调用，仅在已初始化的视图销毁时调用。</summary>
+        protected virtual void OnDispose() { }
+
+        // 遮罩阻挡输入时仍保留监听。
+        protected virtual void AddShowEventListener() { }
+        protected virtual void RemoveShowEventListener() { }
+
+        protected abstract void ResetViewState();
         public abstract void Hide();
 
         public virtual void Dispose()
@@ -32,10 +41,12 @@ namespace Game.Core.UI.Module
                 if (IsInitialized)
                     OnDispose();
 
-                DisposeSubModules();
+                _children?.Dispose();
             }
             finally
             {
+                _children = null;
+                UIData = null;
                 IsInitialized = false;
                 ResetViewState();
                 _rootGUI = null;
@@ -48,24 +59,6 @@ namespace Game.Core.UI.Module
                 UIAssetLoader.ReleaseInstance(instance);
             }
         }
-
-        /// <summary>绑定 GUI 后初始化一次。从池中复用实例时跳过此回调。</summary>
-        protected virtual void OnInit() { }
-
-        /// <summary>页面打开时设置初始状态。子模块随父页面重新可见时也会调用。</summary>
-        protected virtual void OnShow() { }
-
-        /// <summary>页面关闭时清理本次打开的状态。子模块随父页面隐藏时也会调用。</summary>
-        protected virtual void OnHide() { }
-
-        /// <summary>已初始化的实例最终销毁时释放资源，进入回收池时不会调用。</summary>
-        protected virtual void OnDispose() { }
-
-        // 可见时订阅，挂起或关闭时取消。只被遮罩挡住输入的页面仍继续监听。
-        protected virtual void AddShowEventListener() { }
-        protected virtual void RemoveShowEventListener() { }
-
-        protected abstract void ResetViewState();
 
         public void RegisterEvent<TEvent>(Action<TEvent> handler)
         {
@@ -87,9 +80,36 @@ namespace Game.Core.UI.Module
             EventManager.Instance?.BroadcastEvent(eventData);
         }
 
-        protected virtual UniTask<GameObject> InstantiateViewAsync(string address, Transform parent)
+        protected TSub AddSubModule<TSub>(Transform subRoot, bool isSelfShown = true) where TSub : class, ISubUIModule, new()
         {
-            return UIAssetLoader.InstantiatePrefabAsync(address, parent);
+            if (IsDestroyed)
+                return null;
+
+            _children ??= new UISubModuleGroup();
+            var child = _children.Add<TSub>(subRoot, IsShown, isSelfShown);
+            if (IsListening)
+                child?.OnParentVisibilityChanged(IsShown);
+
+            return child;
+        }
+
+        protected UniTask<SwitchResult> SwitchSubModuleAsync<TSub>(string address, Transform subRoot) where TSub : class, ISubUIModule, new()
+        {
+            if (IsDestroyed)
+                return UniTask.FromResult(SwitchResult.Failed);
+
+            _children ??= new UISubModuleGroup();
+            return _children.SwitchAsync<TSub>(address, subRoot, IsShown);
+        }
+
+        protected void HideSelectedSubModule()
+        {
+            _children?.HideSelected();
+        }
+
+        protected void SetSubModulesVisible(bool isShown)
+        {
+            _children?.SetParentVisible(isShown);
         }
 
         protected void BindGui(Transform guiTransform)
@@ -100,7 +120,6 @@ namespace Game.Core.UI.Module
 
         protected bool TryBindLoadedView(GameObject instance, string address, Transform subRoot = null)
         {
-            // 异步加载完成时，原页面或页签可能已被关闭。
             if (IsDestroyed)
             {
                 UIAssetLoader.ReleaseInstance(instance);

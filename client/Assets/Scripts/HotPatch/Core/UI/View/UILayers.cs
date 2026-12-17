@@ -42,30 +42,16 @@ namespace Game.Core
 
             _layers = new Dictionary<UILayerType, RectTransform>
             {
-                [UILayerType.Root]      = RootUiLayer,
-                [UILayerType.Base]      = GetOrCreateLayer("BaseLayer"),
-                [UILayerType.Middle]    = GetOrCreateLayer("MiddleLayer"),
-                [UILayerType.Popup]     = GetOrCreateLayer("PopupLayer"),
-                [UILayerType.Top]       = GetOrCreateLayer("TopLayer"),
-                [UILayerType.Guide]     = GetOrCreateLayer("GuideLayer"),
-                [UILayerType.Loading]   = GetOrCreateLayer("LoadingLayer"),
-                [UILayerType.UIPool]    = GetOrCreateLayer("UIPoolLayer"),
+                [UILayerType.Root] = RootUiLayer,
+                [UILayerType.Base] = GetOrCreateLayer("BaseLayer"),
+                [UILayerType.Middle] = GetOrCreateLayer("MiddleLayer"),
+                [UILayerType.Popup] = GetOrCreateLayer("PopupLayer"),
+                [UILayerType.Top] = GetOrCreateLayer("TopLayer"),
+                [UILayerType.Guide] = GetOrCreateLayer("GuideLayer"),
+                [UILayerType.Loading] = GetOrCreateLayer("LoadingLayer"),
+                [UILayerType.UIPool] = GetOrCreateLayer("UIPoolLayer"),
             };
             _layers[UILayerType.UIPool].gameObject.SetActive(false);
-        }
-
-        private RectTransform GetOrCreateLayer(string layerName)
-        {
-            if (RootUiLayer.Find(layerName) is RectTransform layer)
-                return layer;
-
-            var layerObject = new GameObject(layerName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
-            layerObject.layer = RootUiLayer.gameObject.layer;
-
-            var rect = (RectTransform)layerObject.transform;
-            rect.SetParent(RootUiLayer, false);
-            rect.StretchFullScreen();
-            return rect;
         }
 
         public bool TryGetLayer(UILayerType layerType, out RectTransform layer)
@@ -78,6 +64,21 @@ namespace Game.Core
         {
             _layers = null;
             RootUiLayer = null;
+        }
+
+        private RectTransform GetOrCreateLayer(string layerName)
+        {
+            if (RootUiLayer.Find(layerName) is RectTransform layer)
+                return layer;
+
+            var layerObject = new GameObject(layerName, typeof(RectTransform), typeof(Canvas),
+                typeof(GraphicRaycaster));
+            layerObject.layer = RootUiLayer.gameObject.layer;
+
+            var rect = (RectTransform)layerObject.transform;
+            rect.SetParent(RootUiLayer, false);
+            rect.StretchFullScreen();
+            return rect;
         }
     }
 }

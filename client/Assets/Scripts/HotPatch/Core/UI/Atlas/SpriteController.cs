@@ -1,5 +1,4 @@
 using System;
-using Game.Core;
 using Game.Logger;
 using UnityEngine;
 using UnityEngine.UI;
@@ -82,6 +81,7 @@ namespace Game.Core.UI.Atlas
             _handle = handle;
             if (_image != null)
                 _image.sprite = sprite;
+
             onComplete?.Invoke(true);
         }
     }

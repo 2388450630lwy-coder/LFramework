@@ -1,36 +1,32 @@
 using System;
-using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Game.Core.UI.Module
 {
-    public interface IUIModule
+    public interface IUIModule : IDisposable
     {
+        IUIData UIData { get; set; }
+
         bool IsLoaded { get; }
         bool IsShown { get; }
         bool IsDestroyed { get; }
-        bool IsPlayingExitAnim { get; }
-        float AutoDestroyTime { get; }
+
         Transform ViewTransform { get; }
         bool HasBackMask { get; }
-        bool BlocksInputBelow { get; }
-        bool IsInputBlocked { get; }
-        bool IsListening { get; }
-        IReadOnlyList<ISubUIModule> SubModules { get; }
-        Action BackMaskClick { get; }
 
-        void SetParent(Transform parent);
-        bool TryEnter();
+        bool IsPlayingExitAnim { get; }
+        float AutoDestroyTime { get; }
+
+        bool TryEnter(IUIData data);
         UniTask<bool> LoadAsync(Transform parent);
-        void Show(Action<IUIModule> applyArgs);
-        void ReShow(Action<IUIModule> applyArgs);
-        void SetInputBlocked(bool isBlocked);
-        bool TryHandleBack();
+        void SetParent(Transform parent);
+
+        void Show(IUIData data);
+        void Refresh(IUIData data);
         void Suspend();
-        void Resume();
-        void HideView(bool shouldPlayExitAnim);
+        void Resume(IUIData data = null);
+        void Close(bool shouldPlayExitAnim);
         void Hide();
-        void Dispose();
     }
 }

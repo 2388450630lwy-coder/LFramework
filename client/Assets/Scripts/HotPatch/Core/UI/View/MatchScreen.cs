@@ -1,5 +1,4 @@
 using System;
-using Game.Core;
 using UnityEngine;
 
 namespace Game.Core.UI.View
@@ -81,13 +80,16 @@ namespace Game.Core.UI.View
             Mode = mode;
             _appliedMode = mode;
 
-            // 依赖：适配控件与父节点宽高对齐，且父节点与屏幕对齐。
+#if UNITY_EDITOR || !UNITY_STANDALONE_WIN
+            ApplySafeArea(mode, previousMode);
+#endif
+        }
+
+        private void ApplySafeArea(StretchMode mode, StretchMode previousMode)
+        {
+            // 安全区偏移按父节点与屏幕对齐的布局计算。
             if (_screenWidth <= 0f || _screenHeight <= 0f)
                 return;
-
-#if !UNITY_EDITOR && UNITY_STANDALONE_WIN
-            return;
-#endif
 
             Rect safeArea = Screen.safeArea;
             float offsetLeft = safeArea.x * _screenScale;
@@ -100,6 +102,7 @@ namespace Game.Core.UI.View
                 StretchMode.VerticalRight => offsetRight > 0f,
                 _ => false,
             };
+
             if (_hasAppliedInset && (!hasInset || previousMode != mode))
                 RestoreLayout(previousMode);
             else if (!_hasAppliedInset && !hasInset)

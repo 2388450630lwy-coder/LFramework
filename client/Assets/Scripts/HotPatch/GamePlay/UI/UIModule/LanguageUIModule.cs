@@ -18,19 +18,14 @@ namespace Game.GamePlay.UI
 
         protected override void OnShow()
         {
-            RefreshList(LocalizationManager.Instance.CurrentLanguage);
-        }
-
-        protected override void OnResume()
-        {
-            RefreshList(LocalizationManager.Instance.CurrentLanguage);
+            RefreshCurrentLanguage();
         }
 
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(Hide);
             _rootGUI.SimpleListViewItemGroup.SetSelectChangedListener(OnLanguageSelectChanged);
-            RegisterEvent<LanguageChangedEvent>(OnLanguageChanged);
+            BindModelEvent<LanguageChangedEvent>(OnLanguageChanged, RefreshCurrentLanguage);
         }
 
         protected override void RemoveShowEventListener()
@@ -49,6 +44,11 @@ namespace Game.GamePlay.UI
         private void OnLanguageChanged(LanguageChangedEvent change)
         {
             RefreshList(change.CurrentLanguage);
+        }
+
+        private void RefreshCurrentLanguage()
+        {
+            RefreshList(LocalizationManager.Instance.CurrentLanguage);
         }
 
         private void RefreshList(GameLanguage current)

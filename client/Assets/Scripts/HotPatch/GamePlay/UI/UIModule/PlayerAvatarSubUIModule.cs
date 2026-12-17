@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Game.GamePlay.UI
 {
-    public readonly struct PlayerAvatarShowData
+    public readonly struct PlayerAvatarShowData : IUIData
     {
         public enum OpenTarget
         {
@@ -25,13 +25,16 @@ namespace Game.GamePlay.UI
         }
     }
 
-    public class PlayerAvatarSubUIModule : SubUIModule<PlayerAvatarGUI>, IShowHandler<PlayerAvatarShowData>
+    public class PlayerAvatarSubUIModule : SubUIModule<PlayerAvatarGUI>
     {
-        private PlayerAvatarShowData _showData;
-
-        protected override void OnHide()
+        protected override void OnShow()
         {
-            _showData = default;
+            if (UIData is not PlayerAvatarShowData data)
+                return;
+
+            var config = ConfigDataManager.Instance;
+            SetIcon(_rootGUI.ImgPlayerAvatar, config.TbAvatar.GetOrDefault(data.AvatarId)?.Icon);
+            SetIcon(_rootGUI.ImgPlayerAvatarFrame, config.TbAvatarFrame.GetOrDefault(data.AvatarFrameId)?.Icon);
         }
 
         protected override void AddShowEventListener()
@@ -44,27 +47,14 @@ namespace Game.GamePlay.UI
             _rootGUI.BtnPlayerAvatar.RemoveClick(OnClickPlayerAvatar);
         }
 
-        void IShowHandler<PlayerAvatarShowData>.OnShowData(PlayerAvatarShowData showData)
-        {
-            _showData = showData;
-            RefreshAppearance();
-        }
-
         private void OnClickPlayerAvatar()
         {
-            string guiName = _showData.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
-                ? UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE : UIModuleName.PLAYER_PROFILE_MODULE;
-            UIManager.Instance.Open(guiName);
-        }
-
-        private void RefreshAppearance()
-        {
-            if (_rootGUI == null)
+            if (UIData is not PlayerAvatarShowData data)
                 return;
 
-            var config = ConfigDataManager.Instance;
-            SetIcon(_rootGUI.ImgPlayerAvatar, config.TbAvatar.GetOrDefault(_showData.AvatarId)?.Icon);
-            SetIcon(_rootGUI.ImgPlayerAvatarFrame, config.TbAvatarFrame.GetOrDefault(_showData.AvatarFrameId)?.Icon);
+            string guiName = data.Target == PlayerAvatarShowData.OpenTarget.PlayerProfileSettings
+                ? UIModuleName.PLAYER_PROFILE_SETTINGS_MODULE : UIModuleName.PLAYER_PROFILE_MODULE;
+            UIManager.Instance.Open(guiName);
         }
 
         private static void SetIcon(Image image, string path)

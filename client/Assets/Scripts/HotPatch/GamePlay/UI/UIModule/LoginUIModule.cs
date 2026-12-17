@@ -30,17 +30,12 @@ namespace Game.GamePlay.UI
             RefreshUI();
         }
 
-        protected override void OnResume()
-        {
-            RefreshUI();
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnAnnouncement.SetClick(OnClickAnnouncement);
             _rootGUI.BtnEnterGame.SetClick(OnClickEnterGame);
             _rootGUI.InputAccount.onSubmit.AddListener(OnAccountSubmit);
-            RegisterEvent<LoginStateChangedEvent>(OnLoginStateChanged);
+            BindModelEvent<LoginStateChangedEvent>(OnLoginStateChanged, RefreshUI);
         }
 
         protected override void RemoveShowEventListener()

@@ -10,11 +10,27 @@ namespace Game.Core
 {
     public static class UIAssetLoader
     {
+        private const string RootAddress = "UIRoot";
+
+        internal static GameObject InstantiateRoot()
+        {
+            var root = ResourceManager.Instance?.InstantiateSync(RootAddress);
+            if (root == null)
+            {
+                GameLogger.LogError($"UIAssetLoader.InstantiateRoot failed. Location={RootAddress}", Channel.UI);
+                return null;
+            }
+
+            root.name = RootAddress;
+            Object.DontDestroyOnLoad(root);
+            return root;
+        }
+
         public static async UniTask<GameObject> InstantiatePrefabAsync(string location, Transform parent = null)
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed, ResourceManager unavailable. Location={location}", Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync missing ResourceManager. Path={location}", Channel.UI);
                 return null;
             }
 
@@ -24,7 +40,7 @@ namespace Game.Core
             }
             catch (Exception exception)
             {
-                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed. Location={location}, Error={exception}", Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.InstantiatePrefabAsync failed. Location={location}: {exception}", Channel.UI);
                 return null;
             }
         }
@@ -63,18 +79,18 @@ namespace Game.Core
                 Object.Destroy(instance);
         }
 
-        private static async UniTaskVoid LoadPrefabCallbackAsync(string location, Action<GameObject> onComplete)
+        private static async UniTask LoadPrefabCallbackAsync(string location, Action<GameObject> onComplete)
         {
             GameObject instance = await InstantiatePrefabAsync(location);
             onComplete?.Invoke(instance);
         }
 
-        private static async UniTaskVoid LoadAssetCallbackAsync<TAsset>(string location, string operation,
+        private static async UniTask LoadAssetCallbackAsync<TAsset>(string location, string operation,
             Action<TAsset, ResHandle> onComplete) where TAsset : Object
         {
             if (ResourceManager.Instance == null)
             {
-                GameLogger.LogError($"UIAssetLoader.{operation} failed, ResourceManager unavailable. Location={location}", Channel.UI);
+                GameLogger.LogError($"UIAssetLoader.{operation} missing ResourceManager. Path={location}", Channel.UI);
                 onComplete?.Invoke(null, ResHandle.Invalid);
                 return;
             }

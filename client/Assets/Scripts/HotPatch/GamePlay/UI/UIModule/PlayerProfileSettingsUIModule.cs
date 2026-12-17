@@ -53,17 +53,12 @@ namespace Game.GamePlay.UI
             LoadAppearanceAsync().Forget();
         }
 
-        protected override void OnResume()
-        {
-            RefreshChoices(shouldResetPosition: false);
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(Hide);
             _rootGUI.BtnChoose.SetClick(OnClickChoose);
             _rootGUI.UITabControlTabs.AddSelectListener(OnTabSelected);
-            RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
+            BindModelEvent<PlayerDataChangedEvent>(OnPlayerDataChanged, RefreshCurrentChoices);
         }
 
         protected override void RemoveShowEventListener()
@@ -107,7 +102,12 @@ namespace Game.GamePlay.UI
 
         private void OnPlayerDataChanged(PlayerDataChangedEvent change)
         {
-            RefreshChoices(false);
+            RefreshCurrentChoices();
+        }
+
+        private void RefreshCurrentChoices()
+        {
+            RefreshChoices(shouldResetPosition: false);
         }
 
         private void OnClickChoose()

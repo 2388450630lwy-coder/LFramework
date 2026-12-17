@@ -28,17 +28,12 @@ namespace Game.GamePlay.UI
             RefreshLists(shouldPreserveSelection: false);
         }
 
-        protected override void OnResume()
-        {
-            RefreshLists(shouldPreserveSelection: true);
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(OnClickClose);
             _rootGUI.SimpleListViewTabClass.SetSelectChangedListener(OnTabSelectChanged);
             _rootGUI.SimpleListViewTabList.SetSelectChangedListener(OnItemSelectChanged);
-            RegisterEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged);
+            BindModelEvent<AnnouncementDataChangedEvent>(OnAnnouncementDataChanged, RefreshSelection);
         }
 
         protected override void RemoveShowEventListener()
@@ -54,6 +49,11 @@ namespace Game.GamePlay.UI
             if (!IsShown || evt.ReadItemId != null)
                 return;
 
+            RefreshSelection();
+        }
+
+        private void RefreshSelection()
+        {
             RefreshLists(shouldPreserveSelection: true);
         }
 

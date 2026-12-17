@@ -16,8 +16,6 @@ namespace Game.GamePlay.UI
         private bool _isChange;
         private bool _isSmoothing;
 
-        protected override bool BlocksInputBelow => true;
-
         public LoadingUIModule(string guiName) : base(guiName)
         {
         }

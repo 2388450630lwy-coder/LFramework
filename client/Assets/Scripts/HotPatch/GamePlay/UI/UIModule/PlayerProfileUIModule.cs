@@ -57,17 +57,12 @@ namespace Game.GamePlay.UI
             RefreshPlayerInfo();
         }
 
-        protected override void OnResume()
-        {
-            RefreshPlayerInfo();
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnChangeName.SetClick(OnClickChangeName);
             _rootGUI.BtnClose.SetClick(Hide);
             _rootGUI.BtnUidCopy.SetClick(OnClickUidCopy);
-            RegisterEvent<PlayerDataChangedEvent>(OnPlayerDataChanged);
+            BindModelEvent<PlayerDataChangedEvent>(OnPlayerDataChanged, RefreshPlayerInfo);
         }
 
         protected override void RemoveShowEventListener()

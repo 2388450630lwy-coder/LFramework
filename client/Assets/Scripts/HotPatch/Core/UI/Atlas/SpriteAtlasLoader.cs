@@ -21,6 +21,7 @@ namespace Game.Core.UI.Atlas
 
             foreach (ResHandle handle in _atlasHandles.Values)
                 UIAssetLoader.Release(handle);
+
             _atlasHandles.Clear();
             _pendingRequests.Clear();
         }

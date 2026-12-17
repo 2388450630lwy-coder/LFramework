@@ -77,7 +77,7 @@ namespace Game.GamePlay.UI
         FatalError,
     }
 
-    internal readonly struct ToastMessage
+    internal readonly struct ToastMessage : IUIData
     {
         public ToastType Type { get; }
         public string Message { get; }

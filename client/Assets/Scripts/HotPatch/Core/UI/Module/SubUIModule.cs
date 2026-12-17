@@ -1,14 +1,9 @@
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.View;
-using Game.Logger;
 using UnityEngine;
-using Channel = Game.Logger.Channel;
 
 namespace Game.Core.UI.Module
 {
-    /// <summary>
-    /// 子模块由父页面管理。父页面可见且子模块自身开启时才显示，实际可见性变化时触发 OnShow / OnHide。
-    /// </summary>
     public abstract class SubUIModule<T> : UIViewModule<T>, ISubUIModule where T : BaseGUI, new()
     {
         private bool _isParentShown;
@@ -35,7 +30,7 @@ namespace Game.Core.UI.Module
             GameObject content;
             try
             {
-                content = await InstantiateViewAsync(prefabAddress, parent);
+                content = await UIAssetLoader.InstantiatePrefabAsync(prefabAddress, parent);
             }
             finally
             {
@@ -45,15 +40,8 @@ namespace Game.Core.UI.Module
             if (!TryBindLoadedView(content, prefabAddress, parent))
                 return false;
 
-            // 切换成功后由父模块调用 Show，加载期间保留当前页签。
             InitializeModule();
             return true;
-        }
-
-        public void OnParentVisibilityChanged(bool isParentShown)
-        {
-            _isParentShown = isParentShown;
-            SyncVisibilityState();
         }
 
         public void Show()
@@ -61,34 +49,19 @@ namespace Game.Core.UI.Module
             SetSelfShown(true);
         }
 
-        public override void Hide()
+        public void Show(IUIData data)
         {
-            SetSelfShown(false);
-        }
-
-        private void SetSelfShown(bool isShown)
-        {
-            if (!IsInitialized || _isSelfShown == isShown)
-                return;
-
-            _isSelfShown = isShown;
-            _rootGUI.Transform.SetActive(isShown);
-            SyncVisibilityState();
-        }
-
-        public void Show<TData>(TData data)
-        {
-            if (this is not IShowHandler<TData> handler)
-            {
-                GameLogger.LogError($"{GetType().Name}.Show failed, no handler for {typeof(TData).Name}.", Channel.UI);
-                return;
-            }
-
-            handler.OnShowData(data);
+            UIData = data;
             if (IsListening)
                 OnShow();
             else
                 Show();
+        }
+
+        public override void Hide()
+        {
+            SetSelfShown(false);
+            UIData = null;
         }
 
         protected override void ResetViewState()
@@ -98,6 +71,12 @@ namespace Game.Core.UI.Module
             IsLoading = false;
         }
 
+        public void OnParentVisibilityChanged(bool isParentShown)
+        {
+            _isParentShown = isParentShown;
+            UpdateVisibility();
+        }
+
         private void InitializeModule()
         {
             IsInitialized = true;
@@ -105,18 +84,32 @@ namespace Game.Core.UI.Module
             _rootGUI.Transform.SetActive(_isSelfShown);
         }
 
-        private void SyncVisibilityState()
+        private void SetSelfShown(bool isShown)
         {
-            if (IsDestroyed || !IsInitialized || IsListening == IsShown)
+            if (!IsInitialized || _isSelfShown == isShown)
                 return;
 
-            SetListening(IsShown);
+            _isSelfShown = isShown;
+            _rootGUI.Transform.SetActive(isShown);
+            UpdateVisibility();
+        }
+
+        private void UpdateVisibility()
+        {
+            if (IsDestroyed || !IsInitialized)
+                return;
+
+            bool isVisible = IsShown;
+            if (isVisible == IsListening)
+                return;
+
+            SetListening(isVisible);
             if (IsListening)
                 OnShow();
             else
                 OnHide();
 
-            NotifySubModulesParentVisibility();
+            SetSubModulesVisible(IsShown);
         }
     }
 }

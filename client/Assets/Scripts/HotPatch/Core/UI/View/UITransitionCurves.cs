@@ -5,19 +5,19 @@ namespace Game.Core.UI.Module
 {
     internal static class UITransitionCurves
     {
-        private static readonly UIAnimator.CurveWrapper[] AlphaCurves = CreateCurves(1);
-        private static readonly UIAnimator.CurveWrapper[] VectorCurves = CreateCurves(3);
+        private static readonly UIAnimator.CurveWrapper[] _alphaCurves = CreateCurves(1);
+        private static readonly UIAnimator.CurveWrapper[] _vectorCurves = CreateCurves(3);
 
         internal static void ApplyAlpha(UIAnimatorAlpha animator)
         {
             animator.InterpolateMode = UIAnimator.EInterpolateMode.Curve;
-            animator.SetCurves(AlphaCurves);
+            animator.SetCurves(_alphaCurves);
         }
 
         internal static void ApplyVector(UIAnimator animator)
         {
             animator.InterpolateMode = UIAnimator.EInterpolateMode.Curve;
-            animator.SetCurves(VectorCurves);
+            animator.SetCurves(_vectorCurves);
         }
 
         private static UIAnimator.CurveWrapper[] CreateCurves(int count)

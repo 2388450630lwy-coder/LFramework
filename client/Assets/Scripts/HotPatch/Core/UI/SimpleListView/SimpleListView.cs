@@ -60,7 +60,7 @@ namespace Game.Core.UI.SimpleListView
 
         private void OnEnable()
         {
-            // 隐藏期间绑定的数据要等子节点激活后才能参与布局。
+            // 子节点激活后才能参与布局。
             if (CanScroll && ItemCount > 0)
                 RecalculateContentSize();
         }
@@ -103,7 +103,6 @@ namespace Game.Core.UI.SimpleListView
             }
 
             _renderDataSource();
-            // 刷新会重建或复用列表项，恢复选中样式时不触发用户选择事件。
             SelectIndexWithoutNotification(_selectedIndex);
             OnRefreshListFinished?.Invoke();
         }
@@ -137,7 +136,7 @@ namespace Game.Core.UI.SimpleListView
         {
             if (_itemPrefab == null)
             {
-                GameLogger.LogError("SimpleListView.TryInitialize failed, itemPrefab is null.", Channel.UI);
+                GameLogger.LogError($"SimpleListView.TryInitialize missing item prefab. List={name}", Channel.UI);
                 return false;
             }
 
@@ -202,7 +201,6 @@ namespace Game.Core.UI.SimpleListView
 
         private IItemRenderer ApplySelection(int index)
         {
-            // 列表变短时选中最后一项，显式取消选择时保持未选中。
             if (index < 0 || ItemCount == 0)
                 _selectedIndex = NoSelection;
             else
@@ -239,14 +237,14 @@ namespace Game.Core.UI.SimpleListView
                 return;
 
             var axis = _scrollRect.horizontal ? RectTransform.Axis.Horizontal : RectTransform.Axis.Vertical;
-            // 空网格的首选高度可能为负间距，清空时直接重置滚动范围。
+            // 空网格的首选高度可能为负。
             if (ItemCount == 0)
             {
                 _contentRect.SetSizeWithCurrentAnchors(axis, 0f);
                 return;
             }
 
-            // 由布局组件计算行列、间距和内边距。纵向计算也依赖横向阶段收集的子项。
+            // 纵向布局依赖横向阶段收集的子项。
             layout.CalculateLayoutInputHorizontal();
             if (axis == RectTransform.Axis.Vertical)
                 layout.CalculateLayoutInputVertical();
@@ -321,7 +319,7 @@ namespace Game.Core.UI.SimpleListView
                 OnRelease();
                 if (_transform != null)
                 {
-                    // Destroy 延迟到帧末，先让移除的行退出本次布局。
+                    // Destroy 延迟到帧末，先让移除项退出布局。
                     _transform.gameObject.SetActive(false);
                     Destroy(_transform.gameObject);
                 }
@@ -334,7 +332,6 @@ namespace Game.Core.UI.SimpleListView
             protected abstract void OnRender(T data, int index);
             protected virtual void OnSelectedChanged(bool isSelected) { }
             protected virtual void OnHide() { }
-            // 每次重新绑定数据前和最终销毁时都会调用，用于解除上一次渲染的绑定。
             protected virtual void OnRelease() { }
             protected virtual void OnDispose() { }
         }

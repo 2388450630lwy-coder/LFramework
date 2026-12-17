@@ -12,11 +12,11 @@ namespace Game.Core.UI.Atlas
         public const string SpriteRootPath = "Texture/";
         private const string AtlasInfoFile = "AtlasInfo";
 
-        private static Dictionary<string, string> _atlasDic;
+        private static Dictionary<string, string> _atlasBySpritePath;
 
         public static void EnsureAtlasInfoLoaded()
         {
-            if (_atlasDic != null)
+            if (_atlasBySpritePath != null)
                 return;
 
             if (ResourceManager.Instance == null)
@@ -25,25 +25,25 @@ namespace Game.Core.UI.Atlas
                 return;
             }
 
-            GameObject infoObj = ResourceManager.Instance.InstantiateSync(AtlasInfoFile);
-            if (infoObj == null)
+            GameObject infoInstance = ResourceManager.Instance.InstantiateSync(AtlasInfoFile);
+            if (infoInstance == null)
             {
-                GameLogger.LogError($"Atlas info prefab missing. Path={AtlasInfoFile}", Channel.UI);
+                GameLogger.LogError($"SpriteAtlasUtils.EnsureAtlasInfoLoaded missing prefab. Path={AtlasInfoFile}", Channel.UI);
                 return;
             }
 
-            _atlasDic = new Dictionary<string, string>();
-            SpriteAtlasInfoSaver[] savers = infoObj.GetComponents<SpriteAtlasInfoSaver>();
+            _atlasBySpritePath = new Dictionary<string, string>();
+            SpriteAtlasInfoSaver[] savers = infoInstance.GetComponents<SpriteAtlasInfoSaver>();
             foreach (SpriteAtlasInfoSaver saver in savers)
             {
-                if (string.IsNullOrEmpty(saver.key) || saver.pngNames == null)
+                if (string.IsNullOrEmpty(saver.Key) || saver.PngNames == null)
                     continue;
 
-                foreach (string pngName in saver.pngNames)
-                    _atlasDic.TryAdd(saver.key + "/" + pngName, saver.key);
+                foreach (string pngName in saver.PngNames)
+                    _atlasBySpritePath.TryAdd(saver.Key + "/" + pngName, saver.Key);
             }
 
-            ResourceManager.Instance.ReleaseInstance(infoObj);
+            ResourceManager.Instance.ReleaseInstance(infoInstance);
         }
 
         public static void SetSprite(this Image img, string path, Action<bool> onComplete = null)
@@ -63,16 +63,14 @@ namespace Game.Core.UI.Atlas
 
             EnsureAtlasInfoLoaded();
             SpriteController controller = img.gameObject.GetOrAddComponent<SpriteController>();
-            if (_atlasDic != null && _atlasDic.TryGetValue(path, out string atlasName))
-            {
-                int slashIndex = path.LastIndexOf('/');
-                string spriteName = slashIndex < 0 ? path : path.Substring(slashIndex + 1);
-                controller.DoLoad(atlasName, spriteName, onComplete);
-            }
-            else
+            if (_atlasBySpritePath == null || !_atlasBySpritePath.TryGetValue(path, out string atlasName))
             {
                 controller.DoLoad(path, onComplete);
+                return;
             }
+
+            string spriteName = path.Substring(path.LastIndexOf('/') + 1);
+            controller.DoLoad(atlasName, spriteName, onComplete);
         }
 
         public static void UnLoadSprite(this Image img)

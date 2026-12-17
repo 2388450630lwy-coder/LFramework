@@ -10,9 +10,19 @@ using LogChannel = Game.Logger.Channel;
 
 namespace Game.GamePlay.UI
 {
-    public class ItemDetailUIModule : BaseUIModule<ItemDetailGUI>, IShowHandler<int>
+    public sealed class ItemDetailData : IUIData
     {
-        private int _itemId;
+        public int ItemId { get; }
+
+        public ItemDetailData(int itemId)
+        {
+            ItemId = itemId;
+        }
+    }
+
+    public class ItemDetailUIModule : BaseUIModule<ItemDetailGUI>
+    {
+        private ItemDetailData Data => (ItemDetailData)UIData;
 
         protected override bool HasBackMask => true;
 
@@ -20,9 +30,9 @@ namespace Game.GamePlay.UI
         {
         }
 
-        void IShowHandler<int>.OnShowData(int itemId)
+        public override bool TryEnter(IUIData data)
         {
-            _itemId = itemId;
+            return data is ItemDetailData;
         }
 
         protected override void OnShow()
@@ -30,21 +40,11 @@ namespace Game.GamePlay.UI
             RefreshItem();
         }
 
-        protected override void OnReShow()
-        {
-            RefreshItem();
-        }
-
-        protected override void OnResume()
-        {
-            RefreshOwnedCount();
-        }
-
         protected override void AddShowEventListener()
         {
             _rootGUI.BtnClose.SetClick(Hide);
             _rootGUI.SimpleListViewAcquirePaths.SetSelectChangedListener(OnAcquirePathSelected);
-            RegisterEvent<ItemDataChangedEvent>(OnItemDataChanged);
+            BindModelEvent<ItemDataChangedEvent>(OnItemDataChanged, RefreshOwnedCount);
         }
 
         protected override void RemoveShowEventListener()
@@ -56,10 +56,10 @@ namespace Game.GamePlay.UI
 
         private void RefreshItem()
         {
-            Item item = ConfigDataManager.Instance.TbItem.GetOrDefault(_itemId);
+            Item item = ConfigDataManager.Instance.TbItem.GetOrDefault(Data.ItemId);
             if (item == null)
             {
-                GameLogger.LogWarning($"ItemDetailUIModule.RefreshItem failed, item not found. ItemId={_itemId}", LogChannel.UI);
+                GameLogger.LogWarning($"ItemDetailUIModule.RefreshItem failed, item not found. ItemId={Data.ItemId}", LogChannel.UI);
                 return;
             }
 
@@ -79,13 +79,13 @@ namespace Game.GamePlay.UI
 
         private void RefreshOwnedCount()
         {
-            long count = ItemModel.Instance.GetItemCount(_itemId);
+            long count = ItemModel.Instance.GetItemCount(Data.ItemId);
             _rootGUI.TxtOwned.SetKey(LocalizationKey.UiItemDetailOwned, count.ToString());
         }
 
         private void OnAcquirePathSelected(int index)
         {
-            Item item = ConfigDataManager.Instance.TbItem.GetOrDefault(_itemId);
+            Item item = ConfigDataManager.Instance.TbItem.GetOrDefault(Data.ItemId);
             if (item == null)
                 return;
 
