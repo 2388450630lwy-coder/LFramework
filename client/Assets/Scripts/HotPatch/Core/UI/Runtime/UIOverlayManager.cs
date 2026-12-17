@@ -123,6 +123,9 @@ namespace Game.Core
 
                 overlay.State = UIOverlayState.Showing;
                 _display.Show(entry, data);
+                if (!_overlays.Contains(overlay))
+                    return null;
+
                 overlay.State = UIOverlayState.Visible;
                 NotifyVisibility(entry, true);
             }

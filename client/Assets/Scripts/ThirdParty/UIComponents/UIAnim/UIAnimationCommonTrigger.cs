@@ -222,7 +222,7 @@ namespace UIComponents.UIAnim
         // 播放时缓存类型与结束回调，避免重复播放；当前动画结束后再触发回调。
         private readonly Dictionary<CommonTriggerType, List<Coroutine>> _timerCoroutineHandlers = new();
         private readonly HashSet<CommonTriggerType> _playingTypes = new();
-        private float _lastEnableAnimTime;
+        private float _lastEnableAnimTime = float.NegativeInfinity;
 
 
         private CommonTriggerType GetTriggerTypeByCustomName(string customName)
@@ -810,7 +810,7 @@ namespace UIComponents.UIAnim
             ResetAllInitAnims(true);
             ResetAllTimerHandlers();
             
-            _lastEnableAnimTime = 0;
+            _lastEnableAnimTime = float.NegativeInfinity;
         }
 
 
@@ -864,6 +864,8 @@ namespace UIComponents.UIAnim
 
         public void PlayDisableAnims(Action callBack = null)
         {
+            // 退场中重开时节点仍然激活，下一次入场不能被当作重复触发。
+            _lastEnableAnimTime = float.NegativeInfinity;
             // Reset OnDisable，保证界面关闭时处于正确状态
             FinishAll(CommonTriggerType.OnEnable);
             ResetAll(CommonTriggerType.OnDisable);

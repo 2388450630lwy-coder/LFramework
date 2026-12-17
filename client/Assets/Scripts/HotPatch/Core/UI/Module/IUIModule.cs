@@ -6,7 +6,7 @@ namespace Game.Core.UI.Module
 {
     public interface IUIModule : IDisposable
     {
-        IUIData UIData { get; set; }
+        IUIData UIData { get; }
 
         bool IsLoaded { get; }
         bool IsShown { get; }

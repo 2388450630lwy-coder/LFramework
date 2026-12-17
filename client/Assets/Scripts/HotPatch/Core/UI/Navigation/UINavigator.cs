@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Game.Core.UI.Module;
-using Game.Logger;
-using Channel = Game.Logger.Channel;
 
 namespace Game.Core.UI.Navigation
 {
@@ -31,7 +29,7 @@ namespace Game.Core.UI.Navigation
         {
             var request = new UIRequest(UIRequestType.Open) { Candidate = entry, Mode = mode, Data = data };
             var change = await EnqueueAsync(request);
-            return change?.Target?.Module;
+            return GetTargetModule(change);
         }
 
         public async UniTask<IUIModule> BackAsync()
@@ -40,7 +38,7 @@ namespace Game.Core.UI.Navigation
                 return null;
 
             var change = await EnqueueAsync(new UIRequest(UIRequestType.Back) { ShouldPlayExitAnim = true });
-            return change?.Target?.Module;
+            return GetTargetModule(change);
         }
 
         public async UniTask<IUIModule> PopToAsync(string guiName, long? id, IUIData data)
@@ -53,7 +51,7 @@ namespace Game.Core.UI.Navigation
                 ShouldPlayExitAnim = true,
             };
             var change = await EnqueueAsync(request);
-            return change?.Target?.Module;
+            return GetTargetModule(change);
         }
 
         public async UniTask<bool> CloseAsync(string guiName, long? id, bool shouldPlayExitAnim)
@@ -138,6 +136,12 @@ namespace Game.Core.UI.Navigation
             _stack.Clear();
         }
 
+        private IUIModule GetTargetModule(UIStackChange change)
+        {
+            var target = change?.Target;
+            return target != null && Find(target.Module) == target ? target.Module : null;
+        }
+
         private UniTask<UIStackChange> EnqueueAsync(UIRequest request)
         {
             if (IsReleased)
@@ -195,13 +199,9 @@ namespace Game.Core.UI.Navigation
 
         private async UniTask<bool> ApplyChangeAsync(UIStackChange change, UIRequest request)
         {
-            var target = change.Target;
-            if (!TryPrepareTarget(target, request, out var newPage))
+            if (!TryPrepareTarget(change.Target, request, out var newPage))
                 return false;
 
-            var existingModule = newPage == null && request.Data != null ? target?.Module : null;
-            var previousData = existingModule?.UIData;
-            bool hasStartedDisplay = false;
             bool isCommitted = false;
             try
             {
@@ -213,7 +213,6 @@ namespace Game.Core.UI.Navigation
                 }
 
                 _openingEntry = newPage;
-                hasStartedDisplay = true;
                 UpdateViews(change, request.Data);
                 if (IsReleased)
                     return false;
@@ -224,17 +223,8 @@ namespace Game.Core.UI.Navigation
             }
             finally
             {
-                bool shouldRollback = !isCommitted && !IsReleased;
-                if (shouldRollback && hasStartedDisplay)
-                {
-                    if (existingModule != null)
-                        existingModule.UIData = previousData;
-
-                    RestoreViews(change);
-                }
-
                 _openingEntry = null;
-                if (shouldRollback && newPage != null)
+                if (!isCommitted && !IsReleased && newPage != null)
                     _pool.ReleaseUnopened(newPage);
             }
 
@@ -279,36 +269,6 @@ namespace Game.Core.UI.Navigation
 
             if (data != null && change.IsTargetAlreadyVisible)
                 target.Module.Refresh(data);
-        }
-
-        private void RestoreViews(UIStackChange change)
-        {
-            // 单个页面恢复失败时，继续恢复其他页面并保留原异常。
-            foreach (var entry in change.PagesToShow)
-            {
-                if (entry != _openingEntry && entry.Module.IsShown)
-                    TryRestore(() => _display.Suspend(entry), $"Suspend {entry.Registration.GUIName}");
-            }
-
-            foreach (var entry in change.PagesToSuspend)
-            {
-                if (!entry.Module.IsShown)
-                    TryRestore(() => entry.Module.Resume(), $"Resume {entry.Registration.GUIName}");
-            }
-
-            TryRestore(() => _display.Refresh(_stack.Entries, _overlays.Entries), "Refresh display");
-        }
-
-        private static void TryRestore(Action restore, string operation)
-        {
-            try
-            {
-                restore();
-            }
-            catch (Exception exception)
-            {
-                GameLogger.LogError($"UINavigator.RestoreViews failed. {operation}: {exception}", Channel.UI);
-            }
         }
 
         private void ClosePages(UIStackChange change, bool shouldPlayExitAnim)

@@ -34,13 +34,7 @@ namespace Game.Core.UI.Module
         public async UniTask<SwitchResult> SwitchAsync<TSub>(string prefabAddress, Transform subRoot, bool isParentShown) where TSub : class, ISubUIModule, new()
         {
             CancelLoad();
-            if (_selected is TSub)
-            {
-                _selected.Show();
-                return SwitchResult.Shown;
-            }
-
-            ISubUIModule cached = _children?.Find(module => module is TSub);
+            ISubUIModule cached = _selected is TSub ? _selected : _children?.Find(module => module is TSub);
             if (cached != null)
                 return Select(cached);
 
@@ -118,10 +112,17 @@ namespace Game.Core.UI.Module
 
         private SwitchResult Select(ISubUIModule next)
         {
-            _selected?.Hide();
+            // OnHide 可能再次切换页签，先更新选中项。
+            var previous = _selected;
             _selected = next;
+            if (previous != next)
+                previous?.Hide();
+
+            if (_selected != next)
+                return SwitchResult.Superseded;
+
             next.Show();
-            return SwitchResult.Shown;
+            return _selected == next ? SwitchResult.Shown : SwitchResult.Superseded;
         }
 
         private void CancelLoad()

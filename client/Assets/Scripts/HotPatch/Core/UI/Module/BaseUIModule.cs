@@ -26,11 +26,7 @@ namespace Game.Core.UI.Module
 
         protected virtual bool HasBackMask => false;
 
-        IUIData IUIModule.UIData
-        {
-            get => UIData;
-            set => UIData = value;
-        }
+        IUIData IUIModule.UIData => UIData;
 
         Transform IUIModule.ViewTransform => _rootGUI.Transform;
         bool IUIModule.HasBackMask => HasBackMask;

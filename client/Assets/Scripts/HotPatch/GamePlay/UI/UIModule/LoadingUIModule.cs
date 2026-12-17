@@ -50,15 +50,9 @@ namespace Game.GamePlay.UI
 
         protected override void OnHide()
         {
-            _isSmoothing = false;
             _isChange = false;
             _origProgress = 0f;
             _targetProgress = 0f;
-        }
-
-        protected override void OnDispose()
-        {
-            _isSmoothing = false;
         }
 
         private void OnGameLoadProgress(GameLoadProgressEvent evt)
@@ -77,7 +71,7 @@ namespace Game.GamePlay.UI
 
         private async UniTaskVoid SmoothProgressAsync()
         {
-            while (_isSmoothing && IsShown)
+            while (IsShown)
             {
                 if (_rootGUI != null && _isChange)
                 {

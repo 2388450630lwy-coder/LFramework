@@ -2,6 +2,7 @@ using cfg;
 using Cysharp.Threading.Tasks;
 using Game.Core;
 using Game.Core.UI.Module;
+using Game.GamePlay.UI;
 
 namespace Game.GamePlay.Jump.Handlers
 {
@@ -19,7 +20,12 @@ namespace Game.GamePlay.Jump.Handlers
 
         public async UniTask<bool> ExecuteAsync(JumpParam param)
         {
-            return await UIManager.Instance.OpenAsync(UIModuleName.LOBBY_MODULE) != null;
+            var module = await UIManager.Instance.OpenAsync(UIModuleName.LOBBY_MODULE);
+            if (module is not LobbyUIModule lobby)
+                return false;
+
+            lobby.ReturnToLobby();
+            return true;
         }
     }
 }

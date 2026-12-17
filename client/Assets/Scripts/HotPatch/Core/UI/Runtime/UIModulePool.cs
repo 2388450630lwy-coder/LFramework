@@ -76,8 +76,12 @@ namespace Game.Core
 
         public void CloseAndRecycle(UIEntry entry, bool shouldPlayExitAnim)
         {
-            _display.BlockInput(entry.Module);
-            entry.Module.Close(shouldPlayExitAnim);
+            if (!entry.Module.IsDestroyed)
+            {
+                _display.BlockInput(entry.Module);
+                entry.Module.Close(shouldPlayExitAnim);
+            }
+
             ReleaseSingleton(entry);
             Recycle(entry);
         }

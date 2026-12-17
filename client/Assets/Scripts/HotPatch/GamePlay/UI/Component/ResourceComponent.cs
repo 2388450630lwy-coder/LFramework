@@ -12,7 +12,6 @@ namespace Game.GamePlay.UI
         private const string PrefabAddress = "ResourceBar";
         private RectTransform _rootView;
         private SimpleListView _listView;
-        private bool _isLoading;
         private bool _isDisposed;
 
         public ResourceComponent()
@@ -20,16 +19,15 @@ namespace Game.GamePlay.UI
             EventManager.Instance.RegisterEvent<UIModuleShownEvent>(this, OnModuleShown);
             EventManager.Instance.RegisterEvent<UIModuleHiddenEvent>(this, OnModuleHidden);
             EventManager.Instance.RegisterEvent<ResourceBarItemClickedEvent>(this, OnItemClicked);
-            _isLoading = true;
             UIAssetLoader.LoadPrefab(PrefabAddress, OnPrefabLoaded);
         }
+
         private void OnPrefabLoaded(GameObject instance)
         {
-            _isLoading = false;
             if (instance == null)
                 return;
 
-            if (_isDisposed || _rootView != null)
+            if (_isDisposed)
             {
                 UIAssetLoader.ReleaseInstance(instance);
                 return;
@@ -70,6 +68,9 @@ namespace Game.GamePlay.UI
 
         private void Refresh()
         {
+            if (_rootView == null)
+                return;
+
             ResourceBarRequest request = null;
             foreach (IUIModule module in UIManager.Instance.EnumerateVisibleModules())
             {
@@ -89,16 +90,6 @@ namespace Game.GamePlay.UI
         private void Apply(ResourceBarRequest request)
         {
             bool isVisible = request != null && request.Entries.Count > 0;
-            if (_rootView == null)
-            {
-                if (_isLoading)
-                    return;
-
-                _isLoading = true;
-                UIAssetLoader.LoadPrefab(PrefabAddress, OnPrefabLoaded);
-                return;
-            }
-
             Transform anchor = isVisible ? request.Anchor : null;
             if (!isVisible && UIManager.Instance.TryGetLayer(UILayerType.UIPool, out RectTransform poolLayer))
                 anchor = poolLayer;

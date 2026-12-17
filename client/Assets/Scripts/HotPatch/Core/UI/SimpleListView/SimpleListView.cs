@@ -110,9 +110,6 @@ namespace Game.Core.UI.SimpleListView
         public void Clear()
         {
             DisposeItemRenderers();
-            if (_contentParent != null && _itemPrefab != null)
-                _contentParent.DestroyChildrenExcept(_itemPrefab.transform);
-
             _selectedIndex = NoSelection;
             _renderDataSource = null;
             if (CanScroll && _contentParent != null)
@@ -134,19 +131,16 @@ namespace Game.Core.UI.SimpleListView
 
         private bool TryInitialize()
         {
-            if (_itemPrefab == null)
-            {
-                GameLogger.LogError($"SimpleListView.TryInitialize missing item prefab. List={name}", Channel.UI);
-                return false;
-            }
-
             if (_isInitialized)
                 return true;
 
-            _isInitialized = true;
-            if (_contentParent == null)
-                _contentParent = transform;
+            if (_contentParent == null || _itemPrefab == null)
+            {
+                GameLogger.LogError($"SimpleListView.TryInitialize missing parent or prefab. List={name}", Channel.UI);
+                return false;
+            }
 
+            _isInitialized = true;
             _itemPrefab.SetActive(false);
             return true;
         }

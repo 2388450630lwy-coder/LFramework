@@ -11,11 +11,6 @@ namespace Game.Core.UI.Atlas
         private ResHandle _handle;
         private int _loadVersion;
 
-        private void Awake()
-        {
-            _image = GetComponent<Image>();
-        }
-
         private void OnDestroy()
         {
             UnLoad();
@@ -79,9 +74,10 @@ namespace Game.Core.UI.Atlas
 
             UIAssetLoader.Release(_handle);
             _handle = handle;
-            if (_image != null)
-                _image.sprite = sprite;
+            if (_image == null)
+                _image = transform.GetOrAddComponent<Image>();
 
+            _image.sprite = sprite;
             onComplete?.Invoke(true);
         }
     }

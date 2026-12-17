@@ -128,7 +128,7 @@ namespace Game.GamePlay.UI
             ReturnToLobby();
         }
 
-        private void ReturnToLobby()
+        internal void ReturnToLobby()
         {
             _shownTabIndex = -1;
             HideSelectedSubModule();
