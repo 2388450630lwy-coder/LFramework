@@ -54,6 +54,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5344007123255606297}
+  - component: {fileID: 5353757931493658706}
   m_Layer: 0
   m_Name: CommonToastMessageGUI
   m_TagString: Untagged
@@ -81,6 +82,36 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &5353757931493658706
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353632084909266160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: CommonToastMessageGUI
+  Entries:
+  - FieldName: RectTransformError
+    Target: {fileID: 1629415203574839907}
+  - FieldName: RectTransformFatalError
+    Target: {fileID: 1388579578018311827}
+  - FieldName: RectTransformInfo
+    Target: {fileID: 2145743730275201145}
+  - FieldName: RectTransformWarning
+    Target: {fileID: 4029353240885515518}
+  - FieldName: TxtError
+    Target: {fileID: 1629415204718384758}
+  - FieldName: TxtFatalError
+    Target: {fileID: 1388579577014141574}
+  - FieldName: TxtInfo
+    Target: {fileID: 2145743729236923544}
+  - FieldName: TxtWarning
+    Target: {fileID: 4029353241132116251}
 --- !u!1 &6934795573655523700
 GameObject:
   m_ObjectHideFlags: 0
@@ -222,7 +253,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1321465311715293206, guid: 563425172b37445379502af22ed48c90, type: 3}
       propertyPath: m_Name
-      value: '[RectTransform]FatalError'
+      value: FatalError
       objectReference: {fileID: 0}
     - target: {fileID: 1321465312719442948, guid: 563425172b37445379502af22ed48c90, type: 3}
       propertyPath: m_text
@@ -270,7 +301,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1321465312719442954, guid: 563425172b37445379502af22ed48c90, type: 3}
       propertyPath: m_Name
-      value: '[Text]FatalError'
+      value: FatalError
       objectReference: {fileID: 0}
     - target: {fileID: 1321465312949995964, guid: 563425172b37445379502af22ed48c90, type: 3}
       propertyPath: m_Color.a
@@ -350,6 +381,17 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &1388579577014141574 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1321465312719442948, guid: 563425172b37445379502af22ed48c90, type: 3}
+  m_PrefabInstance: {fileID: 77670016747492994}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1388579577014141576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1388579577014141576 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1321465312719442954, guid: 563425172b37445379502af22ed48c90, type: 3}
@@ -524,7 +566,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5329207865652763526, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
       propertyPath: m_Name
-      value: '[Text]Error'
+      value: Error
       objectReference: {fileID: 0}
     - target: {fileID: 5329207865652763528, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
       propertyPath: m_fontSize
@@ -580,7 +622,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5329207866653783962, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
       propertyPath: m_Name
-      value: '[RectTransform]Error'
+      value: Error
       objectReference: {fileID: 0}
     - target: {fileID: 5329207866653783965, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
       propertyPath: m_Pivot.x
@@ -797,6 +839,17 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &1629415204718384758 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5329207865652763528, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
+  m_PrefabInstance: {fileID: 6875305785630346750}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629415204718384760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1629415204718384760 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5329207865652763526, guid: 8defc63a247344cc48924b0ea4278467, type: 3}
@@ -858,7 +911,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6655003709780412894, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
       propertyPath: m_Name
-      value: '[Text]Warning'
+      value: Warning
       objectReference: {fileID: 0}
     - target: {fileID: 6655003709780412895, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
       propertyPath: m_AnchorMax.x
@@ -898,7 +951,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6655003710611862588, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
       propertyPath: m_Name
-      value: '[RectTransform]Warning'
+      value: Warning
       objectReference: {fileID: 0}
     - target: {fileID: 6655003710611862589, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
       propertyPath: m_Pivot.x
@@ -1115,6 +1168,17 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &4029353241132116251 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6655003709780412888, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
+  m_PrefabInstance: {fileID: 7759827441624932547}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4029353241132116253}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &4029353241132116253 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6655003709780412894, guid: 9f72fe9bd4fc04ba8b30640648083650, type: 3}
@@ -1264,7 +1328,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8079986715297421073, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}
       propertyPath: m_Name
-      value: '[RectTransform]Info'
+      value: Info
       objectReference: {fileID: 0}
     - target: {fileID: 8079986716536927217, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}
       propertyPath: m_fontSize
@@ -1308,7 +1372,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8079986716536927219, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}
       propertyPath: m_Name
-      value: '[Text]Info'
+      value: Info
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1333,6 +1397,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 3953781327727204077}
   m_SourcePrefab: {fileID: 100100000, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}
+--- !u!114 &2145743729236923544 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8079986716536927217, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}
+  m_PrefabInstance: {fileID: 7919254035989702505}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2145743729236923546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &2145743729236923546 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8079986716536927219, guid: 829d6ae1649304ac7befe0caa4a9541e, type: 3}

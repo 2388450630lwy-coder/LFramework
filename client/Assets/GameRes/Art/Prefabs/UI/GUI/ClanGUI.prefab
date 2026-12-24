@@ -401,7 +401,7 @@ GameObject:
   - component: {fileID: 5296322020191361966}
   - component: {fileID: 6643180178928564395}
   m_Layer: 0
-  m_Name: '[LoopListView2]MemberList'
+  m_Name: MemberList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -488,6 +488,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 761653800880211222}
+  - component: {fileID: 817482321535773979}
   m_Layer: 0
   m_Name: ClanGUI
   m_TagString: Untagged
@@ -516,6 +517,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &817482321535773979
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1815218188394355865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: ClanGUI
+  Entries:
+  - FieldName: BtnAction2
+    Target: {fileID: 4906126561206307334}
+  - FieldName: BtnBack
+    Target: {fileID: 1607075201858291725}
+  - FieldName: BtnInfo
+    Target: {fileID: 2558701188445023103}
+  - FieldName: BtnLeave
+    Target: {fileID: 6360282660659559893}
+  - FieldName: BtnSearch
+    Target: {fileID: 2798308660963850256}
+  - FieldName: LoopListView2MemberList
+    Target: {fileID: 6643180178928564395}
 --- !u!1 &1834231618721108602
 GameObject:
   m_ObjectHideFlags: 0
@@ -2762,7 +2789,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7773120372640447090, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Action2'
+      value: Action2
       objectReference: {fileID: 0}
     - target: {fileID: 8402790614142602766, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Pivot.x
@@ -3058,7 +3085,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501745, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_Name
-      value: '[Button]Back'
+      value: Back
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501745, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_IsActive
@@ -3932,7 +3959,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 917331814797804391, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Name
-      value: '[Button]Search'
+      value: Search
       objectReference: {fileID: 0}
     - target: {fileID: 1438928858304821019, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Pivot.x
@@ -4445,7 +4472,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3914480331621929044, guid: 8d97a6ccf539b43d4a6965360fbbc60b, type: 3}
       propertyPath: m_Name
-      value: '[Button]Leave'
+      value: Leave
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4911,7 +4938,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6826542706881673477, guid: 6de2c551c4e42414fbeb4dcf35b64b7a, type: 3}
       propertyPath: m_Name
-      value: '[Button]Info'
+      value: Info
       objectReference: {fileID: 0}
     - target: {fileID: 6826542706881673477, guid: 6de2c551c4e42414fbeb4dcf35b64b7a, type: 3}
       propertyPath: m_IsActive

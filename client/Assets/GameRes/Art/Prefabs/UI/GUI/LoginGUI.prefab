@@ -84,6 +84,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 371758789326089384}
+  - component: {fileID: 8050678612762878270}
   m_Layer: 0
   m_Name: LoginGUI
   m_TagString: Untagged
@@ -112,6 +113,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8050678612762878270
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666994787128292117}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: LoginGUI
+  Entries:
+  - FieldName: BtnAnnouncement
+    Target: {fileID: 8458095843485213665}
+  - FieldName: BtnEnterGame
+    Target: {fileID: 561733226646679973}
+  - FieldName: InputAccount
+    Target: {fileID: 2116432210523460679}
+  - FieldName: ObjChannelLogin
+    Target: {fileID: 2906576262977299504}
+  - FieldName: ObjDirectLogin
+    Target: {fileID: 4262469070049280083}
+  - FieldName: TxtVer
+    Target: {fileID: 8126870247620700658}
 --- !u!1 &2567346806714099231
 GameObject:
   m_ObjectHideFlags: 0
@@ -202,7 +229,7 @@ GameObject:
   - component: {fileID: 8954384736123781416}
   - component: {fileID: 4270702514696839091}
   m_Layer: 0
-  m_Name: '[GameObject]ChannelLogin'
+  m_Name: ChannelLogin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -352,7 +379,7 @@ GameObject:
   - component: {fileID: 8126870247620700658}
   - component: {fileID: 7900083959511607360}
   m_Layer: 0
-  m_Name: '[Text]Ver'
+  m_Name: Ver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -502,7 +529,7 @@ GameObject:
   - component: {fileID: 528389927893979569}
   - component: {fileID: 147848878916970959}
   m_Layer: 0
-  m_Name: '[GameObject]DirectLogin'
+  m_Name: DirectLogin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -772,7 +799,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3502089021214321629, guid: 60d4fa7657d3d4fdcb7c3fae4bd231cd, type: 3}
       propertyPath: m_Name
-      value: '[Button]Announcement'
+      value: Announcement
       objectReference: {fileID: 0}
     - target: {fileID: 4274751524256749891, guid: 60d4fa7657d3d4fdcb7c3fae4bd231cd, type: 3}
       propertyPath: m_IsActive
@@ -916,7 +943,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2968194607561917418, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
       propertyPath: m_Name
-      value: '[Input]Account'
+      value: Account
       objectReference: {fileID: 0}
     - target: {fileID: 2968194607561917420, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
       propertyPath: m_CharacterLimit
@@ -1042,6 +1069,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2968194607561917421, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
   m_PrefabInstance: {fileID: 3778017220320778155}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2116432210523460679 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2968194607561917420, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
+  m_PrefabInstance: {fileID: 3778017220320778155}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &2116432210922034477 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2968194606886584966, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
@@ -1071,7 +1109,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2231627733729886427, guid: bcd5ed35e8ea647cdbc7cb62924b5f5f, type: 3}
       propertyPath: m_Name
-      value: '[Button]EnterGame'
+      value: EnterGame
       objectReference: {fileID: 0}
     - target: {fileID: 3595027494162958858, guid: bcd5ed35e8ea647cdbc7cb62924b5f5f, type: 3}
       propertyPath: m_text

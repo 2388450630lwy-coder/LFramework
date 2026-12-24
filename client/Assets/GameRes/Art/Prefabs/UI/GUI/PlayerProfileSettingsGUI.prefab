@@ -139,7 +139,7 @@ GameObject:
   - component: {fileID: 5444406104264204130}
   - component: {fileID: 2562892174079376184}
   m_Layer: 0
-  m_Name: '[Text]AppearanceName'
+  m_Name: AppearanceName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -331,6 +331,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8038362528266923559}
+  - component: {fileID: 6943503015815311314}
   m_Layer: 0
   m_Name: PlayerProfileSettingsGUI
   m_TagString: Untagged
@@ -358,6 +359,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &6943503015815311314
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4346627075965955449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: PlayerProfileSettingsGUI
+  Entries:
+  - FieldName: BtnChoose
+    Target: {fileID: 4126304339358454378}
+  - FieldName: BtnClose
+    Target: {fileID: 2098137023860715284}
+  - FieldName: LoopGridViewAppearanceList
+    Target: {fileID: 4301768854594798786}
+  - FieldName: TransPlayerAvatar
+    Target: {fileID: 2106344163497222092}
+  - FieldName: TxtAppearanceName
+    Target: {fileID: 2562892174079376184}
+  - FieldName: UITabControlTabs
+    Target: {fileID: 2789554127478494054}
 --- !u!1 &4628983478804212383
 GameObject:
   m_ObjectHideFlags: 0
@@ -694,7 +721,7 @@ GameObject:
   - component: {fileID: 5534953906460239999}
   - component: {fileID: 4301768854594798786}
   m_Layer: 0
-  m_Name: '[LoopGridView]AppearanceList'
+  m_Name: AppearanceList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -948,7 +975,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8644113792188782251, guid: 83271802f6d8fb34aa0a0559bfde2b94, type: 3}
       propertyPath: m_Name
-      value: '[*][Button]PlayerAvatar'
+      value: PlayerAvatar
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1072,7 +1099,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Border
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8724896324964794742, guid: 83271802f6d8fb34aa0a0559bfde2b94, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 1669495310884054920, guid: 83271802f6d8fb34aa0a0559bfde2b94, type: 3}
@@ -1197,7 +1225,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6814929846457830813, guid: ce660d1003331406cbc1b3bc4df3631a, type: 3}
       propertyPath: m_Name
-      value: '[Button]Choose'
+      value: Choose
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1550,7 +1578,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 43982021117314840, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_Name
-      value: '[SimpleListView]AppearanceList'
+      value: AppearanceList
       objectReference: {fileID: 0}
     - target: {fileID: 208419228396893505, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_RaycastTarget
@@ -1730,7 +1758,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4842898415056977280, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_Name
-      value: '[UITabControl]Tabs'
+      value: Tabs
       objectReference: {fileID: 0}
     - target: {fileID: 4989811258453660963, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1766,7 +1794,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5948093379406709536, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_Name
-      value: '[Button]Close'
+      value: Close
       objectReference: {fileID: 0}
     - target: {fileID: 6297185996290267914, guid: 3038dc7d596834194a6f260cd3fd63e5, type: 3}
       propertyPath: m_Name

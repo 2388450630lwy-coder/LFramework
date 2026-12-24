@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5321325474317545179}
   - component: {fileID: 912593536809865803}
   m_Layer: 5
-  m_Name: '[Text]Description'
+  m_Name: Description
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357,7 +357,7 @@ GameObject:
   - component: {fileID: 7412998183239603549}
   - component: {fileID: 334535296402705960}
   m_Layer: 5
-  m_Name: '[Text]ItemName'
+  m_Name: ItemName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -506,7 +506,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8289919055740153237}
   m_Layer: 5
-  m_Name: '[GameObject]Acquire'
+  m_Name: Acquire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -542,6 +542,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9202540341298099828}
+  - component: {fileID: 1228931709740858694}
   m_Layer: 0
   m_Name: ItemDetailGUI
   m_TagString: Untagged
@@ -569,6 +570,34 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1228931709740858694
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1450325666973712130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: ItemDetailGUI
+  Entries:
+  - FieldName: BtnClose
+    Target: {fileID: 550052548263825906}
+  - FieldName: ItemDisplayItem
+    Target: {fileID: 5420986340991991710}
+  - FieldName: ObjAcquire
+    Target: {fileID: 1237872653525300118}
+  - FieldName: SimpleListViewAcquirePaths
+    Target: {fileID: 3358609243182572576}
+  - FieldName: TxtDescription
+    Target: {fileID: 912593536809865803}
+  - FieldName: TxtItemName
+    Target: {fileID: 334535296402705960}
+  - FieldName: TxtOwned
+    Target: {fileID: 7204438959124183437}
 --- !u!1 &1512139459530249942
 GameObject:
   m_ObjectHideFlags: 0
@@ -988,7 +1017,7 @@ GameObject:
   - component: {fileID: 4382245579065017869}
   - component: {fileID: 7204438959124183437}
   m_Layer: 5
-  m_Name: '[Text]Owned'
+  m_Name: Owned
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1428,7 +1457,7 @@ GameObject:
   - component: {fileID: 5569764338095961886}
   - component: {fileID: 3358609243182572576}
   m_Layer: 5
-  m_Name: '[SimpleListView]AcquirePaths'
+  m_Name: AcquirePaths
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1545,7 +1574,7 @@ GameObject:
   - component: {fileID: 7629770873573720720}
   - component: {fileID: 550052548263825906}
   m_Layer: 5
-  m_Name: '[Button]Close'
+  m_Name: Close
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2357,7 +2386,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 920000000000000151, guid: 3f63ccdff89e4b2e8072a6c5d3d6c1a8, type: 3}
       propertyPath: m_Name
-      value: '[ItemDisplay]Item'
+      value: Item
       objectReference: {fileID: 0}
     - target: {fileID: 920000000000000152, guid: 3f63ccdff89e4b2e8072a6c5d3d6c1a8, type: 3}
       propertyPath: m_Pivot.x
@@ -2450,3 +2479,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 920000000000000152, guid: 3f63ccdff89e4b2e8072a6c5d3d6c1a8, type: 3}
   m_PrefabInstance: {fileID: 5187946089093693186}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5420986340991991710 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 920000000000000156, guid: 3f63ccdff89e4b2e8072a6c5d3d6c1a8, type: 3}
+  m_PrefabInstance: {fileID: 5187946089093693186}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3d89eca6d764fd1bf308e8e7033423c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.GamePlay.UI.ItemDisplay

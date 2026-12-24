@@ -2875,6 +2875,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6005547580009253344}
+  - component: {fileID: 6629287720861736682}
   m_Layer: 0
   m_Name: SettingGUI
   m_TagString: Untagged
@@ -2902,6 +2903,36 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &6629287720861736682
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9026556379286664266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: SettingGUI
+  Entries:
+  - FieldName: BtnAccountChannel
+    Target: {fileID: 7476506011179398223}
+  - FieldName: BtnClose
+    Target: {fileID: 6739934522273915639}
+  - FieldName: BtnLanguage
+    Target: {fileID: 2068974364371283785}
+  - FieldName: BtnLogout
+    Target: {fileID: 92835341475809949}
+  - FieldName: BtnSupport
+    Target: {fileID: 6818120467449702020}
+  - FieldName: SliderSliderHandle01
+    Target: {fileID: 3210008617896177665}
+  - FieldName: SliderSliderHandle012
+    Target: {fileID: 9128612157374601980}
+  - FieldName: TxtLanguage
+    Target: {fileID: 3021989280989828592}
 --- !u!1 &9184706642026248659
 GameObject:
   m_ObjectHideFlags: 0
@@ -3071,7 +3102,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1545280371682624251, guid: e772cc073482f4f3eb9450669715582f, type: 3}
       propertyPath: m_Name
-      value: '[Button]AccountChannel'
+      value: AccountChannel
       objectReference: {fileID: 0}
     - target: {fileID: 3092967397547669542, guid: e772cc073482f4f3eb9450669715582f, type: 3}
       propertyPath: m_text
@@ -3449,7 +3480,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7732607585434456555, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
       propertyPath: m_Name
-      value: '[Slider]SliderHandle01'
+      value: SliderHandle01
       objectReference: {fileID: 0}
     - target: {fileID: 7732607586375625854, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
       propertyPath: m_AnchorMax.x
@@ -3464,6 +3495,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
+--- !u!114 &9128612157374601980 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7732607585434456553, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
+  m_PrefabInstance: {fileID: 1576512505896749845}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &9128612157374601981 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7732607585434456552, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
@@ -3495,7 +3537,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7773120372640447090, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Support'
+      value: Support
       objectReference: {fileID: 0}
     - target: {fileID: 8402790614142602766, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Pivot.x
@@ -3967,7 +4009,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5014356242425540220, guid: 5258fc70174da4a09842c64f707fb4e8, type: 3}
       propertyPath: m_Name
-      value: '[Button]Close'
+      value: Close
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4163,7 +4205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3914480331621929044, guid: 8d97a6ccf539b43d4a6965360fbbc60b, type: 3}
       propertyPath: m_Name
-      value: '[Button]Logout'
+      value: Logout
       objectReference: {fileID: 0}
     - target: {fileID: 6560117843153227329, guid: 8d97a6ccf539b43d4a6965360fbbc60b, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -4389,7 +4431,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7732607585434456555, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
       propertyPath: m_Name
-      value: '[Slider]SliderHandle01'
+      value: SliderHandle01
       objectReference: {fileID: 0}
     - target: {fileID: 7732607586375625854, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
       propertyPath: m_AnchorMax.x
@@ -4409,6 +4451,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7732607585434456552, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
   m_PrefabInstance: {fileID: 5171118039817200104}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3210008617896177665 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7732607585434456553, guid: 8c753c77a294e46c89d9d22e9e88a2da, type: 3}
+  m_PrefabInstance: {fileID: 5171118039817200104}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &7661022749848143255
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4649,11 +4702,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7666028031996455501, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Text]Language'
+      value: Language
       objectReference: {fileID: 0}
     - target: {fileID: 7773120372640447090, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Language'
+      value: Language
       objectReference: {fileID: 0}
     - target: {fileID: 8402790614142602766, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Pivot.x
@@ -4816,6 +4869,17 @@ MonoBehaviour:
   onPressUp:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3021989280989828592 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6511983356092230123, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
+  m_PrefabInstance: {fileID: 8336010495484886043}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!114 &7752693180073941765 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1745263869177849630, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}

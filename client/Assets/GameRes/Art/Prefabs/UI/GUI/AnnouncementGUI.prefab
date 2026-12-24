@@ -190,7 +190,7 @@ GameObject:
   - component: {fileID: 2606594610783368163}
   - component: {fileID: 4740853234457643444}
   m_Layer: 5
-  m_Name: '[ImageFitterSprite]Banner'
+  m_Name: Banner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1439,7 +1439,7 @@ GameObject:
   - component: {fileID: 1470619670081558073}
   - component: {fileID: 5178031704729412771}
   m_Layer: 5
-  m_Name: '[SimpleListView]TabClass'
+  m_Name: TabClass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1791,7 +1791,7 @@ GameObject:
   - component: {fileID: 8032003516713766664}
   - component: {fileID: 8518651697897557153}
   m_Layer: 5
-  m_Name: '[Button]Close'
+  m_Name: Close
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1943,6 +1943,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 18466647100472871}
+  - component: {fileID: 2643230824202425652}
   m_Layer: 5
   m_Name: AnnouncementGUI
   m_TagString: Untagged
@@ -1970,6 +1971,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2643230824202425652
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5803605274215445504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: AnnouncementGUI
+  Entries:
+  - FieldName: BtnClose
+    Target: {fileID: 8032003516713766664}
+  - FieldName: ImageFitterSpriteBanner
+    Target: {fileID: 4740853234457643444}
+  - FieldName: SimpleListViewTabClass
+    Target: {fileID: 1470619670081558073}
+  - FieldName: SimpleListViewTabList
+    Target: {fileID: 3392012027659848542}
+  - FieldName: TxtContent
+    Target: {fileID: 8783150269231926083}
 --- !u!1 &6290554086617941604
 GameObject:
   m_ObjectHideFlags: 0
@@ -2360,7 +2385,7 @@ GameObject:
   - component: {fileID: 8783150269231926083}
   - component: {fileID: 4651139158158735040}
   m_Layer: 5
-  m_Name: '[Text]Content'
+  m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2842,7 +2867,7 @@ GameObject:
   - component: {fileID: 2849454342922788813}
   - component: {fileID: 5573511357166224330}
   m_Layer: 5
-  m_Name: '[SimpleListView]TabList'
+  m_Name: TabList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

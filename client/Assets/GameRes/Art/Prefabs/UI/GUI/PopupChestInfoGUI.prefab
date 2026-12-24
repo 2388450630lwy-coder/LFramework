@@ -539,7 +539,7 @@ GameObject:
   - component: {fileID: 3352440772558113134}
   - component: {fileID: 617007244321095650}
   m_Layer: 0
-  m_Name: '[SimpleListView]CardRewards'
+  m_Name: CardRewards
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1045,6 +1045,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 634546608534973492}
+  - component: {fileID: 734342611025315410}
   m_Layer: 0
   m_Name: PopupChestInfoGUI
   m_TagString: Untagged
@@ -1072,6 +1073,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &734342611025315410
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8941687035987922032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: PopupChestInfoGUI
+  Entries:
+  - FieldName: BtnClose
+    Target: {fileID: 8311583583501229780}
+  - FieldName: BtnConfirm
+    Target: {fileID: 4696222969044958491}
+  - FieldName: SimpleListViewCardRewards
+    Target: {fileID: 617007244321095650}
 --- !u!1 &9106167172429213626
 GameObject:
   m_ObjectHideFlags: 0
@@ -1321,7 +1342,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7773120372640447090, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Confirm'
+      value: Confirm
       objectReference: {fileID: 0}
     - target: {fileID: 8402790614142602766, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Pivot.x
@@ -1770,7 +1791,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3179369110936088347, guid: 54a9a3ff2276b4d7aaa23ed07a3245a3, type: 3}
       propertyPath: m_Name
-      value: '[Button]Close'
+      value: Close
       objectReference: {fileID: 0}
     - target: {fileID: 5425329867900033861, guid: 54a9a3ff2276b4d7aaa23ed07a3245a3, type: 3}
       propertyPath: m_text

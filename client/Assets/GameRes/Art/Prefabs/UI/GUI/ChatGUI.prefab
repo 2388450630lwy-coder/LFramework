@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1311651302345652638}
+  - component: {fileID: 5074612612401416579}
   m_Layer: 0
   m_Name: ChatGUI
   m_TagString: Untagged
@@ -37,6 +38,36 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &5074612612401416579
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94301712504729166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: ChatGUI
+  Entries:
+  - FieldName: BtnBack
+    Target: {fileID: 5356397707433429232}
+  - FieldName: BtnEmoji
+    Target: {fileID: 7586564402502829755}
+  - FieldName: BtnSend
+    Target: {fileID: 2293203555287624198}
+  - FieldName: InputInputMessage
+    Target: {fileID: 3030960647348653402}
+  - FieldName: LoopListView2MessageList
+    Target: {fileID: 8917020897213807717}
+  - FieldName: ObjEmptyState
+    Target: {fileID: 297258654657741181}
+  - FieldName: SimpleListViewTabs
+    Target: {fileID: 2389048282420934493}
+  - FieldName: UITabControlTabs
+    Target: {fileID: 7871084438985232371}
 --- !u!1 &146052683286140680
 GameObject:
   m_ObjectHideFlags: 0
@@ -182,7 +213,7 @@ GameObject:
   - component: {fileID: 138081148166825952}
   - component: {fileID: 7678013977190497076}
   m_Layer: 0
-  m_Name: '[GameObject]EmptyState'
+  m_Name: EmptyState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2331,7 +2362,7 @@ GameObject:
   - component: {fileID: 4404211267564458765}
   - component: {fileID: 5356397707433429232}
   m_Layer: 0
-  m_Name: '[Button]Back'
+  m_Name: Back
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4407,7 +4438,7 @@ GameObject:
   - component: {fileID: 7967700250928626036}
   - component: {fileID: 8917020897213807717}
   m_Layer: 0
-  m_Name: '[LoopListView2]MessageList'
+  m_Name: MessageList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4957,7 +4988,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7773120372640447090, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Send'
+      value: Send
       objectReference: {fileID: 0}
     - target: {fileID: 8402790614142602766, guid: a987c6e76afc14167840e48162b3ec4d, type: 3}
       propertyPath: m_Pivot.x
@@ -5765,7 +5796,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6668545989377750652, guid: ed6a93cfa90364f749170624a7be56b8, type: 3}
       propertyPath: m_Name
-      value: '[UITabControl][SimpleListView]Tabs'
+      value: Tabs
       objectReference: {fileID: 0}
     - target: {fileID: 6668545989377750652, guid: ed6a93cfa90364f749170624a7be56b8, type: 3}
       propertyPath: m_IsActive
@@ -6614,7 +6645,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1216940915438125932, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}
       propertyPath: m_Name
-      value: '[Button]Emoji'
+      value: Emoji
       objectReference: {fileID: 0}
     - target: {fileID: 6854274998988740320, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}
       propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
@@ -6710,7 +6741,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6854274999183591543, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}
       propertyPath: m_Name
-      value: '[Input]InputMessage'
+      value: InputMessage
       objectReference: {fileID: 0}
     - target: {fileID: 6854274999590324486, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}
       propertyPath: m_text
@@ -6753,6 +6784,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
   _key: ui.chat.input_placeholder
   _applyLanguageFont: 1
+--- !u!114 &3030960647348653402 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6854274999183591537, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}
+  m_PrefabInstance: {fileID: 8435071049594979627}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &3030960647348653403 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6854274999183591536, guid: a5e7dbc98829545e888d1bad237295fc, type: 3}

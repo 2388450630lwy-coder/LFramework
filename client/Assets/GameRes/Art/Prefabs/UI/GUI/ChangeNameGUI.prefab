@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1265246807208186691}
+  - component: {fileID: 5373276429408685505}
   m_Layer: 0
   m_Name: ChangeNameGUI
   m_TagString: Untagged
@@ -36,6 +37,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &5373276429408685505
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045127281404224631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: ChangeNameGUI
+  Entries:
+  - FieldName: BtnClose
+    Target: {fileID: 1128179167988091032}
+  - FieldName: BtnConfirm
+    Target: {fileID: 4078568729088795142}
+  - FieldName: ImgCostIcon
+    Target: {fileID: 3014309756214883754}
+  - FieldName: InputInputField
+    Target: {fileID: 5542206494488404451}
+  - FieldName: TxtCostNum
+    Target: {fileID: 3014309755598204059}
 --- !u!1 &2486595451635143462
 GameObject:
   m_ObjectHideFlags: 0
@@ -579,7 +604,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1285186810669941760, guid: 19973d4db9993492b860842ccc579973, type: 3}
       propertyPath: m_Name
-      value: '[Button]Close'
+      value: Close
       objectReference: {fileID: 0}
     - target: {fileID: 3938272535049511320, guid: 19973d4db9993492b860842ccc579973, type: 3}
       propertyPath: m_Pivot.x
@@ -787,7 +812,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2968194607561917418, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
       propertyPath: m_Name
-      value: '[Input]InputField'
+      value: InputField
       objectReference: {fileID: 0}
     - target: {fileID: 2968194607561917421, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
       propertyPath: m_Pivot.x
@@ -908,6 +933,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2968194607561917421, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
   m_PrefabInstance: {fileID: 7338890701161980431}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5542206494488404451 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2968194607561917420, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
+  m_PrefabInstance: {fileID: 7338890701161980431}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &5542206494618542217 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2968194606886584966, guid: bbad33ef555ed42d39e166cc53fc0a6a, type: 3}
@@ -937,7 +973,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 917331814797804391, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Name
-      value: '[Button]Confirm'
+      value: Confirm
       objectReference: {fileID: 0}
     - target: {fileID: 1438928858304821019, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Pivot.x
@@ -1045,7 +1081,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6436203707977453483, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Name
-      value: '[Image]CostIcon'
+      value: CostIcon
       objectReference: {fileID: 0}
     - target: {fileID: 6436203708501857946, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1069,7 +1105,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6436203708501857947, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_Name
-      value: '[Text]CostNum'
+      value: CostNum
       objectReference: {fileID: 0}
     - target: {fileID: 6436203708501857949, guid: e875cd072ecb94b62b4d745560521593, type: 3}
       propertyPath: m_fontSize
@@ -1098,6 +1134,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &3014309755598204059 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6436203708501857949, guid: e875cd072ecb94b62b4d745560521593, type: 3}
+  m_PrefabInstance: {fileID: 8107895417332759046}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &3014309756214883754 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6436203707977453484, guid: e875cd072ecb94b62b4d745560521593, type: 3}
+  m_PrefabInstance: {fileID: 8107895417332759046}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &7168918896382299421 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1438928858304821019, guid: e875cd072ecb94b62b4d745560521593, type: 3}

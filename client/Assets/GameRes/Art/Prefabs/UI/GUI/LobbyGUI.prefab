@@ -165,7 +165,7 @@ GameObject:
   - component: {fileID: 6262354104778675450}
   - component: {fileID: 2723434797925095529}
   m_Layer: 0
-  m_Name: '[Text]ChatMessage'
+  m_Name: ChatMessage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -317,7 +317,7 @@ GameObject:
   - component: {fileID: 4464361879507558936}
   - component: {fileID: 1543254261701198911}
   m_Layer: 0
-  m_Name: '[Text]TrophyCount'
+  m_Name: TrophyCount
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -465,6 +465,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1604829514664095869}
+  - component: {fileID: 2900951679559863936}
   m_Layer: 0
   m_Name: LobbyGUI
   m_TagString: Untagged
@@ -495,6 +496,62 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2900951679559863936
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3455601185937563102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: LobbyGUI
+  Entries:
+  - FieldName: BtnCampaign
+    Target: {fileID: 2974434181875741451}
+  - FieldName: BtnChatMessage
+    Target: {fileID: 7083280233470728283}
+  - FieldName: BtnChestReward
+    Target: {fileID: 8045563082211554274}
+  - FieldName: BtnClan
+    Target: {fileID: 5694690338836024241}
+  - FieldName: BtnCrownPass
+    Target: {fileID: 2895570215668877479}
+  - FieldName: BtnFriends
+    Target: {fileID: 5307870456321244145}
+  - FieldName: BtnMenu
+    Target: {fileID: 5670192163378126855}
+  - FieldName: BtnRanking
+    Target: {fileID: 1266057277670039378}
+  - FieldName: BtnStartBattle
+    Target: {fileID: 8666412408399664278}
+  - FieldName: BtnTask
+    Target: {fileID: 3831237548840647139}
+  - FieldName: SliderLevelProgress
+    Target: {fileID: 5455271745041078335}
+  - FieldName: SliderSliderBorderRectangle01Blue
+    Target: {fileID: 1885247617627561924}
+  - FieldName: SliderSliderBorderRectangle01Yellow
+    Target: {fileID: 4792333042920816047}
+  - FieldName: TransPlayerAvatar
+    Target: {fileID: 5536981281335932718}
+  - FieldName: TransSubRoot
+    Target: {fileID: 3619567884254595185}
+  - FieldName: TxtCharacterName
+    Target: {fileID: 8012835547684994415}
+  - FieldName: TxtChatMessage
+    Target: {fileID: 2723434797925095529}
+  - FieldName: TxtPlayerLevel
+    Target: {fileID: 7361383607459912247}
+  - FieldName: TxtPlayerName
+    Target: {fileID: 421261614908004392}
+  - FieldName: TxtTrophyCount
+    Target: {fileID: 1543254261701198911}
+  - FieldName: UITabControlBaseMenuTabs
+    Target: {fileID: 8628663053695370104}
 --- !u!1 &3639374667080738797
 GameObject:
   m_ObjectHideFlags: 0
@@ -1194,7 +1251,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3619567884254595185}
   m_Layer: 0
-  m_Name: '[Transform]SubRoot'
+  m_Name: SubRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1874,7 +1931,7 @@ GameObject:
   - component: {fileID: 3458271353364427311}
   - component: {fileID: 421261614908004392}
   m_Layer: 0
-  m_Name: '[Text]PlayerName'
+  m_Name: PlayerName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2087,7 +2144,7 @@ GameObject:
   - component: {fileID: 1464471854593321035}
   - component: {fileID: 8012835547684994415}
   m_Layer: 0
-  m_Name: '[Text]CharacterName'
+  m_Name: CharacterName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2426,7 +2483,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2558847371216240705, guid: 83f2543048c1147589ab78844715f405, type: 3}
       propertyPath: m_Name
-      value: '[Slider]SliderBorderRectangle01Yellow'
+      value: SliderBorderRectangle01Yellow
       objectReference: {fileID: 0}
     - target: {fileID: 3383288909609426499, guid: 83f2543048c1147589ab78844715f405, type: 3}
       propertyPath: m_AnchorMax.x
@@ -2489,6 +2546,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 501129289697699635, guid: 83f2543048c1147589ab78844715f405, type: 3}
   m_PrefabInstance: {fileID: 509005510498042497}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4792333042920816047 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5012946543668018990, guid: 83f2543048c1147589ab78844715f405, type: 3}
+  m_PrefabInstance: {fileID: 509005510498042497}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &659899498872631980
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2583,7 +2651,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7634193740160247052, guid: 4c7293817fe2d4b53b359a5999ddecf4, type: 3}
       propertyPath: m_Name
-      value: '[Button]ChatMessage'
+      value: ChatMessage
       objectReference: {fileID: 0}
     - target: {fileID: 7634193740160247052, guid: 4c7293817fe2d4b53b359a5999ddecf4, type: 3}
       propertyPath: m_IsActive
@@ -2682,7 +2750,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 214426797798218503, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_Name
-      value: '[Button]StartBattle'
+      value: StartBattle
       objectReference: {fileID: 0}
     - target: {fileID: 790272354597735765, guid: 6ab59f04c7d504143b2d9ca567b97dd5, type: 3}
       propertyPath: m_Name
@@ -2908,7 +2976,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4834738910536128998, guid: a8b2037f358ad4f5e85166353bb42d9d, type: 3}
       propertyPath: m_Name
-      value: '[Button]Menu'
+      value: Menu
       objectReference: {fileID: 0}
     - target: {fileID: 7081625013764708244, guid: a8b2037f358ad4f5e85166353bb42d9d, type: 3}
       propertyPath: m_Pivot.x
@@ -3195,7 +3263,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4882108263647152906, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Name
-      value: '[Button]Campaign'
+      value: Campaign
       objectReference: {fileID: 0}
     - target: {fileID: 9107383197161000815, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Sprite
@@ -3558,7 +3626,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4261721184631304011, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       propertyPath: m_Name
-      value: '[UITabControl]BaseMenuTabs'
+      value: BaseMenuTabs
       objectReference: {fileID: 0}
     - target: {fileID: 4261721184631304011, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       propertyPath: m_IsActive
@@ -3815,6 +3883,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4261721184631304011, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8628663053695370104}
+    - targetCorrespondingSourceObject: {fileID: 4261721184631304011, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1609065625620076108}
     - targetCorrespondingSourceObject: {fileID: 2932829087134593491, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1275336282791635338}
@@ -3910,6 +3981,22 @@ MonoBehaviour:
   isClickSwitch: 1
   needSelectDefault: 0
   AwakeRefreshIncludeInActive: 1
+--- !u!114 &1609065625620076108
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2369824114623022911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: BaseMenuTabsGUI
+  Entries:
+  - FieldName: UITabControlBaseMenuTabs
+    Target: {fileID: 8628663053695370104}
 --- !u!1 &3707696332679485863 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2932829087134593491, guid: 44eaf49349ba94e6cb5712365e7668f1, type: 3}
@@ -3998,7 +4085,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 59738540942429119, guid: 4a2b8c1c05de149708def95504511217, type: 3}
       propertyPath: m_Name
-      value: '[Button]ChestReward'
+      value: ChestReward
       objectReference: {fileID: 0}
     - target: {fileID: 3595554012538433068, guid: 4a2b8c1c05de149708def95504511217, type: 3}
       propertyPath: m_Pivot.x
@@ -4298,7 +4385,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6836207921424160454, guid: f12026c7fc5a144a7b2c9f1c1abb0cd3, type: 3}
       propertyPath: m_Name
-      value: '[Slider]SliderBorderRectangle01Blue'
+      value: SliderBorderRectangle01Blue
       objectReference: {fileID: 0}
     - target: {fileID: 8910814609959694772, guid: f12026c7fc5a144a7b2c9f1c1abb0cd3, type: 3}
       propertyPath: m_Pivot.x
@@ -4389,6 +4476,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f12026c7fc5a144a7b2c9f1c1abb0cd3, type: 3}
+--- !u!114 &1885247617627561924 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4092747936287500713, guid: f12026c7fc5a144a7b2c9f1c1abb0cd3, type: 3}
+  m_PrefabInstance: {fileID: 2514664628717794925}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &6434641684372686809 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8910814609959694772, guid: f12026c7fc5a144a7b2c9f1c1abb0cd3, type: 3}
@@ -4488,7 +4586,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3502089021214321629, guid: 60d4fa7657d3d4fdcb7c3fae4bd231cd, type: 3}
       propertyPath: m_Name
-      value: '[Button]Task'
+      value: Task
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4793,7 +4891,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4882108263647152906, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Name
-      value: '[Button]Friends'
+      value: Friends
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4999,7 +5097,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3678929693955041236, guid: 0f8e59661886b4a5c82743285156e527, type: 3}
       propertyPath: m_Name
-      value: '[Text]PlayerLevel'
+      value: PlayerLevel
       objectReference: {fileID: 0}
     - target: {fileID: 6047202741870316770, guid: 0f8e59661886b4a5c82743285156e527, type: 3}
       propertyPath: m_fontSize
@@ -5019,6 +5117,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 629381224660262238, guid: 0f8e59661886b4a5c82743285156e527, type: 3}
   m_PrefabInstance: {fileID: 3873968387700479701}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7361383607459912247 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6047202741870316770, guid: 0f8e59661886b4a5c82743285156e527, type: 3}
+  m_PrefabInstance: {fileID: 3873968387700479701}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &4388080563007413678
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5471,7 +5580,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3390649525815197759, guid: 7abd91f5b099a4a89a07cfc8eacf2a84, type: 3}
       propertyPath: m_Name
-      value: '[Slider]LevelProgress'
+      value: LevelProgress
       objectReference: {fileID: 0}
     - target: {fileID: 3390649525815197759, guid: 7abd91f5b099a4a89a07cfc8eacf2a84, type: 3}
       propertyPath: m_IsActive
@@ -5523,6 +5632,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Core.LocalizeText
   _key: 
   _applyLanguageFont: 1
+--- !u!114 &5455271745041078335 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 975588588282039056, guid: 7abd91f5b099a4a89a07cfc8eacf2a84, type: 3}
+  m_PrefabInstance: {fileID: 5061192868708733743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &5474367742503623725 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 991957865593229058, guid: 7abd91f5b099a4a89a07cfc8eacf2a84, type: 3}
@@ -5765,7 +5885,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1640050935100763003, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
       propertyPath: m_Name
-      value: '[Button]CrownPass'
+      value: CrownPass
       objectReference: {fileID: 0}
     - target: {fileID: 5345398295953408640, guid: 054f8eabefd254f268e5ab825bdce443, type: 3}
       propertyPath: m_Pivot.x
@@ -6182,7 +6302,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4882108263647152906, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Name
-      value: '[Button]Clan'
+      value: Clan
       objectReference: {fileID: 0}
     - target: {fileID: 9107383197161000815, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Sprite
@@ -6377,7 +6497,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8644113792188782251, guid: 83271802f6d8fb34aa0a0559bfde2b94, type: 3}
       propertyPath: m_Name
-      value: '[*][Button]PlayerAvatar'
+      value: PlayerAvatar
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6631,7 +6751,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4882108263647152906, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Name
-      value: '[Button]Ranking'
+      value: Ranking
       objectReference: {fileID: 0}
     - target: {fileID: 9107383197161000815, guid: 30466c9539f59426d9c8c0d45de41f56, type: 3}
       propertyPath: m_Sprite

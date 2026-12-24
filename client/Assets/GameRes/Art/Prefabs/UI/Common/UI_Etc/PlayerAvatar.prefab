@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 3370405555026391610}
   - component: {fileID: 6228924956249067351}
   m_Layer: 0
-  m_Name: '[Image]PlayerAvatar'
+  m_Name: PlayerAvatar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -296,6 +296,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1669495310884054920}
   - component: {fileID: 559515107683873403}
+  - component: {fileID: 8724896324964794742}
   m_Layer: 0
   m_Name: PlayerAvatar
   m_TagString: Untagged
@@ -384,6 +385,26 @@ MonoBehaviour:
   onPressUp:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8724896324964794742
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8644113792188782251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: PlayerAvatarGUI
+  Entries:
+  - FieldName: BtnPlayerAvatar
+    Target: {fileID: 559515107683873403}
+  - FieldName: ImgPlayerAvatar
+    Target: {fileID: 6228924956249067351}
+  - FieldName: ImgPlayerAvatarFrame
+    Target: {fileID: 5374805451399382350}
 --- !u!1 &8922441253399825355
 GameObject:
   m_ObjectHideFlags: 0
@@ -396,7 +417,7 @@ GameObject:
   - component: {fileID: 385760420415820349}
   - component: {fileID: 5374805451399382350}
   m_Layer: 0
-  m_Name: '[Image]PlayerAvatarFrame'
+  m_Name: PlayerAvatarFrame
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

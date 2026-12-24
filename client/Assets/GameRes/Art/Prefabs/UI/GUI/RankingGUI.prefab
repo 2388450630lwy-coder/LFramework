@@ -1615,7 +1615,7 @@ GameObject:
   - component: {fileID: 3666365652633213136}
   - component: {fileID: 920555651796541675}
   m_Layer: 0
-  m_Name: '[LoopListView2]RankingList'
+  m_Name: RankingList
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1852,6 +1852,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8341594546456826070}
+  - component: {fileID: 275719002786297214}
   m_Layer: 0
   m_Name: RankingGUI
   m_TagString: Untagged
@@ -1880,6 +1881,32 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &275719002786297214
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6083777972146899647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: RankingGUI
+  Entries:
+  - FieldName: BtnBack
+    Target: {fileID: 7953418663736410266}
+  - FieldName: BtnInfo
+    Target: {fileID: 6825071302710323809}
+  - FieldName: LoopListView2RankingList
+    Target: {fileID: 920555651796541675}
+  - FieldName: ObjEmptyState
+    Target: {fileID: 8231059184440440044}
+  - FieldName: SimpleListViewTabs
+    Target: {fileID: 4169140511579652542}
+  - FieldName: UITabControlTabs
+    Target: {fileID: 735294732204134251}
 --- !u!1 &6338586895475382889
 GameObject:
   m_ObjectHideFlags: 0
@@ -3106,7 +3133,7 @@ GameObject:
   - component: {fileID: 3235840973393868163}
   - component: {fileID: 4965725485208915082}
   m_Layer: 0
-  m_Name: '[GameObject]EmptyState'
+  m_Name: EmptyState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5388,7 +5415,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6270577277683692531, guid: d29bba39488294e30b4867156267fc90, type: 3}
       propertyPath: m_Name
-      value: '[UITabControl][SimpleListView]Tabs'
+      value: Tabs
       objectReference: {fileID: 0}
     - target: {fileID: 7347538429886638861, guid: d29bba39488294e30b4867156267fc90, type: 3}
       propertyPath: m_text
@@ -6143,7 +6170,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6826542706881673477, guid: 6de2c551c4e42414fbeb4dcf35b64b7a, type: 3}
       propertyPath: m_Name
-      value: '[Button]Info'
+      value: Info
       objectReference: {fileID: 0}
     - target: {fileID: 8794286374296012438, guid: 6de2c551c4e42414fbeb4dcf35b64b7a, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -6364,7 +6391,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501745, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_Name
-      value: '[Button]Back'
+      value: Back
       objectReference: {fileID: 0}
     - target: {fileID: 5981060350626501745, guid: 8da3301854eac40af94c325f1a67b63b, type: 3}
       propertyPath: m_IsActive

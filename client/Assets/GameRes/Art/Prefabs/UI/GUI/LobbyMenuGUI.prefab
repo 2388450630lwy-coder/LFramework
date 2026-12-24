@@ -89,6 +89,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5584680468583700203}
+  - component: {fileID: 8025542253312640303}
   m_Layer: 0
   m_Name: LobbyMenuGUI
   m_TagString: Untagged
@@ -116,6 +117,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &8025542253312640303
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5506332343827002201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: LobbyMenuGUI
+  Entries:
+  - FieldName: BtnAchievement
+    Target: {fileID: 5397358839670576155}
+  - FieldName: BtnDailyLogin
+    Target: {fileID: 2891864446759473205}
+  - FieldName: BtnInBox
+    Target: {fileID: 1122442909886524356}
+  - FieldName: BtnSaveMode
+    Target: {fileID: 814135555966952733}
+  - FieldName: BtnSetting
+    Target: {fileID: 6335022295740797695}
 --- !u!1001 &6536201711150578910
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -230,7 +255,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2829988308129082658, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_Name
-      value: '[Button]InBox'
+      value: InBox
       objectReference: {fileID: 0}
     - target: {fileID: 3684422152693658612, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_text
@@ -262,7 +287,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5778400398787982637, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_Name
-      value: '[Button]DailyLogin'
+      value: DailyLogin
       objectReference: {fileID: 0}
     - target: {fileID: 6149542262128731215, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_AnchorMax.y
@@ -302,15 +327,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7334757839493010073, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_Name
-      value: '[Button]SaveMode'
+      value: SaveMode
       objectReference: {fileID: 0}
     - target: {fileID: 7825299383512364742, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_Name
-      value: '[Button]Setting'
+      value: Setting
       objectReference: {fileID: 0}
     - target: {fileID: 8326685861720311560, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_Name
-      value: '[Button]Achievement'
+      value: Achievement
       objectReference: {fileID: 0}
     - target: {fileID: 8926623440430767782, guid: c9310c2345ede4075b1623d388a7b18a, type: 3}
       propertyPath: m_AnchorMax.y

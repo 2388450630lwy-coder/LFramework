@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1685584826830207385}
+  - component: {fileID: 7523381471196840688}
   m_Layer: 0
   m_Name: DungeonGUI
   m_TagString: Untagged
@@ -37,6 +38,28 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7523381471196840688
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 25350142294677130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: DungeonGUI
+  Entries:
+  - FieldName: BtnArena
+    Target: {fileID: 604120490668419296}
+  - FieldName: BtnClock
+    Target: {fileID: 2300216121824117339}
+  - FieldName: BtnDragon
+    Target: {fileID: 6808411452719432547}
+  - FieldName: BtnTreasure
+    Target: {fileID: 8912896145819398293}
 --- !u!1 &238893504418099447
 GameObject:
   m_ObjectHideFlags: 0
@@ -705,7 +728,7 @@ GameObject:
   - component: {fileID: 4403765844257231539}
   - component: {fileID: 6808411452719432547}
   m_Layer: 0
-  m_Name: '[Button]Dragon'
+  m_Name: Dragon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -842,7 +865,7 @@ GameObject:
   - component: {fileID: 1408612799752876990}
   - component: {fileID: 8912896145819398293}
   m_Layer: 0
-  m_Name: '[Button]Treasure'
+  m_Name: Treasure
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1092,7 +1115,7 @@ GameObject:
   - component: {fileID: 5825718369266099647}
   - component: {fileID: 604120490668419296}
   m_Layer: 0
-  m_Name: '[Button]Arena'
+  m_Name: Arena
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1606,7 +1629,7 @@ GameObject:
   - component: {fileID: 6977931779640058126}
   - component: {fileID: 2300216121824117339}
   m_Layer: 0
-  m_Name: '[Button]Clock'
+  m_Name: Clock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

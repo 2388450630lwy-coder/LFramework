@@ -1855,7 +1855,7 @@ GameObject:
   - component: {fileID: 7042763812966734470}
   - component: {fileID: 3939324412750063365}
   m_Layer: 0
-  m_Name: '[SimpleListView]MilestoneRewards'
+  m_Name: MilestoneRewards
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2285,7 +2285,7 @@ GameObject:
   - component: {fileID: 3554007096832431680}
   - component: {fileID: 1285733021297266606}
   m_Layer: 0
-  m_Name: '[SimpleListView]DailyRewards'
+  m_Name: DailyRewards
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2520,6 +2520,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3126971228733392941}
+  - component: {fileID: 4498162993329191382}
   m_Layer: 0
   m_Name: DailyBonus7DayGUI
   m_TagString: Untagged
@@ -2547,6 +2548,26 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4498162993329191382
+MonoBehaviour:
+  m_ObjectHideFlags: 16
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8538353795034187174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd31b3cb0683a143b70892f0d58afc1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Core.UI.View.GUIBinding
+  GuiClass: DailyBonus7DayGUI
+  Entries:
+  - FieldName: SimpleListViewDailyRewards
+    Target: {fileID: 1285733021297266606}
+  - FieldName: SimpleListViewMilestoneRewards
+    Target: {fileID: 3939324412750063365}
+  - FieldName: SliderRewardProgress
+    Target: {fileID: 2999257313729568614}
 --- !u!1 &8653426620513814249
 GameObject:
   m_ObjectHideFlags: 0
@@ -3173,7 +3194,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 918509219330429998, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
       propertyPath: m_Name
-      value: '[Slider]RewardProgress'
+      value: RewardProgress
       objectReference: {fileID: 0}
     - target: {fileID: 2417233514646547746, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
       propertyPath: m_AnchorMax.x
@@ -3200,6 +3221,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 697940987078108886, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
   m_PrefabInstance: {fileID: 1721038162398777335}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2999257313729568614 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4502996776306626705, guid: 8aee65914fe73417f84bb2000ef12c06, type: 3}
+  m_PrefabInstance: {fileID: 1721038162398777335}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1001 &1928013946300426667
 PrefabInstance:
   m_ObjectHideFlags: 0
