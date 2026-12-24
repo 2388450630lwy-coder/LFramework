@@ -1,6 +1,8 @@
 # 客户端技术说明
 
-Unity 6 游戏客户端。母包里的 Patch 层用 YooAsset 和 HybridCLR 把资源和热更代码准备好，再进入 HotPatch。HotPatch 由 GameCore 按固定顺序拉起各 Manager，业务界面走 Model / View / Service，需要每帧改场景的玩法再加 Controller 和 ECS。
+[返回框架首页](../README.md) · [启动流程](#从启动到进游戏) · [模块注册](#注册顺序) · [界面导航](#uimanager) · [业务分层](#怎么分层) · [编辑器窗口](#编辑器窗口)
+
+Unity 6 客户端由 Patch 负责资源与程序集更新，HotPatch 负责运行时框架和业务逻辑。阅读源码可从 [GameCenter](Assets/Scripts/HotPatch/Core/Common/GameCenter.cs) 的启动队列和 [GameContext](Assets/Scripts/HotPatch/Core/Common/GameContext.cs) 的管理器注册表开始。
 
 引擎版本：**Unity 6000.4.2f1**（从 2022.3 迁入）。脚本运行时：**NET Standard 2.1**。
 
@@ -10,7 +12,7 @@ Unity 6 游戏客户端。母包里的 Patch 层用 YooAsset 和 HybridCLR 把�
 |------|-------------|--------|
 | HybridCLR | `com.code-philosophy.hybridclr` | IL2CPP 下加载热更程序集。Patch 是 AOT，HotPatch 进热更 DLL |
 | YooAsset | `com.tuyoogame.yooasset` 2.3.18 | 收集、构建、运行时加载 AssetBundle。三个包：Res、Table、DLL |
-| Luban | `Tables/Tools/Luban/Luban.dll` | Excel 打成 C# 和 JSON。需要 .NET SDK 8+，`dotnet` 在 PATH 里 |
+| Luban | `Tables/Tools/Luban/Luban.dll` | Excel 打成 C# 和 JSON。仓库导表脚本使用 .NET 10 SDK，版本策略见 [global.json](../global.json) |
 | UniTask | 包内 | 异步。HTTP、下载、场景、资源加载使用 |
 | Fantasy | Gate 长连接 | TCP 连 Gate，登录 RPC。协议在 `HotPatch/Network/Generate`，不要手改 |
 | GameLogger | `Assets/Scripts/ThirdParty/GameLogger` | 按通道过滤的日志 |
@@ -50,7 +52,7 @@ client/
 └── Tools/Luban/Luban.dll
 ```
 
-协议源在仓库上一级的 `Tools/NetworkProtocol`。Unity 菜单 **游戏框架/服务器/一键导出网络协议**，或运行 `Tools/export-protocol.bat`。
+协议源位于仓库根目录下的 [Tools/NetworkProtocol](../Tools/NetworkProtocol)。Unity 菜单 **游戏框架 → 服务器 → 服务器工具 → 导出协议**，或运行 `Tools/export-protocol.bat`。
 
 ## 程序集边界
 
@@ -141,7 +143,7 @@ queue.AddTask(InputManager.Instance.Load, "LoadInput");
 
 构造 `GameCenter` 时可以传入自定义 `Action<WorkQueue>` 替换这组任务。`StartLoad` 之后不能再 `AddTask`。同步任务一次 `DoWork` 完成；异步任务收到 `Action` 回调，做完必须调用它。单个任务抛错会打日志并跳过，队列不会卡死。进度是 `completedCount / totalCount`，回调 `(progress, taskName)`，显示在 Patch 那条进度条上，直到 StartGame 里 `InitialCtrl.Dispose()`。
 
-队列跑完后，`GameLoadCtrl` 调用 `AnnouncementManager.TryOpenLaunchAnnouncementAboveIfReady()`。公告没准备好或准备失败也不会卡住队列。
+队列完成后，`GameLoadCtrl` 打开登录页。收到该页的 `UIModuleShownEvent` 后，它尝试显示已准备好的公告，再关闭加载遮罩。
 
 ### 注册顺序
 
@@ -153,7 +155,7 @@ queue.AddTask(InputManager.Instance.Load, "LoadInput");
 | L1 运行时环境 | Quality、Input | Camera、Shader |
 | L2 数据 | Config、Localization | SDK |
 | L3 表现 | Scenes、UI、NetWork | Audio |
-| L4 业务 | Controller、Announcement、RedDot | Notification |
+| L4 业务 | Controller、Announcement | Notification |
 
 依赖事件的 Manager 在 `OnInit` 里 `RegisterEvent`，在 `OnRelease` 里 `UnregisterEvent(this)`。EventManager 最先 Init、最后 Clear。
 
@@ -359,56 +361,34 @@ Patch 首次进入 GameApp。登录成功后进入 Lobby 并保留 GameCenter；
 
 ### UIManager
 
-业务只通过 `Game.Core.UIManager` 开关界面。实现在 `Core/UI`，资源地址经 `BasicResPath.GetUIPath` 指向 Res 包的 `Prefabs/UI/`。`IsReady` 为 false（UIRoot 没加载成功）时，Open 会拒绝并打日志。
+[UIManager](Assets/Scripts/HotPatch/Core/UI/UIManager.cs) 提供 `Open`、`Close`、`CloseAll`、`Back` 和 `IsShowing`。需要等待操作完成时使用 `OpenAsync`、`CloseAsync` 或 `CloseAllAsync`。
 
-```csharp
-Open / OpenAbove / OpenScene / OpenFree / Close / CloseAll
-RegisterModule
-```
+[UIModuleRegistry.RegisterAll](Assets/Scripts/HotPatch/Core/UI/Configuration/UIModuleRegistry.cs) 声明每个模块的 Canvas 层、实例策略、默认导航方式和覆盖策略。例如大厅使用 `Reset`，公会界面使用 `HidePrevious` 挂起下层页面，加载遮罩使用 `Free` 独立显示。
 
-`UIModuleRegistry.RegisterAll` 登记模块。模块元数据（所在层、是否隐藏主 HUD）由 `UIModuleManager` 统一保管。
+| [导航模式](Assets/Scripts/HotPatch/Core/UI/Configuration/UIModuleOptions.cs) | 行为 |
+| --- | --- |
+| `Push` / `Replace` | 新页面入栈或替换栈顶。目标为已存在的单例时返回该页 |
+| `Pop` / `PopTo` | 返回上一页或指定记录，可用 `returnEntryId` 区分同一界面的不同实例 |
+| `Reset` / `Switch` | 重置页面栈，或只切换 Middle 层并保留最近的 Base 页面 |
+| `Free` | 由 [UIOverlayManager](Assets/Scripts/HotPatch/Core/UI/Runtime/UIOverlayManager.cs) 独立管理，不加入返回栈。阻断输入的浮层也会阻止返回 |
 
-Canvas 层（`UILayerType`），从下到上：
+[UINavigator](Assets/Scripts/HotPatch/Core/UI/Navigation/UINavigator.cs) 按队列处理栈操作。当前请求执行期间保留在队首，生命周期回调触发的新请求会排到后面。[UIStack](Assets/Scripts/HotPatch/Core/UI/Navigation/UIStack.cs) 先计算变更，目标页面准备好并刷新显示后才提交。加载失败或请求取消时释放未打开的实例。
 
-| 层 | 用途 |
-|----|------|
-| Root | UIRoot |
-| Base | 主界面底 |
-| Middle | 全屏功能 |
-| Popup | 弹窗 |
-| Top | 顶层提示 |
-| Guide | 引导 |
-| Loading | 加载遮罩 |
-| UIPool | 进池模块的挂点，不参与射线 |
+[UIModulePool](Assets/Scripts/HotPatch/Core/UI/Runtime/UIModulePool.cs) 按 `AutoDestroyTime` 回收页面。值为零时立即销毁，正数表示延迟销毁，负数时保留一个空闲实例，多余实例使用默认超时。复用时取消对应的销毁计时器。
 
-四种打开方式：
+[UILayers](Assets/Scripts/HotPatch/Core/UI/View/UILayers.cs) 管理 Root、Base、Middle、Popup、Top、Guide 和 Loading 等显示层，另有 UIPool 挂载空闲模块。[SpriteController](Assets/Scripts/HotPatch/Core/UI/Atlas/SpriteController.cs) 为图片和图集加载请求分配版本号，丢弃过期回调并释放对应句柄。通用控件在 [UIComponents](Assets/Scripts/ThirdParty/UIComponents)。
 
-- `Open`：栈式模块，进入 `ActivatedModuleList`。
-- `OpenAbove`：叠在当前界面之上。Show 发生在加入激活列表之前，刚打开的那一帧若去扫激活列表，可能还看不到自己。
-- `OpenScene`：场景 UI，不进激活栈。
-- `OpenFree`：自由 UI，不进激活栈。
-
-关闭后若 `AutoDestroyTime == 0`，立刻销毁，不进池。大于 0 则挂到 `UIPool` 并预约销毁；在计时结束前再次 Open 会取消销毁，并按注册层重新 `SetParent`。池销毁回调只认仍在激活名单里的模块名。
-
-View 基类是 `BaseGUI`（`RectTransform` 直接由根节点转型）。逻辑模块是 `BaseUIModule<T>`。界面生命周期经 `EventManager` 广播，事件定义在 `UIModuleFrameworkEvents`（包括 `UIModuleShownEvent`、`UIModuleHiddenEvent`）。日志通道是 `Channel.UI`。
-
-共享资源条只扫描 `ActivatedModuleList` 里已显示的栈模块，按层级判断谁在最上，再决定显示哪一组货币。`ShowWallet(anchor, entries)` 传入空列表时用金币和钻石。场景 UI 和自由 UI 不参与这条扫描。
-
-图集走 `Core/UI/Atlas` 的 `SpriteController`。一次请求记当前图集名和精灵名，过期回调会释放自己的句柄。`UnLoad()` 清空当前显示。
-
-第三方控件在 `Assets/Scripts/ThirdParty/UIComponents`（UI、UIAnim、UIExtensions）。
+界面绑定从 [BaseGUI.Bind](Assets/Scripts/HotPatch/Core/UI/View/BaseGUI.cs) 进入 `FindComponents()`。编辑器中的 `GUIBinding` 保存对象引用，保存预制体时按需更新已有 GUI 类的字段和查找路径。详见[绑定示例与构建检查](../docs/GettingStarted.md#界面绑定)。
 
 ### NetWorkManager
 
-`Core/Network`。Fantasy Gate 长连接，和 trunk 的 Server 共用协议。
+[NetWorkManager](Assets/Scripts/HotPatch/Core/Network/NetWorkManager.cs) 管理 Fantasy 长连接，提供 `ConnectGateAsync`、`ReconnectGateAsync` 和 `Disconnect`。默认地址为 `127.0.0.1:20000`，见 [NetworkGateSettings](Assets/Scripts/HotPatch/Core/Network/NetworkGateSettings.cs) 和 [Fantasy.config](../Server/Fantasy.config)。
 
-- Init 时在热更程序集就绪后 `Entry.Initialize()`，`Scene.Create(MainThread)`。
-- 默认 Gate：`127.0.0.1:20000`（`NetworkGateSettings`，与 `Server/Entity/Fantasy.config` 一致）。
-- 对外：`ConnectGateAsync`、`LoginAsync(account, password)`。登录界面走 `LoginUIModule.LoginAsync`。
+编辑器中的 [LoginUIModule](Assets/Scripts/HotPatch/GamePlay/UI/UIModule/LoginUIModule.cs) 调用 `LoginModel.Instance.LoginAsync(account)`。账号直登只适用于本地 Debug 联调。
 
-改协议：编辑 `Tools/NetworkProtocol/Outer/OuterMessage.proto`，再 **游戏框架/服务器/一键导出网络协议**。导出代码在 `HotPatch/Network/Generate/NetworkProtocol`，不要手改。然后重新编译 Server；真机还要重打热更 DLL。
+改协议：编辑 `Tools/NetworkProtocol/Outer/OuterMessage.proto`，再 **游戏框架 → 服务器 → 服务器工具 → 导出协议**。导出代码在 `HotPatch/Network/Generate/NetworkProtocol`，不要手改。然后重新编译 Server；真机还要重打热更 DLL。
 
-联调：菜单 **游戏框架/服务器/一键启动 Gate 服务器**。端口被占用时先 **停止 Gate 服务器**，不要开第二个进程。
+联调：菜单 **游戏框架 → 服务器 → 服务器工具**。端口被占用时先 **停止 Gate 服务器**，不要开第二个进程。
 
 HTTP 公告、配置、短请求用 HttpManager。登录后的 Gate 消息用 NetWorkManager。不要混用。
 
@@ -418,7 +398,7 @@ HTTP 公告、配置、短请求用 HttpManager。登录后的 Gate 消息用 Ne
 
 系统界面（背包、设置、邮件、商店浏览）用 MVS：Model 存数据，View 只显示和把点击转成事件，Service 发协议。关界面后不再占输入、不改场景、不每帧 Update 的，不要上 Controller。
 
-玩法模式（建造、摆放、关卡内持续操作）用 MVSC，加上场景 ECS。判定标准：关掉 UI 之后是否还要吃输入、改场景或每帧更新。
+当操作需要在界面关闭后继续占用输入、修改场景或逐帧更新时，可以用 Controller 管理玩法生命周期。下面的 Entity、Component 和 System 是扩展场景玩法时的职责约定。
 
 | 层 | 做什么 | 不要做 |
 |----|--------|--------|
@@ -426,7 +406,7 @@ HTTP 公告、配置、短请求用 HttpManager。登录后的 Gate 消息用 Ne
 | Model | 业务数据、跨界面状态、纯规则 | 绑 Transform、直接 Open UI、直接改 Entity |
 | View（GUI / UIModule） | 绑定、动画、点击转发 | HTTP、ECS、复杂分支 |
 | Service | 请求和推送入口 | 打开界面、写 Component。只有 Model 调用 Service |
-| Controller | Enter / Exit，编排 Model、Service、UI 和 System 组 | 代替 System 写每帧实体逻辑 |
+| Controller | Enter / Exit，协调 Model、UI 和 System 组 | 代替 System 写每帧实体逻辑 |
 | Entity / Component | 场景内对象和数据 | |
 | System | 只驱动 Entity / Component | 引用 UIManager、发 HTTP、Open UI |
 
@@ -434,10 +414,10 @@ HTTP 公告、配置、短请求用 HttpManager。登录后的 Gate 消息用 Ne
 
 `ControllerManager`（`Core/Controller`）是容器：
 
-- `GetModel<T>()`。已注册：`LoginModel`、`PlayerModel`、`ItemModel`、`AnnouncementModel`。
+- `GetModel<T>()`。已注册：`LoginModel`、`PlayerModel`、`ItemModel`、`RedDotModel`、`AnnouncementModel`。
 - `GetService<T>()`。已注册：`LoginService`、`PlayerService`、`AnnouncementService`。
 - `RegisterCtrl`、`GetCtrl`、`TryEnter`、`Exit`、`ExitAll`。`IsReady` 为 false 时不进入玩法。
-- `OnUpdate` 只转发给已进入的 Controller。
+- `OnUpdate` 转发给已进入的 Controller，`OnLateUpdate` 集中派发红点通知。
 
 新玩法：Model / Service 在 `RegisterModels` / `RegisterServices` 注册；场景级 Ctrl 在进入玩法时 `RegisterCtrl` + `TryEnter`，离开时 `Exit`。System 组由 Ctrl 启停，不要在 UIModule 里写场景循环。
 
@@ -445,18 +425,15 @@ HTTP 公告、配置、短请求用 HttpManager。登录后的 Gate 消息用 Ne
 
 `Core/Announcement`。公告正文在 `AnnouncementModel`，不在 Manager 里。
 
-`Load`（任务名 `LoadAnnouncement`）调用 `AnnouncementModel.PrepareForLaunchAsync`。准备被取消或抛错时仍完成队列回调。启动队列结束后，`TryOpenLaunchAnnouncementAboveIfReady` 在缓存可展示时用 `OpenAbove` 把公告开在当前 UI 之上。
+[启动任务](Assets/Scripts/HotPatch/Core/Announcement/AnnouncementManager.cs)调用 `AnnouncementModel.PrepareForLaunchAsync`。即使准备被取消或抛错，`finally` 也会完成队列回调。登录页显示后，若缓存中有可展示的数据，调用 `UIManager.Open` 打开公告弹窗。
 
-### RedDotManager
+### 红点与跳转
 
-`Core/RedDot`。父节点计数由子节点汇总。`OnInit` 调用 `RedDotPathsRegistration.RegisterAll`，静态路径在 `Core/RedDot/Generated/RedDotPathRegistration.cs`。
+[ControllerManager](Assets/Scripts/HotPatch/Core/Controller/ControllerManager.cs) 注册 `RedDotCtrl` 和 `JumpCtrl`。前者管理节点与通知，后者协调功能跳转。
 
-- 静态：`RegisterNode`、`SetRedDot`、`GetRedDot`、`GetSelfRedDot`、`GetState`。
-- 动态叶子：`RegisterDynamicNode(parentHash, childId)`，用父路径和子 Id 定位。
-- 监听：`AddListener` / `RemoveListener`，回调 `RedDotState`。
-- 清理：`ClearNode`、`ClearNodeRecursive`、`RemoveDynamicLeafNode`。
-
-树在 `RedDotTrie`，计数在 `RedDotDataStore`。
+- [RedDotModel](Assets/Scripts/HotPatch/GamePlay/Model/RedDot/RedDotModel.cs) 注册 [AnnouncementRedDotModule](Assets/Scripts/HotPatch/GamePlay/Model/RedDot/AnnouncementRedDotModule.cs)，监听公告变化。单条已读时按分类 ID 和公告 ID 清除对应提示。
+- [RedDotCtrl](Assets/Scripts/HotPatch/Core/RedDot/RedDotCtrl.cs) 使用 `SetRedDot` 更新节点，`GetState` 查询状态，`AddListener` 和 `RemoveListener` 管理监听。`FlushNotifications` 批量派发变更。
+- [JumpCtrl](Assets/Scripts/HotPatch/Core/Jump/JumpCtrl.cs) 提供 `CanJump` 和 `TryJumpAsync`。[JumpRegistry](Assets/Scripts/HotPatch/GamePlay/Jump/JumpRegistry.cs) 登记大厅、任务、设置、公告、选关和外部链接等处理器。
 
 ## 资源三包
 
@@ -482,7 +459,7 @@ Bundles/StandaloneWindows64/DLL/Simulate/
 
 ## 热更 DLL 怎么出
 
-菜单 **HybridCLR → Build → BuildAssets And Copy To AssemblyTextAssetPath**（`BuildDLLCommand.BuildAndCopyDlls`）：
+菜单 **HybridCLR → Build → BuildAssets And Copy ToAssemblyTextAssetPath**（`BuildDLLCommand.BuildAndCopyDlls`）：
 
 1. 按当前 Build Target 编译热更 DLL。
 2. 把裁剪后的 AOT 元数据复制成 `.bytes`。
@@ -515,6 +492,9 @@ AOT 补充 DLL 来自一次完整 Build Player 之后的 IL2CPP Strip 输出。�
 |------|------|------|
 | 配表 | 表格 + 日志 | 游戏框架/Luban/配表编辑器 |
 | 事件 | 订阅 / 广播 | 游戏框架/事件/事件管理器 |
+| 资源 | 资源快照与引用计数 | 游戏框架/资源/资源管理器 |
+| 定时器 | 定时任务快照 | 游戏框架/定时器/定时器管理器 |
+| 本地化 | 语言与文本 | 游戏框架/Localization/本地化调试 |
 | 对象池 | 池列表 / 操作历史 | 游戏框架/对象池/对象池管理器 |
 | 状态图 | GraphView，右侧属性 | 游戏框架/状态机/状态图编辑器 |
 | 日志 | 通道开关 | 游戏框架/日志/日志窗口 |
@@ -573,11 +553,11 @@ Allman 大括号，四空格缩进。一行尽量不超过 120 字符。单行�
 1. 用 Unity 6000.4.2f1 打开 `client`。
 2. HybridCLR 装在 Package Manager 里。确认 `Project Settings > HybridCLR Settings`。
 3. `Resources/PatchSettings/PatchSettings` 里选 ServerType。编辑器开发用 Editor。
-4. 配表用 **游戏框架/Luban/配表编辑器**，打表后再 Play。
-5. 从 Launcher 进。编辑器下不下载远端包，但资源或 DLL 改过之后可能要重新 Simulate Build。
+4. 已提交的配表可直接使用。修改源表后，在 **游戏框架 → Luban → 配表编辑器** 中执行一键打表。
+5. 日常开发点击工具栏 **开始游戏** 直接进入 GameApp。检查完整启动流程时，从 Launcher 按 Play。
 6. 热更逻辑写在 `Assets/Scripts/HotPatch`。Patch 目录的改动要重新打母包。
 
-连内网 Gate：先看 20000 端口没有残留进程，用 **游戏框架/服务器/一键启动 Gate 服务器**，再进登录。
+需要登录时，在 **游戏框架 → 服务器 → 服务器工具** 中启动本地 Gate。完整步骤见[本地联调指南](../docs/GettingStarted.md#快速开始)。
 
 ## 排错
 
